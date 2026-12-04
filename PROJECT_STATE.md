@@ -1,5 +1,11 @@
 # PROJECT_STATE.md — Faceless Studio AI
 
+## Verbindlicher Runtime-Einstieg
+
+`desktop_launcher.py` startet den lokalen Studio-Server und das Edge-App-Fenster.
+`Start-Studio.ps1` ist nur ein dünner Wrapper. Die früheren Duplikate
+`Start-Studio.bat` und `scripts/desktop_shell.py` wurden entfernt.
+
 ## Status: Milestone 1 ABGESCHLOSSEN ✅ | Caption Integration COMPLETE | Milestone 2 Priority 1: Playwright Capture COMPLETE | Milestone 2 Priority 2: B-Roll Integration COMPLETE | M2B Provider Hub: COMPLETE ✅ | M2D Multi-Agent Production Engine: COMPLETE ✅ | M2E Director Modes: COMPLETE ✅
 - **Datum:** 2026-12-04
 - **Erledigt:**
@@ -11,10 +17,10 @@
   - **TTS Engine** (`scripts/tts_engine.py`) mit pyttsx3 Offline-TTS (Charon-Stimme, Amerikanisches Englisch).
   - **Manifest Generator** (`scripts/create_manifest.py`) für reproduzierbare Projekt-Manifeste.
   - **Pipeline Orchestrierung** (`scripts/pipeline.py`) für End-to-End Automatisierung.
-  - **Web Control Center** (`scripts/server.py`) mit API Endpoints (/api/generate, /api/health, /api/status).
+  - **Studio-Server** (`providers.entry` über `desktop_launcher.py`) mit API-Endpunkten; der alte `scripts/server.py`-Pfad ist nicht mehr der Einstieg.
   - **Remotion Composition** (`src/Root.tsx`) für 60s vertikales Video (1080x1920 @ 30 FPS) mit Intro, 5 Repo-Sektionen, Outro.
   - **Kinetic Word-by-Word Captions** — `output/captions_remotion.json` (93 Tokens) in `src/Root.tsx` integriert via `BasicCaptions` Element mit `createTikTokStyleCaptions`, `combineTokensWithinMilliseconds={3000}`.
-  - **PowerShell Start-Skript** (`Start-Studio.ps1`) für One-Click Studio-Start.
+  - **PowerShell-Wrapper** (`Start-Studio.ps1`) für den kanonischen `desktop_launcher.py`.
   - **Test-Render ERFOLGREICH** — `output/video.mp4` & `output/test-captions.mp4` validiert: 1080×1920, 30fps, 60.00s.
   - **Assets Pipeline** — Alle Assets in `public/` kopiert, `staticFile()` Pattern implementiert.
   - **Playwright Capture Agent** (`scripts/capture_github.py`) — Echte GitHub Repo Screenshots & Terminal-Aufnahmen als B-Roll ✅

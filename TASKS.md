@@ -48,8 +48,8 @@
 | # | Task | Beschreibung | Status | Priorität |
 |---|------|--------------|--------|-----------|
 | W1.1 | Production Event System | `scripts/events/bus.py` — Persistent event bus with SQLite storage | ✅ ERLEDIGT | **P0** |
-| W1.2 | Desktop Shell Prototype | `scripts/desktop_shell.py` — Python launcher with pywebview/browser container & health checks | ✅ ERLEDIGT | **P0** |
-| W1.3 | Unified Studio Shell | `web/index.html` — Professional single-page studio layout with navigation, video preview, timeline & agent activity | ✅ ERLEDIGT | **P0** |
+| W1.2 | Desktop Shell | `desktop_launcher.py` — kanonischer Edge-App-Start; `scripts/desktop_shell.py` entfernt | ✅ ERLEDIGT | **P0** |
+| W1.3 | Unified Studio Shell | `web/studio/` — Workspace mit Navigation, Preview, Timeline & Agenten-Events | ✅ ERLEDIGT | **P0** |
 | W1.4 | Mission Specification | `docs/AUTONOMOUS_LIVE_CINEMA_MISSION.md` saved & linked | ✅ ERLEDIGT | **P0** |
 
 ### Wave 2 — Reference Intelligence

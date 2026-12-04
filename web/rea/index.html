@@ -78,7 +78,7 @@
     <div class="mark">FS</div>
     <div>
       <h1>REA Studio</h1>
-      <div class="sub">Referenzanalyse: Shots, Style DNA und Reconstruction Blueprint</div>
+      <div class="sub" id="upstreamStatus">Referenzanalyse: Shots, Style DNA und Reconstruction Blueprint</div>
     </div>
   </div>
   <div class="nav-links">
@@ -235,6 +235,17 @@ function renderDetail(){
     pre.textContent = data.video_md || "VIDEO.md nicht verfügbar.";
   }).catch(() => { pre.textContent = "VIDEO.md nicht verfügbar."; });
 }
+
+fetch("/api/upstream/status").then(r => r.json()).then(data => {
+  const rea = data.rea || {}, capsule = data.capsule || {};
+  const parts = [];
+  parts.push(rea.available ? `rea-video ${String(rea.commit).slice(0, 8)}` : "rea-video: Quellcheckout nicht gebündelt");
+  parts.push(rea.validator_available ? "VIDEO.md-Validator bereit" : "VIDEO.md-Validator fehlt");
+  parts.push(capsule.available ? `${(capsule.capsules || []).length} Capsules` : "Capsule-Quellen nicht gebündelt");
+  document.getElementById("upstreamStatus").textContent = parts.join(" · ");
+}).catch(() => {
+  document.getElementById("upstreamStatus").textContent = "Upstream-Status nicht erreichbar";
+});
 
 fetch("/api/rea").then(r => r.json()).then(data => {
   analyses = data.analyses || [];

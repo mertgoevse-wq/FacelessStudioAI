@@ -16,6 +16,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from integrations.pins import UPSTREAM_PINS
+
 BUILD = ROOT / "build" / "release"
 PACK = BUILD / "pack"
 DIST = ROOT / "dist"
@@ -23,11 +26,6 @@ RELEASE_DOCS = ROOT / "docs" / "release"
 SEVEN_ZIP = Path("C:/Program Files/7-Zip/7z.exe")
 SEVEN_SFX = Path("C:/Program Files/7-Zip/7z.sfx")
 VERSION = "2.7.0"
-UPSTREAM_PINS = {
-    "rea-video": "https://github.com/JuneYaooo/rea-video@601e82b76234690de3101fcf8d43d01956cea1e3",
-    "capsule-cinema": "https://github.com/JuneYaooo/capsule-cinema@5cae00e854a6b7940a6f0a172c7e5232dc9285ae",
-    "videomd": "PyPI:videomd==1.2.0 (Apache-2.0)",
-}
 
 
 def run(args: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
@@ -169,12 +167,23 @@ def build_portable() -> Path:
     return exe
 
 
-def build_zip(exe: Path) -> Path:
+def build_zip(exe: Path, extras: list[Path] | None = None) -> Path:
     zip_path = DIST / "FacelessStudioAI-Portable.zip"
     if zip_path.exists():
         zip_path.unlink()
+    extra_paths = [path for path in (extras or []) if path.is_file()]
     if SEVEN_ZIP.exists():
-        run([str(SEVEN_ZIP), "a", "-tzip", str(zip_path), str(exe), str(RELEASE_DOCS)])
+        run(
+            [
+                str(SEVEN_ZIP),
+                "a",
+                "-tzip",
+                str(zip_path),
+                str(exe),
+                str(RELEASE_DOCS),
+                *[str(path) for path in extra_paths],
+            ]
+        )
     else:
         import zipfile
 
@@ -182,6 +191,8 @@ def build_zip(exe: Path) -> Path:
             archive.write(exe, exe.name)
             for doc in RELEASE_DOCS.glob("*"):
                 archive.write(doc, f"docs/{doc.name}")
+            for path in extra_paths:
+                archive.write(path, path.name)
     return zip_path
 
 
@@ -216,7 +227,7 @@ def installer_script() -> str:
     return script.replace("DisplayVersion /d \"2.7.0\"", f"DisplayVersion /d \"{VERSION}\"")
 
 
-def build_setup(exe: Path) -> Path:
+def build_setup(exe: Path, extras: list[Path] | None = None) -> Path:
     if not SEVEN_ZIP.exists() or not SEVEN_SFX.exists():
         raise SystemExit("7-Zip SFX nicht verfügbar – Setup.exe kann nicht gebaut werden.")
     payload = BUILD / "setup"
@@ -226,6 +237,9 @@ def build_setup(exe: Path) -> Path:
     shutil.copy2(exe, payload / "FacelessStudioAI.exe")
     for doc in RELEASE_DOCS.glob("*"):
         shutil.copy2(doc, payload / doc.name)
+    for extra in extras or []:
+        if extra.is_file():
+            shutil.copy2(extra, payload / extra.name)
 
     install = payload / "install.cmd"
     install.write_text(installer_script(), encoding="utf-8")
@@ -283,7 +297,6 @@ def write_manifest(artifacts: list[Path]) -> None:
         encoding="utf-8",
         newline="\n",
     )
-    write_sbom()
 
 
 def _source_state() -> dict[str, object]:
@@ -359,8 +372,10 @@ def main() -> int:
     ensure_gallery_assets()
     stage()
     portable = build_portable()
-    archive = build_zip(portable)
-    setup = build_setup(portable)
+    write_sbom()
+    extras = [DIST / "SBOM.json", DIST / "THIRD_PARTY_LICENSES.md"]
+    archive = build_zip(portable, extras)
+    setup = build_setup(portable, extras)
     write_manifest([portable, archive, setup])
     print(f"[build] Portable: {portable} ({portable.stat().st_size / 1e6:.1f} MB)")
     print(f"[build] ZIP:      {archive} ({archive.stat().st_size / 1e6:.1f} MB)")

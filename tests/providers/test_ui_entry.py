@@ -108,10 +108,13 @@ def test_upstream_status_exposes_pinned_adapters(tmp_path):
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["rea"]["pinned_commit"]
-    assert payload["capsule"]["pinned_commit"]
-    assert payload["rea"]["license_ok"] is True
-    assert payload["capsule"]["license_ok"] is True
+    assert payload["rea"]["pinned_commit"] == "601e82b76234690de3101fcf8d43d01956cea1e3"
+    assert payload["capsule"]["pinned_commit"] == "5cae00e854a6b7940a6f0a172c7e5232dc9285ae"
+    assert payload["rea"]["validator_available"] is True
+    # A git archive has no submodule checkouts; the route must still answer.
+    if payload["rea"]["available"] and payload["capsule"]["available"]:
+        assert payload["rea"]["license_ok"] is True
+        assert payload["capsule"]["license_ok"] is True
 
 
 def test_rea_ui_uses_real_video_md_validation_endpoints():

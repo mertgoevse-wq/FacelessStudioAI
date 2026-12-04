@@ -25,6 +25,17 @@ installierten Versionen.
     LGPL-2.1-or-later mit unRAR-Restriktion; das SFX-Modul wird nicht
     verändert. https://www.7-zip.org/license.txt
 11. Windows SAPI (Sprachsynthese) — Bestandteil von Windows.
+12. rea-video — Apache-2.0 —
+    https://github.com/JuneYaooo/rea-video
+    Pin: 601e82b76234690de3101fcf8d43d01956cea1e3 (Git-Submodule, nicht
+    in der Portable-EXE gebündelt; Quellcheckout für Analyse nötig).
+13. capsule-cinema — Apache-2.0 —
+    https://github.com/JuneYaooo/capsule-cinema
+    Pin: 5cae00e854a6b7940a6f0a172c7e5232dc9285ae (Git-Submodule, nicht
+    in der Portable-EXE gebündelt).
+14. videomd — Apache-2.0 — https://pypi.org/project/videomd/1.2.0/
+    Wird zur Laufzeit für VIDEO.md-v1-Validierung verwendet und von
+    PyInstaller gebündelt.
 
 Hinweis: Es wurden keine Modellgewichte, keine Trainingsdaten und keine
 fremden Videodateien in dieses Repository oder die Builds übernommen.

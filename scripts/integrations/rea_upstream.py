@@ -14,11 +14,20 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from integrations.pins import REA_COMMIT, REA_URL, VIDEOMD_VERSION
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-UPSTREAM_URL = "https://github.com/JuneYaooo/rea-video"
-PINNED_COMMIT = "601e82b76234690de3101fcf8d43d01956cea1e3"
+UPSTREAM_URL = REA_URL
+PINNED_COMMIT = REA_COMMIT
 EXPECTED_LICENSE = "Apache-2.0"
-VIDEOMD_VERSION = "1.2.0"
+
+
+def _has_videomd() -> bool:
+    try:
+        import videomd  # noqa: F401
+    except ImportError:
+        return False
+    return True
 
 
 def upstream_root() -> Path:
@@ -69,6 +78,7 @@ def status() -> dict[str, Any]:
         "license_ok": license_name() == EXPECTED_LICENSE,
         "path": str(root),
         "available": available,
+        "validator_available": _has_videomd(),
         "videomd_version": VIDEOMD_VERSION,
         "note": (
             "Gepinntes Git-Submodule. Analyse bleibt Upstream-CLI; das Studio "

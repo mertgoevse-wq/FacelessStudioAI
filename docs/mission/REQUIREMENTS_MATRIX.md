@@ -43,7 +43,7 @@ tatsächlich ausgeführt und mit Pfad/Log belegt.
 
 - „Autonome Multi-Agent-Produktion“ im Sinne sichtbarer paralleler Cursor.
 - KI-Videogenerierung, 4K, Charakterkonsistenz, Musik.
-- Upstream-REA/Capsule-Integration.
+- Vollständige generative Capsule-Produktion (Adapter/Validierung vorhanden).
 - Fine-Tuning von Modellgewichten.
 
 ## Detailnachweise je Anforderung
@@ -53,15 +53,15 @@ tatsächlich ausgeführt und mit Pfad/Log belegt.
 | R-01 | — | Repository | Ruff, Import-Smoke | a301292 | keine Massenlöschung; `rea-video/` ist Gitlink ohne `.gitmodules` |
 | R-02 | — | Provider Hub / DPAPI | Import-Report 9/9 | aaf19c1 | Keys nicht im Release-Build |
 | R-03 | R-02 | Provider Hub | Live-Probes 3/9 OK | aaf19c1 | NVIDIA 403, 402/429 bei vier Anbietern |
-| R-04 | R-02 | isoliert (nicht Runtime) | Unit-Tests | aaf19c1 | Orchestrator nicht in `providers/entry` verdrahtet |
+| R-04 | R-02 | Runtime | Unit-Tests + echte Requests | f73ec60 | 840 RPM/provider limits weiter unverifiziert |
 | R-05 | — | — | keine | — | Ollama ohne Modelle, LM Studio nur TTS |
 | R-06 | R-26 | Desktop-Launcher | HTTP + Screenshots | a797527 | natives Fenster nicht gescreenshottet |
 | R-07 | — | API/UI/Runtime | 16 Studio-Tests + UI | 6e77b3d | kein Undo/Redo, kein Drag&Drop |
 | R-08 | R-07 | API/Renderer | Render 8,0 s + Frame | 6e77b3d | stumm, Karten, 1280×720 |
 | R-09 | R-07 | Studio-UI/Events | Event-Feed geprüft | 6e77b3d | keine OS-Cursor, keine UI-Automation |
 | R-10 | — | API/UI | 6 REA-Tests + 2 Filme | ff23f6c | Shot-Erkennung nur FFmpeg-Szenen |
-| R-11 | R-10 | — | nicht getestet | — | Upstream nicht integriert |
-| R-12 | R-10 | REA-UI | Schema-Roundtrip | ff23f6c | kein Upstream-Validator |
+| R-11 | R-10 | API/Adapter | Pin/Lizenz/Validator + Capsule-Validator | dab8559 | Capsule-Generierung und Release-Bundling fehlen |
+| R-12 | R-10 | REA-UI/API | videomd-Export + Validierung | dab8559 | native Ansicht bleibt separates Markdown |
 | R-13 | — | UI/Galerie | 21 Previews visuell | 79a31be | keine Keyframes |
 | R-14 | — | UI/Galerie | 6 Previews + Kontaktbogen | 79a31be | FFmpeg-Templates, kein Remotion |
 | R-15 | — | Productions | 3 Frames, ffprobe | 79a31be | prozedural, keine KI-Generierung |

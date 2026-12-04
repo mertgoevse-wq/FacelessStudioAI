@@ -15,9 +15,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from integrations.pins import CAPSULE_COMMIT, CAPSULE_URL
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-UPSTREAM_URL = "https://github.com/JuneYaooo/capsule-cinema"
-PINNED_COMMIT = "5cae00e854a6b7940a6f0a172c7e5232dc9285ae"
+UPSTREAM_URL = CAPSULE_URL
+PINNED_COMMIT = CAPSULE_COMMIT
 EXPECTED_LICENSE = "Apache-2.0"
 
 
@@ -69,6 +71,7 @@ def status() -> dict[str, Any]:
         "license_ok": license_name() == EXPECTED_LICENSE,
         "path": str(root),
         "available": available,
+        "validator_available": (root / "scripts" / "capsule_package_validate.py").is_file(),
         "note": (
             "Gepinntes Git-Submodule. Validierung über das Upstream-Skript; "
             "kein Kopieren oder Verändern von Capsule-Code."
@@ -130,10 +133,12 @@ def validate_capsule(capsule: str | Path, timeout: int = 120) -> dict[str, Any]:
     }
     if completed.returncode != 0 and not result["errors"]:
         result["errors"] = [((completed.stderr or "").strip().splitlines() or ["Validator fehlgeschlagen"])[-1]]
-    if completed.returncode == 0 and payload and not payload.get("ok"):
-        result["note"] = (
-            "Upstream-Validator meldet Fehler. Auf Windows kann die "
-            "Consistency-Lint-Prüfung Pfade mit Backslashes falsch vergleichen; "
-            "das ist ein Upstream-Befund, kein Studio-PASS."
-        )
+    if not result["ok"]:
+        note = "Upstream-Validator meldet Fehler; das ist ein Upstream-Befund, kein Studio-PASS."
+        if os.name == "nt":
+            note += (
+                " Auf Windows kann die Consistency-Lint-Prüfung Pfade mit "
+                "Backslashes falsch vergleichen."
+            )
+        result["note"] = note
     return result
