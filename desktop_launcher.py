@@ -81,6 +81,12 @@ def main() -> int:
         return 2
     log(f"Studio läuft auf {url}")
 
+    if os.environ.get("FACELESS_HEADLESS") == "1":
+        # Für automatisierte Portable-Smoke-Tests: Server ohne Edge-Fenster.
+        while thread.is_alive():
+            time.sleep(1)
+        return 0
+
     edge = find_edge()
     if edge is None:
         log("Edge nicht gefunden, öffne Standardbrowser")

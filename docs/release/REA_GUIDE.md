@@ -26,7 +26,8 @@ Ausgabe:
 
 ```
 artifacts/rea/<video_id>/analysis.json
-artifacts/rea/<video_id>/VIDEO.md
+artifacts/rea/<video_id>/VIDEO.md          (native Ansicht)
+artifacts/rea/<video_id>/videomd/          (nach Export: valides VIDEO.md-v1-Paket)
 artifacts/rea/<video_id>/keyframes/shot_XX.jpg
 artifacts/rea/<video_id>/contact_sheet.jpg
 artifacts/rea/analysis.json   (Index)
@@ -37,12 +38,23 @@ artifacts/rea/analysis.json   (Index)
 `/rea/` zeigt Video, Shot-Timeline (Klick springt zum Shot), Keyframes,
 gemessene KPIs, Interpretation und die vollständige VIDEO.md.
 
+## Upstream und VIDEO.md
+
+Die Buttons im Panel nutzen echte Endpunkte:
+
+- `POST /api/rea/<id>/video-md/export` erzeugt aus `analysis.json` ein
+  VIDEO.md-v1-Paket und validiert es sofort mit `videomd==1.2.0`.
+- `GET /api/rea/<id>/video-md/validation` liest das Ergebnis mit demselben
+  Upstream-Reader.
+- `GET /api/upstream/status` zeigt Pin, Commit, Lizenz und Capsule-Discovery.
+
+`rea-video` und `capsule-cinema` liegen als gepinnte Submodule vor
+(`git submodule update --init`). Die Analyse bleibt die native Messpipeline;
+Capsule-Generierung ist nicht ausgeführt (Upstream-Provider nötig).
+
 ## Grenzen
 
 - Weiche Überblendungen werden nicht immer als Schnitt erkannt.
 - Es gibt keine semantische Szenenklassifikation, keine Objekt-, Gesichts-,
   Kamera- oder Speech-Analyse und keine automatische Rekonstruktions-
   generierung. Der Blueprint ist eine strukturelle Anleitung.
-- Upstream `rea-video` / `capsule-cinema` wurden **nicht** als Code
-  integriert; es existiert keine verifizierte Lizenz-/API-Prüfung in diesem
-  Lauf. Die hier beschriebene Pipeline ist eine eigenständige Implementierung.

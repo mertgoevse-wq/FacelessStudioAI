@@ -23,17 +23,20 @@ was hier als offen steht.
 
 ## REA / Capsule
 
-- Die Upstream-Repositories `rea-video`, `capsule-cinema` und `videomd`
-  wurden in diesem Lauf **nicht** als Code übernommen. Es gibt keine
-  Lizenzprüfung, keine versionierte Abhängigkeit und keinen Adapter.
-- Die vorhandene Pipeline ist eine eigenständige, messbasierte Analyse
-  (Shots, Keyframes, Farb-/Bewegungsstatistik, Loudness) plus Blueprint.
+- `rea-video` (`601e82b…`), `capsule-cinema` (`5cae00e…`) und
+  `videomd==1.2.0` sind gepinnte Apache-2.0-Abhängigkeiten mit Adaptern in
+  `scripts/integrations/`. Details: `docs/mission/UPSTREAM_INTEGRATION_REPORT.md`.
+- Die native Pipeline bleibt eine messbasierte Analyse (Shots, Keyframes,
+  Farb-/Bewegungsstatistik, Loudness) plus Blueprint. Die Upstream-Adapter
+  validieren und lesen Pakete; sie ersetzen diese Messungen nicht.
 - **Keine semantische Szenen-, Objekt-, Gesichts-, Kamera- oder
   Speech-Analyse.**
 - **Keine automatische Rekonstruktion** aus einem Blueprint; der Blueprint ist
   eine Anleitung, kein Generator.
-- VIDEO.md-Import/Export ist ein einfaches Markdown-Schema, kein validiertes
-  Upstream-Format.
+- VIDEO.md-Export erzeugt ein mit `videomd` validiertes v1-Paket. Der
+  Capsule-Upstream-Validator meldet auf Windows einen reproduzierbaren
+  Pfadfehler; eine echte Capsule-Generierung mit Providern wurde nicht
+  ausgeführt.
 
 ## Agenten / Computer Use
 

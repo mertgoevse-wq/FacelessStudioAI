@@ -186,7 +186,7 @@ def build_zip(exe: Path) -> Path:
 
 
 def installer_script() -> str:
-    return (
+    script = (
         "@echo off\r\n"
         "setlocal\r\n"
         "set TARGET=%LOCALAPPDATA%\\Programs\\FacelessStudioAI\r\n"
@@ -213,6 +213,7 @@ def installer_script() -> str:
         "echo Start ueber das Startmenue: Faceless Studio AI\r\n"
         "pause\r\n"
     )
+    return script.replace("DisplayVersion /d \"2.7.0\"", f"DisplayVersion /d \"{VERSION}\"")
 
 
 def build_setup(exe: Path) -> Path:
@@ -232,7 +233,7 @@ def build_setup(exe: Path) -> Path:
     config.write_text(
         ";!@Install@!UTF-8!\r\n"
         'Title="Faceless Studio AI Setup"\r\n'
-        'BeginPrompt="Faceless Studio AI 2.7.0 installieren?"\r\n'
+        f'BeginPrompt="Faceless Studio AI {VERSION} installieren?"\r\n'
         'RunProgram="install.cmd"\r\n'
         ";!@InstallEnd@!\r\n",
         encoding="utf-8",

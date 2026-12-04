@@ -8,18 +8,18 @@ tatsächlich ausgeführt und mit Pfad/Log belegt.
 
 | ID | Prio | Anforderung | Status | Nachweis / Einschränkung |
 |---|---|---|---|---|
-| R-01 | P0 | Repository konsolidieren, Dead Code prüfen | PARTIAL | Inventar + Ruff-Lauf; keine Massenlöschung |
+| R-01 | P0 | Repository konsolidieren, Dead Code prüfen | PARTIAL | Launcher-Duplikate entfernt; Ruff grün; weitere Altlasten nicht massenhaft gelöscht |
 | R-02 | P0 | 9 cc-Provider sicher migrieren | VERIFIED | 9/9 DPAPI-Import, Report ohne Secrets |
 | R-03 | P0 | Provider-Verbindungen real testen | PARTIAL | 3/9 Chat OK; NVIDIA 403, 3×402, 403 Consent, 429 |
 | R-04 | P0 | Rate-Limiter/Queue/Circuit Breaker | IMPLEMENTED | `providers/orchestrator.py`, Tests; 840 RPM unverifiziert |
 | R-05 | P1 | Lokale Modelle erkennen/benchmarken | BLOCKED | Ollama ohne Modelle, LM Studio nur TTS |
-| R-06 | P0 | Desktop-App tatsächlich starten | PARTIAL | Server + Browser-Fenster, Screenshots; natives Edge-App-Fenster nicht visuell geprüft |
+| R-06 | P0 | Desktop-App tatsächlich starten | VERIFIED | Portable-EXE mit frischem Datenordner und `FACELESS_HEADLESS`; Edge-App-Fenster nicht erneut visuell geprüft |
 | R-07 | P0 | Projekte/Timeline persistent bearbeiten | VERIFIED | SQLite + HTTP + UI-Klicks, Revisionen |
 | R-08 | P0 | Timeline real rendern | VERIFIED | 8,0-s-MP4 aus 2 Clips, in Vorschau abgespielt |
 | R-09 | P0 | Sichtbare Agentenarbeit | PARTIAL | echte Server-Events; keine OS-Cursor/Automation |
 | R-10 | P0 | REA-Analyse | INTEGRATED | echte FFmpeg-Messungen an 2 Filmen, API/UI + VIDEO.md |
-| R-11 | P1 | Upstream rea-video/capsule-cinema | NOT STARTED | keine Lizenz-/API-Prüfung, kein Adapter |
-| R-12 | P1 | VIDEO.md Import/Export | PARTIAL | eigenes Schema, kein Upstream-Validator |
+| R-11 | P1 | Upstream rea-video/capsule-cinema | PARTIAL | Submodule gepinnt, Apache-2.0 geprüft, Adapter + echte Validatoren; Capsule-Generierung nicht ausgeführt |
+| R-12 | P1 | VIDEO.md Import/Export | VERIFIED | nativer Export nach VIDEO.md v1, 6-Shot-Paket mit `videomd==1.2.0` validiert |
 | R-13 | P0 | Effects Studio mit echten Previews | PARTIAL | 21 Vorschauen + Galerie; kein Parameter-Inspector |
 | R-14 | P0 | Template-Marketplace | VERIFIED | 6 Vorschauen + Kontaktbogen + Galerie |
 | R-15 | P0 | Premium-Commercial | VERIFIED | 16,708 s, 3 Frames geprüft |
@@ -33,9 +33,9 @@ tatsächlich ausgeführt und mit Pfad/Log belegt.
 | R-23 | P2 | Fine-Tuning | NOT STARTED | Hardware/Lizenz; nicht behauptet |
 | R-24 | P1 | Computer Use / UI-Automation | PARTIAL | Browser-Klicks auf echter App; keine OS-Eingaben |
 | R-25 | P1 | Professionelles Design | IMPLEMENTED | Dark UI, responsive; 4 Fehler behoben |
-| R-26 | P0 | Windows-Release | VERIFIED | Portable/ZIP/Setup gebaut, Portable mit frischem Datenordner getestet; Setup nicht interaktiv installiert |
+| R-26 | P0 | Windows-Release | VERIFIED | Clean-Archive-Build + Portable/ZIP/Setup, SHA256 OK; Setup nicht interaktiv installiert |
 | R-27 | P0 | Secret-Sicherheit | VERIFIED | DPAPI, keine Keys in Reports; Scan vor Commit |
-| R-28 | P0 | Vollständige Test-Baseline | VERIFIED | 165 automatisierte Tests grün; Capture-Suite opt-in, ohne Abschluss |
+| R-28 | P0 | Vollständige Test-Baseline | VERIFIED | 176 automatisierte Tests grün; Capture-Suite opt-in, weiterhin ohne Abschluss |
 | R-29 | P0 | Mission-Control-Dokumente | IMPLEMENTED | dieser Ordner inkl. RELEASE_STATUS |
 | R-30 | P2 | Google AI Pro / Flow | NOT STARTED | keine verifizierte API |
 

@@ -1,0 +1,382 @@
+{
+  "generated_at": "2026-12-04T20:12:52.976103+00:00",
+  "base_url": "http://127.0.0.1:8080",
+  "prompt": "Antworte mit genau einem Wort: PONG",
+  "champion": {
+    "version": 1,
+    "strategy": "verified",
+    "source": "challenger",
+    "created_at": "2026-12-04T18:39:26.017096+00:00",
+    "metrics": {
+      "success_rate": 1.0,
+      "average_attempts": 1.167,
+      "by_family": {
+        "project": {
+          "total": 1,
+          "success": 1
+        },
+        "timeline": {
+          "total": 7,
+          "success": 7
+        },
+        "audio": {
+          "total": 2,
+          "success": 2
+        },
+        "providers": {
+          "total": 1,
+          "success": 1
+        },
+        "agents": {
+          "total": 1,
+          "success": 1
+        }
+      }
+    }
+  },
+  "workflow": {
+    "strategy": "verified",
+    "max_attempts": 2
+  },
+  "chat": {
+    "text": "PONG",
+    "model_id": "openai/gpt-oss-20b",
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 58,
+      "total_tokens": 139
+    },
+    "latency_ms": 411.0163999721408,
+    "runtime": {
+      "champion": {
+        "version": 1,
+        "strategy": "verified",
+        "source": "challenger",
+        "created_at": "2026-12-04T18:39:26.017096+00:00",
+        "metrics": {
+          "success_rate": 1.0,
+          "average_attempts": 1.167,
+          "by_family": {
+            "project": {
+              "total": 1,
+              "success": 1
+            },
+            "timeline": {
+              "total": 7,
+              "success": 7
+            },
+            "audio": {
+              "total": 2,
+              "success": 2
+            },
+            "providers": {
+              "total": 1,
+              "success": 1
+            },
+            "agents": {
+              "total": 1,
+              "success": 1
+            }
+          }
+        }
+      },
+      "workflow": {
+        "strategy": "verified",
+        "max_attempts": 2
+      },
+      "orchestrator": {
+        "enabled": true,
+        "default_limit": {
+          "requests_per_second": 0.5,
+          "burst": 2,
+          "max_concurrency": 1
+        },
+        "stats": {
+          "groq": {
+            "requests": 6,
+            "successes": 6,
+            "failures": 0,
+            "rate_limited": 0,
+            "retries": 0,
+            "latency_ms_total": 2626.1873999610543,
+            "last_error": null,
+            "circuit_state": "closed",
+            "concurrency_limit": 2,
+            "concurrency_peak": 1,
+            "model": "groq"
+          },
+          "llm7": {
+            "requests": 1,
+            "successes": 1,
+            "failures": 0,
+            "rate_limited": 0,
+            "retries": 0,
+            "latency_ms_total": 522.088999976404,
+            "last_error": null,
+            "circuit_state": "closed",
+            "concurrency_limit": 1,
+            "concurrency_peak": 1,
+            "model": "llm7"
+          },
+          "literouter": {
+            "requests": 1,
+            "successes": 1,
+            "failures": 0,
+            "rate_limited": 0,
+            "retries": 0,
+            "latency_ms_total": 256.37460011057556,
+            "last_error": null,
+            "circuit_state": "closed",
+            "concurrency_limit": 1,
+            "concurrency_peak": 1,
+            "model": "literouter"
+          },
+          "nara": {
+            "requests": 0,
+            "successes": 0,
+            "failures": 1,
+            "rate_limited": 0,
+            "retries": 0,
+            "latency_ms_total": 0.0,
+            "last_error": "ProviderHTTPError: HTTP 402: Insufficient credits. Please top up your balance.",
+            "circuit_state": "closed",
+            "concurrency_limit": 1,
+            "concurrency_peak": 1,
+            "model": "nara"
+          }
+        },
+        "cache_hits": 0
+      },
+      "providers": [
+        {
+          "provider_id": "groq",
+          "selected_model": "openai/gpt-oss-20b",
+          "registered": true
+        },
+        {
+          "provider_id": "kilo",
+          "selected_model": "openai/gpt-oss-20b",
+          "registered": false
+        },
+        {
+          "provider_id": "literouter",
+          "selected_model": "deepseek-flash",
+          "registered": true
+        },
+        {
+          "provider_id": "llm7",
+          "selected_model": "codestral-latest",
+          "registered": true
+        },
+        {
+          "provider_id": "mistral",
+          "selected_model": "mistral-small-latest",
+          "registered": false
+        },
+        {
+          "provider_id": "nara",
+          "selected_model": "deepseek-v4.1-flash",
+          "registered": true
+        },
+        {
+          "provider_id": "nvidia_nim",
+          "selected_model": "google/gemma-3-12b-it",
+          "registered": false
+        },
+        {
+          "provider_id": "openrouter",
+          "selected_model": "openai/gpt-oss-20b",
+          "registered": false
+        },
+        {
+          "provider_id": "unorouter",
+          "selected_model": "deepseek-v3-0324",
+          "registered": false
+        }
+      ]
+    },
+    "routing": {
+      "provider_id": "groq",
+      "model": "openai/gpt-oss-20b",
+      "fallbacks_used": 0,
+      "attempted": [],
+      "elapsed_ms": 438.6,
+      "targets": [
+        {
+          "provider_id": "groq",
+          "model": "openai/gpt-oss-20b"
+        }
+      ]
+    }
+  },
+  "inference_test": {
+    "text": "PONG",
+    "model_id": "openai/gpt-oss-20b",
+    "usage": {
+      "prompt_tokens": 81,
+      "completion_tokens": 60,
+      "total_tokens": 141
+    },
+    "latency_ms": 250.469799968414,
+    "runtime": {
+      "champion": {
+        "version": 1,
+        "strategy": "verified",
+        "source": "challenger",
+        "created_at": "2026-12-04T18:39:26.017096+00:00",
+        "metrics": {
+          "success_rate": 1.0,
+          "average_attempts": 1.167,
+          "by_family": {
+            "project": {
+              "total": 1,
+              "success": 1
+            },
+            "timeline": {
+              "total": 7,
+              "success": 7
+            },
+            "audio": {
+              "total": 2,
+              "success": 2
+            },
+            "providers": {
+              "total": 1,
+              "success": 1
+            },
+            "agents": {
+              "total": 1,
+              "success": 1
+            }
+          }
+        }
+      },
+      "workflow": {
+        "strategy": "verified",
+        "max_attempts": 2
+      },
+      "orchestrator": {
+        "enabled": true,
+        "default_limit": {
+          "requests_per_second": 0.5,
+          "burst": 2,
+          "max_concurrency": 1
+        },
+        "stats": {
+          "groq": {
+            "requests": 7,
+            "successes": 7,
+            "failures": 0,
+            "rate_limited": 0,
+            "retries": 0,
+            "latency_ms_total": 2892.2703999560326,
+            "last_error": null,
+            "circuit_state": "closed",
+            "concurrency_limit": 2,
+            "concurrency_peak": 1,
+            "model": "groq"
+          },
+          "llm7": {
+            "requests": 1,
+            "successes": 1,
+            "failures": 0,
+            "rate_limited": 0,
+            "retries": 0,
+            "latency_ms_total": 522.088999976404,
+            "last_error": null,
+            "circuit_state": "closed",
+            "concurrency_limit": 1,
+            "concurrency_peak": 1,
+            "model": "llm7"
+          },
+          "literouter": {
+            "requests": 1,
+            "successes": 1,
+            "failures": 0,
+            "rate_limited": 0,
+            "retries": 0,
+            "latency_ms_total": 256.37460011057556,
+            "last_error": null,
+            "circuit_state": "closed",
+            "concurrency_limit": 1,
+            "concurrency_peak": 1,
+            "model": "literouter"
+          },
+          "nara": {
+            "requests": 0,
+            "successes": 0,
+            "failures": 1,
+            "rate_limited": 0,
+            "retries": 0,
+            "latency_ms_total": 0.0,
+            "last_error": "ProviderHTTPError: HTTP 402: Insufficient credits. Please top up your balance.",
+            "circuit_state": "closed",
+            "concurrency_limit": 1,
+            "concurrency_peak": 1,
+            "model": "nara"
+          }
+        },
+        "cache_hits": 0
+      },
+      "providers": [
+        {
+          "provider_id": "groq",
+          "selected_model": "openai/gpt-oss-20b",
+          "registered": true
+        },
+        {
+          "provider_id": "kilo",
+          "selected_model": "openai/gpt-oss-20b",
+          "registered": false
+        },
+        {
+          "provider_id": "literouter",
+          "selected_model": "deepseek-flash",
+          "registered": true
+        },
+        {
+          "provider_id": "llm7",
+          "selected_model": "codestral-latest",
+          "registered": true
+        },
+        {
+          "provider_id": "mistral",
+          "selected_model": "mistral-small-latest",
+          "registered": false
+        },
+        {
+          "provider_id": "nara",
+          "selected_model": "deepseek-v4.1-flash",
+          "registered": true
+        },
+        {
+          "provider_id": "nvidia_nim",
+          "selected_model": "google/gemma-3-12b-it",
+          "registered": false
+        },
+        {
+          "provider_id": "openrouter",
+          "selected_model": "openai/gpt-oss-20b",
+          "registered": false
+        },
+        {
+          "provider_id": "unorouter",
+          "selected_model": "deepseek-v3-0324",
+          "registered": false
+        }
+      ]
+    },
+    "orchestration": {
+      "provider_id": "groq",
+      "model": "openai/gpt-oss-20b",
+      "attempts_allowed": 2,
+      "requests_delta": 1,
+      "retries_delta": 0,
+      "circuit_state": "closed",
+      "concurrency_limit": 2
+    }
+  },
+  "orchestrator_requests_before": 7,
+  "orchestrator_requests_after": 8,
+  "elapsed_ms": 895.9
+}
