@@ -1,0 +1,187 @@
+{
+  "generated_at": "2026-12-04T18:33:59.937830+00:00",
+  "count": 6,
+  "note": "Alle Vorschauen sind lokal mit FFmpeg gerenderte Motion Graphics.",
+  "templates": [
+    {
+      "template_id": "cinematic_documentary",
+      "name": "Cinematic Documentary",
+      "category": "documentary",
+      "description": "Warmes, entsättigtes Filmbild mit Letterbox, langsamer Fahrt und ruhiger Bauchbinde.",
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "duration_s": 6,
+      "palette": [
+        "#0a0704",
+        "#3a2a18",
+        "#d9c3a0",
+        "#f4a261"
+      ],
+      "parameters": [
+        "title",
+        "subtitle",
+        "grade_strength"
+      ],
+      "preview": "previews/cinematic_documentary.mp4",
+      "thumbnail": "previews/cinematic_documentary.png",
+      "renderer": "ffmpeg",
+      "provider_requirements": [],
+      "cost_note": "keine externen Kosten (lokal gerendert)",
+      "license": "Eigenproduktion Faceless Studio AI",
+      "version": "1.0.0",
+      "bytes": 473230,
+      "rendered_at": "2026-12-04T18:33:41.297108+00:00"
+    },
+    {
+      "template_id": "what_if_science",
+      "name": "What If Science",
+      "category": "science",
+      "description": "Vertikaler Wissenschafts-Look mit Sternfeld, Orbit-Grafik, Messwerten und Frage-Titel.",
+      "aspect": "9:16",
+      "width": 720,
+      "height": 1280,
+      "duration_s": 6,
+      "palette": [
+        "#02040a",
+        "#0a1b3a",
+        "#2f6f9f",
+        "#9fd3ff"
+      ],
+      "parameters": [
+        "question",
+        "metric_label",
+        "metric_value"
+      ],
+      "preview": "previews/what_if_science.mp4",
+      "thumbnail": "previews/what_if_science.png",
+      "renderer": "ffmpeg",
+      "provider_requirements": [],
+      "cost_note": "keine externen Kosten (lokal gerendert)",
+      "license": "Eigenproduktion Faceless Studio AI",
+      "version": "1.0.0",
+      "bytes": 568281,
+      "rendered_at": "2026-12-04T18:33:45.310904+00:00"
+    },
+    {
+      "template_id": "product_commercial",
+      "name": "Premium Product Commercial",
+      "category": "commercial",
+      "description": "Dunkle Bühne, Rim-Light am Produkt, Licht-Sweep und Spec-Zeile für Tech-Produkte.",
+      "aspect": "9:16",
+      "width": 720,
+      "height": 1280,
+      "duration_s": 6,
+      "palette": [
+        "#05080f",
+        "#0e2a47",
+        "#4cc9f0",
+        "#f8fafc"
+      ],
+      "parameters": [
+        "product",
+        "claim",
+        "spec"
+      ],
+      "preview": "previews/product_commercial.mp4",
+      "thumbnail": "previews/product_commercial.png",
+      "renderer": "ffmpeg",
+      "provider_requirements": [],
+      "cost_note": "keine externen Kosten (lokal gerendert)",
+      "license": "Eigenproduktion Faceless Studio AI",
+      "version": "1.0.0",
+      "bytes": 30461,
+      "rendered_at": "2026-12-04T18:33:48.821009+00:00"
+    },
+    {
+      "template_id": "kinetic_typography",
+      "name": "Kinetic Typography",
+      "category": "motion_graphics",
+      "description": "Drei harte Wortwechsel mit Kontrastfarben und Akzentbalken, 16:9.",
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "duration_s": 6,
+      "palette": [
+        "#0b0b0f",
+        "#f4f4f5",
+        "#f43f5e",
+        "#22d3ee"
+      ],
+      "parameters": [
+        "word_one",
+        "word_two",
+        "word_three"
+      ],
+      "preview": "previews/kinetic_typography.mp4",
+      "thumbnail": "previews/kinetic_typography.png",
+      "renderer": "ffmpeg",
+      "provider_requirements": [],
+      "cost_note": "keine externen Kosten (lokal gerendert)",
+      "license": "Eigenproduktion Faceless Studio AI",
+      "version": "1.0.0",
+      "bytes": 22120,
+      "rendered_at": "2026-12-04T18:33:52.164496+00:00"
+    },
+    {
+      "template_id": "tech_launch",
+      "name": "Technology Launch",
+      "category": "technology",
+      "description": "HUD-Raster, Eckmarken, Monospace-Labels und harter Produkt-Titel für Launches.",
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "duration_s": 6,
+      "palette": [
+        "#03060b",
+        "#0b1b2b",
+        "#22d3ee",
+        "#e2e8f0"
+      ],
+      "parameters": [
+        "product",
+        "version",
+        "tagline"
+      ],
+      "preview": "previews/tech_launch.mp4",
+      "thumbnail": "previews/tech_launch.png",
+      "renderer": "ffmpeg",
+      "provider_requirements": [],
+      "cost_note": "keine externen Kosten (lokal gerendert)",
+      "license": "Eigenproduktion Faceless Studio AI",
+      "version": "1.0.0",
+      "bytes": 557190,
+      "rendered_at": "2026-12-04T18:33:55.839736+00:00"
+    },
+    {
+      "template_id": "infographic_explainer",
+      "name": "Animated Infographic",
+      "category": "explainer",
+      "description": "Vertikale Daten-Grafik mit animierten Balken, Prozentwert und Quellenzeile.",
+      "aspect": "9:16",
+      "width": 720,
+      "height": 1280,
+      "duration_s": 6,
+      "palette": [
+        "#070b12",
+        "#111c2b",
+        "#38bdf8",
+        "#fbbf24"
+      ],
+      "parameters": [
+        "headline",
+        "metric",
+        "source"
+      ],
+      "preview": "previews/infographic_explainer.mp4",
+      "thumbnail": "previews/infographic_explainer.png",
+      "renderer": "ffmpeg",
+      "provider_requirements": [],
+      "cost_note": "keine externen Kosten (lokal gerendert)",
+      "license": "Eigenproduktion Faceless Studio AI",
+      "version": "1.0.0",
+      "bytes": 52080,
+      "rendered_at": "2026-12-04T18:33:59.339252+00:00"
+    }
+  ]
+}

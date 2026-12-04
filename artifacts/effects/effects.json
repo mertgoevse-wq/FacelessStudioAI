@@ -1,0 +1,659 @@
+{
+  "generated_at": "2026-12-04T18:24:45.590325+00:00",
+  "renderer": "ffmpeg",
+  "source_plate": {
+    "path": "source_plate.mp4",
+    "sha256": "638bb99e32e7f0ac0866d9aa9cbfd639cbf79f3928b9ce26b967e386a4ef0b8b",
+    "resolution": "720x1280",
+    "fps": 24
+  },
+  "count": 21,
+  "effects": [
+    {
+      "effect_id": "film_grain",
+      "name": "Film Grain",
+      "category": "cinematic",
+      "description": "Analoger Filmkorn-Look über zeitlich variierendes Rauschen.",
+      "parameters": [
+        {
+          "name": "strength",
+          "label": "Stärke",
+          "default": 14,
+          "minimum": 0,
+          "maximum": 60,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/film_grain.mp4",
+      "before": "previews/film_grain_before.png",
+      "after": "previews/film_grain_after.png",
+      "compare": "previews/film_grain_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "noise=alls=14:allf=t+u",
+      "bytes": 8966519,
+      "rendered_at": "2026-12-04T18:24:10.897799+00:00"
+    },
+    {
+      "effect_id": "vignette",
+      "name": "Vignette",
+      "category": "cinematic",
+      "description": "Dunkelt die Ränder ab und lenkt den Blick zur Bildmitte.",
+      "parameters": [
+        {
+          "name": "angle",
+          "label": "Winkel",
+          "default": 0.55,
+          "minimum": 0.1,
+          "maximum": 2.0,
+          "unit": "rad"
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/vignette.mp4",
+      "before": "previews/vignette_before.png",
+      "after": "previews/vignette_after.png",
+      "compare": "previews/vignette_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "vignette=angle=0.550",
+      "bytes": 220547,
+      "rendered_at": "2026-12-04T18:24:12.673160+00:00"
+    },
+    {
+      "effect_id": "chromatic_aberration",
+      "name": "Chromatic Aberration",
+      "category": "cinematic",
+      "description": "Verschiebt Rot- und Blaukanal gegenläufig (anamorphotischer Look).",
+      "parameters": [
+        {
+          "name": "shift",
+          "label": "Verschiebung",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 20,
+          "unit": "px"
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/chromatic_aberration.mp4",
+      "before": "previews/chromatic_aberration_before.png",
+      "after": "previews/chromatic_aberration_after.png",
+      "compare": "previews/chromatic_aberration_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "rgbashift=rh=3:bh=-3",
+      "bytes": 194306,
+      "rendered_at": "2026-12-04T18:24:14.352605+00:00"
+    },
+    {
+      "effect_id": "bloom",
+      "name": "Bloom",
+      "category": "cinematic",
+      "description": "Additives Weichzeichnen heller Bereiche für Kinolicht.",
+      "parameters": [
+        {
+          "name": "sigma",
+          "label": "Radius",
+          "default": 18,
+          "minimum": 1,
+          "maximum": 60,
+          "unit": ""
+        },
+        {
+          "name": "opacity",
+          "label": "Intensität",
+          "default": 0.45,
+          "minimum": 0,
+          "maximum": 1,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/bloom.mp4",
+      "before": "previews/bloom_before.png",
+      "after": "previews/bloom_after.png",
+      "compare": "previews/bloom_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "split[a][b];[b]gblur=sigma=18.0,eq=brightness=0.10[soft];[a][soft]blend=all_mode=screen:all_opacity=0.45",
+      "bytes": 186557,
+      "rendered_at": "2026-12-04T18:24:16.290489+00:00"
+    },
+    {
+      "effect_id": "halation",
+      "name": "Halation",
+      "category": "cinematic",
+      "description": "Rötlicher Lichthof um Spitzlichter, wie bei analogem Film.",
+      "parameters": [
+        {
+          "name": "opacity",
+          "label": "Intensität",
+          "default": 0.35,
+          "minimum": 0,
+          "maximum": 1,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/halation.mp4",
+      "before": "previews/halation_before.png",
+      "after": "previews/halation_after.png",
+      "compare": "previews/halation_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "split[a][b];[b]gblur=sigma=24,colorbalance=rs=0.35:gs=0.05:bs=-0.25,eq=brightness=0.06[halo];[a][halo]blend=all_mode=screen:all_opacity=0.35",
+      "bytes": 190574,
+      "rendered_at": "2026-12-04T18:24:19.157288+00:00"
+    },
+    {
+      "effect_id": "letterbox",
+      "name": "Cinema Letterbox",
+      "category": "cinematic",
+      "description": "Setzt schwarze Balken für 2.39:1 innerhalb des Bildes.",
+      "parameters": [
+        {
+          "name": "ratio",
+          "label": "Balkenhöhe",
+          "default": 0.06,
+          "minimum": 0.02,
+          "maximum": 0.15,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/letterbox.mp4",
+      "before": "previews/letterbox_before.png",
+      "after": "previews/letterbox_after.png",
+      "compare": "previews/letterbox_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "drawbox=x=0:y=0:w=iw:h=ih*0.060:color=black:t=fill,drawbox=x=0:y=ih*(1-0.060):w=iw:h=ih*0.060:color=black:t=fill",
+      "bytes": 162739,
+      "rendered_at": "2026-12-04T18:24:20.580398+00:00"
+    },
+    {
+      "effect_id": "teal_orange",
+      "name": "Teal & Orange Grade",
+      "category": "cinematic",
+      "description": "Klassisches Blockbuster-Grading: kühle Schatten, warme Lichter.",
+      "parameters": [
+        {
+          "name": "strength",
+          "label": "Stärke",
+          "default": 0.35,
+          "minimum": 0,
+          "maximum": 1,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/teal_orange.mp4",
+      "before": "previews/teal_orange_before.png",
+      "after": "previews/teal_orange_after.png",
+      "compare": "previews/teal_orange_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "colorbalance=rs=-0.087:bs=0.122:rm=0.035:bm=-0.035:rh=0.077:bh=-0.063",
+      "bytes": 195748,
+      "rendered_at": "2026-12-04T18:24:22.919465+00:00"
+    },
+    {
+      "effect_id": "contrast_saturation",
+      "name": "Contrast & Saturation",
+      "category": "cinematic",
+      "description": "Direkte Korrektur von Kontrast, Sättigung und Gamma.",
+      "parameters": [
+        {
+          "name": "contrast",
+          "label": "Kontrast",
+          "default": 1.15,
+          "minimum": 0.5,
+          "maximum": 2.0,
+          "unit": ""
+        },
+        {
+          "name": "saturation",
+          "label": "Sättigung",
+          "default": 1.1,
+          "minimum": 0,
+          "maximum": 2.5,
+          "unit": ""
+        },
+        {
+          "name": "gamma",
+          "label": "Gamma",
+          "default": 1.0,
+          "minimum": 0.5,
+          "maximum": 2.0,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/contrast_saturation.mp4",
+      "before": "previews/contrast_saturation_before.png",
+      "after": "previews/contrast_saturation_after.png",
+      "compare": "previews/contrast_saturation_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "eq=contrast=1.15:saturation=1.10:gamma=1.00",
+      "bytes": 178766,
+      "rendered_at": "2026-12-04T18:24:24.321536+00:00"
+    },
+    {
+      "effect_id": "sharpen",
+      "name": "Detail Sharpening",
+      "category": "cinematic",
+      "description": "Unscharfmaskierung für mehr Mikrodetails.",
+      "parameters": [
+        {
+          "name": "amount",
+          "label": "Stärke",
+          "default": 1.0,
+          "minimum": 0,
+          "maximum": 3,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/sharpen.mp4",
+      "before": "previews/sharpen_before.png",
+      "after": "previews/sharpen_after.png",
+      "compare": "previews/sharpen_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "unsharp=5:5:1.00:5:5:0",
+      "bytes": 167804,
+      "rendered_at": "2026-12-04T18:24:26.067935+00:00"
+    },
+    {
+      "effect_id": "push_in",
+      "name": "Push In (2D)",
+      "category": "camera",
+      "description": "Simulierter Kamera-Push per Zoompan — keine echte 3D-Kamera.",
+      "parameters": [
+        {
+          "name": "speed",
+          "label": "Tempo",
+          "default": 0.0006,
+          "minimum": 0.0001,
+          "maximum": 0.004,
+          "unit": ""
+        },
+        {
+          "name": "max_zoom",
+          "label": "Max. Zoom",
+          "default": 1.25,
+          "minimum": 1.05,
+          "maximum": 2.0,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/push_in.mp4",
+      "before": "previews/push_in_before.png",
+      "after": "previews/push_in_after.png",
+      "compare": "previews/push_in_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "zoompan=z='min(1+0.0006*on,1.25)':d=1:s=720x1280:fps=24",
+      "bytes": 226869,
+      "rendered_at": "2026-12-04T18:24:27.696791+00:00"
+    },
+    {
+      "effect_id": "pan_right",
+      "name": "Pan Right (2D)",
+      "category": "camera",
+      "description": "Horizontaler Schwenk über ein leicht gezoomtes Bild.",
+      "parameters": [
+        {
+          "name": "zoom",
+          "label": "Zoom",
+          "default": 1.18,
+          "minimum": 1.02,
+          "maximum": 1.8,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/pan_right.mp4",
+      "before": "previews/pan_right_before.png",
+      "after": "previews/pan_right_after.png",
+      "compare": "previews/pan_right_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "zoompan=z='1.18':x='(iw-iw/zoom)*on/72':y='(ih-ih/zoom)/2':d=1:s=720x1280:fps=24",
+      "bytes": 245736,
+      "rendered_at": "2026-12-04T18:24:29.540131+00:00"
+    },
+    {
+      "effect_id": "handheld",
+      "name": "Handheld Shake (2D)",
+      "category": "camera",
+      "description": "Deterministisches Verwackeln aus Sinusbewegungen, kein Zufallsrauschen.",
+      "parameters": [
+        {
+          "name": "amount",
+          "label": "Stärke",
+          "default": 8,
+          "minimum": 0,
+          "maximum": 40,
+          "unit": "px"
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/handheld.mp4",
+      "before": "previews/handheld_before.png",
+      "after": "previews/handheld_after.png",
+      "compare": "previews/handheld_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "crop=662:1178:29+sin(n*0.7)*8.0:51+cos(n*0.5)*8.0,scale=720:1280",
+      "bytes": 283252,
+      "rendered_at": "2026-12-04T18:24:31.214361+00:00"
+    },
+    {
+      "effect_id": "motion_blur",
+      "name": "Temporal Motion Blur",
+      "category": "camera",
+      "description": "Echte temporale Verwischung über mehrere Frames.",
+      "parameters": [
+        {
+          "name": "frames",
+          "label": "Frames",
+          "default": 6,
+          "minimum": 2,
+          "maximum": 16,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/motion_blur.mp4",
+      "before": "previews/motion_blur_before.png",
+      "after": "previews/motion_blur_after.png",
+      "compare": "previews/motion_blur_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "tmix=frames=6",
+      "bytes": 190891,
+      "rendered_at": "2026-12-04T18:24:32.893961+00:00"
+    },
+    {
+      "effect_id": "fade",
+      "name": "Fade In / Out",
+      "category": "transitions",
+      "description": "Weiches Ein- und Ausblenden am Clip-Rand.",
+      "parameters": [
+        {
+          "name": "duration",
+          "label": "Dauer",
+          "default": 0.6,
+          "minimum": 0.1,
+          "maximum": 2.0,
+          "unit": "s"
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/fade.mp4",
+      "before": "previews/fade_before.png",
+      "after": "previews/fade_after.png",
+      "compare": "previews/fade_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "fade=t=in:st=0:d=0.60,fade=t=out:st=2.40:d=0.60",
+      "bytes": 198124,
+      "rendered_at": "2026-12-04T18:24:34.482123+00:00"
+    },
+    {
+      "effect_id": "whip_pan",
+      "name": "Whip Pan Blur",
+      "category": "transitions",
+      "description": "Horizontaler Bewegungsunschärfe-Sweep als Übergang.",
+      "parameters": [
+        {
+          "name": "size",
+          "label": "Blur",
+          "default": 24,
+          "minimum": 2,
+          "maximum": 60,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/whip_pan.mp4",
+      "before": "previews/whip_pan_before.png",
+      "after": "previews/whip_pan_after.png",
+      "compare": "previews/whip_pan_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "avgblur=sizeX=24:sizeY=1,eq=contrast=1.05",
+      "bytes": 171905,
+      "rendered_at": "2026-12-04T18:24:36.079462+00:00"
+    },
+    {
+      "effect_id": "film_burn",
+      "name": "Film Burn",
+      "category": "transitions",
+      "description": "Warmer Lichtblitz über das gesamte Bild.",
+      "parameters": [
+        {
+          "name": "opacity",
+          "label": "Intensität",
+          "default": 0.55,
+          "minimum": 0,
+          "maximum": 1,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/film_burn.mp4",
+      "before": "previews/film_burn_before.png",
+      "after": "previews/film_burn_after.png",
+      "compare": "previews/film_burn_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "split[a][b];[b]gblur=sigma=40,colorchannelmixer=rr=1.0:gg=0.45:bb=0.12,eq=brightness=0.20[burn];[a][burn]blend=all_mode=screen:all_opacity=0.55",
+      "bytes": 200572,
+      "rendered_at": "2026-12-04T18:24:38.293460+00:00"
+    },
+    {
+      "effect_id": "lower_third",
+      "name": "Lower Third",
+      "category": "motion_graphics",
+      "description": "Animierter Bauchbinden-Titel mit Akzentlinie.",
+      "parameters": [
+        {
+          "name": "hold",
+          "label": "Haltezeit",
+          "default": 2.0,
+          "minimum": 0.5,
+          "maximum": 5.0,
+          "unit": "s"
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/lower_third.mp4",
+      "before": "previews/lower_third_before.png",
+      "after": "previews/lower_third_after.png",
+      "compare": "previews/lower_third_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "drawbox=x=48:y=ih-300:w=560:h=132:color=0x05080f@0.82:t=fill:enable='between(t,0.3,2.40)',drawbox=x=48:y=ih-300:w=6:h=132:color=0x4cc9f0:t=fill:enable='between(t,0.3,2.40)',drawtext=fontfile='C\\:/Windows/Fonts/arialbd.ttf':text='LIVE CINEMA STUDIO':fontcolor=white:fontsize=38:x=78:y=h-278:enable='between(t,0.3,2.40)',drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='Produced by Faceless Studio AI':fontcolor=0x9fb4c7:fontsize=22:x=80:y=h-226:enable='between(t,0.3,2.40)'",
+      "bytes": 173894,
+      "rendered_at": "2026-12-04T18:24:39.805269+00:00"
+    },
+    {
+      "effect_id": "title_card",
+      "name": "Animated Title",
+      "category": "motion_graphics",
+      "description": "Zentrierter Titel mit Fade und Letter-Spacing-Look.",
+      "parameters": [
+        {
+          "name": "fade",
+          "label": "Einblendung",
+          "default": 0.5,
+          "minimum": 0.1,
+          "maximum": 2.0,
+          "unit": "s"
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/title_card.mp4",
+      "before": "previews/title_card_before.png",
+      "after": "previews/title_card_after.png",
+      "compare": "previews/title_card_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "drawtext=fontfile='C\\:/Windows/Fonts/arialbd.ttf':text='FACELESS':fontcolor=white:fontsize=96:x=(w-text_w)/2:y=h*0.40:alpha='min(1,t/0.50)',drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='STUDIO AI':fontcolor=0x4cc9f0:fontsize=48:x=(w-text_w)/2:y=h*0.48:alpha='min(1,t/0.50)'",
+      "bytes": 185255,
+      "rendered_at": "2026-12-04T18:24:41.658370+00:00"
+    },
+    {
+      "effect_id": "progress_bar",
+      "name": "Progress Bar",
+      "category": "motion_graphics",
+      "description": "Laufender Fortschrittsbalken am unteren Bildrand.",
+      "parameters": [
+        {
+          "name": "height",
+          "label": "Höhe",
+          "default": 8,
+          "minimum": 2,
+          "maximum": 30,
+          "unit": "px"
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/progress_bar.mp4",
+      "before": "previews/progress_bar_before.png",
+      "after": "previews/progress_bar_after.png",
+      "compare": "previews/progress_bar_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "drawbox=x=0:y=ih-8:w=iw*t/3.00:h=8:color=0x4cc9f0@0.9:t=fill",
+      "bytes": 167573,
+      "rendered_at": "2026-12-04T18:24:43.182206+00:00"
+    },
+    {
+      "effect_id": "data_bars",
+      "name": "Animated Data Bars",
+      "category": "motion_graphics",
+      "description": "Drei animierte Balken für Daten- und Wissenschaftsgrafik.",
+      "parameters": [
+        {
+          "name": "speed",
+          "label": "Tempo",
+          "default": 1.0,
+          "minimum": 0.2,
+          "maximum": 3.0,
+          "unit": ""
+        }
+      ],
+      "audio": false,
+      "notes": "",
+      "preview": "previews/data_bars.mp4",
+      "before": "previews/data_bars_before.png",
+      "after": "previews/data_bars_after.png",
+      "compare": "previews/data_bars_compare.png",
+      "media": "video",
+      "duration_s": 3.0,
+      "resolution": "720x1280",
+      "fps": 24,
+      "renderer": "ffmpeg",
+      "filter_chain": "drawbox=x=150:y='ih*0.62-ih*0.34*min(1,t*1.00)':w=86:h='ih*0.34*min(1,t*1.00)*0.42':color=0x4cc9f0@0.55:t=fill,drawbox=x=290:y='ih*0.62-ih*0.34*min(1,t*1.00)':w=86:h='ih*0.34*min(1,t*1.00)*0.66':color=0x4cc9f0@0.70:t=fill,drawbox=x=430:y='ih*0.62-ih*0.34*min(1,t*1.00)':w=86:h='ih*0.34*min(1,t*1.00)*0.86':color=0x4cc9f0@0.85:t=fill",
+      "bytes": 165288,
+      "rendered_at": "2026-12-04T18:24:44.739068+00:00"
+    },
+    {
+      "effect_id": "loudness_normalize",
+      "name": "Loudness Normalization",
+      "category": "audio",
+      "description": "EBU R128 Normalisierung auf -14 LUFS mit -1 dBTP Limit.",
+      "parameters": [],
+      "audio": true,
+      "notes": "",
+      "preview": "previews/loudness_normalize.m4a",
+      "media": "audio",
+      "loudness_lufs": -14.0,
+      "rendered_at": "2026-12-04T18:24:45.590236+00:00",
+      "renderer": "ffmpeg"
+    }
+  ]
+}

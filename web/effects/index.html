@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Effects Studio — Faceless Studio AI</title>
+<style>
+  :root{
+    --bg:#080a0f; --panel:#0e131b; --panel-2:#131a24; --line:#1d2632;
+    --text:#e8eef6; --muted:#8b9aad; --accent:#4cc9f0; --accent-2:#f4a261;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Inter","Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.5}
+  a{color:var(--accent);text-decoration:none}
+  header{display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding:18px 28px;border-bottom:1px solid var(--line);background:rgba(8,10,15,.92);
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(150deg,#0e2a47,#4cc9f0);color:#04121d;font-weight:800;font-size:13px}
+  h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:12px}
+  .stats{display:flex;gap:22px;color:var(--muted);font-size:12px}
+  .stats b{display:block;color:var(--text);font-size:17px;font-weight:600}
+  main{display:grid;grid-template-columns:200px 1fr;gap:0;min-height:calc(100vh - 71px)}
+  nav{border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:71px;
+    height:calc(100vh - 71px);overflow:auto}
+  nav button{display:flex;justify-content:space-between;width:100%;background:none;border:0;
+    color:var(--muted);padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit;text-align:left}
+  nav button:hover{background:var(--panel);color:var(--text)}
+  nav button.active{background:var(--panel-2);color:var(--text);box-shadow:inset 2px 0 0 var(--accent)}
+  nav .count{color:#5f7085;font-size:11px}
+  section{padding:24px 28px 60px}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 16px}
+  .section-head h2{font-size:16px;margin:0;font-weight:600}
+  .section-head p{margin:0;color:var(--muted);font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+  .card:hover{border-color:#2c3d52;transform:translateY(-2px)}
+  .media{position:relative;aspect-ratio:9/16;background:#05070a;overflow:hidden}
+  .media video,.media img{width:100%;height:100%;object-fit:cover;display:block}
+  .media .compare{position:absolute;inset:0;opacity:0;transition:opacity .2s}
+  .card:hover .media .compare{opacity:1}
+  .badge{position:absolute;top:10px;left:10px;background:rgba(5,7,10,.78);
+    border:1px solid var(--line);color:var(--muted);font-size:10px;letter-spacing:.6px;
+    text-transform:uppercase;padding:3px 7px;border-radius:999px}
+  .audio-badge{position:absolute;inset:0;display:grid;place-items:center;color:var(--accent);font-size:28px}
+  .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .body h3{margin:0;font-size:14px;font-weight:600}
+  .body p{margin:0;color:var(--muted);font-size:12px;flex:1}
+  .params{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .param{font-size:10px;color:#9fb4c7;background:var(--panel-2);border:1px solid var(--line);
+    padding:2px 6px;border-radius:4px;font-family:"JetBrains Mono",monospace}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;
+    color:#5f7085;font-size:10px;font-family:"JetBrains Mono",monospace}
+  .empty{padding:80px 20px;text-align:center;color:var(--muted)}
+  dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;
+    max-width:900px;width:92vw;padding:0}
+  dialog::backdrop{background:rgba(2,4,8,.82)}
+  .dialog-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;
+    border-bottom:1px solid var(--line)}
+  .dialog-head h3{margin:0;font-size:15px}
+  .dialog-body{padding:18px;display:grid;gap:16px}
+  .dialog-body img{width:100%;border-radius:8px;border:1px solid var(--line)}
+  .chain{font-family:"JetBrains Mono",monospace;font-size:11px;color:#9fb4c7;background:#05070a;
+    border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;white-space:pre-wrap}
+  .close{background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;
+    padding:4px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">FS</div>
+    <div>
+      <h1>Effects Studio</h1>
+      <div class="sub" id="subtitle">Lade gerenderte Effekt-Bibliothek …</div>
+    </div>
+  </div>
+  <div class="stats">
+    <div><b id="statEffects">–</b>Effekte</div>
+    <div><b id="statVideo">–</b>Video-Preview</div>
+    <div><b id="statAudio">–</b>Audio-Preview</div>
+    <div><b>FFmpeg</b>Renderer</div>
+  </div>
+</header>
+<main>
+  <nav id="categories"></nav>
+  <section>
+    <div class="section-head">
+      <h2 id="sectionTitle">Alle Effekte</h2>
+      <p id="sectionHint">Vorschauen wurden mit exakt der angezeigten Filterkette gerendert.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>Noch keine gerenderten Effekte. Starte <code>python -m effects.renderer</code>.</div>
+  </section>
+</main>
+<dialog id="detail">
+  <div class="dialog-head">
+    <h3 id="detailTitle"></h3>
+    <button class="close" onclick="document.getElementById('detail').close()">Schließen</button>
+  </div>
+  <div class="dialog-body">
+    <img id="detailCompare" alt="Vorher/Nachher-Vergleich">
+    <div class="chain" id="detailChain"></div>
+  </div>
+</dialog>
+<script>
+const LABELS = {cinematic:"Cinematic",camera:"Camera",transitions:"Transitions",motion_graphics:"Motion Graphics",audio:"Audio"};
+let manifest = {effects:[]};
+let active = "all";
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  Object.entries(attrs).forEach(([k,v]) => { if (k === "class") node.className = v; else node.setAttribute(k,v); });
+  children.forEach(c => node.append(c));
+  return node;
+}
+
+function card(effect) {
+  const media = el("div", {class:"media"});
+  if (effect.media === "audio") {
+    media.append(el("div", {class:"audio-badge"}, ["♪"]));
+    const audio = el("audio", {controls:"", src:"/effects-media/" + effect.preview});
+    audio.style.cssText = "position:absolute;bottom:8px;left:8px;right:8px;width:calc(100% - 16px)";
+    media.append(audio);
+  } else {
+    const video = el("video", {src:"/effects-media/" + effect.preview, muted:"", loop:"", playsinline:"", preload:"metadata"});
+    video.addEventListener("mouseenter", () => video.play());
+    video.addEventListener("mouseleave", () => { video.pause(); video.currentTime = 0; });
+    media.append(video);
+    if (effect.compare) media.append(el("img", {class:"compare", src:"/effects-media/" + effect.compare, alt:effect.name + " Vergleich"}));
+  }
+  media.append(el("span", {class:"badge"}, [LABELS[effect.category] || effect.category]));
+
+  const body = el("div", {class:"body"});
+  body.append(el("h3", {}, [effect.name]));
+  body.append(el("p", {}, [effect.description]));
+  if (effect.parameters && effect.parameters.length) {
+    const params = el("div", {class:"params"});
+    effect.parameters.forEach(p => params.append(el("span", {class:"param"}, [`${p.label} ${p.default}${p.unit ? " " + p.unit : ""}`])));
+    body.append(params);
+  }
+  const foot = el("div", {class:"foot"});
+  foot.append(el("span", {}, [effect.renderer || "ffmpeg"]));
+  foot.append(el("span", {}, [effect.media === "audio" ? (effect.loudness_lufs != null ? effect.loudness_lufs + " LUFS" : "audio") : (effect.duration_s ? effect.duration_s + "s" : "")]));
+  body.append(foot);
+
+  const node = el("article", {class:"card", tabindex:"0"}, [media, body]);
+  node.addEventListener("click", () => openDetail(effect));
+  return node;
+}
+
+function openDetail(effect) {
+  document.getElementById("detailTitle").textContent = effect.name;
+  const img = document.getElementById("detailCompare");
+  if (effect.compare) { img.src = "/effects-media/" + effect.compare; img.hidden = false; }
+  else { img.hidden = true; }
+  document.getElementById("detailChain").textContent =
+    effect.filter_chain || (effect.media === "audio" ? "loudnorm=I=-14:TP=-1:LRA=11" : "keine Filterkette");
+  document.getElementById("detail").showModal();
+}
+
+function render() {
+  const grid = document.getElementById("grid");
+  grid.textContent = "";
+  const list = manifest.effects.filter(e => active === "all" || e.category === active);
+  list.forEach(e => grid.append(card(e)));
+  document.getElementById("empty").hidden = manifest.effects.length > 0;
+  document.getElementById("sectionTitle").textContent = active === "all" ? "Alle Effekte" : LABELS[active];
+}
+
+function renderNav() {
+  const nav = document.getElementById("categories");
+  const categories = [["all","Alle"], ...Object.entries(LABELS)];
+  nav.textContent = "";
+  categories.forEach(([key,label]) => {
+    const count = key === "all" ? manifest.effects.length : manifest.effects.filter(e => e.category === key).length;
+    const button = el("button", {class: active === key ? "active" : ""}, [el("span",{},[label]), el("span",{class:"count"},[String(count)])]);
+    button.addEventListener("click", () => {
+      active = key; renderNav(); render();
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      button.classList.add("active");
+    });
+    nav.append(button);
+  });
+}
+
+fetch("/api/effects").then(r => r.json()).then(data => {
+  manifest = data || {effects:[]};
+  document.getElementById("statEffects").textContent = manifest.count ?? manifest.effects.length;
+  document.getElementById("statVideo").textContent = manifest.effects.filter(e => e.media === "video").length;
+  document.getElementById("statAudio").textContent = manifest.effects.filter(e => e.media === "audio").length;
+  document.getElementById("subtitle").textContent =
+    "Gerendert " + (manifest.generated_at ? new Date(manifest.generated_at).toLocaleString("de-DE") : "–") +
+    " · Quelle " + (manifest.source_plate ? manifest.source_plate.resolution : "–");
+  renderNav(); render();
+}).catch(error => {
+  document.getElementById("subtitle").textContent = "Manifest nicht erreichbar: " + error;
+});
+</script>
+</body>
+</html>

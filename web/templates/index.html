@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Templates — Faceless Studio AI</title>
+<style>
+  :root{
+    --bg:#080a0f; --panel:#0e131b; --panel-2:#131a24; --line:#1d2632;
+    --text:#e8eef6; --muted:#8b9aad; --accent:#4cc9f0; --warm:#f4a261;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Inter","Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.5}
+  a{color:var(--accent);text-decoration:none}
+  header{display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding:18px 28px;border-bottom:1px solid var(--line);background:rgba(8,10,15,.92);
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(150deg,#0e2a47,#4cc9f0);color:#04121d;font-weight:800;font-size:13px}
+  h1{font-size:15px;margin:0;font-weight:600}
+  .sub{color:var(--muted);font-size:12px}
+  .nav-links{display:flex;gap:18px;font-size:12px}
+  .nav-links a{color:var(--muted)}
+  .nav-links a.active{color:var(--text);border-bottom:1px solid var(--accent);padding-bottom:3px}
+  .stats{display:flex;gap:22px;color:var(--muted);font-size:12px}
+  .stats b{display:block;color:var(--text);font-size:17px;font-weight:600}
+  main{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 71px)}
+  nav{border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:71px;
+    height:calc(100vh - 71px);overflow:auto}
+  nav button{display:flex;justify-content:space-between;width:100%;background:none;border:0;
+    color:var(--muted);padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit;text-align:left}
+  nav button:hover{background:var(--panel);color:var(--text)}
+  nav button.active{background:var(--panel-2);color:var(--text);box-shadow:inset 2px 0 0 var(--accent)}
+  nav .count{color:#5f7085;font-size:11px}
+  section{padding:24px 28px 60px}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 16px}
+  .section-head h2{font-size:16px;margin:0;font-weight:600}
+  .section-head p{margin:0;color:var(--muted);font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+  .card:hover{border-color:#2c3d52;transform:translateY(-2px)}
+  .media{position:relative;aspect-ratio:16/9;background:#05070a;overflow:hidden}
+  .media.vertical{aspect-ratio:9/16;max-height:320px}
+  .media video{width:100%;height:100%;object-fit:cover;display:block}
+  .badge{position:absolute;top:10px;left:10px;background:rgba(5,7,10,.78);
+    border:1px solid var(--line);color:var(--muted);font-size:10px;letter-spacing:.6px;
+    text-transform:uppercase;padding:3px 7px;border-radius:999px}
+  .ratio{position:absolute;top:10px;right:10px;color:#9fb4c7;font-size:10px;
+    font-family:"JetBrains Mono",monospace;background:rgba(5,7,10,.78);padding:3px 7px;
+    border:1px solid var(--line);border-radius:999px}
+  .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .body h3{margin:0;font-size:15px;font-weight:600}
+  .body p{margin:0;color:var(--muted);font-size:12px;flex:1}
+  .params{display:flex;flex-wrap:wrap;gap:5px}
+  .param{font-size:10px;color:#9fb4c7;background:var(--panel-2);border:1px solid var(--line);
+    padding:2px 6px;border-radius:4px;font-family:"JetBrains Mono",monospace}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;
+    color:#5f7085;font-size:10px;font-family:"JetBrains Mono",monospace}
+  .cost{color:#8fd6a8}
+  .empty{padding:80px 20px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">FS</div>
+    <div>
+      <h1>Templates</h1>
+      <div class="sub">Lokal gerenderte, editierbare Motion-Graphics-Vorlagen</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="/studio/">Studio</a>
+    <a href="/effects/">Effects</a>
+    <a href="/templates/" class="active">Templates</a>
+    <a href="/rea/">REA</a>
+    <a href="/providers/">Provider</a>
+  </div>
+  <div class="stats">
+    <div><b id="statCount">0</b>Vorlagen</div>
+    <div><b id="statRatios">0</b>Formate</div>
+    <div><b>0 €</b>Kosten</div>
+  </div>
+</header>
+<main>
+  <nav id="filters"></nav>
+  <section>
+    <div class="section-head">
+      <h2 id="sectionTitle">Alle Vorlagen</h2>
+      <p>Vorschauen sind echte FFmpeg-Renderings der jeweiligen Vorlage.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+<script>
+let templates = [];
+let active = "all";
+
+const labels = {
+  all: "Alle",
+  documentary: "Documentary",
+  science: "Science",
+  commercial: "Commercial",
+  technology: "Technology",
+  motion_graphics: "Motion Graphics",
+  tech: "Technology",
+  social: "Social",
+  explainer: "Explainer",
+};
+
+function el(tag, cls, text){ const n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
+
+function render(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  const items = templates.filter(t => active === "all" || t.category === active);
+  for (const t of items) {
+    const card = el("article","card");
+    const media = el("div","media" + (t.height > t.width ? " vertical" : ""));
+    const video = document.createElement("video");
+    video.src = "/templates-media/" + t.preview;
+    video.muted = true; video.loop = true; video.playsInline = true;
+    video.preload = "metadata";
+    video.addEventListener("loadedmetadata", () => { video.currentTime = Math.min(1.4, (video.duration || 2) * 0.25); });
+    video.addEventListener("mouseenter", () => video.play().catch(()=>{}));
+    video.addEventListener("mouseleave", () => { video.pause(); video.currentTime = 0; });
+    media.append(video, el("span","badge", labels[t.category] || t.category), el("span","ratio", t.aspect));
+    const body = el("div","body");
+    body.append(el("h3",null,t.name), el("p",null,t.description));
+    const params = el("div","params");
+    (t.parameters || []).forEach(p => params.append(el("span","param",p)));
+    const foot = el("div","foot");
+    foot.append(el("span",null,`${t.width}×${t.height} · ${t.duration_s}s · v${t.version}`), el("span","cost",t.cost_note));
+    body.append(params, foot);
+    card.append(media, body);
+    grid.append(card);
+  }
+  if (!items.length) grid.append(el("div","empty","Keine Vorlagen in dieser Kategorie."));
+  document.getElementById("sectionTitle").textContent = active === "all" ? "Alle Vorlagen" : (labels[active] || active);
+}
+
+function buildFilters(){
+  const nav = document.getElementById("filters");
+  const cats = ["all", ...new Set(templates.map(t => t.category))];
+  nav.innerHTML = "";
+  for (const cat of cats) {
+    const b = el("button", cat === active ? "active" : "");
+    b.append(el("span",null,labels[cat] || cat), el("span","count",String(templates.filter(t => cat === "all" || t.category === cat).length)));
+    b.onclick = () => { active = cat; buildFilters(); render(); };
+    nav.append(b);
+  }
+}
+
+fetch("/api/templates").then(r => r.json()).then(data => {
+  templates = data.templates || [];
+  document.getElementById("statCount").textContent = templates.length;
+  document.getElementById("statRatios").textContent = new Set(templates.map(t => t.aspect)).size;
+  buildFilters(); render();
+}).catch(() => {
+  document.getElementById("grid").append(el("div","empty","Template-Manifest nicht erreichbar."));
+});
+</script>
+</body>
+</html>
