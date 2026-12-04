@@ -75,7 +75,7 @@ tatsächlich ausgeführt und mit Pfad/Log belegt.
 | R-23 | R-21 | — | nicht getestet | — | keine Modellgewichte trainiert |
 | R-24 | R-07 | UI-Test | Browser-Klicks | a797527 | keine nativen OS-Eingaben |
 | R-25 | — | UI | Screenshots | a301292 | Responsive-Breakpoints, kein Dock-Layout |
-| R-26 | R-06, R-28 | dist | Portable-Smoke + SHA256 | cea5858 | unsigniert, kein MSI, Setup nicht interaktiv |
+| R-26 | R-06, R-28 | dist | Portable-Smoke + SHA256 | e2438bb | unsigniert, kein MSI, Setup nicht interaktiv |
 | R-27 | R-02 | DPAPI | Scan + Diff-Review | aaf19c1 | DPAPI nutzergebunden |
 | R-28 | — | pytest | 165 passed + Ruff | cea5858 | Capture-Suite opt-in, zweimal ohne Abschluss |
 | R-29 | — | docs | Review | 71f1b7f | laufend gepflegt |
