@@ -1,0 +1,30 @@
+Faceless Studio AI — Third-Party Components
+Stand: 04.12.2026
+
+Dieses Projekt bündelt oder verwendet folgende Komponenten. Es werden keine
+Lizenztexte erfunden; die Angaben entsprechen den Paketmetadaten der
+installierten Versionen.
+
+1. FastAPI — MIT License — https://github.com/fastapi/fastapi
+2. Uvicorn — BSD 3-Clause — https://github.com/encode/uvicorn
+3. Pydantic — MIT License — https://github.com/pydantic/pydantic
+4. PyInstaller (Build-Werkzeug, Bootloader-Ausnahme) —
+   GPL-2.0-or-later mit Bootloader-Exception —
+   https://pyinstaller.org/en/stable/license.html
+5. pytest (nur Entwicklung) — MIT — https://docs.pytest.org/
+6. Ruff (nur Entwicklung) — MIT — https://github.com/astral-sh/ruff
+7. pyttsx3 (Offline-TTS, Dev-Abhängigkeit) — MPL-2.0 —
+   https://github.com/nateshmbhat/pyttsx3
+8. FFmpeg — **nicht gebündelt**; Voraussetzung im PATH.
+   Getesteter Build: FFmpeg 9.0.2 full build (Gyan.dev) mit
+   `--enable-gpl --enable-version3`, d. h. GPLv3. Quellen:
+   https://ffmpeg.org/download.html und https://www.gyan.dev/ffmpeg/builds/
+9. Microsoft Edge / WebView2 — Microsoft-Lizenz, Bestandteil von Windows 11;
+   wird nur als App-Fenster gestartet.
+10. 7-Zip SFX-Modul (nur Build-Werkzeug für Setup.exe) — 7-Zip ist
+    LGPL-2.1-or-later mit unRAR-Restriktion; das SFX-Modul wird nicht
+    verändert. https://www.7-zip.org/license.txt
+11. Windows SAPI (Sprachsynthese) — Bestandteil von Windows.
+
+Hinweis: Es wurden keine Modellgewichte, keine Trainingsdaten und keine
+fremden Videodateien in dieses Repository oder die Builds übernommen.

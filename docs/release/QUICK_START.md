@@ -1,0 +1,21 @@
+# Quick Start
+
+1. **Start** — `FacelessStudioAI-Portable.exe` doppelklicken.
+2. **Projekt** — „Neu“ legt ein Projekt mit Video- und Audio-Spur an.
+3. **Clip** — „+ Clip“ fragt Asset-Name und Dauer (Frames bei 30 fps) ab und
+   legt den Clip am Ende der ersten Videospur an.
+4. **Bearbeiten** — Clip anklicken, Start/Dauer/Gain im Inspektor ändern,
+   „Änderungen speichern“. „Teilen“ halbiert den Clip, „Überblenden“ setzt
+   einen Dissolve zum Folgeclip.
+5. **Rendern** — „Timeline rendern“ erzeugt ein stummes Struktur-MP4 der
+   Timeline (Karten mit Clip-Namen) und spielt es in der Vorschau ab.
+
+Fertige Filme (Commercial, What-if-Doku) stehen oben rechts unter
+„Produktionen …“ zur Wiedergabe bereit.
+
+## Wichtig
+
+- Der Timeline-Render ist ein **Struktur-Preview**, kein cineastischer Export
+  und keine KI-Videogenerierung.
+- Die Galerien unter `/effects/`, `/templates/` und `/rea/` zeigen lokal
+  gerenderte Vorschauen und echte Messwerte.
