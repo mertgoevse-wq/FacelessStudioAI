@@ -1,39 +1,80 @@
 # Clean-Build-Report
 
 Stand: 04.12.2026. Belegt einen Build aus einem **frischen Checkout** ohne
-ignorierte Vorschauen.
+ignorierte Vorschauen und **ohne Projekt-venv**. Der Build lief aus einem
+`git archive` von Commit `6c5b445` in einer neu angelegten CPython-3.14.7-
+Umgebung, in der ausschließlich `requirements-build.txt` installiert wurde.
 
 ## Methode
 
 ```text
-git archive HEAD | tar -x -C %TEMP%/<leerer-order>
-cd %TEMP%/<leerer-order>
-<projekt>/.venv/Scripts/python.exe scripts/build_windows.py
+git archive HEAD | tar -x -C %TEMP%/<leerer-ordner>
+cd %TEMP%/<leerer-ordner>
+<neue-venv>/Scripts/python.exe -m pip install -r requirements-build.txt
+<neue-venv>/Scripts/python.exe -m pip install -r requirements-dev.txt
+<neue-venv>/Scripts/python.exe -m pytest tests --ignore=tests/test_capture_github.py
+FACELESS_SOURCE_COMMIT=<sha> <neue-venv>/Scripts/python.exe scripts/build_windows.py
 ```
 
-Der Archivbaum enthielt 311 getrackte Dateien. Die ignorierten
-`artifacts/effects/previews/` und `artifacts/templates/previews/` fehlten
-absichtlich.
+Der Archivbaum enthält kein `.git` und keine Submodule. Die ignorierten
+`artifacts/effects/previews/` und `artifacts/templates/previews/` fehlen
+absichtlich. Die frische venv enthielt weder das Projekt-venv noch dessen
+Site-Packages.
 
-## Ergebnis (Archiv aus Commit `61be43b`)
+## Ergebnis (Archiv aus Commit `6c5b445`)
 
+- **172 passed, 5 skipped** in 52,45 s. Die fünf Skips sind die ehrlichen
+  Submodule-/Upstream-Skips; es gab keine Fehler.
 - Preflight erkannte Python/PyInstaller, FFmpeg 9.0.2, FFprobe und 7-Zip 26.05.
 - Der Build erzeugte fehlende Galerie-Assets neu:
   - 21/21 Effekt-Vorschauen,
   - 6/6 Template-Vorschauen plus Kontaktbogen,
   - jeweils mit neuem Manifest.
 - PyInstaller baute die Portable-EXE erfolgreich.
-- Portable: 45.949.568 Bytes; ZIP: 45.565.852 Bytes; Setup: 44.573.844 Bytes.
+- Portable: 45.769.203 Bytes; ZIP: 45.478.036 Bytes; Setup: 44.039.832 Bytes.
 - `sha256sum -c dist/SHA256SUMS.txt`: Portable, ZIP und Setup jeweils **OK**.
-- Der Build brach nicht wegen fehlender `artifacts/productions/` ab; die
-  gebündelten Produktionsmedien bleiben optional.
-- Portable-Smoke auf diesem Clean-Artefakt: Health, 21 Effekte, 6 Templates,
-  Projekt + 2 Clips + Dissolve + Render OK, Port geschlossen.
+- `BUILD_MANIFEST.json` nennt Quellcommit `6c5b4455f0d8d90984b3902255c2fb30cd0b6a1e`
+  und `dirty: null`; der Commit wurde über `FACELESS_SOURCE_COMMIT` gesetzt,
+  weil ein `git archive` keine Git-Metadaten enthält.
+- SBOM und Drittanbieter-Lizenzübersicht liegen im `dist/` und zusätzlich im
+  Portable-ZIP (`SBOM.json`, `THIRD_PARTY_LICENSES.md`, `release/THIRD_PARTY_LICENSES.txt`).
 
-Hinweis: Ein `git archive` enthält kein `.git`. Der Build darf deshalb nicht
-in ein übergeordnetes Benutzer-Repository hineinlaufen; `_source_state()`
-prüft den Build-Root und schreibt ohne Git-Metadaten `commit=null`. Für eine
-Zuordnung kann `FACELESS_SOURCE_COMMIT` gesetzt werden.
+### SHA256
+
+| Artefakt | SHA256 |
+|---|---|
+| `FacelessStudioAI-Portable.exe` | `af49b3c8eadd5a0043acab03fdf768ec8bca24166ac0d9589b3a4199785ddf3c` |
+| `FacelessStudioAI-Portable.zip` | `42f87284a3592744bb4ab03f88acedaf49d38f356d54eda83b438fd166c849e1` |
+| `FacelessStudioAI-Setup.exe` | `d45630cb1cdd01d04d379d1e524156f4a8f975f9546f0dae9308f8bf83166c70` |
+
+### Portable-Smoke auf dem Clean-Artefakt
+
+`scripts/smoke_portable.py` mit frischem Datenordner:
+
+- Health `ok`, 21 Effekte, 6 Templates, Champion v1 mit `verified`/2 Versuche.
+- Projekt + 2 Clips + Dissolve (12 Frames) angelegt.
+- Render `done`, 18.583 Bytes, über `/studio-media/...` erreichbar.
+- Port nach dem Shutdown geschlossen.
+- `rea_available=false`, `capsule_available=false`: Die Upstream-Quellen sind
+  bewusst nicht in die Portable-EXE gebündelt; `videomd==1.2.0` bleibt für
+  native Exporte verfügbar.
+
+## Dabei behobene Reproduzierbarkeitsfehler
+
+Der erste Lauf in einer frischen venv deckte zwei echte Lücken auf:
+
+1. `requirements.txt` enthielt veraltete Pins (`pillow==10.2.0`,
+   `opencv-python==4.9.0.80`, alte Playwright-/Whisper-Pins), die auf
+   CPython 3.14 nicht installierbar waren. Die ungenutzten Pakete wurden in
+   `requirements-optional.txt` getrennt; die tatsächlich verwendeten
+   Runtime-Pakete sind exakt gepinnt.
+2. `opentelemetry-api` war nicht gepinnt. Die frische Installation zog 1.46.0,
+   das mit der in FastAPI 0.165.1 verwendeten Telemetry-Schnittstelle bricht.
+   Der verifizierte Stand ist jetzt `opentelemetry-api==1.45.3`.
+3. Für die Transkriptions-Tests wurden `faster-whisper==1.2.1`,
+   `av==18.0.0` und `ctranslate2==4.9.1` gepinnt; die jeweils neuesten
+   `av`/`ctranslate2`-Versionen sind mit dieser faster-whisper-Version nicht
+   kompatibel.
 
 ## Einordnung
 
@@ -48,6 +89,8 @@ reproduzierbarer Archiver nötig. Das wird nicht behauptet.
 - Interaktive Installation des Setup-SFX (würde die Benutzerinstallation
   verändern; der Smoke lief portable).
 - Code-Signierung (kein Zertifikat vorhanden).
+- Visuelle Prüfung des nativen Edge-App-Fensters in diesem Lauf.
 
-Der Portable-Smoke-Test wird separat in `TEST_EVIDENCE.md` und im
-Abschlussbericht mit dem tatsächlich gebauten Artefakt belegt.
+Die volle Suite mit initialisierten Submodulen bleibt separat in
+`TEST_EVIDENCE.md` belegt; im Archiv ohne Submodule werden die fünf
+Upstream-Tests korrekt übersprungen, nicht als bestanden gezählt.

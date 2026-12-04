@@ -6,6 +6,19 @@
 `Start-Studio.ps1` ist nur ein dünner Wrapper. Die früheren Duplikate
 `Start-Studio.bat` und `scripts/desktop_shell.py` wurden entfernt.
 
+## Release-Checkpoint 04.12.2026 (`6c5b445`)
+
+- Clean-Archive-Build aus neuer CPython-3.14.7-venv mit
+  `requirements-build.txt`; Portable/ZIP/Setup SHA256 3× OK.
+- Portable-Smoke: Health, 21 Effekte, 6 Templates, Champion v1 `verified`,
+  Projekt + 2 Clips + Dissolve (12 F), Render `done` (18.583 Bytes), Port zu.
+- **177 Tests** mit Submodulen grün; Clean-Archiv **172 passed, 5 skipped**;
+  Ruff grün. Capture-Suite bleibt opt-in und nicht als bestanden gezählt.
+- `rea-video`/`capsule-cinema` gepinnt; VIDEO.md mit `videomd` validiert;
+  Capsule-Validator auf Windows reproduzierbar fehlerhaft (PARTIAL).
+- Die älteren Statusaussagen weiter unten sind historisch und ersetzen nicht
+  die aktuelle `docs/mission/REQUIREMENTS_MATRIX.md`.
+
 ## Status: Milestone 1 ABGESCHLOSSEN ✅ | Caption Integration COMPLETE | Milestone 2 Priority 1: Playwright Capture COMPLETE | Milestone 2 Priority 2: B-Roll Integration COMPLETE | M2B Provider Hub: COMPLETE ✅ | M2D Multi-Agent Production Engine: COMPLETE ✅ | M2E Director Modes: COMPLETE ✅
 - **Datum:** 2026-12-04
 - **Erledigt:**

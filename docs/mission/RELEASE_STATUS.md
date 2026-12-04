@@ -1,37 +1,32 @@
 # Release Status
 
-Stand: 04.12.2026, Build 2026-12-04T19:48:15Z (20:48 lokal). Der Build entstand aus
-Commit `e2438bb`; `sha256sum -c` ist für alle drei Artefakte grün.
-
+Stand: 04.12.2026. Der finale Build entstand aus einem frischen
+`git archive` von Commit `6c5b445` in einer neuen CPython-3.14.7-venv mit
+`requirements-build.txt`. Build-Zeit: 2026-12-04T20:46:09Z. `sha256sum -c`
+ist für alle drei Artefakte grün.
 
 ## Artefakte
 
-| Datei | Status |
-|---|---|
-| `FacelessStudioAI-Portable.exe` | 67.387.533 B · `02b7bcd30ff933ab…` · aus `%TEMP%` getestet |
-| `FacelessStudioAI-Portable.zip` | 67.022.080 B · `8058978556722699…` |
-| `FacelessStudioAI-Setup.exe` | 64.768.056 B · `7765f4f46b3ded85…`; Inhalt geprüft |
-| `SHA256SUMS.txt` / `BUILD_MANIFEST.json` | erzeugt; SHA256 in `dist/SHA256SUMS.txt` |
+| Datei | Größe | SHA256 (gekürzt) |
+|---|---|---|
+| `FacelessStudioAI-Portable.exe` | 45.769.203 B | `af49b3c8eadd5a00…` |
+| `FacelessStudioAI-Portable.zip` | 45.478.036 B | `42f87284a3592744…` |
+| `FacelessStudioAI-Setup.exe` | 44.039.832 B | `d45630cb1cdd01d0…` |
+| `SHA256SUMS.txt` / `BUILD_MANIFEST.json` | erzeugt | vollständige Werte in `dist/` |
+| `SBOM.json` / `THIRD_PARTY_LICENSES.md` | erzeugt | auch im Portable-ZIP |
 
 Signatur: **unsigniert**. SmartScreen kann warnen.
 
-## Durchgeführter Release-Test (finaler Build, `%TEMP%s_release_test4`)
+## Durchgeführter Release-Test
 
-- Frischer Datenordner `fs_release_data4`; Health OK, Port 52990.
-- Produktionsliste: 2 Einträge.
-- Projekt + 2 Clips + Dissolve (12 F) + Render: `done`, 8,0 s.
-- Frame bei 4,0 s zeigt „DISSOLVE 12F“ (`ship_packaged_transition.png`).
-- Nach Schließen: Port geschlossen (`000`).
-
-## Erster Release-Test (Build 18:56 UTC)
-
-- Start aus separatem Verzeichnis: OK.
-- `GET /api/health`, `/studio/`, `/api/templates` (6), `/api/effects` (21),
-  `/api/rea` (1), Produktions-MP4 (2.505.396 Bytes): OK.
-- Projekt + Clip + Render (3,0 s) in der gefrorenen App: OK.
-- Render-MP4 über `/studio-media/...` herunterladbar: OK.
-- Fenster geschlossen → Launcher beendet, Port geschlossen, keine
-  Restprozesse.
+- Clean-Archive-Build ohne `.git`/Submodule: **172 passed, 5 skipped**.
+- Portable-Smoke mit frischem Datenordner: Health OK, 21 Effekte,
+  6 Templates, Champion v1 `verified`; Projekt + 2 Clips + Dissolve (12 F) +
+  Render `done` (18.583 Bytes); Port nach dem Shutdown geschlossen.
+- `BUILD_MANIFEST.json`: Quellcommit `6c5b445…`, `dirty: null`.
+- Volle Suite mit initialisierten Submodulen: **177 passed**.
+- Details: `docs/mission/CLEAN_BUILD_REPORT.md`,
+  `docs/mission/TEST_EVIDENCE.md`.
 
 ## Bekannte Release-Lücken
 
@@ -41,4 +36,9 @@ Signatur: **unsigniert**. SmartScreen kann warnen.
 - **Setup nicht interaktiv installiert** (keine synthetische Eingabe in
   native Dialoge). Der Self-Extractor-Inhalt ist geprüft.
 - Native Edge-App-Fenster wurden nicht per Screenshot dokumentiert.
-- Prüfsummen wurden mit `sha256sum -c SHA256SUMS.txt` verifiziert (3× OK).
+- Portable enthält die gepinnten Upstream-Quellen nicht; dort ist
+  `rea_available=false`/`capsule_available=false`. Die Adapter und
+  `videomd`-Validierung sind in der Entwicklungs-/Quellinstallation verfügbar.
+- Capsule-Generierung bleibt durch den reproduzierbaren Windows-Pfadfehler
+  des Upstream-Validators blockiert; keine Studio-PASS-Behauptung.
+- Builds sind **reproduzierbar ausführbar**, nicht byte-identisch.

@@ -1,5 +1,14 @@
 # TASKS.md — Faceless Studio AI
 
+## Release-Checkpoint 04.12.2026 (`6c5b445`)
+
+- Frischer Checkout, neue CPython-3.14.7-venv: **172 passed, 5 skipped**.
+- Volle Suite mit Submodulen: **177 passed**, Ruff grün.
+- Portable/ZIP/Setup: SHA256 3× OK; Portable-Smoke mit Render `done`.
+- Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist Wrapper.
+- Upstream: gepinnte Submodule + Adapter; Capsule-Validator bleibt PARTIAL.
+- Details: `docs/mission/CLEAN_BUILD_REPORT.md`, `TEST_EVIDENCE.md`.
+
 ## ✅ ABGESCHLOSSEN (Milestone 1)
 1. **Projekt-Setup & Dependencies**:
    - `package.json` für Remotion 4.x & Workspace initialisiert.
@@ -96,7 +105,7 @@
 | 3.3 | Style DNA Extractor | CLIP Embeddings, Color Palette, Typography, Motion Signature, Audio DNA | ✅ | **P1** |
 | 3.4 | Template Matching | Style DNA → Remotion Template Similarity | ✅ | **P1** |
 | 3.5 | Template Preview Component | `src/TemplatePreview.tsx` — Side-by-Side Diff (Reference vs Template) | ✅ | **P2** |
-| 3.6 | Capsule Cinema Pipeline | Reference → Analysis → Remake → Capsule → Production | ✅ ERLEDIGT | **P2** |
+| 3.6 | Capsule Cinema Pipeline | Reference → Analysis → Remake → Capsule → Production; Upstream-Adapter/Validator vorhanden, Windows-Validatorfehler blockiert Generierung | 🟡 PARTIAL | **P2** |
 
 ---
 
@@ -200,5 +209,6 @@
 
 ---
 
-**Letzte Aktualisierung:** 2026-12-04  
-**Nächster Review:** Nach M2A.3-7 Abschluss
+**Letzte Aktualisierung:** 2026-12-04 (Release-Checkpoint `6c5b445`)
+
+**Nächster Review:** Nach Capsule-/Setup-/Timeline-Block

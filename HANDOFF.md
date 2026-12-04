@@ -1,5 +1,22 @@
 # HANDOFF.md — Faceless Studio AI
 
+## Release-Checkpoint 04.12.2026 (`6c5b445`)
+
+- Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
+  dünner Wrapper; `Start-Studio.bat` und `scripts/desktop_shell.py` wurden
+  entfernt.
+- **177 Tests** mit Submodulen grün; frisches Archiv ohne Submodule:
+  **172 passed, 5 skipped**; Ruff grün.
+- Clean-Build aus neuer CPython-3.14.7-venv; Portable/ZIP/Setup SHA256 3× OK;
+  Portable-Smoke mit echtem Render und Port-Cleanup.
+- `rea-video`/`capsule-cinema` sind gepinnte Submodule; `videomd==1.2.0`
+  validiert native Exporte. Capsule-Validator bleibt auf Windows PARTIAL.
+- Champion v1 (`verified`) wird von der Runtime geladen; echte
+  Groq-Requests und Nara→Groq-Fallback sind belegt.
+- Die älteren Aussagen in diesem Dokument sind historisch; maßgeblich sind
+  `docs/mission/REQUIREMENTS_MATRIX.md` und
+  `docs/handoff/PRODUCT_REALITY_MATRIX.md`.
+
 ## Stand der Implementierung (Milestone 1 ABGESCHLOSSEN ✅)
 
 ### 1. Master-Spezifikation & Dokumentation

@@ -1,18 +1,33 @@
 # Test Evidence
 
 Alle Kommandos mit `PYTHONPATH=".;scripts"` und `PYTHONIOENCODING=utf-8`.
+Die Zahlen sind aus tatsächlich ausgeführten Läufen, nicht aus früheren
+Berichten übernommen.
 
 ## Automatisierte Suite
 
-| Lauf | Ergebnis | Zeit |
-|---|---|---|
-| Volle Suite ohne Capture, nach Launcher-/Upstream-Block | **176 passed** | 40,22 s |
-| Neue Upstream-/Capsule-/Runtime-Tests (fokussiert) | 21 passed | 2,89 s |
-| Ruff `scripts tests` | All checks passed | — |
-| Capture-Suite | opt-in, zwei frühere Läufe ohne Abschluss | **nicht gezählt** |
+| Lauf | Umgebung | Ergebnis | Zeit |
+|---|---|---|---|
+| Volle Suite ohne Capture, mit initialisierten Submodulen | Projekt-venv, Commit nach Launcher-/Upstream-Block | **177 passed** | 39,40 s |
+| Volle Suite ohne Capture, **ohne Submodule** | `git archive`, frisches Archiv | **172 passed, 5 skipped** | 52,45 s |
+| Ruff `scripts tests` | Projekt-venv | All checks passed | — |
+| Capture-Suite | opt-in, Playwright/Netzwerk | zwei frühere Läufe ohne Abschluss | **nicht gezählt** |
 
-Die 176 enthalten 11 neue Tests gegenüber der 165er-Baseline: 4 Runtime-Tests,
-4 Upstream-/VIDEO.md-Tests, 2 Capsule-Adapter-Tests und 2 UI-/API-Tests.
+Die Differenz zwischen 177 und 172 sind ausschließlich die fünf ehrlichen
+Skips für nicht initialisierte Submodule. Es gibt in beiden Läufen keine
+Fehler. Die 177 enthalten 12 neue Tests gegenüber der 165er-Baseline:
+4 Runtime-Tests, 4 Upstream-/VIDEO.md-Tests, 3 Capsule-Adapter-Tests und
+1 zusätzlicher Status-/UI-Test.
+
+## Frische Umgebung und Clean-Build
+
+- Neue CPython-3.14.7-venv, nur `requirements-build.txt` bzw.
+  `requirements-dev.txt` installiert; `pip check` ohne Befund.
+- Archiv aus `git archive HEAD` (Commit `6c5b445`), ohne `.git` und ohne
+  Submodule.
+- Build erfolgreich; 21/21 Effekt- und 6/6 Template-Vorschauen regeneriert.
+- `sha256sum -c` für Portable, ZIP und Setup: 3× OK.
+- Details und Artefakt-Hashes: `CLEAN_BUILD_REPORT.md`.
 
 ## Reale Runtime-Nachweise
 
@@ -22,6 +37,9 @@ Die 176 enthalten 11 neue Tests gegenüber der 165er-Baseline: 4 Runtime-Tests,
 - `--providers nara groq`: 1 Fallback (`nara` → `groq`), `PONG`, 1661,0 ms;
   `artifacts/evidence/runtime/runtime_wiring_20261204T201258Z.json`.
 - Die Evidenzdateien enthalten keine Keys (Secret-Scan vor Commit).
+- Der Portable-Smoke auf dem Clean-Artefakt bestätigt Champion v1
+  (`verified`, max. 2 Versuche), Projekt + 2 Clips + Dissolve (12 Frames) und
+  einen echten Render `done` mit 18.583 Bytes.
 
 ## Upstream / VIDEO.md
 
@@ -30,20 +48,25 @@ Die 176 enthalten 11 neue Tests gegenüber der 165er-Baseline: 4 Runtime-Tests,
 - API `/api/upstream/status`: beide Submodule `pin_matches=true`,
   `license=Apache-2.0`; 18 Capsules entdeckt.
 - Capsule-Upstream-Validator `art_motion.capsule`: `ok=false` mit
-  reproduzierbarem Windows-Pfadfehler; kein Studio-PASS.
+  reproduzierbarem Windows-Pfadfehler
+  (`recipe not listed in read_order: recipes\audio.md`); kein Studio-PASS.
 - Details: `UPSTREAM_INTEGRATION_REPORT.md`.
 
-## Build und Portable
+## Portable-Smoke
 
-- Clean-Archive-Build: `CLEAN_BUILD_REPORT.md`; 21 Effekte und 6 Templates
-  in einem leeren Checkout regeneriert, SHA256 3× OK.
-- Portable-Smoke wird nach dem finalen Rebuild mit
-  `scripts/smoke_portable.py` ausgeführt (Health, Runtime/Upstream-Routen,
-  Projekt, 2 Clips, 12-Frame-Dissolve, echter Render, Port-Cleanup).
+- `scripts/smoke_portable.py --exe dist/FacelessStudioAI-Portable.exe
+  --data-dir <frisches Verzeichnis>`:
+  Health `ok`, 21 Effekte, 6 Templates, Champion v1 `verified`, Projekt +
+  2 Clips + Dissolve 12 F, Render `done` (18.583 Bytes), Port geschlossen.
+- Der Lauf erfolgte gegen das aus dem frischen Archiv gebaute Artefakt, nicht
+  gegen die alte Projekt-Dist.
 
 ## Nicht abgeschlossen
 
 - Capture-Suite (`tests/test_capture_github.py`): Playwright/Netzwerk, nicht
   als bestanden gezählt.
-- Interaktive Setup-/Uninstaller-Prüfung.
+- Interaktive Setup-/Uninstaller-Prüfung (würde die Benutzerinstallation
+  verändern).
 - Visuelle Prüfung des nativen Edge-App-Fensters in diesem Lauf.
+- Capsule-Generierung mit autorisierten Providern (Upstream-Validator meldet
+  auf Windows einen reproduzierbaren Pfadfehler).

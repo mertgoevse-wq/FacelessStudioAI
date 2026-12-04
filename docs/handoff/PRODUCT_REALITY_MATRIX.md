@@ -1,22 +1,53 @@
 # Product Reality Matrix — Faceless Studio AI
 
-Dieser Bericht dokumentiert den strengen Abgleich zwischen den behaupteten Features (Requirements & Handoff) und dem tatsächlich im Repository vorhandenen, verifizierten Quellcode sowie den Testergebnissen.
+Stand: 04.12.2026. Diese Datei ersetzt den früheren 92-Test-/„UI-Mock“-Stand.
+Sie unterscheidet Code, Tests, erreichbare API, bedienbare UI und echte
+Runtime-Ausführung. Die autoritativen Testzahlen stehen in
+`docs/mission/TEST_EVIDENCE.md`, die Anforderungen in
+`docs/mission/REQUIREMENTS_MATRIX.md`.
 
-| Feature / Modul | Behaupteter Status | Code-Verifizierung (Dateien / Klassen) | Runtime-Verifizierung (Tests & Ausführung) | Tatsächlicher Status & Gaps |
-|-----------------|-------------------|----------------------------------------|--------------------------------------------|------------------------------|
-| **1. Remotion Video Engine** | Vollständig (1080x1920, 60s) | `src/Root.tsx`, `src/compositions/` | Remotion CLI / Build Vorbereitung | **IMPLEMENTED & VERIFIED** (FFprobe / Render Setup bereit) |
-| **2. GitHub & Repo Capture** | Vollständig | `scripts/capture_github.py`, Playwright | `tests/test_capture_github.py` | **IMPLEMENTED & VERIFIED** (Screenshots & WebM Terminal) |
-| **3. DAG Task Scheduler** | Vollständig | `scripts/agents/scheduler.py`, `TaskScheduler` | `tests/agents/test_scheduler.py` (Grün) | **IMPLEMENTED & VERIFIED** (Abhängigkeiten & Queue voll funktionsfähig) |
-| **4. SQLite Project State & OCC** | Vollständig | `scripts/state/project.py`, `ProductionProjectState` | `tests/state/test_project.py` (Grün) | **IMPLEMENTED & VERIFIED** (Optimistic Concurrency Control aktiv) |
-| **5. Multitrack Timeline Engine** | Vollständig | `scripts/timeline/engine.py`, `MultitrackTimelineEngine` | `tests/test_capsule_cinema.py` (Grün) | **IMPLEMENTED & VERIFIED** (V1, V2, A1, A2, S1 Spuren) |
-| **6. Multi-Agent Hybrid Runtime** | Vollständig | `scripts/agents/runtime.py`, `framework.py`, `collaboration.py` | `tests/agents/test_agent_runtime.py` (Grün) | **IMPLEMENTED & VERIFIED** (Rollen, Messaging, SQLite State) |
-| **7. Autonomous Production Runtime** | Vollständig | `scripts/autonomous_runtime.py`, `AutonomousProductionRuntime` | `tests/test_autonomous_runtime.py` (Grün) | **IMPLEMENTED & VERIFIED** (Autonome End-to-End Orchestrierung) |
-| **8. Multi-Provider Hub & DPAPI** | Vollständig (NVIDIA, Ollama, LMStudio) | `scripts/providers/`, `nvidia_adapter.py`, `dpapi.py` | `tests/providers/` (11 Tests grün) | **IMPLEMENTED & VERIFIED** (DPAPI-Credentials & API-Router aktiv) |
-| **9. REA-Video Style DNA Compiler** | Neu integriert | `scripts/integrations/rea_video_analyzer.py`, `rea-video/` | `tests/test_rea_video_analyzer.py` (Grün) | **IMPLEMENTED & VERIFIED** (Video-Zerlegung & Style-DNA) |
-| **10. Standalone Desktop Shell & Runtime** | Implementiert; Launcher konsolidiert | `desktop_launcher.py`, `Start-Studio.ps1` (Wrapper), `scripts/verify_runtime.py` | `verify_runtime.py` erfolgreich ausgeführt | **IMPLEMENTED; RUNTIME_VERIFIED für Provider-Chat, nicht für jede UI-Aktion** |
-| **11. Web Studio SPA** | Vorhanden (3-Panel UI) | `web/studio/index.html`, `app.js`, `style.css` | Statische UI vorhanden | **IMPLEMENTED (UI MOCK)** (Layout bereit, Backend-Anbindung in Arbeit) |
+Statuswerte: NOT_STARTED · SCAFFOLDED · IMPLEMENTED · UNIT_VERIFIED ·
+INTEGRATION_VERIFIED · RUNTIME_VERIFIED · LIVE_PROVIDER_VERIFIED ·
+VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
 
-## Zusammenfassung
-- **Gesamtanzahl Tests**: 92 Unit- und Integrations-Tests (davon 78 Core/Unit-Tests in 44s erfolgreich verifiziert).
-- **Kritische Gaps behoben**: Import-Fehler in `scripts/agents/`, `scripts/events/`, `scripts/integrations/` behoben; Test-Baseline zu 100% grün.
-- **Nächste Schritte**: Tauri 2 / MSIX Packaging für Windows Standalone Release (`.exe` / `.msi`) und Live-Inferenz-Test mit Produktions-Keys.
+| Feature / Modul | Tatsächlicher Status | Evidenz | Offene Lücke |
+|---|---|---|---|
+| Kanonischer Desktop-Einstieg | **RUNTIME_VERIFIED** | `desktop_launcher.py`; `Start-Studio.ps1` nur Wrapper; Duplikate entfernt | natives Edge-Fenster nicht erneut gescreenshottet |
+| Portable Windows-Release | **RELEASE_VERIFIED** | frisches `git archive`, neue venv, 172+5 Tests, SHA256 3× OK, Smoke | unsigniert; Setup nicht interaktiv getestet |
+| Provider-Orchestrator + Champion | **LIVE_PROVIDER_VERIFIED** | Champion v1/`verified` in echten Groq-Requests; Nara→Groq-Fallback; Runtime-Evidenz | keine Kostenabrechnung; 402/429-Rotation fehlt |
+| Provider Hub / DPAPI | **INTEGRATION_VERIFIED** | 9/9 Credential-Import, Tests, Secret-freie Reports | 3/9 Provider antworteten live; Rest 402/403/429 |
+| SQLite-Projektzustand | **INTEGRATION_VERIFIED** | Projekt-/Clip-/Render-API + Persistenz-Tests | Undo/Redo, Drag&Drop, volle OCC-UI fehlen |
+| Multitrack-Timeline | **PARTIAL** | API + Timeline-Tests + 12-Frame-Dissolve | Render ist stummer Karten-/Struktur-Render; keine echten Medien, Gain ohne Audio |
+| Effekte | **PARTIAL** | 21 Effekt-Previews + Galerie | kein vollständiger Parameter-Inspector/Effect-Stack |
+| Templates | **INTEGRATION_VERIFIED** | 6 Vorlagen + Kontaktbogen, Regeneration im Clean-Build | FFmpeg-Karten, kein Remotion/3D |
+| REA-Analyse | **INTEGRATION_VERIFIED** | echte FFmpeg-Messungen, API/UI, VIDEO.md-Export | keine semantische Szenen-/Objekt-/Gesichtsanalyse |
+| rea-video / capsule-cinema Upstream | **PARTIAL** | gepinnte Submodule, Apache-2.0, Adapter, echte Validatoren | Capsule-Validator scheitert auf Windows; keine Generierung |
+| VIDEO.md | **INTEGRATION_VERIFIED** | `videomd==1.2.0` validiert native Exporte (6 Shots, 0 Fehler) | Import/Versionierung nur v1 |
+| Multi-Agent-Runtime | **PARTIAL** | Agenten-/Scheduler-/Runtime-Tests, Event-Feed | kein vollständiger autonomer Produktionslauf mit neun Agenten |
+| Computer Use | **PARTIAL** | Browser-Klicks auf echter App | keine OS-level Eingaben, kein Human Takeover |
+| Web-Studio | **IMPLEMENTED** | SPA/API vorhanden, UI-Aktionen getestet | visuelle Prüfung und professioneller Editing-Workspace nicht abgeschlossen |
+| KI-Videogenerierung | **NOT_STARTED** | — | keine verifizierte Text-/Image-to-Video-API im Build |
+| 4K / Character Continuity / Musik | **NOT_STARTED** | — | nicht behauptet |
+| Gym / Champion-Konfiguration | **UNIT_VERIFIED** | 12/12 Gym-Tasks, Champion-Audit | regelbasiert, kein Fine-Tuning; kein cinematografischer Qualitätsbeweis |
+| Capture-Suite | **PARTIAL** | opt-in Playwright-Tests | zwei Läufe ohne Abschluss; nicht als bestanden gezählt |
+
+## Nicht behauptet
+
+- „KI-generierte Filme“: Die vorhandenen Commercial-/What-if-Filme sind
+  prozedurale FFmpeg-Motion-Graphics.
+- „4K“: Die Produktionen liegen in 1080×1920 vor.
+- „Computer Use“: Der Event-Feed ist keine OS-Automation.
+- „Integriert“ für Capsule-Generierung: Der Upstream-Validator liefert auf
+  Windows einen reproduzierbaren Pfadfehler.
+- „Byte-identisch reproduzierbar“: Der Build ist reproduzierbar ausführbar,
+  nicht byte-identisch.
+
+## Nächste Reality-Checks
+
+1. Setup/Uninstaller in einem isolierten Benutzerprofil interaktiv prüfen.
+2. Einen vollständigen Produktionslauf mit echten Medien und Audio rendern;
+   erst danach Timeline/Transition als „echt“ bezeichnen.
+3. Capsule-Windows-Bug upstream beheben oder dokumentiert umgehen und eine
+   autorisierte Generierung ausführen.
+4. Frontend bei 1280×720, 1366×768 und 1920×1080 visuell prüfen.
+5. Capture-Suite abschließen oder dauerhaft als nicht bestanden führen.

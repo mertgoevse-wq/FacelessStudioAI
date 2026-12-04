@@ -75,11 +75,21 @@ was hier als offen steht.
 
 ## Release
 
+- Der Build ist **reproduzierbar ausführbar**, nicht byte-identisch. Ein
+  `git archive` ohne `.git` benötigt `FACELESS_SOURCE_COMMIT` für die
+  Quellcommit-Angabe im Manifest.
+- Für die volle Suite müssen die Submodule initialisiert sein; im frischen
+  Archiv laufen **172 Tests, 5 werden ehrlich übersprungen**.
+- Die Portable-EXE bündelt die Upstream-Quellen nicht; dort sind
+  `rea_available=false` und `capsule_available=false`. `videomd` bleibt für
+  native Exporte verfügbar.
 - Builds sind **unsigniert**; SmartScreen kann warnen.
 - Benötigt **Microsoft Edge** (App-Fenster) und **FFmpeg/FFprobe im PATH**.
   FFmpeg ist aus Lizenzgründen (GPLv3-Build) nicht gebündelt.
 - Kein automatischer Updater, keine portable Datenmitnahme, kein
   Multi-User-Betrieb.
+- Der Setup-SFX wurde nicht interaktiv installiert/deinstalliert (würde die
+  Benutzerinstallation verändern).
 - Der Setup-SFX ist ein selbst geschriebener Self-Extractor, kein
   MSI/Inno-Setup; er installiert pro Benutzer ohne Elevation.
 - Kein App-Icon, keine Code-Signatur, keine Micro-Animationen.
