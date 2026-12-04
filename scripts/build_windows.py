@@ -107,19 +107,8 @@ def build_zip(exe: Path) -> Path:
     return zip_path
 
 
-def build_setup(exe: Path) -> Path:
-    if not SEVEN_ZIP.exists() or not SEVEN_SFX.exists():
-        raise SystemExit("7-Zip SFX nicht verfügbar – Setup.exe kann nicht gebaut werden.")
-    payload = BUILD / "setup"
-    if payload.exists():
-        shutil.rmtree(payload)
-    payload.mkdir(parents=True)
-    shutil.copy2(exe, payload / "FacelessStudioAI.exe")
-    for doc in RELEASE_DOCS.glob("*"):
-        shutil.copy2(doc, payload / doc.name)
-
-    install = payload / "install.cmd"
-    install.write_text(
+def installer_script() -> str:
+    return (
         "@echo off\r\n"
         "setlocal\r\n"
         "set TARGET=%LOCALAPPDATA%\\Programs\\FacelessStudioAI\r\n"
@@ -144,9 +133,23 @@ def build_setup(exe: Path) -> Path:
         "echo.\r\n"
         "echo Faceless Studio AI wurde installiert.\r\n"
         "echo Start ueber das Startmenue: Faceless Studio AI\r\n"
-        "pause\r\n",
-        encoding="utf-8",
+        "pause\r\n"
     )
+
+
+def build_setup(exe: Path) -> Path:
+    if not SEVEN_ZIP.exists() or not SEVEN_SFX.exists():
+        raise SystemExit("7-Zip SFX nicht verfügbar – Setup.exe kann nicht gebaut werden.")
+    payload = BUILD / "setup"
+    if payload.exists():
+        shutil.rmtree(payload)
+    payload.mkdir(parents=True)
+    shutil.copy2(exe, payload / "FacelessStudioAI.exe")
+    for doc in RELEASE_DOCS.glob("*"):
+        shutil.copy2(doc, payload / doc.name)
+
+    install = payload / "install.cmd"
+    install.write_text(installer_script(), encoding="utf-8")
     config = payload / "config.txt"
     config.write_text(
         ";!@Install@!UTF-8!\r\n"
@@ -197,6 +200,7 @@ def write_manifest(artifacts: list[Path]) -> None:
     (DIST / "SHA256SUMS.txt").write_text(
         "\n".join(f"{entry['sha256']}  {entry['file']}" for entry in entries) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
 

@@ -1,12 +1,12 @@
 # Release Status
 
-Stand: 04.12.2026, 20:15 UTC. Finaler Rebuild aus committetem HEAD (`a301292`).
+Stand: 04.12.2026, 20:15 lokal (19:15 UTC). Finaler Rebuild aus committetem HEAD (`a301292`).
 
 ## Artefakte
 
 | Datei | Status |
 |---|---|
-| `FacelessStudioAI-Portable.exe` | 67.387.975 B, aus `%TEMP%` gestartet, frischer Datenordner, HTTP + Render geprüft |
+| `FacelessStudioAI-Portable.exe` | aus `%TEMP%` gestartet, frischer Datenordner, HTTP + Render geprüft |
 | `FacelessStudioAI-Portable.zip` | 67.022.639 B |
 | `FacelessStudioAI-Setup.exe` | 64.768.654 B; Archivinhalt geprüft (EXE, install.cmd, config, Docs) |
 | `SHA256SUMS.txt` / `BUILD_MANIFEST.json` | erzeugt; SHA256 in `dist/SHA256SUMS.txt` |
@@ -39,5 +39,4 @@ Signatur: **unsigniert**. SmartScreen kann warnen.
 - **Setup nicht interaktiv installiert** (keine synthetische Eingabe in
   native Dialoge). Der Self-Extractor-Inhalt ist geprüft.
 - Native Edge-App-Fenster wurden nicht per Screenshot dokumentiert.
-- Der Build ist erst dann der getestete Stand, wenn der finale Rebuild aus
-  dem committeten HEAD stammt und erneut gestartet wurde.
+- Prüfsummen werden nach dem letzten Rebuild mit `sha256sum -c` verifiziert.

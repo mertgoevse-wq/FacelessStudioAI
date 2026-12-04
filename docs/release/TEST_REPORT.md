@@ -44,9 +44,9 @@ abgeschlossen ist — kein Vorab-Ergebnis.
 - Die native Edge-App-Fensteroberfläche wurde nicht per Screenshot erfasst;
   geprüft wurden Server, HTTP-Endpunkte, DOM im Browser und Prozesszustand.
 
-## Nachtrag 20:15 UTC — finaler Rebuild
+## Nachtrag 20:15 lokal (19:15 UTC) — finaler Rebuild
 
-- `py_compile scripts/build_windows.py` und Ruff: OK.
+- `py_compile scripts/build_windows.py`, Ruff und Regressionstests: OK.
 - Paketierte EXE aus `%TEMP%s_release_test2` mit frischem `FACELESS_DATA_DIR`:
   Health, 2 Produktionen mit URL, 2 Clips, Dissolve, Render 8,0 s, Markerframe
   geprüft, Port nach Schließen zu.

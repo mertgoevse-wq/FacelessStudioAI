@@ -27,7 +27,7 @@ Alle Befehle mit `PYTHONPATH=scripts` bzw. `PYTHONPATH=.` und
   Überlappungs-Validierung, Revisionszählung.
 - REA: 2 Videos analysiert (`aura_one_commercial`: 1 Shot, 0 Cuts/min,
   −20,0 LUFS; `what_if_slow_earth`: 6 Shots, 2,5 Cuts/min, −16,3 LUFS).
-- What-if: 120,208 s, 11.582.565 Bytes.
+- What-if: 120,208 s, 14.013.147 Bytes.
 - Commercial: 16,708 s, 2.505.396 Bytes, −20,0 LUFS, 0 Black Segmente.
 
 ## Ausstehend

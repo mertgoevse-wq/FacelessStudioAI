@@ -124,3 +124,52 @@ def test_timeline_roundtrip_preserves_ids():
     assert list(restored.tracks) == [track]
     assert restored.get_clip(clip)["duration_frames"] == 90
     assert restored.clips_on_track(track)[0]["start_frame"] == 10
+
+
+def test_productions_read_quality_path_and_expose_url(service, tmp_path, monkeypatch):
+    import json
+
+    import studio.service as service_module
+
+    manifest = tmp_path / "productions.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "productions": [
+                    {
+                        "production_id": "demo",
+                        "quality": {
+                            "path": "artifacts/productions/demo.mp4",
+                            "duration_s": 12.5,
+                        },
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(service_module, "PRODUCTIONS_DIR", tmp_path)
+
+    items = service.productions()
+
+    assert items[0]["file"] == "demo.mp4"
+    assert items[0]["url"] == "/production-media/demo.mp4"
+    assert items[0]["duration_s"] == 12.5
+
+
+def test_transition_marker_filter_names_transition_and_time_window(service):
+    from studio.renderer import transition_marker_filters
+
+    project = service.create_project("Marker")
+    track = next(t["track_id"] for t in service.timeline(project["id"])["tracks"] if t["track_type"] == "video")
+    first = service.add_clip(project["id"], track, "a", 0, 120)
+    second = service.add_clip(project["id"], track, "b", 120, 120)
+    service.add_transition(project["id"], first["clip_id"], second["clip_id"], "dissolve", 12)
+
+    engine = MultitrackTimelineEngine.from_dict(
+        project["id"], service._timeline(service._connect(), project["id"])[0].to_dict()
+    )
+    filters = transition_marker_filters(engine)
+
+    assert any("DISSOLVE 12F" in item for item in filters)
+    assert any("between(t,3.800,4.200)" in item for item in filters)

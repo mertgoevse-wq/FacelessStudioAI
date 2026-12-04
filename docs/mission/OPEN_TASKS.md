@@ -1,12 +1,14 @@
 # Offene Aufgaben
 
-## In dieser Session noch geplant
+## In dieser Session abgeschlossen
 
-1. Windows-Build abschließen und aus separatem Verzeichnis starten.
-2. Volle Testsuite inklusive Capture-Tests laufen lassen, Ergebnis eintragen.
-3. Ruff-Befunde triagieren (F401/F821), sichere Fixes anwenden.
-4. Secret-Scan und lokale Git-Commits.
-5. Drei Auditor-Runden mit Behebung der Befunde.
+1. Windows-Build gebaut und aus separatem Verzeichnis mit frischem
+   Datenordner gestartet (Health, Produktionen, Clips, Dissolve, Render).
+2. 165 automatisierte Tests + Ruff grün; Capture-Suite ist opt-in und blieb
+   zweimal ohne Abschluss (nicht als bestanden gezählt).
+3. Ruff-Befunde behoben.
+4. Secret-Scan und lokale Commits.
+5. Auditor-Runden 1–3 mit Behebung der Befunde.
 
 ## Nach dieser Session (priorisiert)
 

@@ -1,7 +1,7 @@
 {
   "product": "Faceless Studio AI",
   "version": "2.7.0",
-  "checkpoint": "2026-12-04T20:16:00Z",
+  "checkpoint": "2026-12-04T19:16:00Z",
   "session": {
     "engineer": "Freebuff",
     "git_policy": "local commits only, no push",
@@ -93,7 +93,7 @@
     "fine_tuning": "not performed"
   },
   "release": {
-    "status": "final build verified",
+    "status": "final build verified; checksum re-check pending rebuild",
     "artifacts": {
       "FacelessStudioAI-Portable.exe": 67387975,
       "FacelessStudioAI-Portable.zip": 67022639,

@@ -12,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import pytest
 
+pytestmark = pytest.mark.network
+
 
 def test_capture_module_exists():
     """Test dass das capture_github Modul existiert und importiert werden kann."""

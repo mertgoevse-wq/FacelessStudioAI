@@ -13,11 +13,11 @@ tatsächlich ausgeführt und mit Pfad/Log belegt.
 | R-03 | P0 | Provider-Verbindungen real testen | PARTIAL | 3/9 Chat OK; NVIDIA 403, 3×402, 403 Consent, 429 |
 | R-04 | P0 | Rate-Limiter/Queue/Circuit Breaker | IMPLEMENTED | `providers/orchestrator.py`, Tests; 840 RPM unverifiziert |
 | R-05 | P1 | Lokale Modelle erkennen/benchmarken | BLOCKED | Ollama ohne Modelle, LM Studio nur TTS |
-| R-06 | P0 | Desktop-App tatsächlich starten | VERIFIED | Server + Browser-Fenster, Screenshots |
+| R-06 | P0 | Desktop-App tatsächlich starten | PARTIAL | Server + Browser-Fenster, Screenshots; natives Edge-App-Fenster nicht visuell geprüft |
 | R-07 | P0 | Projekte/Timeline persistent bearbeiten | VERIFIED | SQLite + HTTP + UI-Klicks, Revisionen |
 | R-08 | P0 | Timeline real rendern | VERIFIED | 8,0-s-MP4 aus 2 Clips, in Vorschau abgespielt |
 | R-09 | P0 | Sichtbare Agentenarbeit | PARTIAL | echte Server-Events; keine OS-Cursor/Automation |
-| R-10 | P0 | REA-Analyse | IMPLEMENTED | echte FFmpeg-Messungen an 2 Filmen |
+| R-10 | P0 | REA-Analyse | INTEGRATED | echte FFmpeg-Messungen an 2 Filmen, API/UI + VIDEO.md |
 | R-11 | P1 | Upstream rea-video/capsule-cinema | NOT STARTED | keine Lizenz-/API-Prüfung, kein Adapter |
 | R-12 | P1 | VIDEO.md Import/Export | PARTIAL | eigenes Schema, kein Upstream-Validator |
 | R-13 | P0 | Effects Studio mit echten Previews | VERIFIED | 21 Vorschauen + Galerie, visuell geprüft |
@@ -33,10 +33,10 @@ tatsächlich ausgeführt und mit Pfad/Log belegt.
 | R-23 | P2 | Fine-Tuning | NOT STARTED | Hardware/Lizenz; nicht behauptet |
 | R-24 | P1 | Computer Use / UI-Automation | PARTIAL | Browser-Klicks auf echter App; keine OS-Eingaben |
 | R-25 | P1 | Professionelles Design | IMPLEMENTED | Dark UI, responsive; 4 Fehler behoben |
-| R-26 | P0 | Windows-Release | IN PROGRESS | Portable/Setup/ZIP werden gebaut |
+| R-26 | P0 | Windows-Release | VERIFIED | Portable/ZIP/Setup gebaut, Portable mit frischem Datenordner getestet; Setup nicht interaktiv installiert |
 | R-27 | P0 | Secret-Sicherheit | VERIFIED | DPAPI, keine Keys in Reports; Scan vor Commit |
-| R-28 | P0 | Vollständige Test-Baseline | IN PROGRESS | Teilsuiten grün; Gesamtlauf am Ende |
-| R-29 | P0 | Mission-Control-Dokumente | IN PROGRESS | dieser Ordner |
+| R-28 | P0 | Vollständige Test-Baseline | VERIFIED | 165 automatisierte Tests grün; Capture-Suite opt-in, ohne Abschluss |
+| R-29 | P0 | Mission-Control-Dokumente | IMPLEMENTED | dieser Ordner inkl. RELEASE_STATUS |
 | R-30 | P2 | Google AI Pro / Flow | NOT STARTED | keine verifizierte API |
 
 ## Bewusst nicht als erledigt markiert
@@ -45,3 +45,38 @@ tatsächlich ausgeführt und mit Pfad/Log belegt.
 - KI-Videogenerierung, 4K, Charakterkonsistenz, Musik.
 - Upstream-REA/Capsule-Integration.
 - Fine-Tuning von Modellgewichten.
+
+## Detailnachweise je Anforderung
+
+| ID | Abhängigkeiten | Integration | Teststatus | Commit | Verbleibende Einschränkung |
+|---|---|---|---|---|---|
+| R-01 | — | Repository | Ruff, Import-Smoke | a301292 | keine Massenlöschung; `rea-video/` ist Gitlink ohne `.gitmodules` |
+| R-02 | — | Provider Hub / DPAPI | Import-Report 9/9 | aaf19c1 | Keys nicht im Release-Build |
+| R-03 | R-02 | Provider Hub | Live-Probes 3/9 OK | aaf19c1 | NVIDIA 403, 402/429 bei vier Anbietern |
+| R-04 | R-02 | isoliert (nicht Runtime) | Unit-Tests | aaf19c1 | Orchestrator nicht in `providers/entry` verdrahtet |
+| R-05 | — | — | keine | — | Ollama ohne Modelle, LM Studio nur TTS |
+| R-06 | R-26 | Desktop-Launcher | HTTP + Screenshots | a797527 | natives Fenster nicht gescreenshottet |
+| R-07 | — | API/UI/Runtime | 16 Studio-Tests + UI | 6e77b3d | kein Undo/Redo, kein Drag&Drop |
+| R-08 | R-07 | API/Renderer | Render 8,0 s + Frame | 6e77b3d | stumm, Karten, 1280×720 |
+| R-09 | R-07 | Studio-UI/Events | Event-Feed geprüft | 6e77b3d | keine OS-Cursor, keine UI-Automation |
+| R-10 | — | API/UI | 6 REA-Tests + 2 Filme | ff23f6c | Shot-Erkennung nur FFmpeg-Szenen |
+| R-11 | R-10 | — | nicht getestet | — | Upstream nicht integriert |
+| R-12 | R-10 | REA-UI | Schema-Roundtrip | ff23f6c | kein Upstream-Validator |
+| R-13 | — | UI/Galerie | 21 Previews visuell | 79a31be | keine Keyframes |
+| R-14 | — | UI/Galerie | 6 Previews + Kontaktbogen | 79a31be | FFmpeg-Templates, kein Remotion |
+| R-15 | — | Productions | 3 Frames, ffprobe | 79a31be | prozedural, keine KI-Generierung |
+| R-16 | — | Productions | 4 Frames, ffprobe | 79a31be | 1080×1920, nicht 4K |
+| R-17 | R-10, R-11 | — | nicht getestet | — | kein Generator |
+| R-18 | — | — | nicht getestet | — | nur FFmpeg |
+| R-19 | R-17 | — | nicht getestet | — | — |
+| R-20 | R-07 | Gym | 12 Tasks, 12/12 verified | f735796 | regelbasiert, keine LLM-Agenten |
+| R-21 | R-20 | Dataset | 28 validiert / 12 abgelehnt | f735796 | keine Teacher-Provider-Ausgaben |
+| R-22 | R-21 | Gym/Champion | Champion v1 + Rollback | f735796 | Produktion übernimmt Champion nicht |
+| R-23 | R-21 | — | nicht getestet | — | keine Modellgewichte trainiert |
+| R-24 | R-07 | UI-Test | Browser-Klicks | a797527 | keine nativen OS-Eingaben |
+| R-25 | — | UI | Screenshots | a301292 | Responsive-Breakpoints, kein Dock-Layout |
+| R-26 | R-06, R-28 | dist | Portable-Smoke + SHA256 | 71f1b7f | unsigniert, kein MSI, Setup nicht interaktiv |
+| R-27 | R-02 | DPAPI | Scan + Diff-Review | aaf19c1 | DPAPI nutzergebunden |
+| R-28 | — | pytest | 165 passed + Ruff | (dieser Commit) | Capture-Suite opt-in, zweimal ohne Abschluss |
+| R-29 | — | docs | Review | 71f1b7f | laufend gepflegt |
+| R-30 | — | — | keine | — | keine verifizierte API |

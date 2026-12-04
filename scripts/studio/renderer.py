@@ -46,6 +46,29 @@ def _run(args: list[str], timeout: int = 600) -> subprocess.CompletedProcess[str
     return completed
 
 
+def transition_marker_filters(timeline: MultitrackTimelineEngine) -> list[str]:
+    """Marker für Übergänge; bewusst kein Blend im stummen Karten-Preview."""
+    filters: list[str] = []
+    for transition in timeline.transitions.values():
+        target = timeline.clips.get(transition["to_clip"])
+        if target is None:
+            continue
+        boundary = target["start_frame"] / FPS
+        duration = transition["duration_frames"] / FPS
+        start = max(0.0, boundary - duration / 2)
+        end = boundary + duration / 2
+        enable = f"between(t,{start:.3f},{end:.3f})"
+        filters.append(
+            f"drawbox=x=80:y=120:w=iw-160:h=4:color=0xf4a261@0.9:t=fill:enable='{enable}'"
+        )
+        label = _escape(f"{transition['type'].upper()} {transition['duration_frames']}F")
+        filters.append(
+            "drawtext=fontfile='C\\:/Windows/Fonts/consola.ttf':"
+            f"text='{label}':fontcolor=0xf4a261:fontsize=18:x=90:y=90:enable='{enable}'"
+        )
+    return filters
+
+
 def render_timeline(timeline: MultitrackTimelineEngine, out_path: Path) -> dict[str, Any]:
     video_tracks = [t for t in timeline.tracks.values() if t["track_type"] == "video"]
     video_clips = [c for c in timeline.clips.values() if c["track_id"] in {t["track_id"] for t in video_tracks}]
@@ -79,24 +102,7 @@ def render_timeline(timeline: MultitrackTimelineEngine, out_path: Path) -> dict[
             f"fontcolor=0x9fb4c7:fontsize=20:x=(w-text_w)/2:y=360:enable='{enable}'"
         )
 
-    # Übergänge sind im Karten-Preview Markierungen, keine echten Blends.
-    for transition in timeline.transitions.values():
-        target = timeline.clips.get(transition["to_clip"])
-        if target is None:
-            continue
-        boundary = target["start_frame"] / FPS
-        duration = transition["duration_frames"] / FPS
-        start = max(0.0, boundary - duration / 2)
-        end = boundary + duration / 2
-        enable = f"between(t,{start:.3f},{end:.3f})"
-        filters.append(
-            f"drawbox=x=80:y=120:w=iw-160:h=4:color=0xf4a261@0.9:t=fill:enable='{enable}'"
-        )
-        label = _escape(f"{transition['type'].upper()} {transition['duration_frames']}F")
-        filters.append(
-            "drawtext=fontfile='C\\:/Windows/Fonts/consola.ttf':"
-            f"text='{label}':fontcolor=0xf4a261:fontsize=18:x=90:y=90:enable='{enable}'"
-        )
+    filters.extend(transition_marker_filters(timeline))
 
     filters.append(
         "drawtext=fontfile='C\\:/Windows/Fonts/consola.ttf':"

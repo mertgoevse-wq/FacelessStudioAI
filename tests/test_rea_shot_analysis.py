@@ -70,3 +70,21 @@ def test_video_md_does_not_claim_providers_or_costs():
 
     assert "provider:" not in markdown
     assert "kosten:" not in markdown
+
+
+def test_update_index_merges_existing_analyses(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    import rea.analyze as analyze_module
+
+    monkeypatch.setattr(analyze_module, "ARTIFACT_DIR", tmp_path)
+    first = SimpleNamespace(video_id="one", to_dict=lambda: {"video_id": "one"})
+    second = SimpleNamespace(video_id="two", to_dict=lambda: {"video_id": "two"})
+
+    analyze_module.update_index([first])
+    path = analyze_module.update_index([second])
+
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert payload["count"] == 2
+    assert {item["video_id"] for item in payload["analyses"]} == {"one", "two"}

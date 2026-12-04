@@ -4,7 +4,9 @@
 
 1. `git log --oneline -5` und `git status` prüfen (Working Tree).
 2. `PYTHONPATH=scripts .venv/Scripts/python.exe -m pytest tests -q` —
-   Erwartung: alle lokalen Tests grün; Capture-Tests separat.
+   Erwartung: 165 grün. Netzwerk-Captures sind per `pytest.ini` opt-in:
+   `pytest -o addopts="" -m network tests/test_capture_github.py` (dauert
+   mehrere Minuten und kann ohne Abschluss bleiben).
 3. Studio starten:
    `PYTHONPATH=scripts .venv/Scripts/python.exe -m providers.entry`
    → `http://127.0.0.1:8080/studio/`.
