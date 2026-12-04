@@ -149,12 +149,21 @@ def test_productions_read_quality_path_and_expose_url(service, tmp_path, monkeyp
         encoding="utf-8",
     )
     monkeypatch.setattr(service_module, "PRODUCTIONS_DIR", tmp_path)
+    (tmp_path / "demo.mp4").write_bytes(b"demo")
 
     items = service.productions()
 
     assert items[0]["file"] == "demo.mp4"
+    assert items[0]["available"] is True
     assert items[0]["url"] == "/production-media/demo.mp4"
     assert items[0]["duration_s"] == 12.5
+
+    (tmp_path / "demo.mp4").unlink()
+    missing = service.productions()
+
+    assert missing[0]["available"] is False
+    assert missing[0]["url"] is None
+    assert missing[0]["missing_reason"] == "media_not_packaged"
 
 
 def test_transition_marker_filter_names_transition_and_time_window(service):

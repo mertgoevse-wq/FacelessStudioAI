@@ -350,12 +350,16 @@ class StudioService:
             quality = item.get("quality") or {}
             raw_path = quality.get("path") or item.get("path") or quality.get("file") or ""
             name = Path(str(raw_path)).name
+            media_path = PRODUCTIONS_DIR / name if name else None
+            available = bool(media_path and media_path.is_file())
             result.append(
                 {
                     **item,
                     "file": name or None,
                     "duration_s": quality.get("duration_s"),
-                    "url": f"/production-media/{name}" if name else None,
+                    "available": available,
+                    "url": f"/production-media/{name}" if available else None,
+                    "missing_reason": None if available else "media_not_packaged",
                 }
             )
         return result

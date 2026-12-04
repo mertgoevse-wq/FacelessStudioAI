@@ -137,4 +137,8 @@ def register_studio_routes(
     @app.get("/api/studio/productions")
     def productions() -> dict[str, Any]:
         items = service.productions()
-        return {"count": len(items), "productions": items}
+        return {
+            "count": len(items),
+            "available_count": sum(1 for item in items if item.get("available")),
+            "productions": items,
+        }

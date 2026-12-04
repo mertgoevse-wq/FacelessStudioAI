@@ -401,12 +401,17 @@ async function loadProductions() {
   const select = $("productionSelect");
   select.innerHTML = "";
   select.append(new Option("Produktionen …", ""));
+  let available = 0;
   for (const item of productions) {
-    if (!item.url) continue;
+    if (!item.available || !item.url) continue;
     const name = item.file || item.path.split(/[\\/]/).pop();
     select.append(new Option(`${name} · ${item.duration_s}s`, item.url));
+    available += 1;
   }
-  select.disabled = productions.length === 0;
+  if (available === 0) {
+    select.append(new Option("Keine Produktionsmedien im Paket", ""));
+  }
+  select.disabled = available === 0;
 }
 
 /* ---------------- Provider ---------------- */
