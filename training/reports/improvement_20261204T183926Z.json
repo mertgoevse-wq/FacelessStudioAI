@@ -1,0 +1,153 @@
+{
+  "generated_at": "2026-12-04T18:39:26.023007+00:00",
+  "incumbent": {
+    "strategy": "direct",
+    "metrics": {
+      "success_rate": 0.8333,
+      "average_attempts": 1.0,
+      "by_family": {
+        "project": {
+          "total": 1,
+          "success": 1
+        },
+        "timeline": {
+          "total": 7,
+          "success": 6
+        },
+        "audio": {
+          "total": 2,
+          "success": 1
+        },
+        "providers": {
+          "total": 1,
+          "success": 1
+        },
+        "agents": {
+          "total": 1,
+          "success": 1
+        }
+      }
+    },
+    "session": "20261204T183917Z-direct"
+  },
+  "challenger": {
+    "strategy": "verified",
+    "metrics": {
+      "success_rate": 1.0,
+      "average_attempts": 1.167,
+      "by_family": {
+        "project": {
+          "total": 1,
+          "success": 1
+        },
+        "timeline": {
+          "total": 7,
+          "success": 7
+        },
+        "audio": {
+          "total": 2,
+          "success": 2
+        },
+        "providers": {
+          "total": 1,
+          "success": 1
+        },
+        "agents": {
+          "total": 1,
+          "success": 1
+        }
+      }
+    },
+    "session": "20261204T183921Z-verified"
+  },
+  "previous_champion_version": 0,
+  "decision": {
+    "accepted": true,
+    "reasons": []
+  },
+  "promoted": {
+    "version": 1,
+    "strategy": "verified",
+    "metrics": {
+      "success_rate": 1.0,
+      "average_attempts": 1.167,
+      "by_family": {
+        "project": {
+          "total": 1,
+          "success": 1
+        },
+        "timeline": {
+          "total": 7,
+          "success": 7
+        },
+        "audio": {
+          "total": 2,
+          "success": 2
+        },
+        "providers": {
+          "total": 1,
+          "success": 1
+        },
+        "agents": {
+          "total": 1,
+          "success": 1
+        }
+      }
+    },
+    "source": "challenger",
+    "note": "verified vs direct: accepted",
+    "created_at": "2026-12-04T18:39:26.017096+00:00",
+    "previous": {
+      "version": 0,
+      "strategy": "direct",
+      "metrics": {
+        "success_rate": 0.0,
+        "average_attempts": 0.0,
+        "by_family": {}
+      },
+      "source": "baseline",
+      "created_at": "2026-12-04T00:00:00+00:00"
+    }
+  },
+  "dataset": {
+    "generated_at": "2026-12-04T18:39:26.010577+00:00",
+    "counts": {
+      "input": 40,
+      "validated": 28,
+      "rejected": 12,
+      "train": 16,
+      "val": 3,
+      "holdout": 9
+    },
+    "rejection_reasons": {
+      "verification_failed": 6,
+      "duplicate": 6
+    },
+    "by_task": {
+      "T01": 1,
+      "T02": 1,
+      "T03": 3,
+      "T04": 3,
+      "T05": 3,
+      "T06": 3,
+      "T07": 3,
+      "T08": 3,
+      "T09": 2,
+      "T10": 1,
+      "T11": 3,
+      "T12": 2
+    },
+    "split_rule": "sha256(task_id)[:8] % 10 → <6 train, <8 val, sonst holdout",
+    "files": {
+      "train": "training/datasets/validated/train.jsonl",
+      "val": "training/datasets/validated/val.jsonl",
+      "holdout": "training/datasets/validated/holdout.jsonl",
+      "rejected": "training/datasets/rejected/rejected.jsonl"
+    },
+    "registry_file": "training/datasets/registry.json"
+  },
+  "demonstration_files": [
+    "training/datasets/raw/session_20261204T183917Z-direct.jsonl",
+    "training/datasets/raw/session_20261204T183921Z-verified.jsonl"
+  ]
+}

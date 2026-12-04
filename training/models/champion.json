@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "strategy": "verified",
+  "metrics": {
+    "success_rate": 1.0,
+    "average_attempts": 1.167,
+    "by_family": {
+      "project": {
+        "total": 1,
+        "success": 1
+      },
+      "timeline": {
+        "total": 7,
+        "success": 7
+      },
+      "audio": {
+        "total": 2,
+        "success": 2
+      },
+      "providers": {
+        "total": 1,
+        "success": 1
+      },
+      "agents": {
+        "total": 1,
+        "success": 1
+      }
+    }
+  },
+  "source": "challenger",
+  "note": "verified vs direct: accepted",
+  "created_at": "2026-12-04T18:39:26.017096+00:00",
+  "previous": {
+    "version": 0,
+    "strategy": "direct",
+    "metrics": {
+      "success_rate": 0.0,
+      "average_attempts": 0.0,
+      "by_family": {}
+    },
+    "source": "baseline",
+    "created_at": "2026-12-04T00:00:00+00:00"
+  }
+}

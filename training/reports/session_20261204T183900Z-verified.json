@@ -1,0 +1,154 @@
+{
+  "session_id": "20261204T183900Z-verified",
+  "strategy": "verified",
+  "started_at": "2026-12-04T18:39:00.588726+00:00",
+  "task_count": 12,
+  "success_count": 12,
+  "success_rate": 1.0,
+  "average_attempts": 1.167,
+  "bytes_to_verify": 14,
+  "by_family": {
+    "project": {
+      "total": 1,
+      "success": 1
+    },
+    "timeline": {
+      "total": 7,
+      "success": 7
+    },
+    "audio": {
+      "total": 2,
+      "success": 2
+    },
+    "providers": {
+      "total": 1,
+      "success": 1
+    },
+    "agents": {
+      "total": 1,
+      "success": 1
+    }
+  },
+  "results": [
+    {
+      "task_id": "T01",
+      "title": "Projekt anlegen",
+      "family": "project",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 1,
+      "error_class": null,
+      "duration_ms": 671.5
+    },
+    {
+      "task_id": "T02",
+      "title": "Video-Spur anlegen",
+      "family": "timeline",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 1,
+      "error_class": null,
+      "duration_ms": 260.4
+    },
+    {
+      "task_id": "T03",
+      "title": "Clip einfügen",
+      "family": "timeline",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 1,
+      "error_class": null,
+      "duration_ms": 261.5
+    },
+    {
+      "task_id": "T04",
+      "title": "Clip verschieben",
+      "family": "timeline",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 1,
+      "error_class": null,
+      "duration_ms": 336.8
+    },
+    {
+      "task_id": "T05",
+      "title": "Clip trimmen",
+      "family": "timeline",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 1,
+      "error_class": null,
+      "duration_ms": 332.1
+    },
+    {
+      "task_id": "T06",
+      "title": "Clip splitten",
+      "family": "timeline",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 1,
+      "error_class": null,
+      "duration_ms": 385.2
+    },
+    {
+      "task_id": "T07",
+      "title": "Übergang hinzufügen",
+      "family": "timeline",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 1,
+      "error_class": null,
+      "duration_ms": 338.7
+    },
+    {
+      "task_id": "T08",
+      "title": "Audiopegel setzen",
+      "family": "audio",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 1,
+      "error_class": null,
+      "duration_ms": 449.6
+    },
+    {
+      "task_id": "T09",
+      "title": "Falschen Audiopegel korrigieren",
+      "family": "audio",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 2,
+      "error_class": null,
+      "duration_ms": 382.4
+    },
+    {
+      "task_id": "T10",
+      "title": "Modell registrieren",
+      "family": "providers",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 1,
+      "error_class": null,
+      "duration_ms": 411.0
+    },
+    {
+      "task_id": "T11",
+      "title": "Agenten-Task abschließen",
+      "family": "agents",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 1,
+      "error_class": null,
+      "duration_ms": 372.1
+    },
+    {
+      "task_id": "T12",
+      "title": "Überlappung beheben",
+      "family": "timeline",
+      "strategy": "verified",
+      "success": true,
+      "attempts": 2,
+      "error_class": null,
+      "duration_ms": 352.4
+    }
+  ]
+}
