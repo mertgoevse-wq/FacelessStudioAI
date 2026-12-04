@@ -1,6 +1,6 @@
 # Release Status
 
-Stand: 04.12.2026, Build 2026-12-04T19:48:15Z (20:45 lokal). Der Build entstand aus
+Stand: 04.12.2026, Build 2026-12-04T19:48:15Z (20:48 lokal). Der Build entstand aus
 Commit `e2438bb`; `sha256sum -c` ist für alle drei Artefakte grün.
 
 
