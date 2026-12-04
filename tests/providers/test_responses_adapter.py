@@ -5,12 +5,8 @@ Prüft strukturierte Tool-Outputs, modellübergreifendes Routing und Offline-Tes
 
 from __future__ import annotations
 
-import pytest
 import httpx
-
 from providers.responses_adapter import ResponsesAdapter
-from providers.router import AgentRouter
-from providers.base import ProviderError
 
 
 def test_responses_adapter_structured_output(monkeypatch):

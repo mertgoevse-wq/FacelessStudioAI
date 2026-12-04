@@ -4,9 +4,9 @@
 from __future__ import annotations
 
 import pytest
-from providers.router import AgentRouter
 from providers.nvidia_adapter import NvidiaAdapter
 from providers.responses_adapter import ResponsesAdapter
+from providers.router import AgentRouter
 
 
 def test_agent_router_selection():

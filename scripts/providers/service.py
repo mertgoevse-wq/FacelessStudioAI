@@ -1,19 +1,23 @@
 """Anwendungslogik des Provider-Hubs.
 
-Verdrahtet Presets, Adapter, Credential-Vault und SQLite-Store. Die Service-
+Verdrahtet Katalog, Adapter, Credential-Vault und SQLite-Store. Die Service-
 Schicht kennt keine HTTP-Details; sie liefert reine Dicts ohne Secrets.
 Der Adapter wird injiziert, damit Tests vollständig offline laufen.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import urlparse
 
+from providers.anthropic_compat import AnthropicCompatibleAdapter
 from providers.base import ProviderAuthError, ProviderError
+from providers.catalog import PROVIDER_SPECS, ProviderSpec, catalog_view
 from providers.credentials import CredentialVault
-from providers.nvidia_adapter import NVIDIA_BASE_URL, PREFERRED_MODEL, NvidiaAdapter
+from providers.openai_compat import OpenAICompatibleAdapter
 from providers.store import SQLiteStore
 
 AdapterFactory = Callable[..., Any]
@@ -29,20 +33,36 @@ class ProviderPreset:
     preferred_model: str | None = None
 
 
-def _nvidia_factory(base_url: str, api_key: str) -> NvidiaAdapter:
+def _factory_for(spec: ProviderSpec) -> AdapterFactory:
     """Einheitliche Factory-Signatur ``(base_url, api_key)`` für alle Adapter."""
-    return NvidiaAdapter(api_key=api_key, base_url=base_url)
+
+    def factory(base_url: str, api_key: str) -> Any:
+        if spec.protocol == "anthropic":
+            return AnthropicCompatibleAdapter(
+                provider_id=spec.provider_id,
+                display_name=spec.display_name,
+                base_url=base_url,
+                api_key=api_key,
+            )
+        return OpenAICompatibleAdapter(
+            provider_id=spec.provider_id,
+            display_name=spec.display_name,
+            base_url=base_url,
+            api_key=api_key,
+        )
+
+    return factory
 
 
 PRESETS: dict[str, ProviderPreset] = {
-    "nvidia_nim": ProviderPreset(
-        preset_id="nvidia_nim",
-        display_name="NVIDIA NIM",
-        protocol="openai",
-        base_url=NVIDIA_BASE_URL,
-        default_factory=_nvidia_factory,
-        preferred_model=PREFERRED_MODEL,
-    ),
+    spec.provider_id: ProviderPreset(
+        preset_id=spec.provider_id,
+        display_name=spec.display_name,
+        protocol=spec.protocol,
+        base_url=spec.base_url,
+        default_factory=_factory_for(spec),
+    )
+    for spec in PROVIDER_SPECS.values()
 }
 
 
@@ -60,6 +80,21 @@ class ModelNotFoundError(LookupError):
 
 class NoModelSelectedError(RuntimeError):
     """Inferenztest ohne ausgewähltes Modell."""
+
+
+def _slug(value: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", value.strip().lower()).strip("-")
+    return slug or "custom-provider"
+
+
+def _validate_base_url(base_url: str) -> str:
+    candidate = (base_url or "").strip().rstrip("/")
+    parsed = urlparse(candidate)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ValueError("Base URL muss eine gültige http(s)-URL sein.")
+    if parsed.scheme == "http" and parsed.hostname not in {"127.0.0.1", "localhost", "::1"}:
+        raise ValueError("Unverschlüsselte Remote-Endpunkte sind nicht erlaubt.")
+    return candidate
 
 
 class ProviderService:
@@ -101,9 +136,28 @@ class ProviderService:
 
     def _adapter_for_provider(self, provider: dict[str, Any], api_key: str):
         preset = PRESETS.get(provider["preset_id"])
-        if preset is None:
-            raise UnknownPresetError(provider["preset_id"])
-        return self._adapter(preset, provider["base_url"], api_key)
+        if preset is not None:
+            return self._adapter(preset, provider["base_url"], api_key)
+
+        # Freier Endpunkt: Konfiguration stammt ausschließlich aus der DB-Zeile.
+        extra = provider.get("extra") or {}
+        protocol = str(extra.get("protocol") or "openai")
+        display_name = str(extra.get("display_name") or provider["display_name"])
+        if self._factory_override is not None:
+            return self._factory_override(provider["base_url"], api_key)
+        if protocol == "anthropic":
+            return AnthropicCompatibleAdapter(
+                provider_id=provider["provider_id"],
+                display_name=display_name,
+                base_url=provider["base_url"],
+                api_key=api_key,
+            )
+        return OpenAICompatibleAdapter(
+            provider_id=provider["provider_id"],
+            display_name=display_name,
+            base_url=provider["base_url"],
+            api_key=api_key,
+        )
 
     def _view(self, provider: dict[str, Any]) -> dict[str, Any]:
         """Öffentliche Provider-Sicht — enthält niemals das Secret."""
@@ -112,6 +166,10 @@ class ProviderService:
         view["has_credential"] = self.vault.has(provider_id)
         view["credential_hint"] = self.vault.hint(provider_id)
         return view
+
+    @staticmethod
+    def _catalog_empty(adapter: Any) -> bool:
+        return getattr(adapter, "catalog_supported", True) is False
 
     # -- Aktionen ---------------------------------------------------------
 
@@ -128,6 +186,10 @@ class ProviderService:
             for preset in PRESETS.values()
         ]
 
+    def list_catalog(self) -> list[dict[str, Any]]:
+        connected = {p["provider_id"] for p in self.store.list_providers()}
+        return [{**entry, "connected": entry["provider_id"] in connected} for entry in catalog_view()]
+
     def list_providers(self) -> list[dict[str, Any]]:
         return [self._view(p) for p in self.store.list_providers()]
 
@@ -140,7 +202,7 @@ class ProviderService:
         # Erst validieren — ein ungültiger Key wird nie persistiert.
         adapter = self._adapter(preset, preset.base_url, key)
         models = adapter.list_models()
-        if not models:
+        if not models and not self._catalog_empty(adapter):
             raise ProviderError("Der Provider meldet keine verfügbaren Modelle.")
 
         self.store.upsert_provider(
@@ -149,10 +211,62 @@ class ProviderService:
             display_name=preset.display_name,
             protocol=preset.protocol,
             base_url=preset.base_url,
+            extra={"protocol": preset.protocol, "display_name": preset.display_name},
         )
         self.vault.save(preset.preset_id, key)
-        self.store.append_event(preset.preset_id, "connect", "Verbindung erfolgreich geprüft")
+        detail = "Verbindung erfolgreich geprüft"
+        if not models:
+            detail = "Verbindung gespeichert; Provider bietet keinen Modellkatalog"
+        self.store.append_event(preset.preset_id, "connect", detail)
         return self._view(self._require_provider(preset.preset_id))
+
+    def connect_custom(
+        self,
+        *,
+        display_name: str,
+        base_url: str,
+        api_key: str,
+        protocol: str = "openai",
+    ) -> dict[str, Any]:
+        """Verbindet einen frei konfigurierten OpenAI-/Anthropic-Endpunkt."""
+        name = (display_name or "").strip()
+        key = (api_key or "").strip()
+        if not name:
+            raise ValueError("Anzeigename darf nicht leer sein.")
+        if not key:
+            raise ValueError("API-Key darf nicht leer sein.")
+        if protocol not in {"openai", "anthropic"}:
+            raise ValueError("Protokoll muss 'openai' oder 'anthropic' sein.")
+        url = _validate_base_url(base_url)
+        provider_id = f"custom-{_slug(name)}"
+        if self.store.get_provider(provider_id) is not None:
+            raise ValueError(f"Provider existiert bereits: {provider_id}")
+
+        if self._factory_override is not None:
+            adapter = self._factory_override(url, key)
+        elif protocol == "anthropic":
+            adapter = AnthropicCompatibleAdapter(
+                provider_id=provider_id, display_name=name, base_url=url, api_key=key
+            )
+        else:
+            adapter = OpenAICompatibleAdapter(
+                provider_id=provider_id, display_name=name, base_url=url, api_key=key
+            )
+        models = adapter.list_models()
+        if not models and not self._catalog_empty(adapter):
+            raise ProviderError("Der Endpunkt meldet keine verfügbaren Modelle.")
+
+        self.store.upsert_provider(
+            provider_id=provider_id,
+            preset_id="custom",
+            display_name=name,
+            protocol=protocol,
+            base_url=url,
+            extra={"protocol": protocol, "display_name": name},
+        )
+        self.vault.save(provider_id, key)
+        self.store.append_event(provider_id, "connect", "Benutzerdefinierter Endpunkt verbunden")
+        return self._view(self._require_provider(provider_id))
 
     def update_credential(self, provider_id: str, api_key: str) -> dict[str, Any]:
         provider = self._require_provider(provider_id)
@@ -196,6 +310,17 @@ class ProviderService:
         self.store.append_event(provider_id, "discover", f"{len(models)} Modelle gefunden")
         return self.store.list_models(provider_id)
 
+    def register_model(self, provider_id: str, model_id: str) -> dict[str, Any]:
+        """Trägt ein Modell manuell ein (für Gateways ohne Modellkatalog)."""
+        self._require_provider(provider_id)
+        clean = (model_id or "").strip()
+        if not clean:
+            raise ValueError("Modell-ID darf nicht leer sein.")
+        self.store.add_model(provider_id, clean)
+        self.store.set_selected_model(provider_id, clean)
+        self.store.append_event(provider_id, "model", f"Modell manuell registriert: {clean}")
+        return self._view(self._require_provider(provider_id))
+
     def select_model(self, provider_id: str, model_id: str) -> dict[str, Any]:
         self._require_provider(provider_id)
         if self.store.get_model(provider_id, model_id) is None:
@@ -222,6 +347,10 @@ class ProviderService:
             "usage": result.usage,
             "latency_ms": result.latency_ms,
         }
+
+    def adapter_for(self, provider_id: str):
+        """Öffentlicher Zugriff für Orchestrierung und Probe-Läufe."""
+        return self._adapter_for(provider_id)
 
     def health(self, provider_id: str) -> dict[str, Any]:
         adapter = self._adapter_for(provider_id)

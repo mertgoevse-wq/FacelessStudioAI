@@ -3,11 +3,10 @@
 
 from __future__ import annotations
 
-import pytest
 import sqlite3
 
-from providers.registry import CapabilityRegistry
 from providers.budget import BudgetManager
+from providers.registry import CapabilityRegistry
 
 
 def test_capability_registry_persistence(tmp_path):

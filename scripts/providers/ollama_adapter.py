@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import httpx
-from typing import Any
 
 from providers.nvidia_adapter import NvidiaAdapter
 

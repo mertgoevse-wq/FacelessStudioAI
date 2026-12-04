@@ -174,6 +174,16 @@ class SQLiteStore:
                     (provider_id, model_id, capabilities, metadata, now),
                 )
 
+    def add_model(self, provider_id: str, model_id: str) -> None:
+        """Fügt ein einzelnes Modell hinzu, ohne den übrigen Katalog zu löschen."""
+        self._connection.execute(
+            """INSERT OR REPLACE INTO provider_models
+               (provider_id, model_id, capabilities, metadata, discovered_at)
+               VALUES (?, ?, ?, '{}', ?)""",
+            (provider_id, model_id, json.dumps({"text": "unverified"}), _now()),
+        )
+        self._connection.commit()
+
     def list_models(self, provider_id: str) -> list[dict[str, Any]]:
         rows = self._connection.execute(
             "SELECT * FROM provider_models WHERE provider_id = ? ORDER BY model_id",

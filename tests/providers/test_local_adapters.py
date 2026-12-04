@@ -3,11 +3,9 @@
 
 from __future__ import annotations
 
-import pytest
 import httpx
-
-from providers.ollama_adapter import OllamaAdapter
 from providers.lmstudio_adapter import LMStudioAdapter
+from providers.ollama_adapter import OllamaAdapter
 
 
 def test_ollama_adapter_chat(monkeypatch):
