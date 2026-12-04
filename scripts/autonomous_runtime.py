@@ -52,7 +52,7 @@ class AutonomousProductionRuntime:
             if not ready:
                 break
             for task in ready:
-                self.scheduler.complete_task(task["task_id"])
+                self.scheduler.update_task_status(task["execution_id"], "completed")
 
         return {
             "project_id": proj_id,
