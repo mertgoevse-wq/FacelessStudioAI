@@ -35,5 +35,6 @@ Alle Befehle mit `PYTHONPATH=scripts` bzw. `PYTHONPATH=.` und
 ## Ausstehend
 
 - Capture-Suite (`tests/test_capture_github.py`): zwei Läufe blieben ohne Abschluss (Netzwerk-/Playwright-Captures); **nicht als bestanden gezählt**.
-- Paketierte EXE (finaler Build): Health, Produktionen, 2 Clips, Dissolve, 8,0-s-Render, Markerframe, Port-Cleanup — OK.
+- Paketierte EXE (Build 19:45Z, `%TEMP%s_release_test4`): Health, 2 Produktionen, 2 Clips, Dissolve, 8,0-s-Render, Markerframe, Port-Cleanup — OK.
+- Setup-Inhalt geprüft: TEST_REPORT enthält 165 Tests, keine veralteten Größen/Gain-Reste.
 - Die paketierte EXE wurde aus einem separaten Verzeichnis gestartet und per HTTP geprüft; ein interaktiver Setup-Dialog wurde nicht bedient.

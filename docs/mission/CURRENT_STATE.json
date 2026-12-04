@@ -1,7 +1,7 @@
 {
   "product": "Faceless Studio AI",
   "version": "2.7.0",
-  "checkpoint": "2026-12-04T19:40:00Z",
+  "checkpoint": "2026-12-04T19:47:00Z",
   "session": {
     "engineer": "Freebuff",
     "git_policy": "local commits only, no push",
@@ -95,20 +95,20 @@
   "release": {
     "status": "final build verified, checksums OK",
     "artifacts": {
-      "FacelessStudioAI-Portable.exe": 67387459,
-      "FacelessStudioAI-Portable.zip": 67022738,
-      "FacelessStudioAI-Setup.exe": 64768577
+      "FacelessStudioAI-Portable.exe": 67387533,
+      "FacelessStudioAI-Portable.zip": 67022080,
+      "FacelessStudioAI-Setup.exe": 64768056
     },
     "signed": false,
     "requires": [
       "Microsoft Edge",
       "FFmpeg/FFprobe in PATH"
     ],
-    "built_at": "2026-12-04T19:38:31Z",
+    "built_at": "2026-12-04T19:48:15Z",
     "sha256": {
-      "FacelessStudioAI-Portable.exe": "d63fae921a640107a3c8e83dbb99c131e22525fca4c0875dfe213bdd1b7a4acd",
-      "FacelessStudioAI-Portable.zip": "f392b384a7a108cd92f93efc9666ad11a405550f41f21fe9ad9125ce67ca9f7a",
-      "FacelessStudioAI-Setup.exe": "fbd5696a2cda297db821c75605d6a97c38b26684d7e4fb483cd5c2a29ff6e201"
+      "FacelessStudioAI-Portable.exe": "02b7bcd30ff933ab030d6c8546b2ca7042101cd4107898fe97a08beebe680d51",
+      "FacelessStudioAI-Portable.zip": "8058978556722699f01daaf583c96d7ae5cd8a7656b1552828fde042225f7e30",
+      "FacelessStudioAI-Setup.exe": "7765f4f46b3ded85f5271437b107ae8b7fc884551960b2dfeac34152bf6cd39f"
     }
   },
   "tests": {
