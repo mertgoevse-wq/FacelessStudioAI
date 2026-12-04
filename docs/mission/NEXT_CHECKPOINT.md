@@ -1,6 +1,6 @@
 # Next Checkpoint
 
-Stand: 04.12.2026, finaler Release-Checkpoint `6c5b445`.
+Stand: 04.12.2026, finaler Release-Checkpoint `878a466`.
 
 ## Verifizierter Zustand
 
@@ -9,8 +9,9 @@ Stand: 04.12.2026, finaler Release-Checkpoint `6c5b445`.
   entfernt; es gibt keinen zweiten Server-Startpfad.
 - **177 Tests** mit Upstream-Inhalten auf den Pins grün; im frischen Archiv ohne
   Submodule **172 passed, 5 skipped**; Ruff grün.
-- Clean-Build aus neuer CPython-3.14.7-venv und `git archive` erfolgreich;
-  Portable/ZIP/Setup mit SHA256 3× OK, 21/21 Effekten und 6/6 Templates.
+- Clean-Build aus neuer CPython-3.14.7-Build-venv und `git archive`
+  erfolgreich; Portable/ZIP/Setup mit SHA256 3× OK, 21/21 Effekten und
+  6/6 Templates; SBOM 34 Laufzeitpakete, 66 Lizenzdateien.
 - Portable-Smoke: Health, Champion v1 (`verified`), Projekt + 2 Clips +
   Dissolve (12 F), Render `done` (18.583 Bytes), Port geschlossen.
 - Champion v1 wird von `ProviderRuntime` geladen; echte Groq-Requests und ein

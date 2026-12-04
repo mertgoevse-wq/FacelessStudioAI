@@ -19,11 +19,14 @@ Validierung und der Portable-Smoke-Runner.
 
 ## Frischer Checkout / Toolchain
 
-- Neue CPython-3.14.7-venv; `pip install -r requirements-build.txt` und
-  `-r requirements-dev.txt` erfolgreich, `pip check` ohne Befund.
-- Archiv aus Commit `6c5b445` ohne `.git` und Submodule.
+- Neue CPython-3.14.7-Build-venv; nur `requirements-build.txt`, `pip check`
+  ohne Befund (kein pytest/ruff in der Build-venv).
+- Archiv aus Commit `878a466` ohne `.git` und ohne Upstream-Inhalte.
 - Build erfolgreich; 21/21 Effekt- und 6/6 Template-Vorschauen regeneriert.
-- `sha256sum -c` für Portable, ZIP und Setup: 3× OK.
+- Portable 46.872.711 B, ZIP 46.742.356 B, Setup 44.908.815 B;
+  `sha256sum -c` 3× OK.
+- SBOM: 34 Laufzeitpakete, keine Dev-Pakete; 66 Lizenzdateien in `licenses/`,
+  ZIP und Setup.
 - Details: `docs/mission/CLEAN_BUILD_REPORT.md`.
 
 ## Release-Test

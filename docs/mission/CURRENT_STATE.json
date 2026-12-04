@@ -1,8 +1,8 @@
 {
   "product": "Faceless Studio AI",
   "version": "2.7.0",
-  "checkpoint": "2026-12-04T20:46:09Z",
-  "source_commit": "6c5b4455f0d8d90984b3902255c2fb30cd0b6a1e",
+  "checkpoint": "2026-12-04T21:30:38Z",
+  "source_commit": "878a4662cbc04018f0a9463825718e8c16882692",
   "session": {
     "engineer": "Freebuff",
     "git_policy": "local commits only, no push",
@@ -107,19 +107,19 @@
   },
   "release": {
     "status": "clean-archive build verified, checksums OK, portable smoke passed",
-    "build_method": "git archive from 6c5b445; fresh CPython 3.14.7 venv; requirements-build.txt",
+    "build_method": "git archive from 878a466; fresh CPython 3.14.7 build-only venv; requirements-build.txt",
     "artifacts": {
-      "FacelessStudioAI-Portable.exe": 45769203,
-      "FacelessStudioAI-Portable.zip": 45478036,
-      "FacelessStudioAI-Setup.exe": 44039832
+      "FacelessStudioAI-Portable.exe": 46872711,
+      "FacelessStudioAI-Portable.zip": 46742356,
+      "FacelessStudioAI-Setup.exe": 44908815
     },
     "signed": false,
     "requires": ["Microsoft Edge", "FFmpeg/FFprobe in PATH"],
     "built_at": "2026-12-04T20:46:09Z",
     "sha256": {
-      "FacelessStudioAI-Portable.exe": "af49b3c8eadd5a0043acab03fdf768ec8bca24166ac0d9589b3a4199785ddf3c",
-      "FacelessStudioAI-Portable.zip": "42f87284a3592744bb4ab03f88acedaf49d38f356d54eda83b438fd166c849e1",
-      "FacelessStudioAI-Setup.exe": "d45630cb1cdd01d04d379d1e524156f4a8f975f9546f0dae9308f8bf83166c70"
+      "FacelessStudioAI-Portable.exe": "c58e3e3f04699cc1b9a69b5beaf3ccde3dc687f969bfa2cddeb8dcfd5eef8e40",
+      "FacelessStudioAI-Portable.zip": "a7fec53e7f771007de628fba25f957a9e8c93071f1fc910f6721f58ce79603f2",
+      "FacelessStudioAI-Setup.exe": "feded154d176f7467f1e92860f8b0750fd3c3e154edb35dc851c10b12d93c39b"
     },
     "setup_interactive_test": "not performed"
   },
@@ -131,8 +131,8 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "177 passed with initialized submodules (Capture-Suite opt-in, not included)",
-    "clean_archive_suite": "172 passed, 5 skipped without submodules",
+    "full_suite": "177 passed with upstream contents at the pins (Capture-Suite opt-in, not included)",
+    "clean_archive_suite": "172 passed, 5 skipped without upstream contents",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed"
   },

@@ -8,8 +8,8 @@ Berichten übernommen.
 
 | Lauf | Umgebung | Ergebnis | Zeit |
 |---|---|---|---|
-| Volle Suite ohne Capture, mit Upstream-Inhalten auf den Pins | Projekt-venv, Commit nach Launcher-/Upstream-Block | **177 passed** | 39,40 s |
-| Volle Suite ohne Capture, **ohne Submodule** | `git archive`, frisches Archiv | **172 passed, 5 skipped** | 52,45 s |
+| Volle Suite ohne Capture, mit Upstream-Inhalten auf den Pins | Projekt-venv, finaler Stand | **177 passed** | 123,26 s |
+| Volle Suite ohne Capture, **ohne Upstream-Inhalte** | `git archive` aus `878a466` | **172 passed, 5 skipped** | 78,40 s |
 | Ruff `scripts tests` | Projekt-venv | All checks passed | — |
 | Capture-Suite | opt-in, Playwright/Netzwerk | zwei frühere Läufe ohne Abschluss | **nicht gezählt** |
 
@@ -21,12 +21,15 @@ Fehler. Die 177 enthalten 12 neue Tests gegenüber der 165er-Baseline:
 
 ## Frische Umgebung und Clean-Build
 
-- Neue CPython-3.14.7-venv, nur `requirements-build.txt` bzw.
-  `requirements-dev.txt` installiert; `pip check` ohne Befund.
-- Archiv aus `git archive HEAD` (Commit `6c5b445`), ohne `.git` und ohne
-  Submodule.
+- Neue CPython-3.14.7-venv, nur `requirements-build.txt` installiert;
+  `pip check` ohne Befund. Kein pytest/ruff in der Build-venv.
+- Archiv aus `git archive HEAD` (Commit `878a466`), ohne `.git` und ohne
+  Upstream-Inhalte.
 - Build erfolgreich; 21/21 Effekt- und 6/6 Template-Vorschauen regeneriert.
-- `sha256sum -c` für Portable, ZIP und Setup: 3× OK.
+- Portable 46.872.711 B, ZIP 46.742.356 B, Setup 44.908.815 B;
+  `sha256sum -c` 3× OK.
+- SBOM: 34 Laufzeitpakete, keine Dev-/Build-Pakete; 66 Lizenzdateien unter
+  `dist/licenses/`, zusätzlich in ZIP und Setup.
 - Details und Artefakt-Hashes: `CLEAN_BUILD_REPORT.md`.
 
 ## Reale Runtime-Nachweise
