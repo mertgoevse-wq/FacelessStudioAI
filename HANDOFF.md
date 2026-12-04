@@ -16,7 +16,7 @@
 | `scripts/tts_engine.py` | Offline TTS (pyttsx3, Charon Voice, US English) | ✅ Fertig | `output/voiceover.mp3` |
 | `scripts/create_manifest.py` | Reproduzierbares Projekt-Manifest | ✅ Fertig | `output/manifest.json` |
 | `scripts/pipeline.py` | Orchestrierung: Research → TTS → Manifest → Render | ✅ Fertig | Trigger für Remotion |
-| `scripts/server.py` | FastAPI Web Control Center (Port 8080) | ✅ Fertig | Web UI + API |
+| `desktop_launcher.py` | Kanonischer lokaler Server + Edge-App | ✅ Fertig | Runtime-Einstieg |
 
 ### 3. Remotion Video Engine (TypeScript/React)
 - **`src/Root.tsx`** — Hauptkomposition `5NewRepos` (1080×1920, 30fps, 1800 Frames = 60s)
@@ -202,7 +202,7 @@ python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
 
 # Pipeline
 python scripts/pipeline.py  # Research → TTS → Manifest
-python scripts/server.py    # Dann POST /api/generate für Render
+python desktop_launcher.py   # Kanonischer Einstieg (oder .\Start-Studio.ps1)
 
 # Render
 pnpm build                  # Remotion Render → output/video.mp4

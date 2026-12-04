@@ -287,6 +287,26 @@ def write_manifest(artifacts: list[Path]) -> None:
 
 
 def _source_state() -> dict[str, object]:
+    if not (ROOT / ".git").exists():
+        # A git archive has no .git; do not walk up into an unrelated parent
+        # repository (e.g. a user's home directory repo).
+        return {
+            "commit": os.environ.get("FACELESS_SOURCE_COMMIT") or None,
+            "dirty": None,
+            "note": "Kein .git im Build-Root; optional FACELESS_SOURCE_COMMIT gesetzt.",
+        }
+    top = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    if not top or Path(top).resolve() != ROOT.resolve():
+        return {
+            "commit": os.environ.get("FACELESS_SOURCE_COMMIT") or None,
+            "dirty": None,
+            "note": "Build-Root ist kein eigenständiges Git-Repository.",
+        }
     commit = subprocess.run(
         ["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=False
     ).stdout.strip()

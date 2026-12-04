@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
         tracks = _request(
             base, "POST", f"/api/studio/projects/{project_id}/tracks", {"track_type": "video", "name": "V1"}
         )
-        track_id = tracks["timeline"]["tracks"][0]["id"]
+        track_id = tracks["track_id"]
         first = _request(
             base,
             "POST",
@@ -107,10 +107,7 @@ def main(argv: list[str] | None = None) -> int:
             f"/api/studio/projects/{project_id}/clips",
             {"track_id": track_id, "asset_id": "smoke_b", "start_frame": 96, "duration_frames": 96},
         )
-        clip_ids = [item["id"] for item in [first, second] if isinstance(item, dict) and "id" in item]
-        if len(clip_ids) != 2:
-            clips = _request(base, "GET", f"/api/studio/projects/{project_id}/timeline")["clips"]
-            clip_ids = [item["id"] for item in clips]
+        clip_ids = [item["clip_id"] for item in [first, second] if isinstance(item, dict) and "clip_id" in item]
         transition = _request(
             base,
             "POST",
@@ -154,7 +151,16 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
     finally:
-        process.terminate()
+        # PyInstaller onefile starts a child process; kill only this test tree.
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            )
+        else:
+            process.terminate()
         try:
             process.wait(timeout=10)
         except subprocess.TimeoutExpired:
