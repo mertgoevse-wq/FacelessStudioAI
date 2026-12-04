@@ -12,7 +12,7 @@
   `requirements-build.txt`; Portable/ZIP/Setup SHA256 3× OK.
 - Portable-Smoke: Health, 21 Effekte, 6 Templates, Champion v1 `verified`,
   Projekt + 2 Clips + Dissolve (12 F), Render `done` (18.583 Bytes), Port zu.
-- **177 Tests** mit Submodulen grün; Clean-Archiv **172 passed, 5 skipped**;
+- **177 Tests** mit Upstream-Inhalten auf den Pins grün; Clean-Archiv **172 passed, 5 skipped**;
   Ruff grün. Capture-Suite bleibt opt-in und nicht als bestanden gezählt.
 - `rea-video`/`capsule-cinema` gepinnt; VIDEO.md mit `videomd` validiert;
   Capsule-Validator auf Windows reproduzierbar fehlerhaft (PARTIAL).

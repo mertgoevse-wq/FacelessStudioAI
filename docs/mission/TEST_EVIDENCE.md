@@ -8,7 +8,7 @@ Berichten übernommen.
 
 | Lauf | Umgebung | Ergebnis | Zeit |
 |---|---|---|---|
-| Volle Suite ohne Capture, mit initialisierten Submodulen | Projekt-venv, Commit nach Launcher-/Upstream-Block | **177 passed** | 39,40 s |
+| Volle Suite ohne Capture, mit Upstream-Inhalten auf den Pins | Projekt-venv, Commit nach Launcher-/Upstream-Block | **177 passed** | 39,40 s |
 | Volle Suite ohne Capture, **ohne Submodule** | `git archive`, frisches Archiv | **172 passed, 5 skipped** | 52,45 s |
 | Ruff `scripts tests` | Projekt-venv | All checks passed | — |
 | Capture-Suite | opt-in, Playwright/Netzwerk | zwei frühere Läufe ohne Abschluss | **nicht gezählt** |

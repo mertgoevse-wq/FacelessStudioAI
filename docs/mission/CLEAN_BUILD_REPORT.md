@@ -32,7 +32,7 @@ Site-Packages.
   - jeweils mit neuem Manifest.
 - PyInstaller baute die Portable-EXE erfolgreich.
 - Portable: 45.769.203 Bytes; ZIP: 45.478.036 Bytes; Setup: 44.039.832 Bytes.
-- `sha256sum -c dist/SHA256SUMS.txt`: Portable, ZIP und Setup jeweils **OK**.
+- `cd dist && sha256sum -c SHA256SUMS.txt`: Portable, ZIP und Setup jeweils **OK**.
 - `BUILD_MANIFEST.json` nennt Quellcommit `6c5b4455f0d8d90984b3902255c2fb30cd0b6a1e`
   und `dirty: null`; der Commit wurde über `FACELESS_SOURCE_COMMIT` gesetzt,
   weil ein `git archive` keine Git-Metadaten enthält.
@@ -91,6 +91,6 @@ reproduzierbarer Archiver nötig. Das wird nicht behauptet.
 - Code-Signierung (kein Zertifikat vorhanden).
 - Visuelle Prüfung des nativen Edge-App-Fensters in diesem Lauf.
 
-Die volle Suite mit initialisierten Submodulen bleibt separat in
+Die volle Suite mit Upstream-Inhalten auf den Pins bleibt separat in
 `TEST_EVIDENCE.md` belegt; im Archiv ohne Submodule werden die fünf
 Upstream-Tests korrekt übersprungen, nicht als bestanden gezählt.

@@ -1,12 +1,20 @@
-# Implemented Features — Faceless Studio AI
+# Implemented Features — historischer Handoff
 
-## IMPLEMENTED & VERIFIED
-1. **Remotion Video Engine:** 60s vertikales Video (1080x1920 @ 30fps) mit Intro, 5 Repo-Sektionen, Outro und kinetischen Wort-für-Wort-Untertiteln (`src/Root.tsx`).
-2. **Playwright Capture Agent:** Automatisierte Screenshots und Terminal-Aufnahmen von GitHub Repositories (`scripts/capture_github.py`).
-3. **Task Dependency Scheduler:** DAG-basierter Task-Scheduler (`scripts/agents/scheduler.py`) mit Statusverfolgung und Parallelisierung.
-4. **Optimistic Concurrency Control:** SQLite-basierter Projektzustand mit Versionskontrolle (`scripts/state/project.py`).
-5. **Multitrack Timeline Engine:** Verwaltung von Video-, Audio-, Overlay- und Subtitle-Clips (`scripts/timeline/engine.py`).
-6. **Multi-Agent Framework & Collaboration:** Rollenbasierte Agenten, Messaging, Revisionsanfragen und Pause/Resume (`scripts/agents/collaboration.py`, `framework.py`).
-7. **Autonomous Production Runtime:** Eigenständige Ausführung von Produktion, Skript, TTS und Render (`scripts/autonomous_runtime.py`).
-8. **Multi-Provider Hub & DPAPI Credentials:** Windows DPAPI-gesicherte Credentials in SQLite, Provider-Registry und Settings UI (`scripts/providers/`).
-9. **Web Studio SPA:** Integriertes Dashboard mit Live-Vorschau und Timeline (`web/studio/`).
+> **Archiviert am 04.12.2026.** Die frühere Liste „IMPLEMENTED & VERIFIED“
+> war zu pauschal. Aktuelle, getrennte Statuswerte stehen in
+> `docs/handoff/PRODUCT_REALITY_MATRIX.md`; Anforderungen und Evidenz in
+> `docs/mission/REQUIREMENTS_MATRIX.md` und
+> `docs/mission/TEST_EVIDENCE.md`.
+
+Kurzfassung des verifizierten Kerns:
+
+- Kanonischer Einstieg `desktop_launcher.py`, Wrapper `Start-Studio.ps1`.
+- Provider-/Champion-Runtime mit echten Groq-Requests und Nara→Groq-Fallback.
+- SQLite-Projektzustand, Timeline-API, 21 Effekte, 6 Templates, REA-Analyse.
+- Gepinnte Upstream-Adapter und `videomd`-Validierung.
+- Clean-Build und Portable-Smoke (Details in `docs/mission/`).
+
+Nicht als fertig markiert: echter Medien-/Audio-Multitrack-Render, echter
+Dissolve über zwei Clips, Effekt-Inspector, visuelle Frontend-Prüfung,
+Computer Use, generative KI-Videos, 4K, Character Continuity, Capsule-
+Generierung.

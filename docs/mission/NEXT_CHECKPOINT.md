@@ -7,7 +7,7 @@ Stand: 04.12.2026, finaler Release-Checkpoint `6c5b445`.
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
   dünner Wrapper. `Start-Studio.bat` und `scripts/desktop_shell.py` wurden
   entfernt; es gibt keinen zweiten Server-Startpfad.
-- **177 Tests** mit initialisierten Submodulen grün; im frischen Archiv ohne
+- **177 Tests** mit Upstream-Inhalten auf den Pins grün; im frischen Archiv ohne
   Submodule **172 passed, 5 skipped**; Ruff grün.
 - Clean-Build aus neuer CPython-3.14.7-venv und `git archive` erfolgreich;
   Portable/ZIP/Setup mit SHA256 3× OK, 21/21 Effekten und 6/6 Templates.

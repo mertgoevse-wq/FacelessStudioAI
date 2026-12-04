@@ -5,7 +5,7 @@
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
   dünner Wrapper; `Start-Studio.bat` und `scripts/desktop_shell.py` wurden
   entfernt.
-- **177 Tests** mit Submodulen grün; frisches Archiv ohne Submodule:
+- **177 Tests** mit Upstream-Inhalten auf den Pins grün; frisches Archiv ohne diese Inhalte:
   **172 passed, 5 skipped**; Ruff grün.
 - Clean-Build aus neuer CPython-3.14.7-venv; Portable/ZIP/Setup SHA256 3× OK;
   Portable-Smoke mit echtem Render und Port-Cleanup.

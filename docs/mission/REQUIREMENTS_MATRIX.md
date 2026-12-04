@@ -5,7 +5,7 @@ PARTIAL · MOCK ONLY · BLOCKED · FAILED.
 
 `IMPLEMENTED` bedeutet Code vorhanden, nicht geprüft. `VERIFIED` bedeutet:
 tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
-177 Tests mit Submodulen, 172 passed/5 skipped im Clean-Archiv (04.12.2026).
+177 Tests mit Upstream-Inhalten auf den Pins, 172 passed/5 skipped im Clean-Archiv (04.12.2026).
 
 | ID | Prio | Anforderung | Status | Nachweis / Einschränkung |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
 | R-25 | P1 | Professionelles Design | IMPLEMENTED | Dark UI, responsive; 4 Fehler behoben |
 | R-26 | P0 | Windows-Release | VERIFIED | Clean-Archive-Build aus frischem venv + Portable/ZIP/Setup, SHA256 OK; Setup nicht interaktiv installiert |
 | R-27 | P0 | Secret-Sicherheit | VERIFIED | DPAPI, keine Keys in Reports; Scan vor Commit |
-| R-28 | P0 | Vollständige Test-Baseline | VERIFIED | 177 Tests mit Submodulen grün; im Clean-Archiv 172 passed/5 skipped; Capture-Suite opt-in, weiterhin ohne Abschluss |
+| R-28 | P0 | Vollständige Test-Baseline | VERIFIED | 177 Tests mit Upstream-Inhalten grün; im Clean-Archiv 172 passed/5 skipped; Capture-Suite opt-in, weiterhin ohne Abschluss |
 | R-29 | P0 | Mission-Control-Dokumente | IMPLEMENTED | dieser Ordner inkl. RELEASE_STATUS |
 | R-30 | P2 | Google AI Pro / Flow | NOT STARTED | keine verifizierte API |
 
@@ -78,6 +78,6 @@ tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
 | R-25 | — | UI | Screenshots | a301292 | Responsive-Breakpoints, kein Dock-Layout |
 | R-26 | R-06, R-28 | dist | Clean-Build + Portable-Smoke + SHA256 | 6c5b445 | unsigniert, kein MSI, Setup nicht interaktiv |
 | R-27 | R-02 | DPAPI | Scan + Diff-Review | aaf19c1 | DPAPI nutzergebunden |
-| R-28 | — | pytest | 177 passed mit Submodulen; 172+5 im Clean-Archiv; Ruff | 6c5b445 | Capture-Suite opt-in, weiterhin ohne Abschluss |
+| R-28 | — | pytest | 177 passed mit Upstream-Inhalten; 172+5 im Clean-Archiv; Ruff | 6c5b445 | Capture-Suite opt-in, weiterhin ohne Abschluss |
 | R-29 | — | docs | Review | 71f1b7f | laufend gepflegt |
 | R-30 | — | — | keine | — | keine verifizierte API |

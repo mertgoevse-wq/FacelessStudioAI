@@ -20,8 +20,15 @@
 
 ## Upstream
 
-- `rea-video`, `capsule-cinema`, `videomd`: nicht geklont/geprüft; Lizenz-
-  und Modellabhängigkeiten offen. Keine Integration behauptet.
+- `rea-video` (`601e82b…`), `capsule-cinema` (`5cae00e…`) und
+  `videomd==1.2.0` sind gepinnt und Apache-2.0-geprüft; Adapter und
+  VIDEO.md-Validierung vorhanden.
+- Der Capsule-Upstream-Validator scheitert auf Windows reproduzierbar an
+  `recipe not listed in read_order: recipes\audio.md`. Deshalb keine
+  generative Capsule-Produktion und kein PASS behauptet.
+- In diesem Arbeitsbaum sind die Verzeichnisse eigenständige Klone auf den
+  Pins; `git submodule status` zeigt `-`. Ein frischer Clone muss
+  `git submodule update --init rea-video capsule-cinema` ausführen.
 
 ## Werkzeuge
 

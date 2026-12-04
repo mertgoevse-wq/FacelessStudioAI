@@ -1,6 +1,8 @@
-# Optional capture/transcription/media dependencies. Not required for the
-# studio server, tests, or the Windows package.
+# Optional capture/transcription dependencies for the opt-in network/capture
+# and transcribe tests. Not required for the studio server or Windows package.
+#
+# faster-whisper 1.2.1 is only compatible with the pinned AV stack below.
 playwright==1.65.3
 faster-whisper==1.2.1
-Pillow>=11.0
-opencv-python-headless>=4.10
+av==18.0.0
+ctranslate2==4.9.1

@@ -3,7 +3,7 @@
 ## Release-Checkpoint 04.12.2026 (`6c5b445`)
 
 - Frischer Checkout, neue CPython-3.14.7-venv: **172 passed, 5 skipped**.
-- Volle Suite mit Submodulen: **177 passed**, Ruff grün.
+- Volle Suite mit Upstream-Inhalten auf den Pins: **177 passed**, Ruff grün.
 - Portable/ZIP/Setup: SHA256 3× OK; Portable-Smoke mit Render `done`.
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist Wrapper.
 - Upstream: gepinnte Submodule + Adapter; Capsule-Validator bleibt PARTIAL.

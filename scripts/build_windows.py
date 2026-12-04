@@ -13,7 +13,12 @@ import shutil
 import subprocess
 import sys
 import time
+from functools import lru_cache
+from importlib import metadata
 from pathlib import Path
+
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -26,6 +31,18 @@ RELEASE_DOCS = ROOT / "docs" / "release"
 SEVEN_ZIP = Path("C:/Program Files/7-Zip/7z.exe")
 SEVEN_SFX = Path("C:/Program Files/7-Zip/7z.sfx")
 VERSION = "2.7.0"
+BUILD_ONLY_DISTS = {
+    "pyinstaller",
+    "pyinstaller-hooks-contrib",
+    "setuptools",
+    "pip",
+    "wheel",
+    "altgraph",
+    "pefile",
+    "pywin32-ctypes",
+    "pytest",
+    "ruff",
+}
 
 
 def run(args: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
@@ -93,16 +110,152 @@ def ensure_gallery_assets() -> None:
         run([sys.executable, str(ROOT / "scripts" / "templates" / "renderer.py")], env=env)
 
 
+def _runtime_roots() -> list[str]:
+    roots: list[str] = []
+    for raw in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        roots.append(Requirement(line).name)
+    return roots
+
+
+@lru_cache(maxsize=1)
+def runtime_distributions() -> tuple[metadata.Distribution, ...]:
+    """Resolve the runtime dependency closure, excluding build/test tooling."""
+    pending = _runtime_roots()
+    seen: set[str] = set()
+    found: list[metadata.Distribution] = []
+    while pending:
+        name = pending.pop(0)
+        try:
+            dist = metadata.distribution(name)
+        except metadata.PackageNotFoundError:
+            continue
+        key = canonicalize_name(dist.metadata["Name"])
+        if key in seen or key in BUILD_ONLY_DISTS:
+            continue
+        seen.add(key)
+        found.append(dist)
+        for raw in dist.requires or []:
+            try:
+                requirement = Requirement(raw)
+            except InvalidRequirement:
+                continue
+            if requirement.marker is not None and not requirement.marker.evaluate({"extra": ""}):
+                continue
+            pending.append(requirement.name)
+    return tuple(sorted(found, key=lambda dist: canonicalize_name(dist.metadata["Name"])))
+
+
+def _license_files(dist: metadata.Distribution) -> list[Path]:
+    files: list[Path] = []
+    for entry in dist.files or []:
+        path = Path(str(entry))
+        name = path.name.upper()
+        if not name.startswith(("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT")):
+            continue
+        source = Path(dist.locate_file(entry))
+        if source.is_file():
+            files.append(source)
+    return files
+
+
+def _copy_runtime_licenses(destination: Path) -> dict[str, list[str]]:
+    destination.mkdir(parents=True, exist_ok=True)
+    copied: dict[str, list[str]] = {}
+    for dist in runtime_distributions():
+        package = canonicalize_name(dist.metadata["Name"])
+        for source in _license_files(dist):
+            target_dir = destination / package
+            target_dir.mkdir(parents=True, exist_ok=True)
+            target = target_dir / source.name
+            index = 1
+            while target.exists():
+                target = target_dir / f"{source.stem}-{index}{source.suffix}"
+                index += 1
+            shutil.copy2(source, target)
+            copied.setdefault(package, []).append(target.relative_to(destination).as_posix())
+    return copied
+
+
+def _license_map(destination: Path) -> dict[str, list[str]]:
+    mapped: dict[str, list[str]] = {}
+    if not destination.exists():
+        return mapped
+    for package_dir in destination.iterdir():
+        if package_dir.is_dir():
+            mapped[package_dir.name] = sorted(
+                path.relative_to(destination).as_posix()
+                for path in package_dir.iterdir()
+                if path.is_file()
+            )
+    return mapped
+
+
+def _tracked_files(relative: str) -> list[Path] | None:
+    """Return tracked files, or None for a git archive without metadata."""
+    if not (ROOT / ".git").exists():
+        return None
+    completed = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z", "--", relative],
+        capture_output=True,
+        text=False,
+        check=False,
+    )
+    if completed.returncode != 0:
+        return None
+    names = [name for name in completed.stdout.decode("utf-8").split("\0") if name]
+    return [ROOT / name for name in names]
+
+
+def _copy_tracked_tree(relative: str) -> None:
+    """Copy only committed files; a project build must not stage ignored media."""
+    source = ROOT / relative
+    target = PACK / relative
+    tracked = _tracked_files(relative)
+    if tracked is None:
+        if source.exists():
+            shutil.copytree(source, target)
+        return
+    for path in tracked:
+        if not path.is_file():
+            continue
+        destination = PACK / path.relative_to(ROOT)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, destination)
+
+
+def _copy_gallery(name: str) -> None:
+    """Stage only manifests and generated public previews, not local source plates."""
+    source = ROOT / "artifacts" / name
+    target = PACK / "artifacts" / name
+    if not source.exists():
+        return
+    target.mkdir(parents=True, exist_ok=True)
+    for pattern in ("*.json", "*.png", "*.jpg", "*.jpeg", "*.md"):
+        for path in source.glob(pattern):
+            if path.is_file():
+                shutil.copy2(path, target / path.name)
+    previews = source / "previews"
+    if previews.is_dir():
+        shutil.copytree(previews, target / "previews")
+
+
 def stage() -> None:
     if PACK.exists():
         shutil.rmtree(PACK)
     PACK.mkdir(parents=True)
     shutil.copytree(ROOT / "web", PACK / "web")
     (PACK / "artifacts").mkdir(parents=True)
-    for name in ("effects", "templates", "rea", "productions"):
-        source = ROOT / "artifacts" / name
+    for name in ("effects", "templates"):
+        _copy_gallery(name)
+    for name in ("rea", "productions"):
+        _copy_tracked_tree(f"artifacts/{name}")
+    if os.environ.get("FACELESS_INCLUDE_PRODUCTION_MEDIA") == "1":
+        source = ROOT / "artifacts" / "productions"
         if source.exists():
-            shutil.copytree(source, PACK / "artifacts" / name)
+            shutil.copytree(source, PACK / "artifacts" / "productions", dirs_exist_ok=True)
     champion_dir = ROOT / "training" / "models"
     if champion_dir.exists():
         shutil.copytree(champion_dir, PACK / "training" / "models")
@@ -112,6 +265,13 @@ def stage() -> None:
                          ("capsule-cinema-LICENSE.txt", ROOT / "capsule-cinema" / "LICENSE")):
         if source.is_file():
             shutil.copy2(source, licenses / name)
+    _copy_runtime_licenses(licenses)
+    (licenses / "README.txt").write_text(
+        "Full third-party license texts copied from the installed runtime distributions.\n"
+        "The dependency inventory is in SBOM.json and THIRD_PARTY_LICENSES.md.\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def build_portable() -> Path:
@@ -171,7 +331,7 @@ def build_zip(exe: Path, extras: list[Path] | None = None) -> Path:
     zip_path = DIST / "FacelessStudioAI-Portable.zip"
     if zip_path.exists():
         zip_path.unlink()
-    extra_paths = [path for path in (extras or []) if path.is_file()]
+    extra_paths = [path for path in (extras or []) if path.exists()]
     if SEVEN_ZIP.exists():
         run(
             [
@@ -192,7 +352,12 @@ def build_zip(exe: Path, extras: list[Path] | None = None) -> Path:
             for doc in RELEASE_DOCS.glob("*"):
                 archive.write(doc, f"docs/{doc.name}")
             for path in extra_paths:
-                archive.write(path, path.name)
+                if path.is_dir():
+                    for child in path.rglob("*"):
+                        if child.is_file():
+                            archive.write(child, f"{path.name}/{child.relative_to(path).as_posix()}")
+                else:
+                    archive.write(path, path.name)
     return zip_path
 
 
@@ -238,7 +403,9 @@ def build_setup(exe: Path, extras: list[Path] | None = None) -> Path:
     for doc in RELEASE_DOCS.glob("*"):
         shutil.copy2(doc, payload / doc.name)
     for extra in extras or []:
-        if extra.is_file():
+        if extra.is_dir():
+            shutil.copytree(extra, payload / extra.name)
+        elif extra.is_file():
             shutil.copy2(extra, payload / extra.name)
 
     install = payload / "install.cmd"
@@ -329,38 +496,52 @@ def _source_state() -> dict[str, object]:
     return {"commit": commit or None, "dirty": bool(dirty)}
 
 
-def write_sbom() -> None:
-    """Write a dependency inventory next to the release artifacts."""
-    packages = json.loads(
-        subprocess.run(
-            [sys.executable, "-m", "pip", "list", "--format=json"],
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout
-    )
+def write_sbom(license_files: dict[str, list[str]]) -> None:
+    """Write a runtime-only dependency inventory next to the release artifacts."""
+    packages = []
+    for dist in runtime_distributions():
+        package = canonicalize_name(dist.metadata["Name"])
+        license_name = (
+            dist.metadata.get("License-Expression")
+            or dist.metadata.get("License")
+            or "see license files"
+        )
+        packages.append(
+            {
+                "name": dist.metadata["Name"],
+                "version": dist.version,
+                "license": license_name,
+                "license_files": sorted(license_files.get(package, [])),
+            }
+        )
     sbom = {
-        "format": "CycloneDX-like inventory (not a signed attestation)",
+        "format": "runtime dependency inventory (not a signed attestation)",
         "product": "Faceless Studio AI",
         "version": VERSION,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "python": sys.version.split()[0],
-        "packages": sorted(packages, key=lambda item: item.get("name", "").lower()),
+        "inventory_scope": "runtime dependency closure resolved from requirements.txt",
+        "packages": packages,
         "upstream_pins": UPSTREAM_PINS,
     }
     (DIST / "SBOM.json").write_text(json.dumps(sbom, indent=2, ensure_ascii=False), encoding="utf-8")
     notices = [
         "# Third-party notices",
         "",
-        "Faceless Studio AI bundles the following pinned upstream components or uses their packages:",
+        "Faceless Studio AI runtime dependencies and pinned upstream components:",
         "",
     ]
+    for package in packages:
+        notices.append(
+            f"- {package['name']} {package['version']} — {package['license']} — "
+            f"license files: {', '.join(package['license_files']) or 'not shipped by wheel'}"
+        )
     notices += [f"- {name}: {value}" for name, value in UPSTREAM_PINS.items()]
     notices += [
         "",
-        "rea-video and capsule-cinema are Apache-2.0. videomd is Apache-2.0.",
-        "The full license texts are included in the portable package under licenses/ when the",
-        "corresponding submodules are initialized; otherwise run `git submodule update --init`.",
+        "Full runtime license texts are in `licenses/`; upstream rea-video/capsule-cinema",
+        "licenses are included when their source checkouts are present. videomd is bundled",
+        "and its Apache-2.0 license is copied from the installed distribution.",
         "FFmpeg/FFprobe are not bundled; the launcher requires a separately installed FFmpeg.",
         "",
     ]
@@ -372,8 +553,12 @@ def main() -> int:
     ensure_gallery_assets()
     stage()
     portable = build_portable()
-    write_sbom()
-    extras = [DIST / "SBOM.json", DIST / "THIRD_PARTY_LICENSES.md"]
+    license_copy = DIST / "licenses"
+    if license_copy.exists():
+        shutil.rmtree(license_copy)
+    shutil.copytree(PACK / "licenses", license_copy)
+    write_sbom(_license_map(license_copy))
+    extras = [DIST / "SBOM.json", DIST / "THIRD_PARTY_LICENSES.md", license_copy]
     archive = build_zip(portable, extras)
     setup = build_setup(portable, extras)
     write_manifest([portable, archive, setup])

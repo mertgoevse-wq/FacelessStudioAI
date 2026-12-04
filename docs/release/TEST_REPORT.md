@@ -8,7 +8,7 @@ Kommandos; Artefaktgrößen und SHA256 stehen ausschließlich in
 
 | Kommando | Ergebnis |
 |---|---|
-| `pytest tests --ignore=tests/test_capture_github.py` (mit Submodulen) | **177 passed** |
+| `pytest tests --ignore=tests/test_capture_github.py` (mit Upstream-Inhalten auf den Pins) | **177 passed** |
 | `pytest tests --ignore=tests/test_capture_github.py` (Archiv ohne Submodule) | **172 passed, 5 skipped** |
 | `ruff check scripts tests` | All checks passed |
 

@@ -1,6 +1,10 @@
 # Upstream-Integration: rea-video, Capsule Cinema, VIDEO.md
 
-Stand: 04.12.2026. Geprüft an den tatsächlich initialisierten Git-Submodulen.
+Stand: 04.12.2026. Geprüft an Arbeitskopien, die auf den gepinnten Commits
+liegen. `git submodule status` zeigt in diesem Klon `-` (nicht als Submodule
+initialisiert); die Inhalte sind eigenständige Klone. Ein frischer Clone muss
+die Submodule initialisieren. Ohne sie laufen 5 Upstream-Tests als ehrliche
+Skips.
 
 ## Gepinnte Abhängigkeiten
 

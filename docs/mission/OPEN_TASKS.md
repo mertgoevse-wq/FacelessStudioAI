@@ -7,7 +7,7 @@
 2. Portable/ZIP/Setup mit SHA256 3× OK; SBOM und Drittlizenzen eingebettet.
 3. Portable-Smoke mit frischem Datenordner: Health, 21 Effekte, 6 Templates,
    Champion v1, Projekt + 2 Clips + Dissolve, echter Render, Port zu.
-4. 177 Tests mit Submodulen grün; im Archiv ohne Submodule 172 passed,
+4. 177 Tests mit Upstream-Inhalten auf den Pins grün; im Archiv ohne diese Inhalte 172 passed,
    5 ehrliche Skips; Ruff grün.
 5. Reproduzierbarkeitsfehler behoben: Python-3.14-taugliche Requirements,
    OpenTelemetry-Pin, AV/ctranslate2-Pin für Transcribe-Tests.

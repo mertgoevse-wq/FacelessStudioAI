@@ -24,7 +24,7 @@ Signatur: **unsigniert**. SmartScreen kann warnen.
   6 Templates, Champion v1 `verified`; Projekt + 2 Clips + Dissolve (12 F) +
   Render `done` (18.583 Bytes); Port nach dem Shutdown geschlossen.
 - `BUILD_MANIFEST.json`: Quellcommit `6c5b445…`, `dirty: null`.
-- Volle Suite mit initialisierten Submodulen: **177 passed**.
+- Volle Suite mit Upstream-Inhalten auf den Pins: **177 passed**.
 - Details: `docs/mission/CLEAN_BUILD_REPORT.md`,
   `docs/mission/TEST_EVIDENCE.md`.
 

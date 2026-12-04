@@ -1,41 +1,82 @@
 Faceless Studio AI — Third-Party Components
 Stand: 04.12.2026
 
-Dieses Projekt bündelt oder verwendet folgende Komponenten. Es werden keine
-Lizenztexte erfunden; die Angaben entsprechen den Paketmetadaten der
-installierten Versionen.
+Dieses Projekt bündelt oder verwendet die folgenden Komponenten. Die
+Lizenzangaben stammen aus den Metadaten der tatsächlich installierten
+Distributionen; vollständige Lizenztexte werden aus den Wheel-Dist-info-
+Verzeichnissen nach `licenses/` kopiert. Es werden keine Lizenztexte
+erfunden. `dist/SBOM.json` enthält die maschinenlesbare Laufzeitliste.
 
-1. FastAPI — MIT License — https://github.com/fastapi/fastapi
-2. Uvicorn — BSD 3-Clause — https://github.com/encode/uvicorn
-3. Pydantic — MIT License — https://github.com/pydantic/pydantic
-4. PyInstaller (Build-Werkzeug, Bootloader-Ausnahme) —
-   GPL-2.0-or-later mit Bootloader-Exception —
-   https://pyinstaller.org/en/stable/license.html
-5. pytest (nur Entwicklung) — MIT — https://docs.pytest.org/
-6. Ruff (nur Entwicklung) — MIT — https://github.com/astral-sh/ruff
-7. pyttsx3 (Offline-TTS, Dev-Abhängigkeit) — MPL-2.0 —
-   https://github.com/nateshmbhat/pyttsx3
-8. FFmpeg — **nicht gebündelt**; Voraussetzung im PATH.
-   Getesteter Build: FFmpeg 9.0.2 full build (Gyan.dev) mit
-   `--enable-gpl --enable-version3`, d. h. GPLv3. Quellen:
-   https://ffmpeg.org/download.html und https://www.gyan.dev/ffmpeg/builds/
-9. Microsoft Edge / WebView2 — Microsoft-Lizenz, Bestandteil von Windows 11;
-   wird nur als App-Fenster gestartet.
-10. 7-Zip SFX-Modul (nur Build-Werkzeug für Setup.exe) — 7-Zip ist
-    LGPL-2.1-or-later mit unRAR-Restriktion; das SFX-Modul wird nicht
-    verändert. https://www.7-zip.org/license.txt
-11. Windows SAPI (Sprachsynthese) — Bestandteil von Windows.
-12. rea-video — Apache-2.0 —
-    https://github.com/JuneYaooo/rea-video
-    Pin: 601e82b76234690de3101fcf8d43d01956cea1e3 (Git-Submodule, nicht
-    in der Portable-EXE gebündelt; Quellcheckout für Analyse nötig).
-13. capsule-cinema — Apache-2.0 —
-    https://github.com/JuneYaooo/capsule-cinema
-    Pin: 5cae00e854a6b7940a6f0a172c7e5232dc9285ae (Git-Submodule, nicht
-    in der Portable-EXE gebündelt).
-14. videomd — Apache-2.0 — https://pypi.org/project/videomd/1.2.0/
-    Wird zur Laufzeit für VIDEO.md-v1-Validierung verwendet und von
-    PyInstaller gebündelt.
+## Laufzeitabhängigkeiten (Python)
+
+| Paket | Version | Lizenz |
+|---|---|---|
+| annotated-doc | 0.0.7 | MIT |
+| annotated-types | 0.8.0 | MIT |
+| anyio | 4.16.0 | MIT |
+| attrs | 26.1.0 | MIT |
+| certifi | 2026.11.20 | MPL-2.0 |
+| charset-normalizer | 3.5.3 | MIT |
+| click | 8.5.1 | BSD-3-Clause |
+| comtypes | 1.5.0 | MIT |
+| fastapi | 0.165.1 | MIT |
+| h11 | 0.16.0 | MIT |
+| httpcore | 1.0.9 | BSD-3-Clause |
+| httpx | 0.29.0 | BSD-3-Clause |
+| idna | 3.21 | BSD-3-Clause |
+| jsonschema | 4.26.0 | MIT |
+| jsonschema-specifications | 2025.9.1 | MIT |
+| numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
+| opentelemetry-api | 1.45.3 | Apache-2.0 |
+| pydantic | 2.14.4 | MIT |
+| pydantic_core | 2.50.5 | MIT |
+| pypiwin32 | 223 | Metadaten ohne SPDX-Angabe; Wrapper für pywin32 |
+| python-dotenv | 1.2.4 | BSD-3-Clause |
+| pyttsx3 | 2.99 | MPL-2.0 |
+| pywin32 | 312 | PSF |
+| PyYAML | 6.0.4 | MIT |
+| referencing | 0.37.0 | MIT |
+| requests | 2.34.2 | Apache-2.0 |
+| rpds-py | 2026.9.1 | MIT |
+| starlette | 1.10.0 | BSD-3-Clause |
+| tenacity | 9.2.1 | Apache-2.0 |
+| typing_extensions | 4.16.0 | PSF-2.0 |
+| typing-inspection | 0.4.5 | MIT |
+| urllib3 | 2.8.0 | MIT |
+| uvicorn | 0.55.0 | BSD-3-Clause |
+| videomd | 1.2.0 | Apache-2.0 |
+
+## Gepinnte Upstream-Komponenten
+
+- rea-video — Apache-2.0 — https://github.com/JuneYaooo/rea-video
+  Pin: 601e82b76234690de3101fcf8d43d01956cea1e3. Nicht in der Portable-EXE
+  gebündelt; Quellcheckout für die Analyse nötig.
+- capsule-cinema — Apache-2.0 — https://github.com/JuneYaooo/capsule-cinema
+  Pin: 5cae00e854a6b7940a6f0a172c7e5232dc9285ae. Nicht in der Portable-EXE
+  gebündelt.
+- videomd — Apache-2.0 — https://pypi.org/project/videomd/1.2.0/
+  Wird für VIDEO.md-v1-Validierung verwendet und von PyInstaller gebündelt.
+  Der Apache-2.0-Text wird aus dem installierten Wheel nach `licenses/videomd/`
+  kopiert.
+
+## Build-Werkzeuge (nicht Laufzeit)
+
+- PyInstaller — GPL-2.0-or-later mit Bootloader-Exception —
+  https://pyinstaller.org/en/stable/license.html
+- pytest — MIT — https://docs.pytest.org/ (nur Tests)
+- Ruff — MIT — https://github.com/astral-sh/ruff (nur Tests)
+- 7-Zip SFX-Modul — LGPL-2.1-or-later mit unRAR-Restriktion —
+  https://www.7-zip.org/license.txt (nur Setup-Build, unverändert)
+
+## Externe, nicht gebündelte Komponenten
+
+- FFmpeg — **nicht gebündelt**; Voraussetzung im PATH. Getesteter Build:
+  FFmpeg 9.0.2 full build (Gyan.dev) mit `--enable-gpl --enable-version3`,
+  d. h. GPLv3. https://ffmpeg.org/download.html,
+  https://www.gyan.dev/ffmpeg/builds/
+- Microsoft Edge/WebView2 — Microsoft-Lizenz, Bestandteil von Windows 11;
+  wird nur als App-Fenster gestartet.
+- Windows SAPI — Bestandteil von Windows.
 
 Hinweis: Es wurden keine Modellgewichte, keine Trainingsdaten und keine
 fremden Videodateien in dieses Repository oder die Builds übernommen.

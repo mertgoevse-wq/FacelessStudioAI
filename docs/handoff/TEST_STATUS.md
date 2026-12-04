@@ -4,7 +4,7 @@ Stand: 04.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
 
 ## Verifiziert
 
-- **Python-Suite mit initialisierten Submodulen:** 177 passed, 0 failed
+- **Python-Suite mit Upstream-Inhalten auf den Pins:** 177 passed, 0 failed
   (`tests/test_capture_github.py` ausgeschlossen).
 - **Frisches `git archive` ohne Submodule:** 172 passed, 5 skipped, 0 failed.
   Die Skips sind die Upstream-Tests, nicht als bestanden gezählt.
