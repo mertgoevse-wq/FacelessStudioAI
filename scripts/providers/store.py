@@ -1,0 +1,248 @@
+"""SQLite-Persistenz für nicht-geheime Provider-Daten.
+
+Enthält ausschließlich Konfiguration, Modell-Metadaten, Einstellungen und
+Ereignisprotokolle. API-Keys werden hier niemals im Klartext abgelegt —
+dafür ist :mod:`providers.credentials` zuständig.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS providers (
+    provider_id    TEXT PRIMARY KEY,
+    preset_id      TEXT NOT NULL,
+    display_name   TEXT NOT NULL,
+    protocol       TEXT NOT NULL,
+    base_url       TEXT NOT NULL,
+    auth_style     TEXT NOT NULL DEFAULT 'bearer',
+    extra          TEXT NOT NULL DEFAULT '{}',
+    enabled        INTEGER NOT NULL DEFAULT 1,
+    selected_model TEXT,
+    created_at     TEXT NOT NULL,
+    updated_at     TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS provider_models (
+    provider_id  TEXT NOT NULL,
+    model_id     TEXT NOT NULL,
+    capabilities TEXT NOT NULL DEFAULT '{}',
+    metadata     TEXT NOT NULL DEFAULT '{}',
+    discovered_at TEXT NOT NULL,
+    PRIMARY KEY (provider_id, model_id)
+);
+
+CREATE TABLE IF NOT EXISTS credentials (
+    provider_id TEXT PRIMARY KEY,
+    ciphertext  BLOB NOT NULL,
+    hint        TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS events (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    provider_id TEXT,
+    kind        TEXT NOT NULL,
+    message     TEXT NOT NULL,
+    created_at  TEXT NOT NULL
+);
+"""
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+class SQLiteStore:
+    """Kapselt alle nicht-geheimen Studio-Einstellungen in einer SQLite-DB."""
+
+    def __init__(self, db_path: str | Path) -> None:
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._connection = sqlite3.connect(str(self.db_path), check_same_thread=False)
+        self._connection.row_factory = sqlite3.Row
+        self._connection.executescript(_SCHEMA)
+        self._connection.commit()
+
+    def close(self) -> None:
+        self._connection.close()
+
+    # -- Provider ---------------------------------------------------------
+
+    def upsert_provider(
+        self,
+        *,
+        provider_id: str,
+        preset_id: str,
+        display_name: str,
+        protocol: str,
+        base_url: str,
+        auth_style: str = "bearer",
+        extra: dict[str, Any] | None = None,
+    ) -> None:
+        now = _now()
+        extra_json = json.dumps(extra or {}, ensure_ascii=False)
+        existing = self.get_provider(provider_id)
+        if existing is None:
+            self._connection.execute(
+                """INSERT INTO providers
+                   (provider_id, preset_id, display_name, protocol, base_url,
+                    auth_style, extra, enabled, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)""",
+                (provider_id, preset_id, display_name, protocol, base_url,
+                 auth_style, extra_json, now, now),
+            )
+        else:
+            self._connection.execute(
+                """UPDATE providers
+                   SET preset_id = ?, display_name = ?, protocol = ?, base_url = ?,
+                       auth_style = ?, extra = ?, updated_at = ?
+                   WHERE provider_id = ?""",
+                (preset_id, display_name, protocol, base_url, auth_style,
+                 extra_json, now, provider_id),
+            )
+        self._connection.commit()
+
+    def get_provider(self, provider_id: str) -> dict[str, Any] | None:
+        row = self._connection.execute(
+            "SELECT * FROM providers WHERE provider_id = ?", (provider_id,)
+        ).fetchone()
+        return self._provider_row_to_dict(row) if row else None
+
+    def list_providers(self) -> list[dict[str, Any]]:
+        rows = self._connection.execute(
+            "SELECT * FROM providers ORDER BY display_name"
+        ).fetchall()
+        return [self._provider_row_to_dict(row) for row in rows]
+
+    def set_enabled(self, provider_id: str, enabled: bool) -> None:
+        self._connection.execute(
+            "UPDATE providers SET enabled = ?, updated_at = ? WHERE provider_id = ?",
+            (1 if enabled else 0, _now(), provider_id),
+        )
+        self._connection.commit()
+
+    def set_selected_model(self, provider_id: str, model_id: str | None) -> None:
+        self._connection.execute(
+            "UPDATE providers SET selected_model = ?, updated_at = ? WHERE provider_id = ?",
+            (model_id, _now(), provider_id),
+        )
+        self._connection.commit()
+
+    def delete_provider(self, provider_id: str) -> None:
+        self._connection.execute("DELETE FROM provider_models WHERE provider_id = ?", (provider_id,))
+        self._connection.execute("DELETE FROM credentials WHERE provider_id = ?", (provider_id,))
+        self._connection.execute("DELETE FROM providers WHERE provider_id = ?", (provider_id,))
+        self._connection.commit()
+
+    @staticmethod
+    def _provider_row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
+        data = dict(row)
+        data["extra"] = json.loads(data.get("extra") or "{}")
+        data["enabled"] = bool(data.get("enabled"))
+        return data
+
+    # -- Modelle ----------------------------------------------------------
+
+    def replace_models(self, provider_id: str, models: list[dict[str, Any]]) -> None:
+        now = _now()
+        with self._connection:
+            self._connection.execute(
+                "DELETE FROM provider_models WHERE provider_id = ?", (provider_id,)
+            )
+            for model in models:
+                model_id = model["model_id"]
+                capabilities = json.dumps(model.get("capabilities") or {}, ensure_ascii=False)
+                metadata = json.dumps(
+                    {k: v for k, v in model.items() if k not in ("model_id", "capabilities")},
+                    ensure_ascii=False,
+                )
+                self._connection.execute(
+                    """INSERT OR REPLACE INTO provider_models
+                       (provider_id, model_id, capabilities, metadata, discovered_at)
+                       VALUES (?, ?, ?, ?, ?)""",
+                    (provider_id, model_id, capabilities, metadata, now),
+                )
+
+    def list_models(self, provider_id: str) -> list[dict[str, Any]]:
+        rows = self._connection.execute(
+            "SELECT * FROM provider_models WHERE provider_id = ? ORDER BY model_id",
+            (provider_id,),
+        ).fetchall()
+        return [self._model_row_to_dict(row) for row in rows]
+
+    def get_model(self, provider_id: str, model_id: str) -> dict[str, Any] | None:
+        row = self._connection.execute(
+            "SELECT * FROM provider_models WHERE provider_id = ? AND model_id = ?",
+            (provider_id, model_id),
+        ).fetchone()
+        return self._model_row_to_dict(row) if row else None
+
+    def set_model_capability(
+        self, provider_id: str, model_id: str, capability: str, status: str
+    ) -> None:
+        model = self.get_model(provider_id, model_id)
+        if model is None:
+            raise KeyError(f"Unbekanntes Modell: {provider_id}/{model_id}")
+        capabilities = model["capabilities"]
+        capabilities[capability] = status
+        self._connection.execute(
+            "UPDATE provider_models SET capabilities = ? WHERE provider_id = ? AND model_id = ?",
+            (json.dumps(capabilities, ensure_ascii=False), provider_id, model_id),
+        )
+        self._connection.commit()
+
+    @staticmethod
+    def _model_row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
+        data = json.loads(row["metadata"])
+        data["model_id"] = row["model_id"]
+        data["capabilities"] = json.loads(row["capabilities"] or "{}")
+        data["discovered_at"] = row["discovered_at"]
+        return data
+
+    # -- Einstellungen ----------------------------------------------------
+
+    def set_setting(self, key: str, value: str) -> None:
+        self._connection.execute(
+            "INSERT INTO settings (key, value) VALUES (?, ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (key, value),
+        )
+        self._connection.commit()
+
+    def get_setting(self, key: str, default: str | None = None) -> str | None:
+        row = self._connection.execute(
+            "SELECT value FROM settings WHERE key = ?", (key,)
+        ).fetchone()
+        return row["value"] if row else default
+
+    # -- Ereignisse -------------------------------------------------------
+
+    def append_event(self, provider_id: str | None, kind: str, message: str) -> None:
+        self._connection.execute(
+            "INSERT INTO events (provider_id, kind, message, created_at) VALUES (?, ?, ?, ?)",
+            (provider_id, kind, message, _now()),
+        )
+        self._connection.commit()
+
+    def list_events(self, provider_id: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
+        if provider_id is None:
+            rows = self._connection.execute(
+                "SELECT * FROM events ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+        else:
+            rows = self._connection.execute(
+                "SELECT * FROM events WHERE provider_id = ? ORDER BY id DESC LIMIT ?",
+                (provider_id, limit),
+            ).fetchall()
+        return [dict(row) for row in rows]

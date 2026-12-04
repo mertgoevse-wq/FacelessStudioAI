@@ -1,0 +1,164 @@
+"""FastAPI-Oberfläche des Provider-Hubs.
+
+Diese Schicht übersetzt HTTP in Service-Aufrufe und Fehler in Statuscodes.
+Secrets werden weder zurückgegeben noch geloggt; Fehlermeldungen enthalten
+ausschließlich Provider-Diagnosen, keine Keys.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, field_validator
+
+from providers.base import (
+    ProviderAuthError,
+    ProviderConnectionError,
+    ProviderError,
+    ProviderHTTPError,
+    ProviderRateLimitError,
+    ProviderTimeoutError,
+)
+from providers.service import (
+    ModelNotFoundError,
+    NoModelSelectedError,
+    ProviderNotFoundError,
+    ProviderService,
+    UnknownPresetError,
+)
+
+
+class ConnectRequest(BaseModel):
+    api_key: str
+
+    @field_validator("api_key")
+    @classmethod
+    def _non_blank(cls, value: str) -> str:
+        if not value or not value.strip():
+            raise ValueError("API-Key darf nicht leer sein.")
+        return value.strip()
+
+
+class SelectModelRequest(BaseModel):
+    model_id: str
+
+
+class InferenceTestRequest(BaseModel):
+    prompt: str = "Antworte mit genau einem Wort: PONG"
+
+    @field_validator("prompt")
+    @classmethod
+    def _non_blank(cls, value: str) -> str:
+        if not value or not value.strip():
+            raise ValueError("Prompt darf nicht leer sein.")
+        return value.strip()
+
+
+def _error(status: int, code: str, message: str, headers: dict[str, str] | None = None):
+    return JSONResponse(
+        status_code=status,
+        content={"error": {"code": code, "message": message}},
+        headers=headers,
+    )
+
+
+def create_app(service: ProviderService) -> FastAPI:
+    app = FastAPI(title="Faceless Studio AI — Provider Hub", version="0.1.0")
+
+    # -- Fehlerabbildung --------------------------------------------------
+
+    @app.exception_handler(ProviderAuthError)
+    async def _auth(_request: Request, exc: ProviderAuthError):
+        return _error(401, "auth_failed", str(exc))
+
+    @app.exception_handler(ProviderRateLimitError)
+    async def _rate_limit(_request: Request, exc: ProviderRateLimitError):
+        headers = {}
+        if exc.retry_after is not None:
+            headers["Retry-After"] = str(int(exc.retry_after))
+        return _error(429, "rate_limited", str(exc), headers)
+
+    @app.exception_handler(ProviderTimeoutError)
+    async def _timeout(_request: Request, exc: ProviderTimeoutError):
+        return _error(504, "timeout", str(exc))
+
+    @app.exception_handler(ProviderConnectionError)
+    async def _connection(_request: Request, exc: ProviderConnectionError):
+        return _error(503, "connection_failed", str(exc))
+
+    @app.exception_handler(ProviderHTTPError)
+    async def _http(_request: Request, exc: ProviderHTTPError):
+        return _error(exc.status_code or 502, "provider_http_error", str(exc))
+
+    @app.exception_handler(ProviderError)
+    async def _provider(_request: Request, exc: ProviderError):
+        return _error(502, "provider_error", str(exc))
+
+    @app.exception_handler(ProviderNotFoundError)
+    async def _not_found(_request: Request, exc: ProviderNotFoundError):
+        return _error(404, "provider_not_found", str(exc))
+
+    @app.exception_handler(ModelNotFoundError)
+    async def _model_not_found(_request: Request, exc: ModelNotFoundError):
+        return _error(404, "model_not_found", str(exc))
+
+    @app.exception_handler(NoModelSelectedError)
+    async def _no_model(_request: Request, exc: NoModelSelectedError):
+        return _error(409, "no_model_selected", str(exc))
+
+    @app.exception_handler(UnknownPresetError)
+    async def _unknown_preset(_request: Request, exc: UnknownPresetError):
+        return _error(400, "unknown_preset", str(exc))
+
+    @app.exception_handler(ValueError)
+    async def _invalid(_request: Request, exc: ValueError):
+        return _error(422, "invalid_request", str(exc))
+
+    # -- Endpunkte --------------------------------------------------------
+
+    @app.get("/api/providers/presets")
+    def list_presets() -> dict[str, Any]:
+        return {"presets": service.list_presets()}
+
+    @app.get("/api/providers")
+    def list_providers() -> dict[str, Any]:
+        return {"providers": service.list_providers()}
+
+    @app.get("/api/providers/{provider_id}")
+    def get_provider(provider_id: str) -> dict[str, Any]:
+        for provider in service.list_providers():
+            if provider["provider_id"] == provider_id:
+                return {"provider": provider}
+        raise ProviderNotFoundError(f"Provider nicht verbunden: {provider_id}")
+
+    @app.post("/api/providers/{preset_id}/connect")
+    def connect(preset_id: str, body: ConnectRequest) -> dict[str, Any]:
+        return {"provider": service.connect(preset_id, body.api_key)}
+
+    @app.put("/api/providers/{provider_id}/credentials")
+    def update_credential(provider_id: str, body: ConnectRequest) -> dict[str, Any]:
+        return {"provider": service.update_credential(provider_id, body.api_key)}
+
+    @app.delete("/api/providers/{provider_id}/credentials")
+    def disconnect(provider_id: str) -> dict[str, Any]:
+        return {"provider": service.disconnect(provider_id)}
+
+    @app.post("/api/providers/{provider_id}/discover")
+    def discover(provider_id: str) -> dict[str, Any]:
+        return {"models": service.discover(provider_id)}
+
+    @app.post("/api/providers/{provider_id}/select-model")
+    def select_model(provider_id: str, body: SelectModelRequest) -> dict[str, Any]:
+        return {"provider": service.select_model(provider_id, body.model_id)}
+
+    @app.post("/api/providers/{provider_id}/inference-test")
+    def inference_test(provider_id: str, body: InferenceTestRequest) -> dict[str, Any]:
+        return service.inference_test(provider_id, body.prompt)
+
+    @app.post("/api/providers/{provider_id}/health")
+    def health(provider_id: str) -> dict[str, Any]:
+        return service.health(provider_id)
+
+    return app

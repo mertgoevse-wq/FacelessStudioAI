@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Provider Hub — Faceless Studio AI</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1220;
+        --panel: #111a2e;
+        --panel-2: #16223a;
+        --border: #24314d;
+        --text: #e7edf8;
+        --muted: #93a1bd;
+        --accent: #4cc2ff;
+        --ok: #34d399;
+        --warn: #fbbf24;
+        --err: #f87171;
+        --radius: 12px;
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(
+          circle at 20% 0%,
+          #14213b 0%,
+          var(--bg) 55%
+        );
+        color: var(--text);
+        min-height: 100vh;
+      }
+      header {
+        padding: 32px 24px 8px;
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      header h1 {
+        margin: 0 0 4px;
+        font-size: 26px;
+        letter-spacing: 0.3px;
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 16px 24px 64px;
+        display: grid;
+        gap: 20px;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+      }
+      section h2 {
+        margin: 0 0 14px;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--accent);
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      select,
+      input[type="password"],
+      input[type="text"] {
+        width: 100%;
+        padding: 10px 12px;
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      select:focus,
+      input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      button {
+        background: var(--accent);
+        color: #04121f;
+        border: none;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) {
+        filter: brightness(1.1);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button.secondary {
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      button.danger {
+        background: transparent;
+        color: var(--err);
+        border: 1px solid #4a2430;
+      }
+      .provider-card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        background: var(--panel-2);
+        display: grid;
+        gap: 12px;
+      }
+      .provider-card + .provider-card {
+        margin-top: 12px;
+      }
+      .provider-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .provider-head strong {
+        font-size: 15px;
+      }
+      .badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .badge.ok {
+        color: var(--ok);
+        border-color: #14532d;
+      }
+      .badge.err {
+        color: var(--err);
+        border-color: #4a2430;
+      }
+      .meta {
+        font-size: 12px;
+        color: var(--muted);
+        display: grid;
+        gap: 2px;
+      }
+      .steps {
+        list-style: none;
+        margin: 0 0 16px;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      .steps li {
+        font-size: 12px;
+        color: var(--muted);
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .steps li .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--border);
+        flex: none;
+      }
+      .steps li[data-state="active"] {
+        color: var(--text);
+        border-style: solid;
+        border-color: var(--accent);
+      }
+      .steps li[data-state="active"] .dot {
+        background: var(--accent);
+      }
+      .steps li[data-state="done"] {
+        color: var(--ok);
+        border-style: solid;
+        border-color: #14532d;
+      }
+      .steps li[data-state="done"] .dot {
+        background: var(--ok);
+      }
+      .steps li[data-state="error"] {
+        color: var(--err);
+        border-style: solid;
+        border-color: #4a2430;
+      }
+      .steps li[data-state="error"] .dot {
+        background: var(--err);
+      }
+      .log {
+        margin-top: 14px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 12px;
+        color: var(--muted);
+        max-height: 220px;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+      .log:empty {
+        display: none;
+      }
+      .empty {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .result {
+        margin-top: 12px;
+        border-left: 3px solid var(--ok);
+        padding: 10px 12px;
+        background: var(--bg);
+        border-radius: 6px;
+        font-size: 13px;
+        white-space: pre-wrap;
+      }
+      .result.error {
+        border-left-color: var(--err);
+      }
+      .models {
+        display: grid;
+        gap: 6px;
+        max-height: 260px;
+        overflow: auto;
+        margin-top: 10px;
+      }
+      .model-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        font-size: 13px;
+      }
+      .model-option input {
+        accent-color: var(--accent);
+      }
+      @media (max-width: 700px) {
+        .row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Provider Hub</h1>
+      <p>
+        Echte Verbindungen, verschlüsselte Schlüsselablage (Windows DPAPI),
+        persistente Konfiguration in SQLite. Geheimnisse werden nie an die
+        Oberfläche zurückgegeben.
+      </p>
+    </header>
+
+    <main>
+      <section id="connected-section">
+        <h2>Verbundene Provider</h2>
+        <div id="providers-list" class="empty">
+          Lade Provider-Konfiguration …
+        </div>
+      </section>
+
+      <section id="connect-section">
+        <h2>Neuen Provider verbinden</h2>
+        <ol class="steps" id="steps">
+          <li data-step="1" data-state="idle">
+            <span class="dot"></span>1 · Provider wählen
+          </li>
+          <li data-step="2" data-state="idle">
+            <span class="dot"></span>2 · API-Key eingeben
+          </li>
+          <li data-step="3" data-state="idle">
+            <span class="dot"></span>3 · Connect + Validierung
+          </li>
+          <li data-step="4" data-state="idle">
+            <span class="dot"></span>4 · Health-Check
+          </li>
+          <li data-step="5" data-state="idle">
+            <span class="dot"></span>5 · Model Discovery
+          </li>
+          <li data-step="6" data-state="idle">
+            <span class="dot"></span>6 · Modell wählen
+          </li>
+          <li data-step="7" data-state="idle">
+            <span class="dot"></span>7 · Inferenztest
+          </li>
+          <li data-step="8" data-state="idle">
+            <span class="dot"></span>8 · Ergebnis
+          </li>
+          <li data-step="9" data-state="idle">
+            <span class="dot"></span>9 · Sichere Speicherung
+          </li>
+          <li data-step="10" data-state="idle">
+            <span class="dot"></span>10 · Neustart-fähig
+          </li>
+        </ol>
+
+        <div class="row">
+          <div>
+            <label for="preset-select">Provider</label>
+            <select id="preset-select"></select>
+          </div>
+          <div>
+            <label for="api-key">API-Key</label>
+            <input
+              id="api-key"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="nvapi-…"
+            />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="connect-btn" type="button">Verbinden</button>
+          <button id="health-btn" type="button" class="secondary" disabled>
+            Health-Check
+          </button>
+          <button id="discover-btn" type="button" class="secondary" disabled>
+            Modelle laden
+          </button>
+          <button id="test-btn" type="button" class="secondary" disabled>
+            Inferenztest
+          </button>
+        </div>
+
+        <div id="models-container">
+          <div id="models-list" class="models"></div>
+          <div class="actions" id="select-actions" hidden>
+            <button id="select-btn" type="button">
+              Ausgewähltes Modell übernehmen
+            </button>
+          </div>
+        </div>
+
+        <div id="result" class="result" hidden></div>
+        <div id="log" class="log"></div>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+
+      const state = {
+        presets: [],
+        providers: [],
+        activeProviderId: null,
+        discoveredModels: [],
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const logEl = $("log");
+      const resultEl = $("result");
+      const providersList = $("providers-list");
+      const presetSelect = $("preset-select");
+      const apiKeyInput = $("api-key");
+      const connectBtn = $("connect-btn");
+      const healthBtn = $("health-btn");
+      const discoverBtn = $("discover-btn");
+      const testBtn = $("test-btn");
+      const modelsList = $("models-list");
+      const selectActions = $("select-actions");
+      const selectBtn = $("select-btn");
+
+      function log(line) {
+        const stamp = new Date().toLocaleTimeString("de-DE");
+        logEl.textContent += `[${stamp}] ${line}\n`;
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function setStep(step, status) {
+        const el = document.querySelector(`#steps li[data-step="${step}"]`);
+        if (el) el.dataset.state = status;
+      }
+
+      function resetSteps() {
+        document
+          .querySelectorAll("#steps li")
+          .forEach((li) => (li.dataset.state = "idle"));
+      }
+
+      function showResult(text, isError = false) {
+        resultEl.hidden = false;
+        resultEl.classList.toggle("error", isError);
+        resultEl.textContent = text;
+      }
+
+      async function api(method, path, body) {
+        const options = { method, headers: {} };
+        if (body !== undefined) {
+          options.headers["Content-Type"] = "application/json";
+          options.body = JSON.stringify(body);
+        }
+        const response = await fetch(path, options);
+        let data = {};
+        try {
+          data = await response.json();
+        } catch {
+          data = {};
+        }
+        if (!response.ok) {
+          const message = data?.error?.message || `HTTP ${response.status}`;
+          const error = new Error(message);
+          error.code = data?.error?.code;
+          throw error;
+        }
+        return data;
+      }
+
+      function activeProvider() {
+        return (
+          state.providers.find(
+            (p) => p.provider_id === state.activeProviderId,
+          ) || null
+        );
+      }
+
+      function updateButtons() {
+        const provider = activeProvider();
+        const connected = Boolean(provider && provider.has_credential);
+        healthBtn.disabled = !connected;
+        discoverBtn.disabled = !connected;
+        testBtn.disabled = !connected;
+      }
+
+      function renderProviders() {
+        if (!state.providers.length) {
+          providersList.className = "empty";
+          providersList.textContent =
+            "Noch kein Provider verbunden. Nutze das Formular unten, um NVIDIA NIM zu verbinden.";
+          return;
+        }
+        providersList.className = "";
+        providersList.innerHTML = "";
+        for (const provider of state.providers) {
+          const card = document.createElement("div");
+          card.className = "provider-card";
+
+          const head = document.createElement("div");
+          head.className = "provider-head";
+          const title = document.createElement("strong");
+          title.textContent = provider.display_name;
+          const badges = document.createElement("div");
+          badges.className = "badges";
+
+          const statusBadge = document.createElement("span");
+          statusBadge.className = provider.has_credential
+            ? "badge ok"
+            : "badge err";
+          statusBadge.textContent = provider.has_credential
+            ? "verbunden"
+            : "getrennt";
+          badges.append(statusBadge);
+
+          if (provider.credential_hint) {
+            const hint = document.createElement("span");
+            hint.className = "badge";
+            hint.textContent = `Key ${provider.credential_hint}`;
+            badges.append(hint);
+          }
+          head.append(title, badges);
+
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          const modelLine = document.createElement("span");
+          modelLine.textContent = `Modell: ${provider.selected_model || "— (Discovery nötig)"}`;
+          const urlLine = document.createElement("span");
+          urlLine.textContent = provider.base_url;
+          meta.append(modelLine, urlLine);
+
+          const actions = document.createElement("div");
+          actions.className = "actions";
+
+          const useBtn = document.createElement("button");
+          useBtn.type = "button";
+          useBtn.className = "secondary";
+          useBtn.textContent = "Verwalten";
+          useBtn.addEventListener("click", () => {
+            state.activeProviderId = provider.provider_id;
+            presetSelect.value = provider.preset_id;
+            log(`Aktiver Provider: ${provider.display_name}`);
+            updateButtons();
+            refreshModels().catch((err) => showResult(err.message, true));
+          });
+
+          const healthCardBtn = document.createElement("button");
+          healthCardBtn.type = "button";
+          healthCardBtn.className = "secondary";
+          healthCardBtn.textContent = "Health";
+          healthCardBtn.disabled = !provider.has_credential;
+          healthCardBtn.addEventListener("click", () => {
+            state.activeProviderId = provider.provider_id;
+            updateButtons();
+            runHealth();
+          });
+
+          const testCardBtn = document.createElement("button");
+          testCardBtn.type = "button";
+          testCardBtn.className = "secondary";
+          testCardBtn.textContent = "Inferenztest";
+          testCardBtn.disabled = !provider.has_credential;
+          testCardBtn.addEventListener("click", () => {
+            state.activeProviderId = provider.provider_id;
+            updateButtons();
+            runInferenceTest();
+          });
+
+          const disconnectBtn = document.createElement("button");
+          disconnectBtn.type = "button";
+          disconnectBtn.className = "danger";
+          disconnectBtn.textContent = "Key entfernen";
+          disconnectBtn.disabled = !provider.has_credential;
+          disconnectBtn.addEventListener("click", () =>
+            disconnectProvider(provider),
+          );
+
+          actions.append(useBtn, healthCardBtn, testCardBtn, disconnectBtn);
+          card.append(head, meta, actions);
+          providersList.append(card);
+        }
+      }
+
+      async function refreshProviders() {
+        const data = await api("GET", "/api/providers");
+        state.providers = data.providers;
+        if (!state.activeProviderId && state.providers.length) {
+          state.activeProviderId = state.providers[0].provider_id;
+        }
+        renderProviders();
+        updateButtons();
+      }
+
+      async function refreshModels() {
+        const provider = activeProvider();
+        if (!provider) return;
+        const data = await api("GET", `/api/providers/${provider.provider_id}`);
+        // Modelle werden über Discovery geladen; hier nur Label aktualisieren.
+        modelsList.innerHTML = "";
+        selectActions.hidden = true;
+        if (data.provider.selected_model) {
+          setStep(6, "done");
+          log(`Gespeichertes Modell: ${data.provider.selected_model}`);
+        }
+      }
+
+      async function loadPresets() {
+        const data = await api("GET", "/api/providers/presets");
+        state.presets = data.presets;
+        presetSelect.innerHTML = "";
+        for (const preset of state.presets) {
+          const option = document.createElement("option");
+          option.value = preset.preset_id;
+          option.textContent = `${preset.display_name} (${preset.protocol})`;
+          presetSelect.append(option);
+        }
+        if (state.presets.length) setStep(1, "done");
+      }
+
+      async function connectProvider() {
+        const presetId = presetSelect.value;
+        const apiKey = apiKeyInput.value.trim();
+        if (!presetId) {
+          showResult("Bitte zuerst einen Provider auswählen.", true);
+          return;
+        }
+        if (!apiKey) {
+          showResult("Bitte einen API-Key eingeben.", true);
+          setStep(2, "error");
+          return;
+        }
+        resetSteps();
+        setStep(1, "done");
+        setStep(2, "done");
+        setStep(3, "active");
+        connectBtn.disabled = true;
+        try {
+          log(`Verbinde ${presetId} … (Key wird nur zum Server übertragen)`);
+          const data = await api("POST", `/api/providers/${presetId}/connect`, {
+            api_key: apiKey,
+          });
+          apiKeyInput.value = "";
+          state.activeProviderId = data.provider.provider_id;
+          setStep(3, "done");
+          log(
+            `Verbunden: ${data.provider.display_name} (${data.provider.credential_hint})`,
+          );
+          await refreshProviders();
+          await runHealth();
+          await runDiscovery();
+          await runInferenceTest();
+        } catch (error) {
+          setStep(3, "error");
+          log(`Fehler: ${error.message}`);
+          showResult(`Verbindung fehlgeschlagen: ${error.message}`, true);
+        } finally {
+          connectBtn.disabled = false;
+          updateButtons();
+        }
+      }
+
+      async function runHealth() {
+        const provider = activeProvider();
+        if (!provider) return;
+        setStep(4, "active");
+        try {
+          const data = await api(
+            "POST",
+            `/api/providers/${provider.provider_id}/health`,
+          );
+          if (data.ok) {
+            setStep(4, "done");
+            log(`Health OK (${Math.round(data.latency_ms)} ms)`);
+          } else {
+            setStep(4, "error");
+            log(`Health-Fehler: ${data.detail}`);
+          }
+          return data;
+        } catch (error) {
+          setStep(4, "error");
+          log(`Health-Fehler: ${error.message}`);
+          throw error;
+        }
+      }
+
+      async function runDiscovery() {
+        const provider = activeProvider();
+        if (!provider) return;
+        setStep(5, "active");
+        try {
+          const data = await api(
+            "POST",
+            `/api/providers/${provider.provider_id}/discover`,
+          );
+          state.discoveredModels = data.models;
+          setStep(5, "done");
+          log(`${data.models.length} Modelle gefunden.`);
+          renderModels();
+          await refreshProviders();
+        } catch (error) {
+          setStep(5, "error");
+          log(`Discovery-Fehler: ${error.message}`);
+          throw error;
+        }
+      }
+
+      function renderModels() {
+        modelsList.innerHTML = "";
+        const provider = activeProvider();
+        if (!state.discoveredModels.length) {
+          selectActions.hidden = true;
+          return;
+        }
+        for (const model of state.discoveredModels) {
+          const label = document.createElement("label");
+          label.className = "model-option";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "model";
+          radio.value = model.model_id;
+          if (provider && model.model_id === provider.selected_model) {
+            radio.checked = true;
+          }
+          const name = document.createElement("span");
+          name.textContent = model.model_id;
+          label.append(radio, name);
+          modelsList.append(label);
+        }
+        const anyChecked = Boolean(modelsList.querySelector("input:checked"));
+        if (anyChecked) setStep(6, "done");
+        selectActions.hidden = false;
+      }
+
+      async function selectModel() {
+        const provider = activeProvider();
+        const checked = modelsList.querySelector("input:checked");
+        if (!provider || !checked) {
+          showResult("Bitte zuerst ein Modell auswählen.", true);
+          return;
+        }
+        setStep(6, "active");
+        try {
+          await api(
+            "POST",
+            `/api/providers/${provider.provider_id}/select-model`,
+            {
+              model_id: checked.value,
+            },
+          );
+          setStep(6, "done");
+          log(`Modell ausgewählt: ${checked.value}`);
+          await refreshProviders();
+        } catch (error) {
+          setStep(6, "error");
+          log(`Modellauswahl fehlgeschlagen: ${error.message}`);
+          showResult(error.message, true);
+        }
+      }
+
+      async function runInferenceTest() {
+        const provider = activeProvider();
+        if (!provider) return;
+        if (!provider.selected_model) {
+          log("Inferenztest übersprungen: kein Modell ausgewählt.");
+          return;
+        }
+        setStep(7, "active");
+        try {
+          const data = await api(
+            "POST",
+            `/api/providers/${provider.provider_id}/inference-test`,
+            {
+              prompt: "Antworte mit genau einem Wort: PONG",
+            },
+          );
+          setStep(7, "done");
+          setStep(8, "done");
+          setStep(9, "done");
+          setStep(10, "done");
+          const usage = data.usage || {};
+          showResult(
+            `Modell: ${data.model_id}\nAntwort: ${data.text}\n` +
+              `Latenz: ${Math.round(data.latency_ms)} ms · Tokens: ${usage.total_tokens ?? "?"}`,
+          );
+          log(`Inferenztest erfolgreich (${Math.round(data.latency_ms)} ms).`);
+          await refreshProviders();
+        } catch (error) {
+          setStep(7, "error");
+          log(`Inferenztest fehlgeschlagen: ${error.message}`);
+          showResult(`Inferenztest fehlgeschlagen: ${error.message}`, true);
+        }
+      }
+
+      async function disconnectProvider(provider) {
+        if (
+          !confirm(`API-Key für ${provider.display_name} wirklich entfernen?`)
+        )
+          return;
+        try {
+          await api(
+            "DELETE",
+            `/api/providers/${provider.provider_id}/credentials`,
+          );
+          log(
+            `Key für ${provider.display_name} entfernt. Konfiguration bleibt erhalten.`,
+          );
+          await refreshProviders();
+        } catch (error) {
+          log(`Trennen fehlgeschlagen: ${error.message}`);
+          showResult(error.message, true);
+        }
+      }
+
+      connectBtn.addEventListener("click", connectProvider);
+      healthBtn.addEventListener("click", () => runHealth().catch(() => {}));
+      discoverBtn.addEventListener("click", () => {
+        runDiscovery()
+          .then(() => runInferenceTest())
+          .catch(() => {});
+      });
+      testBtn.addEventListener("click", runInferenceTest);
+      selectBtn.addEventListener("click", selectModel);
+
+      (async function init() {
+        try {
+          await loadPresets();
+          await refreshProviders();
+          log("Provider Hub bereit. Konfiguration aus SQLite geladen.");
+        } catch (error) {
+          showResult(`Initialisierung fehlgeschlagen: ${error.message}`, true);
+        }
+      })();
+    </script>
+  </body>
+</html>

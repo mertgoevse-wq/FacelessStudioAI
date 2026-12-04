@@ -1,0 +1,36 @@
+# --- Secrets und lokale Daten ---
+# SQLite-Datenbank enthält verschlüsselte Provider-Credentials (DPAPI).
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- Node / Remotion ---
+node_modules/
+out/
+dist/
+.cache/
+
+# --- Assetcache und Renders ---
+output/
+characters/*/clips/*.tmp
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.obsidian/
+.claudian/
+Thumbs.db
+Desktop.ini
