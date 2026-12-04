@@ -1,6 +1,6 @@
 # TASKS.md — Faceless Studio AI
 
-## Release-Checkpoint 04.12.2026 (`6c5b445`)
+## Release-Checkpoint 04.12.2026 (`c2cc9ef`)
 
 - Frischer Checkout, neue CPython-3.14.7-venv: **172 passed, 5 skipped**.
 - Volle Suite mit Upstream-Inhalten auf den Pins: **177 passed**, Ruff grün.
@@ -209,6 +209,6 @@
 
 ---
 
-**Letzte Aktualisierung:** 2026-12-04 (Release-Checkpoint `6c5b445`)
+**Letzte Aktualisierung:** 2026-12-04 (Release-Checkpoint `c2cc9ef`)
 
 **Nächster Review:** Nach Capsule-/Setup-/Timeline-Block

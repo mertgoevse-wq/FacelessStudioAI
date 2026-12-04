@@ -11,7 +11,10 @@
    Timeline (Karten mit Clip-Namen) und spielt es in der Vorschau ab.
 
 Fertige Filme (Commercial, What-if-Doku) stehen oben rechts unter
-„Produktionen …“ zur Wiedergabe bereit.
+„Produktionen …“ nur dann zur Wiedergabe bereit, wenn ihre MP4s im Paket
+enthalten sind. Ein Clean-Release-Paket enthält diese lokalen Medien nicht;
+dann ist der Eintrag deaktiviert und meldet „Keine Produktionsmedien im Paket“.
+Ein privater Build kann sie mit `FACELESS_INCLUDE_PRODUCTION_MEDIA=1` stagen.
 
 ## Wichtig
 

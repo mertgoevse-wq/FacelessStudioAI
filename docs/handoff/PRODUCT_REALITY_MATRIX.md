@@ -26,6 +26,7 @@ VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
 | Multi-Agent-Runtime | **PARTIAL** | Agenten-/Scheduler-/Runtime-Tests, Event-Feed | kein vollständiger autonomer Produktionslauf mit neun Agenten |
 | Computer Use | **PARTIAL** | Browser-Klicks auf echter App | keine OS-level Eingaben, kein Human Takeover |
 | Web-Studio | **IMPLEMENTED** | SPA/API vorhanden, UI-Aktionen getestet | visuelle Prüfung und professioneller Editing-Workspace nicht abgeschlossen |
+| Produktions-Wiedergabe | **PARTIAL** | API/UI meldet `available` und deaktiviert fehlende Medien; lokale Demo-MP4s werden nur per Opt-in gestaged | Clean-Paket enthält 0 abspielbare Demo-Produktionen |
 | KI-Videogenerierung | **NOT_STARTED** | — | keine verifizierte Text-/Image-to-Video-API im Build |
 | 4K / Character Continuity / Musik | **NOT_STARTED** | — | nicht behauptet |
 | Gym / Champion-Konfiguration | **UNIT_VERIFIED** | 12/12 Gym-Tasks, Champion-Audit | regelbasiert, kein Fine-Tuning; kein cinematografischer Qualitätsbeweis |

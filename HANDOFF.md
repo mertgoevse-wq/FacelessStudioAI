@@ -1,6 +1,6 @@
 # HANDOFF.md — Faceless Studio AI
 
-## Release-Checkpoint 04.12.2026 (`6c5b445`)
+## Release-Checkpoint 04.12.2026 (`c2cc9ef`)
 
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
   dünner Wrapper; `Start-Studio.bat` und `scripts/desktop_shell.py` wurden

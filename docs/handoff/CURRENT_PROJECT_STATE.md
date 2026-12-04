@@ -4,7 +4,7 @@
 >
 > **Git Branch:** master
 >
-> **Status:** Release-Checkpoint `6c5b445`; Kernmodule implementiert, aber nicht die gesamte Mission abgeschlossen. Maßgeblich sind `docs/mission/REQUIREMENTS_MATRIX.md` und `docs/handoff/PRODUCT_REALITY_MATRIX.md`.
+> **Status:** Release-Checkpoint `c2cc9ef`; Kernmodule implementiert, aber nicht die gesamte Mission abgeschlossen. Maßgeblich sind `docs/mission/REQUIREMENTS_MATRIX.md` und `docs/handoff/PRODUCT_REALITY_MATRIX.md`.
 
 ## Release-Checkpoint 04.12.2026
 

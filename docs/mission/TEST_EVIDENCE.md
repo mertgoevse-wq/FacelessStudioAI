@@ -8,8 +8,8 @@ Berichten übernommen.
 
 | Lauf | Umgebung | Ergebnis | Zeit |
 |---|---|---|---|
-| Volle Suite ohne Capture, mit Upstream-Inhalten auf den Pins | Projekt-venv, finaler Stand | **177 passed** | 123,26 s |
-| Volle Suite ohne Capture, **ohne Upstream-Inhalte** | `git archive` aus `878a466` | **172 passed, 5 skipped** | 78,40 s |
+| Volle Suite ohne Capture, mit Upstream-Inhalten auf den Pins | Projekt-venv, finaler Stand | **177 passed** | 29,63 s |
+| Volle Suite ohne Capture, **ohne Upstream-Inhalte** | `git archive` aus dem Release-Commit | **172 passed, 5 skipped** | 25,77 s |
 | Ruff `scripts tests` | Projekt-venv | All checks passed | — |
 | Capture-Suite | opt-in, Playwright/Netzwerk | zwei frühere Läufe ohne Abschluss | **nicht gezählt** |
 
@@ -23,10 +23,10 @@ Fehler. Die 177 enthalten 12 neue Tests gegenüber der 165er-Baseline:
 
 - Neue CPython-3.14.7-venv, nur `requirements-build.txt` installiert;
   `pip check` ohne Befund. Kein pytest/ruff in der Build-venv.
-- Archiv aus `git archive HEAD` (Commit `878a466`), ohne `.git` und ohne
-  Upstream-Inhalte.
+- Archiv aus `git archive HEAD` (Release-Commit `c2cc9ef`), ohne `.git` und
+  ohne Upstream-Inhalte.
 - Build erfolgreich; 21/21 Effekt- und 6/6 Template-Vorschauen regeneriert.
-- Portable 46.872.711 B, ZIP 46.742.356 B, Setup 44.908.815 B;
+- Portable 38.851.249 B, ZIP 38.717.451 B, Setup 37.918.240 B;
   `sha256sum -c` 3× OK.
 - SBOM: 34 Laufzeitpakete, keine Dev-/Build-Pakete; 66 Lizenzdateien unter
   `dist/licenses/`, zusätzlich in ZIP und Setup.
@@ -41,7 +41,8 @@ Fehler. Die 177 enthalten 12 neue Tests gegenüber der 165er-Baseline:
   `artifacts/evidence/runtime/runtime_wiring_20261204T201258Z.json`.
 - Die Evidenzdateien enthalten keine Keys (Secret-Scan vor Commit).
 - Der Portable-Smoke auf dem Clean-Artefakt bestätigt Champion v1
-  (`verified`, max. 2 Versuche), Projekt + 2 Clips + Dissolve (12 Frames) und
+  (`verified`, max. 2 Versuche), 2 Produktions-Manifeste mit 0 gepackten
+  Medien (keine toten URLs), Projekt + 2 Clips + Dissolve (12 Frames) und
   einen echten Render `done` mit 18.583 Bytes.
 
 ## Upstream / VIDEO.md

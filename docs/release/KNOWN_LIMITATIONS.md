@@ -86,6 +86,10 @@ was hier als offen steht.
 - Builds sind **unsigniert**; SmartScreen kann warnen.
 - Benötigt **Microsoft Edge** (App-Fenster) und **FFmpeg/FFprobe im PATH**.
   FFmpeg ist aus Lizenzgründen (GPLv3-Build) nicht gebündelt.
+- Die zwei Demo-Produktionen sind in einem Clean-Release-Paket nicht
+  enthalten. Die API meldet `available=false`/`url=null`; die UI deaktiviert
+  den Eintrag, statt eine tote URL zu öffnen. Private Builds können die Medien
+  mit `FACELESS_INCLUDE_PRODUCTION_MEDIA=1` explizit stagen.
 - Kein automatischer Updater, keine portable Datenmitnahme, kein
   Multi-User-Betrieb.
 - Der Setup-SFX wurde nicht interaktiv installiert/deinstalliert (würde die

@@ -2,7 +2,7 @@
 
 Stand: 04.12.2026. Belegt einen Build aus einem **frischen Checkout** ohne
 ignorierte Vorschauen und **ohne Projekt-venv**. Der Build lief aus einem
-`git archive` von Commit `878a466` in einer neuen CPython-3.14.7-Umgebung, in
+`git archive` von Commit `c2cc9ef` in einer neuen CPython-3.14.7-Umgebung, in
 der ausschließlich `requirements-build.txt` installiert wurde. Die
 Test-Suite wurde separat in einer Entwicklungs-Umgebung ausgeführt; die
 Build-venv enthält bewusst kein pytest/ruff.
@@ -16,12 +16,12 @@ cd %TEMP%/<leerer-ordner>
 FACELESS_SOURCE_COMMIT=<sha> <neue-venv>/Scripts/python.exe scripts/build_windows.py
 ```
 
-Der Archivbaum enthält kein `.git` und keine Submodule. Die ignorierten
+Der Archivbaum enthält kein `.git` und keine Upstream-Inhalte. Die ignorierten
 `artifacts/effects/previews/` und `artifacts/templates/previews/` fehlen
 absichtlich. Die Build-venv enthielt weder das Projekt-venv noch dessen
 Site-Packages.
 
-## Ergebnis (Archiv aus Commit `878a466`)
+## Ergebnis (Archiv aus Commit `c2cc9ef`)
 
 - Preflight erkannte Python/PyInstaller, FFmpeg 9.0.2, FFprobe und 7-Zip 26.05.
 - Der Build erzeugte fehlende Galerie-Assets neu:
@@ -29,14 +29,14 @@ Site-Packages.
   - 6/6 Template-Vorschauen plus Kontaktbogen,
   - jeweils mit neuem Manifest.
 - PyInstaller baute die Portable-EXE erfolgreich (build-only venv).
-- Portable: 46.872.711 Bytes; ZIP: 46.742.356 Bytes; Setup: 44.908.815 Bytes.
+- Portable: 38.851.249 Bytes; ZIP: 38.717.451 Bytes; Setup: 37.918.240 Bytes.
 - `cd dist && sha256sum -c SHA256SUMS.txt`: Portable, ZIP und Setup jeweils **OK**.
 - `BUILD_MANIFEST.json` nennt Quellcommit
-  `878a4662cbc04018f0a9463825718e8c16882692` und `dirty: null`; der Commit
+  `c2cc9ef18faf14e75b0d6db390a10a196831b748` und `dirty: null`; der Commit
   wurde über `FACELESS_SOURCE_COMMIT` gesetzt, weil ein `git archive` keine
   Git-Metadaten enthält.
 - SBOM: **34 Laufzeitpakete**, keine pytest/ruff/faster-whisper/av/ctranslate2/
-  PyInstaller-Einträge.
+  PyInstaller-Einträge. `pypiwin32` ist explizit als pywin32-Wrapper gelabelt.
 - Lizenzbeilage: 65 Lizenzdatei-Referenzen, 66 Dateien unter `dist/licenses/`;
   ZIP und Setup enthalten `licenses/` sowie `SBOM.json` und
   `THIRD_PARTY_LICENSES.md`.
@@ -45,15 +45,17 @@ Site-Packages.
 
 | Artefakt | SHA256 |
 |---|---|
-| `FacelessStudioAI-Portable.exe` | `c58e3e3f04699cc1b9a69b5beaf3ccde3dc687f969bfa2cddeb8dcfd5eef8e40` |
-| `FacelessStudioAI-Portable.zip` | `a7fec53e7f771007de628fba25f957a9e8c93071f1fc910f6721f58ce79603f2` |
-| `FacelessStudioAI-Setup.exe` | `feded154d176f7467f1e92860f8b0750fd3c3e154edb35dc851c10b12d93c39b` |
+| `FacelessStudioAI-Portable.exe` | `f06d3b69eb38ecd7df6018dfb5e4604b5a172fa7caa2b9e5f1f77fef6f375f7c` |
+| `FacelessStudioAI-Portable.zip` | `b0a07880b5112e58423053fc4fe03558522c1bb2b67b4849a496e6bade2b7713` |
+| `FacelessStudioAI-Setup.exe` | `aa4a90721d77ee6446a7726c0a6b353bcc2f5e0ca48d6b930c485031c4740b97` |
 
 ### Portable-Smoke auf dem Clean-Artefakt
 
 `scripts/smoke_portable.py` mit frischem Datenordner:
 
 - Health `ok`, 21 Effekte, 6 Templates, Champion v1 mit `verified`/2 Versuche.
+- 2 Produktionen im Manifest; **0 davon mit gepacktem Medium**, daher keine
+  toten URLs: `available=false`, `url=null`, `missing_reason=media_not_packaged`.
 - Projekt + 2 Clips + Dissolve (12 Frames) angelegt.
 - Render `done`, 18.583 Bytes, über `/studio-media/...` erreichbar.
 - Port nach dem Shutdown geschlossen.
@@ -64,10 +66,10 @@ Site-Packages.
 ### Tests (separater Lauf)
 
 - Volle Suite mit Upstream-Inhalten auf den Pins: **177 passed**
-  (123,26 s).
-- Frisches `git archive` aus `878a466` ohne diese Inhalte: **172 passed,
-  5 skipped** (78,40 s). Die fünf Skips sind die Upstream-Tests, nicht als
-  bestanden gezählt.
+  (29,63 s).
+- Frisches `git archive` aus dem Release-Commit ohne diese Inhalte:
+  **172 passed, 5 skipped** (25,77 s). Die fünf Skips sind die Upstream-Tests,
+  nicht als bestanden gezählt.
 
 ## Release-Staging
 
@@ -84,12 +86,12 @@ Site-Packages.
 
 Das ist ein **reproduzierbar ausführbarer**, kein byte-identischer Build.
 PyInstaller und ZIP/SFX enthalten Zeitstempel; FFmpeg-generierte Vorschauen
-können sich ebenfalls in Container-Metadaten unterscheiden. Für
+können sich in Container-Metadaten und Dateigröße unterscheiden. Für
 Byte-Identität wären ein fixierter FFmpeg-Build, `SOURCE_DATE_EPOCH` und ein
 reproduzierbarer Archiver nötig. Das wird nicht behauptet.
 
-`dist/` wurde aus `878a466` gebaut. Ein späterer Commit kann ausschließlich
-Dokumentation ändern; das wird dann ausdrücklich als docs-only vermerkt.
+`dist/` wurde aus `c2cc9ef` gebaut. Der nachfolgende Dokumentations-Commit
+ändert nur Berichte, nicht die ausgelieferten Binärdateien.
 
 ## Nicht durchgeführt
 

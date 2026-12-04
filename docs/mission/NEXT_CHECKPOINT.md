@@ -1,6 +1,6 @@
 # Next Checkpoint
 
-Stand: 04.12.2026, finaler Release-Checkpoint `878a466`.
+Stand: 04.12.2026, finaler Release-Checkpoint `c2cc9ef`.
 
 ## Verifizierter Zustand
 
@@ -12,8 +12,9 @@ Stand: 04.12.2026, finaler Release-Checkpoint `878a466`.
 - Clean-Build aus neuer CPython-3.14.7-Build-venv und `git archive`
   erfolgreich; Portable/ZIP/Setup mit SHA256 3× OK, 21/21 Effekten und
   6/6 Templates; SBOM 34 Laufzeitpakete, 66 Lizenzdateien.
-- Portable-Smoke: Health, Champion v1 (`verified`), Projekt + 2 Clips +
-  Dissolve (12 F), Render `done` (18.583 Bytes), Port geschlossen.
+- Portable-Smoke: Health, Champion v1 (`verified`), 2 Produktions-Manifeste
+  mit 0 gepackten Medien (keine toten URLs), Projekt + 2 Clips + Dissolve
+  (12 F), Render `done` (18.583 Bytes), Port geschlossen.
 - Champion v1 wird von `ProviderRuntime` geladen; echte Groq-Requests und ein
   echter Nara→Groq-Fallback sind belegt.
 - `rea-video`/`capsule-cinema` sind gepinnte Submodule; VIDEO.md v1 wird mit

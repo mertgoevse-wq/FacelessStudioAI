@@ -56,7 +56,7 @@ tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
 | R-03 | R-02 | Provider Hub | Live-Probes 3/9 OK | aaf19c1 | NVIDIA 403, 402/429 bei vier Anbietern |
 | R-04 | R-02 | Runtime | Unit-Tests + echte Requests | f73ec60 | 840 RPM/provider limits weiter unverifiziert |
 | R-05 | — | — | keine | — | Ollama ohne Modelle, LM Studio nur TTS |
-| R-06 | R-26 | Desktop-Launcher | Portable-Smoke aus Clean-Build | 878a466 | natives Fenster nicht gescreenshottet |
+| R-06 | R-26 | Desktop-Launcher | Portable-Smoke aus Clean-Build | c2cc9ef | natives Fenster nicht gescreenshottet |
 | R-07 | — | API/UI/Runtime | 16 Studio-Tests + UI | 6e77b3d | kein Undo/Redo, kein Drag&Drop |
 | R-08 | R-07 | API/Renderer | Render 8,0 s + Frame | 6e77b3d | stumm, Karten, 1280×720 |
 | R-09 | R-07 | Studio-UI/Events | Event-Feed geprüft | 6e77b3d | keine OS-Cursor, keine UI-Automation |
@@ -76,8 +76,8 @@ tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
 | R-23 | R-21 | — | nicht getestet | — | keine Modellgewichte trainiert |
 | R-24 | R-07 | UI-Test | Browser-Klicks | a797527 | keine nativen OS-Eingaben |
 | R-25 | — | UI | Screenshots | a301292 | Responsive-Breakpoints, kein Dock-Layout |
-| R-26 | R-06, R-28 | dist | Clean-Build + Portable-Smoke + SHA256 | 878a466 | unsigniert, kein MSI, Setup nicht interaktiv |
+| R-26 | R-06, R-28 | dist | Clean-Build + Portable-Smoke + SHA256 | c2cc9ef | unsigniert, kein MSI, Setup nicht interaktiv |
 | R-27 | R-02 | DPAPI | Scan + Diff-Review | aaf19c1 | DPAPI nutzergebunden |
-| R-28 | — | pytest | 177 passed mit Upstream-Inhalten; 172+5 im Clean-Archiv; Ruff | 878a466 | Capture-Suite opt-in, weiterhin ohne Abschluss |
+| R-28 | — | pytest | 177 passed mit Upstream-Inhalten; 172+5 im Clean-Archiv; Ruff | c2cc9ef | Capture-Suite opt-in, weiterhin ohne Abschluss |
 | R-29 | — | docs | Review | 71f1b7f | laufend gepflegt |
 | R-30 | — | — | keine | — | keine verifizierte API |

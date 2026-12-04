@@ -6,7 +6,7 @@
 `Start-Studio.ps1` ist nur ein dünner Wrapper. Die früheren Duplikate
 `Start-Studio.bat` und `scripts/desktop_shell.py` wurden entfernt.
 
-## Release-Checkpoint 04.12.2026 (`6c5b445`)
+## Release-Checkpoint 04.12.2026 (`c2cc9ef`)
 
 - Clean-Archive-Build aus neuer CPython-3.14.7-venv mit
   `requirements-build.txt`; Portable/ZIP/Setup SHA256 3× OK.
