@@ -34,3 +34,11 @@ characters/*/clips/*.tmp
 .claudian/
 Thumbs.db
 Desktop.ini
+
+# --- Release-Build und temporäre Laufzeitdaten ---
+build/
+.tmp/
+artifacts/productions/*.mp4
+artifacts/effects/previews/
+artifacts/templates/previews/
+artifacts/effects/source_plate.mp4

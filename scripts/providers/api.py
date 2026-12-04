@@ -45,6 +45,31 @@ class SelectModelRequest(BaseModel):
     model_id: str
 
 
+class CustomProviderRequest(BaseModel):
+    display_name: str
+    base_url: str
+    api_key: str
+    protocol: str = "openai"
+
+    @field_validator("api_key")
+    @classmethod
+    def _key_non_blank(cls, value: str) -> str:
+        if not value or not value.strip():
+            raise ValueError("API-Key darf nicht leer sein.")
+        return value.strip()
+
+
+class RegisterModelRequest(BaseModel):
+    model_id: str
+
+    @field_validator("model_id")
+    @classmethod
+    def _model_non_blank(cls, value: str) -> str:
+        if not value or not value.strip():
+            raise ValueError("Modell-ID darf nicht leer sein.")
+        return value.strip()
+
+
 class InferenceTestRequest(BaseModel):
     prompt: str = "Antworte mit genau einem Wort: PONG"
 
@@ -122,6 +147,10 @@ def create_app(service: ProviderService) -> FastAPI:
     def list_presets() -> dict[str, Any]:
         return {"presets": service.list_presets()}
 
+    @app.get("/api/providers/catalog")
+    def list_catalog() -> dict[str, Any]:
+        return {"providers": service.list_catalog()}
+
     @app.get("/api/providers")
     def list_providers() -> dict[str, Any]:
         return {"providers": service.list_providers()}
@@ -136,6 +165,21 @@ def create_app(service: ProviderService) -> FastAPI:
     @app.post("/api/providers/{preset_id}/connect")
     def connect(preset_id: str, body: ConnectRequest) -> dict[str, Any]:
         return {"provider": service.connect(preset_id, body.api_key)}
+
+    @app.post("/api/providers/custom")
+    def connect_custom(body: CustomProviderRequest) -> dict[str, Any]:
+        return {
+            "provider": service.connect_custom(
+                display_name=body.display_name,
+                base_url=body.base_url,
+                api_key=body.api_key,
+                protocol=body.protocol,
+            )
+        }
+
+    @app.post("/api/providers/{provider_id}/models")
+    def register_model(provider_id: str, body: RegisterModelRequest) -> dict[str, Any]:
+        return {"provider": service.register_model(provider_id, body.model_id)}
 
     @app.put("/api/providers/{provider_id}/credentials")
     def update_credential(provider_id: str, body: ConnectRequest) -> dict[str, Any]:
@@ -160,14 +204,5 @@ def create_app(service: ProviderService) -> FastAPI:
     @app.post("/api/providers/{provider_id}/health")
     def health(provider_id: str) -> dict[str, Any]:
         return service.health(provider_id)
-
-    @app.get("/api/studio/status")
-    def studio_status() -> dict[str, Any]:
-        return {
-            "status": "online",
-            "version": "2.6.0",
-            "active_agents": 4,
-            "project": "Faceless Studio AI — Hybrid Cinema Studio"
-        }
 
     return app

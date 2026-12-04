@@ -7,21 +7,29 @@ Datenbankpfad und Protector injizieren.
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
+from app_paths import data_root, resource_root
 from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from studio.api import register_studio_routes
+from studio.service import RENDER_DIR, StudioService
 
 from providers.api import create_app
 from providers.credentials import CredentialVault, DpapiProtector, SecretProtector
 from providers.service import ProviderService
 from providers.store import SQLiteStore
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "studio.db"
+PROJECT_ROOT = resource_root()
+DEFAULT_DB_PATH = data_root() / "studio.db"
 WEB_DIR = PROJECT_ROOT / "web"
+EFFECTS_DIR = PROJECT_ROOT / "artifacts" / "effects"
+TEMPLATES_DIR = PROJECT_ROOT / "artifacts" / "templates"
+REA_DIR = PROJECT_ROOT / "artifacts" / "rea"
+PRODUCTIONS_DIR = PROJECT_ROOT / "artifacts" / "productions"
 DEFAULT_PORT = 8080
 
 
@@ -41,6 +49,9 @@ def build_app(
 
     app = create_app(service)
     app.state.provider_service = service
+    studio = StudioService()
+    app.state.studio_service = studio
+    register_studio_routes(app, studio, service)
     app.mount(
         "/providers",
         StaticFiles(directory=WEB_DIR / "providers", html=True),
@@ -51,10 +62,72 @@ def build_app(
         StaticFiles(directory=WEB_DIR / "studio", html=True),
         name="studio",
     )
+    app.mount(
+        "/effects",
+        StaticFiles(directory=WEB_DIR / "effects", html=True),
+        name="effects",
+    )
+    app.mount(
+        "/templates",
+        StaticFiles(directory=WEB_DIR / "templates", html=True),
+        name="templates",
+    )
+    app.mount(
+        "/rea",
+        StaticFiles(directory=WEB_DIR / "rea", html=True),
+        name="rea",
+    )
+    if EFFECTS_DIR.exists():
+        app.mount("/effects-media", StaticFiles(directory=EFFECTS_DIR), name="effects-media")
+    if TEMPLATES_DIR.exists():
+        app.mount("/templates-media", StaticFiles(directory=TEMPLATES_DIR), name="templates-media")
+    if REA_DIR.exists():
+        app.mount("/rea-media", StaticFiles(directory=REA_DIR), name="rea-media")
+    if PRODUCTIONS_DIR.exists():
+        app.mount("/production-media", StaticFiles(directory=PRODUCTIONS_DIR), name="production-media")
+    RENDER_DIR.mkdir(parents=True, exist_ok=True)
+    app.mount("/studio-media", StaticFiles(directory=RENDER_DIR), name="studio-media")
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/api/effects")
+    def effects_manifest():
+        manifest = EFFECTS_DIR / "effects.json"
+        if not manifest.exists():
+            return {"count": 0, "effects": []}
+        return JSONResponse(json.loads(manifest.read_text(encoding="utf-8")))
+
+    @app.get("/api/templates")
+    def templates_manifest():
+        manifest = TEMPLATES_DIR / "templates.json"
+        if not manifest.exists():
+            return {"count": 0, "templates": []}
+        return JSONResponse(json.loads(manifest.read_text(encoding="utf-8")))
+
+    @app.get("/api/rea")
+    def rea_manifest():
+        manifest = REA_DIR / "analysis.json"
+        if not manifest.exists():
+            return {"count": 0, "analyses": []}
+        return JSONResponse(json.loads(manifest.read_text(encoding="utf-8")))
+
+    @app.get("/api/rea/{video_id}")
+    def rea_analysis(video_id: str):
+        folder = REA_DIR / video_id
+        if not folder.is_dir() or "/" in video_id or "\\" in video_id or video_id.startswith("."):
+            return JSONResponse({"error": "not found"}, status_code=404)
+        analysis = folder / "analysis.json"
+        video_md = folder / "VIDEO.md"
+        if not analysis.exists():
+            return JSONResponse({"error": "not found"}, status_code=404)
+        return JSONResponse(
+            {
+                "analysis": json.loads(analysis.read_text(encoding="utf-8")),
+                "video_md": video_md.read_text(encoding="utf-8") if video_md.exists() else "",
+            }
+        )
 
     @app.get("/")
     def root() -> RedirectResponse:
