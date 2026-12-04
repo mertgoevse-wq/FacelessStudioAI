@@ -1,6 +1,6 @@
 # Release Status
 
-Stand: 04.12.2026, 20:15 UTC. Finaler Rebuild aus committetem HEAD (`4f0b0b2`).
+Stand: 04.12.2026, 20:15 UTC. Finaler Rebuild aus committetem HEAD (`a301292`).
 
 ## Artefakte
 
