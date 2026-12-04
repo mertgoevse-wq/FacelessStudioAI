@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faceless Studio AI — Live Cinema Workspace</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header / Navigation Bar -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-mark">FS</div>
+                <h1>Faceless Studio AI <span class="badge">Hybrid Cinema v2.6</span></h1>
+                <span class="project-title-badge" id="projectTitleDisplay">Ungetiteltes Projekt</span>
+            </div>
+            <div class="header-center">
+                <div class="transport-controls">
+                    <button class="btn-icon" id="btnRewind" title="An den Anfang">⏮</button>
+                    <button class="btn-icon primary" id="btnPlay" title="Wiedergabe / Pause">▶</button>
+                    <button class="btn-icon" id="btnStop" title="Stopp">⏹</button>
+                    <span class="timecode" id="timecodeDisplay">00:00:00:00</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn secondary" id="btnNewProject">Neu</button>
+                <button class="btn secondary" id="btnExportManifest">Manifest Exportieren</button>
+                <button class="btn primary" id="btnRunAutonomous">Autonome Produktion Starten</button>
+                <div class="connection-status connected" id="connectionStatus">Online</div>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <div class="workspace-grid">
+            <!-- Left Sidebar: Agent Fleet & Task Scheduler -->
+            <aside class="sidebar left-sidebar">
+                <div class="panel-header">
+                    <h3>Agenten-Flotte</h3>
+                    <span class="count-badge" id="agentCount">4 aktiv</span>
+                </div>
+                <div class="agent-list" id="agentListContainer">
+                    <!-- Dynamic agent cards -->
+                    <div class="agent-card active" data-agent="planner">
+                        <div class="agent-info">
+                            <span class="agent-name">Director & Planner</span>
+                            <span class="agent-state working">Arbeitet (Szene 1)</span>
+                        </div>
+                        <div class="agent-progress">
+                            <div class="progress-bar" style="width: 75%;"></div>
+                        </div>
+                    </div>
+                    <div class="agent-card active" data-agent="writer">
+                        <div class="agent-info">
+                            <span class="agent-name">Script Writer & TTS</span>
+                            <span class="agent-state idle">Bereit</span>
+                        </div>
+                        <div class="agent-progress">
+                            <div class="progress-bar" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="agent-card active" data-agent="visual">
+                        <div class="agent-info">
+                            <span class="agent-name">Visual / Remotion Gen</span>
+                            <span class="agent-state working">Rendering V1</span>
+                        </div>
+                        <div class="agent-progress">
+                            <div class="progress-bar" style="width: 45%;"></div>
+                        </div>
+                    </div>
+                    <div class="agent-card active" data-agent="qa">
+                        <div class="agent-info">
+                            <span class="agent-name">QA & Reviewer</span>
+                            <span class="agent-state waiting">Wartet auf Gate</span>
+                        </div>
+                        <div class="agent-progress">
+                            <div class="progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-header mt-2">
+                    <h3>Live Aktivitäts-Feed</h3>
+                </div>
+                <div class="activity-feed" id="activityFeed">
+                    <div class="feed-item">
+                        <span class="feed-time">12:00:02</span>
+                        <span class="feed-text">Projekt initialisiert in SQLite.</span>
+                    </div>
+                    <div class="feed-item">
+                        <span class="feed-time">12:00:05</span>
+                        <span class="feed-text">Director startete Skript-Synthese.</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center Area: Preview Player & Storyboard / Timeline -->
+            <main class="center-content">
+                <!-- Preview / Player Viewport -->
+                <div class="preview-viewport-panel">
+                    <div class="viewport-toolbar">
+                        <span>Live Cinema Vorschau (16:9 1080p)</span>
+                        <div class="viewport-actions">
+                            <button class="btn-sm" id="btnToggleAudio">Audio Mute</button>
+                            <button class="btn-sm" id="btnFullscreen">Vollbild</button>
+                        </div>
+                    </div>
+                    <div class="viewport-canvas-container" id="previewContainer">
+                        <div class="placeholder-preview">
+                            <div class="play-icon-large">🎬</div>
+                            <p>Keine aktive Wiedergabe geladen. Starte die Produktion oder wähle Clips aus.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multitrack Timeline Editor -->
+                <div class="timeline-panel">
+                    <div class="timeline-toolbar">
+                        <span>Multitrack Timeline</span>
+                        <div class="timeline-tools">
+                            <button class="btn-sm" id="btnAddTrack">+ Spur hinzufügen</button>
+                            <button class="btn-sm" id="btnSplitClip">Teilen</button>
+                            <button class="btn-sm" id="btnSnap">Einrasten: An</button>
+                        </div>
+                    </div>
+                    <div class="timeline-tracks-container" id="timelineTracksContainer">
+                        <!-- Tracks populated dynamically -->
+                        <div class="timeline-track" data-track-id="v1" data-type="video">
+                            <div class="track-header">
+                                <span class="track-label">V1 — Video</span>
+                            </div>
+                            <div class="track-content" id="trackV1">
+                                <div class="timeline-clip" style="left: 0px; width: 240px;">
+                                    <span>Intro Cinematic (0s - 10s)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-track" data-track-id="a1" data-type="audio">
+                            <div class="track-header">
+                                <span class="track-label">A1 — Voiceover</span>
+                            </div>
+                            <div class="track-content" id="trackA1">
+                                <div class="timeline-clip audio" style="left: 0px; width: 240px;">
+                                    <span>TTS_Voiceover_01.wav</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Sidebar: Inspector & Revision History -->
+            <aside class="sidebar right-sidebar">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="inspector">Inspektor</button>
+                    <button class="tab-btn" data-tab="revisions">Revisions</button>
+                    <button class="tab-btn" data-tab="providers">Provider Hub</button>
+                </div>
+
+                <div class="tab-content active" id="tabInspector">
+                    <div class="panel-header">
+                        <h3>Clip / Szene Eigenschaften</h3>
+                    </div>
+                    <div class="inspector-form" id="inspectorForm">
+                        <div class="form-group">
+                            <label>Titel</label>
+                            <input type="text" id="inspectorTitle" value="Intro Cinematic">
+                        </div>
+                        <div class="form-group">
+                            <label>Startframe</label>
+                            <input type="number" id="inspectorStart" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Dauer (Frames)</label>
+                            <input type="number" id="inspectorDuration" value="300">
+                        </div>
+                        <button class="btn primary full-width" id="btnSaveInspector">Änderungen speichern</button>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tabRevisions">
+                    <div class="panel-header">
+                        <h3>Revisions-Historie (OCC)</h3>
+                    </div>
+                    <div class="revision-list" id="revisionListContainer">
+                        <div class="revision-item">
+                            <div class="revision-meta">
+                                <span class="rev-agent">director</span>
+                                <span class="rev-version">v1</span>
+                            </div>
+                            <span class="rev-desc">Szene 1 erstellt</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tabProviders">
+                    <div class="panel-header">
+                        <h3>Provider Hub & API</h3>
+                    </div>
+                    <div class="provider-hub-panel" id="providerHubPanel">
+                        <p class="text-sm">Verbundene LLM & TTS Provider:</p>
+                        <div class="provider-preset-list" id="providerPresetList">
+                            <div class="provider-item">
+                                <span>Anthropic / Claude</span>
+                                <span class="badge connected">Verbunden</span>
+                            </div>
+                            <div class="provider-item">
+                                <span>NVIDIA NIM</span>
+                                <span class="badge">Bereit</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

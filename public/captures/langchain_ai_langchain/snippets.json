@@ -1,0 +1,19 @@
+{
+  "snippets": [
+    {
+      "file_name": "master_libs/README.md",
+      "image_path": "snippet_master_libs_README_md.png",
+      "url": "https://github.com/langchain-ai/langchain/blob/master/libs/README.md"
+    },
+    {
+      "file_name": "master_libs_langchain/pyproject.toml",
+      "image_path": "snippet_master_libs_langchain_pyproject_toml.png",
+      "url": "https://github.com/langchain-ai/langchain/blob/master/libs/langchain/pyproject.toml"
+    },
+    {
+      "file_name": "master_libs_langchain_langchain_classic/__init__.py",
+      "image_path": "snippet_master_libs_langchain_langchain_classic___init___py.png",
+      "url": "https://github.com/langchain-ai/langchain/blob/master/libs/langchain/langchain_classic/__init__.py"
+    }
+  ]
+}

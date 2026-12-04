@@ -1,0 +1,653 @@
+[
+  {
+    "text": " Welcome",
+    "startMs": 0,
+    "endMs": 420,
+    "timestampMs": 210,
+    "confidence": 0.868
+  },
+  {
+    "text": " back",
+    "startMs": 420,
+    "endMs": 660,
+    "timestampMs": 540,
+    "confidence": 0.964
+  },
+  {
+    "text": " to",
+    "startMs": 660,
+    "endMs": 860,
+    "timestampMs": 760,
+    "confidence": 0.988
+  },
+  {
+    "text": " the",
+    "startMs": 860,
+    "endMs": 1000,
+    "timestampMs": 929,
+    "confidence": 0.272
+  },
+  {
+    "text": " East",
+    "startMs": 1000,
+    "endMs": 1220,
+    "timestampMs": 1109,
+    "confidence": 0.161
+  },
+  {
+    "text": "-West",
+    "startMs": 1220,
+    "endMs": 1420,
+    "timestampMs": 1319,
+    "confidence": 0.408
+  },
+  {
+    "text": " Studio",
+    "startMs": 1420,
+    "endMs": 1760,
+    "timestampMs": 1589,
+    "confidence": 0.704
+  },
+  {
+    "text": " i.",
+    "startMs": 1760,
+    "endMs": 2060,
+    "timestampMs": 1910,
+    "confidence": 0.11
+  },
+  {
+    "text": " Today,",
+    "startMs": 2630,
+    "endMs": 3250,
+    "timestampMs": 2940,
+    "confidence": 0.868
+  },
+  {
+    "text": " we",
+    "startMs": 3870,
+    "endMs": 4130,
+    "timestampMs": 4000,
+    "confidence": 0.951
+  },
+  {
+    "text": " are",
+    "startMs": 4130,
+    "endMs": 4350,
+    "timestampMs": 4240,
+    "confidence": 0.948
+  },
+  {
+    "text": " looking",
+    "startMs": 4350,
+    "endMs": 4650,
+    "timestampMs": 4500,
+    "confidence": 0.895
+  },
+  {
+    "text": " at",
+    "startMs": 4650,
+    "endMs": 5050,
+    "timestampMs": 4850,
+    "confidence": 0.993
+  },
+  {
+    "text": " five",
+    "startMs": 5050,
+    "endMs": 5390,
+    "timestampMs": 5220,
+    "confidence": 0.432
+  },
+  {
+    "text": " new",
+    "startMs": 5390,
+    "endMs": 5590,
+    "timestampMs": 5490,
+    "confidence": 0.952
+  },
+  {
+    "text": " GitHub",
+    "startMs": 5590,
+    "endMs": 5810,
+    "timestampMs": 5699,
+    "confidence": 0.416
+  },
+  {
+    "text": " repositories",
+    "startMs": 5810,
+    "endMs": 6530,
+    "timestampMs": 6170,
+    "confidence": 0.953
+  },
+  {
+    "text": " every",
+    "startMs": 6530,
+    "endMs": 7230,
+    "timestampMs": 6880,
+    "confidence": 0.899
+  },
+  {
+    "text": " AI",
+    "startMs": 7230,
+    "endMs": 7450,
+    "timestampMs": 7340,
+    "confidence": 0.28
+  },
+  {
+    "text": " developer",
+    "startMs": 7450,
+    "endMs": 7790,
+    "timestampMs": 7620,
+    "confidence": 0.962
+  },
+  {
+    "text": " should",
+    "startMs": 7790,
+    "endMs": 8290,
+    "timestampMs": 8039,
+    "confidence": 0.995
+  },
+  {
+    "text": " know.",
+    "startMs": 8290,
+    "endMs": 8570,
+    "timestampMs": 8430,
+    "confidence": 0.993
+  },
+  {
+    "text": " Number",
+    "startMs": 9800,
+    "endMs": 9801,
+    "timestampMs": 9800,
+    "confidence": 0.896
+  },
+  {
+    "text": " one,",
+    "startMs": 9800,
+    "endMs": 10100,
+    "timestampMs": 9950,
+    "confidence": 0.779
+  },
+  {
+    "text": " launching,",
+    "startMs": 10580,
+    "endMs": 11080,
+    "timestampMs": 10830,
+    "confidence": 0.078
+  },
+  {
+    "text": " building",
+    "startMs": 11740,
+    "endMs": 12060,
+    "timestampMs": 11900,
+    "confidence": 0.832
+  },
+  {
+    "text": " eight",
+    "startMs": 12060,
+    "endMs": 12420,
+    "timestampMs": 12240,
+    "confidence": 0.336
+  },
+  {
+    "text": " locations",
+    "startMs": 12420,
+    "endMs": 12800,
+    "timestampMs": 12610,
+    "confidence": 0.289
+  },
+  {
+    "text": " with",
+    "startMs": 12800,
+    "endMs": 13340,
+    "timestampMs": 13070,
+    "confidence": 0.962
+  },
+  {
+    "text": " LLMs",
+    "startMs": 13340,
+    "endMs": 13940,
+    "timestampMs": 13640,
+    "confidence": 0.58
+  },
+  {
+    "text": " through",
+    "startMs": 13940,
+    "endMs": 14260,
+    "timestampMs": 14100,
+    "confidence": 0.837
+  },
+  {
+    "text": " composability.",
+    "startMs": 14260,
+    "endMs": 15100,
+    "timestampMs": 14680,
+    "confidence": 0.969
+  },
+  {
+    "text": " Number",
+    "startMs": 16059,
+    "endMs": 16400,
+    "timestampMs": 16229,
+    "confidence": 0.989
+  },
+  {
+    "text": " two,",
+    "startMs": 16400,
+    "endMs": 16840,
+    "timestampMs": 16619,
+    "confidence": 0.987
+  },
+  {
+    "text": " lama",
+    "startMs": 17420,
+    "endMs": 17760,
+    "timestampMs": 17590,
+    "confidence": 0.501
+  },
+  {
+    "text": " index,",
+    "startMs": 17760,
+    "endMs": 18100,
+    "timestampMs": 17930,
+    "confidence": 0.948
+  },
+  {
+    "text": " the",
+    "startMs": 19020,
+    "endMs": 19080,
+    "timestampMs": 19049,
+    "confidence": 0.779
+  },
+  {
+    "text": " ultimate",
+    "startMs": 19080,
+    "endMs": 19360,
+    "timestampMs": 19220,
+    "confidence": 0.968
+  },
+  {
+    "text": " data",
+    "startMs": 19360,
+    "endMs": 19920,
+    "timestampMs": 19640,
+    "confidence": 0.983
+  },
+  {
+    "text": " from",
+    "startMs": 19920,
+    "endMs": 20140,
+    "timestampMs": 20030,
+    "confidence": 0.873
+  },
+  {
+    "text": " a",
+    "startMs": 20140,
+    "endMs": 20300,
+    "timestampMs": 20220,
+    "confidence": 0.895
+  },
+  {
+    "text": " built",
+    "startMs": 20300,
+    "endMs": 20440,
+    "timestampMs": 20370,
+    "confidence": 0.084
+  },
+  {
+    "text": "-up",
+    "startMs": 20440,
+    "endMs": 20800,
+    "timestampMs": 20620,
+    "confidence": 0.512
+  },
+  {
+    "text": " for",
+    "startMs": 20800,
+    "endMs": 21120,
+    "timestampMs": 20960,
+    "confidence": 0.723
+  },
+  {
+    "text": " your",
+    "startMs": 21120,
+    "endMs": 21300,
+    "timestampMs": 21210,
+    "confidence": 0.715
+  },
+  {
+    "text": " iAps.",
+    "startMs": 21300,
+    "endMs": 21920,
+    "timestampMs": 21610,
+    "confidence": 0.212
+  },
+  {
+    "text": " Number",
+    "startMs": 22740,
+    "endMs": 23180,
+    "timestampMs": 22960,
+    "confidence": 0.993
+  },
+  {
+    "text": " three,",
+    "startMs": 23180,
+    "endMs": 23580,
+    "timestampMs": 23380,
+    "confidence": 0.987
+  },
+  {
+    "text": " stable",
+    "startMs": 24480,
+    "endMs": 24481,
+    "timestampMs": 24480,
+    "confidence": 0.517
+  },
+  {
+    "text": " diffusium",
+    "startMs": 24480,
+    "endMs": 25240,
+    "timestampMs": 24860,
+    "confidence": 0.401
+  },
+  {
+    "text": " vapor",
+    "startMs": 25240,
+    "endMs": 25500,
+    "timestampMs": 25369,
+    "confidence": 0.216
+  },
+  {
+    "text": " by",
+    "startMs": 25500,
+    "endMs": 25920,
+    "timestampMs": 25710,
+    "confidence": 0.171
+  },
+  {
+    "text": " automatic",
+    "startMs": 25920,
+    "endMs": 26220,
+    "timestampMs": 26070,
+    "confidence": 0.86
+  },
+  {
+    "text": " L4",
+    "startMs": 26220,
+    "endMs": 27280,
+    "timestampMs": 26750,
+    "confidence": 0.432
+  },
+  {
+    "text": " powerful",
+    "startMs": 27280,
+    "endMs": 27800,
+    "timestampMs": 27540,
+    "confidence": 0.872
+  },
+  {
+    "text": " image",
+    "startMs": 27800,
+    "endMs": 28240,
+    "timestampMs": 28020,
+    "confidence": 0.972
+  },
+  {
+    "text": " gainer",
+    "startMs": 28240,
+    "endMs": 28680,
+    "timestampMs": 28460,
+    "confidence": 0.423
+  },
+  {
+    "text": " at",
+    "startMs": 28680,
+    "endMs": 28800,
+    "timestampMs": 28740,
+    "confidence": 0.223
+  },
+  {
+    "text": " soon.",
+    "startMs": 28800,
+    "endMs": 28980,
+    "timestampMs": 28890,
+    "confidence": 0.372
+  },
+  {
+    "text": " Number",
+    "startMs": 29730,
+    "endMs": 30350,
+    "timestampMs": 30040,
+    "confidence": 0.312
+  },
+  {
+    "text": " four,",
+    "startMs": 30350,
+    "endMs": 30710,
+    "timestampMs": 30530,
+    "confidence": 0.156
+  },
+  {
+    "text": " olama,",
+    "startMs": 31150,
+    "endMs": 31550,
+    "timestampMs": 31350,
+    "confidence": 0.377
+  },
+  {
+    "text": " run",
+    "startMs": 32170,
+    "endMs": 32450,
+    "timestampMs": 32310,
+    "confidence": 0.075
+  },
+  {
+    "text": " in",
+    "startMs": 32450,
+    "endMs": 32630,
+    "timestampMs": 32540,
+    "confidence": 0.588
+  },
+  {
+    "text": " large",
+    "startMs": 32630,
+    "endMs": 32830,
+    "timestampMs": 32730,
+    "confidence": 0.994
+  },
+  {
+    "text": " language",
+    "startMs": 32830,
+    "endMs": 33410,
+    "timestampMs": 33120,
+    "confidence": 0.728
+  },
+  {
+    "text": " models,",
+    "startMs": 33410,
+    "endMs": 33710,
+    "timestampMs": 33560,
+    "confidence": 0.637
+  },
+  {
+    "text": " l",
+    "startMs": 33970,
+    "endMs": 33990,
+    "timestampMs": 33980,
+    "confidence": 0.117
+  },
+  {
+    "text": "'hukalivis",
+    "startMs": 33990,
+    "endMs": 34670,
+    "timestampMs": 34330,
+    "confidence": 0.3
+  },
+  {
+    "text": " is.",
+    "startMs": 34670,
+    "endMs": 34850,
+    "timestampMs": 34760,
+    "confidence": 0.331
+  },
+  {
+    "text": " And",
+    "startMs": 35660,
+    "endMs": 35960,
+    "timestampMs": 35810,
+    "confidence": 0.834
+  },
+  {
+    "text": " number",
+    "startMs": 35960,
+    "endMs": 36200,
+    "timestampMs": 36080,
+    "confidence": 0.848
+  },
+  {
+    "text": " five,",
+    "startMs": 36200,
+    "endMs": 36680,
+    "timestampMs": 36440,
+    "confidence": 0.979
+  },
+  {
+    "text": " comfy",
+    "startMs": 37420,
+    "endMs": 37740,
+    "timestampMs": 37580,
+    "confidence": 0.273
+  },
+  {
+    "text": " oi,",
+    "startMs": 37740,
+    "endMs": 38020,
+    "timestampMs": 37880,
+    "confidence": 0.358
+  },
+  {
+    "text": " zimach",
+    "startMs": 38660,
+    "endMs": 38920,
+    "timestampMs": 38790,
+    "confidence": 0.444
+  },
+  {
+    "text": " ala",
+    "startMs": 38920,
+    "endMs": 39200,
+    "timestampMs": 39060,
+    "confidence": 0.374
+  },
+  {
+    "text": " no",
+    "startMs": 39200,
+    "endMs": 39360,
+    "timestampMs": 39280,
+    "confidence": 0.354
+  },
+  {
+    "text": " debazit",
+    "startMs": 39360,
+    "endMs": 39920,
+    "timestampMs": 39640,
+    "confidence": 0.494
+  },
+  {
+    "text": " back",
+    "startMs": 39920,
+    "endMs": 40080,
+    "timestampMs": 40000,
+    "confidence": 0.281
+  },
+  {
+    "text": " and",
+    "startMs": 40080,
+    "endMs": 40320,
+    "timestampMs": 40200,
+    "confidence": 0.839
+  },
+  {
+    "text": " four",
+    "startMs": 40320,
+    "endMs": 40600,
+    "timestampMs": 40460,
+    "confidence": 0.654
+  },
+  {
+    "text": " diffusium",
+    "startMs": 40600,
+    "endMs": 41140,
+    "timestampMs": 40870,
+    "confidence": 0.368
+  },
+  {
+    "text": " models.",
+    "startMs": 41140,
+    "endMs": 41700,
+    "timestampMs": 41420,
+    "confidence": 0.95
+  },
+  {
+    "text": " Make",
+    "startMs": 42690,
+    "endMs": 42870,
+    "timestampMs": 42780,
+    "confidence": 0.988
+  },
+  {
+    "text": " sure",
+    "startMs": 42870,
+    "endMs": 43150,
+    "timestampMs": 43010,
+    "confidence": 0.999
+  },
+  {
+    "text": " to",
+    "startMs": 43150,
+    "endMs": 43370,
+    "timestampMs": 43260,
+    "confidence": 0.997
+  },
+  {
+    "text": " subscribe",
+    "startMs": 43370,
+    "endMs": 43810,
+    "timestampMs": 43590,
+    "confidence": 0.991
+  },
+  {
+    "text": " for",
+    "startMs": 43810,
+    "endMs": 44250,
+    "timestampMs": 44030,
+    "confidence": 0.982
+  },
+  {
+    "text": " more",
+    "startMs": 44250,
+    "endMs": 44530,
+    "timestampMs": 44390,
+    "confidence": 0.989
+  },
+  {
+    "text": " AI",
+    "startMs": 44530,
+    "endMs": 44750,
+    "timestampMs": 44640,
+    "confidence": 0.056
+  },
+  {
+    "text": " developer",
+    "startMs": 44750,
+    "endMs": 45130,
+    "timestampMs": 44940,
+    "confidence": 0.762
+  },
+  {
+    "text": " insights.",
+    "startMs": 45130,
+    "endMs": 45750,
+    "timestampMs": 45440,
+    "confidence": 0.987
+  }
+]

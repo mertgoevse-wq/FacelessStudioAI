@@ -161,4 +161,13 @@ def create_app(service: ProviderService) -> FastAPI:
     def health(provider_id: str) -> dict[str, Any]:
         return service.health(provider_id)
 
+    @app.get("/api/studio/status")
+    def studio_status() -> dict[str, Any]:
+        return {
+            "status": "online",
+            "version": "2.6.0",
+            "active_agents": 4,
+            "project": "Faceless Studio AI — Hybrid Cinema Studio"
+        }
+
     return app

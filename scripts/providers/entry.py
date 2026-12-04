@@ -46,6 +46,11 @@ def build_app(
         StaticFiles(directory=WEB_DIR / "providers", html=True),
         name="providers",
     )
+    app.mount(
+        "/studio",
+        StaticFiles(directory=WEB_DIR / "studio", html=True),
+        name="studio",
+    )
 
     @app.get("/api/health")
     def health() -> dict[str, str]:

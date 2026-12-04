@@ -1,0 +1,51 @@
+[
+  {
+    "text": "Welcome back to the East-West Studio.",
+    "startMs": 0,
+    "endMs": 3500,
+    "timestampMs": 1750,
+    "confidence": 0.95
+  },
+  {
+    "text": "Today we look at 5 new AI dev repos.",
+    "startMs": 3500,
+    "endMs": 8500,
+    "timestampMs": 6000,
+    "confidence": 0.95
+  },
+  {
+    "text": "#1: llama-index - data framework for LLMs.",
+    "startMs": 8500,
+    "endMs": 16000,
+    "timestampMs": 12250,
+    "confidence": 0.95
+  },
+  {
+    "text": "#2: Stable Diffusion WebUI by A1111.",
+    "startMs": 16000,
+    "endMs": 24000,
+    "timestampMs": 20000,
+    "confidence": 0.95
+  },
+  {
+    "text": "#3: Ollama - run LLMs locally with ease.",
+    "startMs": 24000,
+    "endMs": 30000,
+    "timestampMs": 27000,
+    "confidence": 0.95
+  },
+  {
+    "text": "#4: ComfyUI - node-based Stable Diffusion.",
+    "startMs": 30000,
+    "endMs": 37000,
+    "timestampMs": 33500,
+    "confidence": 0.95
+  },
+  {
+    "text": "Subscribe for more AI developer insights.",
+    "startMs": 37000,
+    "endMs": 45000,
+    "timestampMs": 41000,
+    "confidence": 0.95
+  }
+]

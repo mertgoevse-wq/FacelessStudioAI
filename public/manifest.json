@@ -1,0 +1,14 @@
+{
+  "title": "5 New GitHub Repositories Every AI Developer Should Know",
+  "format": "vertical",
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": 30,
+  "duration_seconds": 60,
+  "character": "Sascha",
+  "voice": "output/voiceover.mp3",
+  "repos": "output/repos.json",
+  "status": "ready_for_render"
+}

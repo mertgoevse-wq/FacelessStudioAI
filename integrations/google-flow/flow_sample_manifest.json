@@ -1,0 +1,122 @@
+{
+  "manifestVersion": "2.0",
+  "producedAt": "2026-12-03T13:22:55.849Z",
+  "project": {
+    "projectId": "sascha_ep_101_shorts",
+    "title": "Daily AI & Tech Digest",
+    "topic": "Top 3 Open-Source GitHub Repositories This Week",
+    "aspectRatio": "9:16",
+    "resolution": "360p",
+    "modelDisplayName": "Omni 1.2 Flash",
+    "defaultDuration": 5,
+    "variations": 1,
+    "creditEfficient": true,
+    "dryRunMode": true
+  },
+  "character": {
+    "id": "sascha_tech_host",
+    "name": "Sascha (Tech Studio Host)",
+    "voice": "Charon - Natural American English Tech Host",
+    "speakingStyle": "Conversational Tech Host",
+    "anchorImageMediaId": "312ceacc-99ff-48f8-bf6f-15a9fe2d1c43",
+    "audioReferenceMediaId": "8df90f37-e82d-4f96-a5af-95a8de5c5fc5"
+  },
+  "camera": {
+    "defaultAngle": "Static frontal medium shot",
+    "cinematicMovement": false
+  },
+  "qualityControl": {
+    "identityConsistency": true,
+    "voiceConsistency": true,
+    "realisticAnatomy": true,
+    "lipSync": true,
+    "stableBackground": true,
+    "naturalMovements": true,
+    "noAiZoom": true,
+    "noSubtitles": true,
+    "noTextOverlays": true,
+    "noBackgroundMusic": true
+  },
+  "scenes": [
+    {
+      "id": "scene_1",
+      "sceneCode": "scene_01_hook",
+      "title": "Viral Hook",
+      "category": "Opening hook",
+      "aspectRatio": "9:16",
+      "durationSeconds": 5,
+      "spokenDialogue": "This 100% open-source GitHub repository just solved local AI video generation on laptop hardware.",
+      "visualPrompt": "[CHARACTER VIDEO ASSET] Project ID: sascha_ep_101_shorts. Topic: Top 3 Open-Source GitHub Repositories This Week. Character: Sascha (Tech Studio Host). Environment: Dark Matte Acoustic Studio, Desktop Shure Mic, Subtle Warm RGB Accent Edge Light. Outfit: Black Fitted Tech Polo, Charcoal Desk Setup. Facial Expression: Engaged / Enthusiastic. Gesture Intensity: Subtle / Minimal (Default). Speaking Style: Conversational Tech Host. Completely static tripod camera, Static frontal medium shot, zero zoom, no push-in, no dolly, locked frame. Spoken Dialogue: \"This 100% open-source GitHub repository just solved local AI video generation on laptop hardware.\". Visual Scene: Sascha seated at his dark matte acoustic studio desk with a broadcast Shure microphone, looking directly into a static camera.. Performance Notes: Completely static tripod frame, natural subtle blinking, calm shoulder stance.. Maintain exact facial features and identity of Sascha, Natural American English dialogue cadence matched to Charon voice style, Photorealistic anatomy, natural skin texture, realistic posture, Precise natural lip synchronization to spoken text, Stable matte dark acoustic tech studio background with studio mic, Subtle natural breathing and realistic micro blinking, No artificial digital push-in, no automatic zoom, No embedded subtitles, no captions, No text overlays, no visible lower thirds, No background music track, dialogue audio only.",
+      "visualDescription": "Sascha seated at his dark matte acoustic studio desk with a broadcast Shure microphone, looking directly into a static camera.",
+      "cameraAngle": "Static frontal medium shot",
+      "isBroll": false,
+      "status": "unverified",
+      "generatedAssetReference": null,
+      "takesCount": 0
+    },
+    {
+      "id": "scene_2",
+      "sceneCode": "scene_02_intro",
+      "title": "Repo Overview",
+      "category": "Introduction",
+      "aspectRatio": "9:16",
+      "durationSeconds": 5,
+      "spokenDialogue": "Welcome back. Today we're diving straight into the codebase and running benchmarks live.",
+      "visualPrompt": "[CHARACTER VIDEO ASSET] Project ID: sascha_ep_101_shorts. Topic: Top 3 Open-Source GitHub Repositories This Week. Character: Sascha (Tech Studio Host). Environment: Dark Matte Acoustic Studio, Desktop Shure Mic, Subtle Warm RGB Accent Edge Light. Outfit: Black Fitted Tech Polo, Charcoal Desk Setup. Facial Expression: Engaged / Enthusiastic. Gesture Intensity: Subtle / Minimal (Default). Speaking Style: Conversational Tech Host. Completely static tripod camera, Static frontal medium shot, zero zoom, no push-in, no dolly, locked frame. Spoken Dialogue: \"Welcome back. Today we're diving straight into the codebase and running benchmarks live.\". Visual Scene: Sascha comfortably seated, subtle cyan accent edge light, desktop microphone in lower frame.. Performance Notes: Slight natural head nod, zero dramatic movements or forced expressions.. Maintain exact facial features and identity of Sascha, Natural American English dialogue cadence matched to Charon voice style, Photorealistic anatomy, natural skin texture, realistic posture, Precise natural lip synchronization to spoken text, Stable matte dark acoustic tech studio background with studio mic, Subtle natural breathing and realistic micro blinking, No artificial digital push-in, no automatic zoom, No embedded subtitles, no captions, No text overlays, no visible lower thirds, No background music track, dialogue audio only.",
+      "visualDescription": "Sascha comfortably seated, subtle cyan accent edge light, desktop microphone in lower frame.",
+      "cameraAngle": "Static frontal medium shot",
+      "isBroll": false,
+      "status": "unverified",
+      "generatedAssetReference": null,
+      "takesCount": 0
+    },
+    {
+      "id": "scene_3",
+      "sceneCode": "scene_03_explain",
+      "title": "Code Architecture",
+      "category": "Explanation",
+      "aspectRatio": "9:16",
+      "durationSeconds": 6,
+      "spokenDialogue": "Instead of relying on heavy cloud APIs, it runs quantized matrix multipliers directly in system memory.",
+      "visualPrompt": "[CHARACTER VIDEO ASSET] Project ID: sascha_ep_101_shorts. Topic: Top 3 Open-Source GitHub Repositories This Week. Character: Sascha (Tech Studio Host). Environment: Dark Matte Acoustic Studio, Desktop Shure Mic, Subtle Warm RGB Accent Edge Light. Outfit: Black Fitted Tech Polo, Charcoal Desk Setup. Facial Expression: Engaged / Enthusiastic. Gesture Intensity: Subtle / Minimal (Default). Speaking Style: Conversational Tech Host. Completely static tripod camera, Static 45-degree side shot, zero zoom, no push-in, no dolly, locked frame. Spoken Dialogue: \"Instead of relying on heavy cloud APIs, it runs quantized matrix multipliers directly in system memory.\". Visual Scene: Static 45-degree side shot of Sascha pointing subtly toward a sleek dual-monitor code editor.. Performance Notes: Subtle gesture toward screen, locked tripod frame.. Maintain exact facial features and identity of Sascha, Natural American English dialogue cadence matched to Charon voice style, Photorealistic anatomy, natural skin texture, realistic posture, Precise natural lip synchronization to spoken text, Stable matte dark acoustic tech studio background with studio mic, Subtle natural breathing and realistic micro blinking, No artificial digital push-in, no automatic zoom, No embedded subtitles, no captions, No text overlays, no visible lower thirds, No background music track, dialogue audio only.",
+      "visualDescription": "Static 45-degree side shot of Sascha pointing subtly toward a sleek dual-monitor code editor.",
+      "cameraAngle": "Static 45-degree side shot",
+      "isBroll": false,
+      "status": "unverified",
+      "generatedAssetReference": null,
+      "takesCount": 0
+    },
+    {
+      "id": "scene_4",
+      "sceneCode": "scene_04_broll_terminal",
+      "title": "Terminal & Code Detail",
+      "category": "B-roll",
+      "aspectRatio": "9:16",
+      "durationSeconds": 4,
+      "spokenDialogue": "",
+      "visualPrompt": "[B-ROLL ASSET] Topic: Top 3 Open-Source GitHub Repositories This Week. Cinematic close-up of dark terminal code compilation logs with glowing green text scrolling smoothly.. Aspect ratio: 9:16. Completely static tripod camera, Keyboard detail shot, zero zoom, no push-in, no dolly, locked frame. Maintain exact facial features and identity of Sascha, Natural American English dialogue cadence matched to Charon voice style, Photorealistic anatomy, natural skin texture, realistic posture, Precise natural lip synchronization to spoken text, Stable matte dark acoustic tech studio background with studio mic, Subtle natural breathing and realistic micro blinking, No artificial digital push-in, no automatic zoom, No embedded subtitles, no captions, No text overlays, no visible lower thirds, No background music track, dialogue audio only.",
+      "visualDescription": "Cinematic close-up of dark terminal code compilation logs with glowing green text scrolling smoothly.",
+      "cameraAngle": "Keyboard detail shot",
+      "isBroll": true,
+      "status": "unverified",
+      "generatedAssetReference": null,
+      "takesCount": 0
+    },
+    {
+      "id": "scene_5",
+      "sceneCode": "scene_05_outro",
+      "title": "Call to Action",
+      "category": "Call to action",
+      "aspectRatio": "9:16",
+      "durationSeconds": 5,
+      "spokenDialogue": "Star the repository link in the description, and subscribe for tomorrow's episode.",
+      "visualPrompt": "[CHARACTER VIDEO ASSET] Project ID: sascha_ep_101_shorts. Topic: Top 3 Open-Source GitHub Repositories This Week. Character: Sascha (Tech Studio Host). Environment: Dark Matte Acoustic Studio, Desktop Shure Mic, Subtle Warm RGB Accent Edge Light. Outfit: Black Fitted Tech Polo, Charcoal Desk Setup. Facial Expression: Engaged / Enthusiastic. Gesture Intensity: Subtle / Minimal (Default). Speaking Style: Conversational Tech Host. Completely static tripod camera, Static close-up, zero zoom, no push-in, no dolly, locked frame. Spoken Dialogue: \"Star the repository link in the description, and subscribe for tomorrow's episode.\". Visual Scene: Sascha smiling naturally at the camera, leaning back in relaxed studio seating.. Performance Notes: Natural smile, genuine eye contact, static framing.. Maintain exact facial features and identity of Sascha, Natural American English dialogue cadence matched to Charon voice style, Photorealistic anatomy, natural skin texture, realistic posture, Precise natural lip synchronization to spoken text, Stable matte dark acoustic tech studio background with studio mic, Subtle natural breathing and realistic micro blinking, No artificial digital push-in, no automatic zoom, No embedded subtitles, no captions, No text overlays, no visible lower thirds, No background music track, dialogue audio only.",
+      "visualDescription": "Sascha smiling naturally at the camera, leaning back in relaxed studio seating.",
+      "cameraAngle": "Static close-up",
+      "isBroll": false,
+      "status": "unverified",
+      "generatedAssetReference": null,
+      "takesCount": 0
+    }
+  ]
+}
