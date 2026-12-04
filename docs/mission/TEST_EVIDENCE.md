@@ -14,6 +14,8 @@ Alle Befehle mit `PYTHONPATH=scripts` bzw. `PYTHONPATH=.` und
 | `tests/test_rea_shot_analysis.py` | 6 passed | 0,25 s |
 | Volle Suite ohne Capture | **161 passed** | 64,72 s |
 | Ruff | All checks passed | — |
+| Regressionstests Audit 2 | Produktions-URL, REA-Merge, Uninstaller, Marker | 4 neu, grün |
+| `sha256sum -c dist/SHA256SUMS.txt` | 3× OK | — |
 | `tests/test_effects.py` (Vorgänger) | 9 passed | — |
 | Gym `verified` | 12/12 Aufgaben | — |
 | Gym `direct` | 10/12 Aufgaben | — |

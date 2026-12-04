@@ -1,25 +1,27 @@
 # Release Status
 
-Stand: 04.12.2026, 20:15 lokal (19:15 UTC). Finaler Rebuild aus committetem HEAD (`a301292`).
+Stand: 04.12.2026, Build 2026-12-04T19:38:31Z (20:38 lokal). Der Build entstand aus dem
+Working Tree, dessen Inhalt mit Commit `cea5858` übereinstimmt; `sha256sum -c`
+ist für alle drei Artefakte grün.
 
 ## Artefakte
 
 | Datei | Status |
 |---|---|
-| `FacelessStudioAI-Portable.exe` | aus `%TEMP%` gestartet, frischer Datenordner, HTTP + Render geprüft |
-| `FacelessStudioAI-Portable.zip` | 67.022.639 B |
-| `FacelessStudioAI-Setup.exe` | 64.768.654 B; Archivinhalt geprüft (EXE, install.cmd, config, Docs) |
+| `FacelessStudioAI-Portable.exe` | 67.387.459 B · `d63fae921a640107…` · aus `%TEMP%` getestet |
+| `FacelessStudioAI-Portable.zip` | 67.022.738 B · `f392b384a7a108cd…` |
+| `FacelessStudioAI-Setup.exe` | 64.768.577 B · `fbd5696a2cda297d…`; Inhalt geprüft |
 | `SHA256SUMS.txt` / `BUILD_MANIFEST.json` | erzeugt; SHA256 in `dist/SHA256SUMS.txt` |
 
 Signatur: **unsigniert**. SmartScreen kann warnen.
 
-## Durchgeführter Release-Test (finaler Build, `%TEMP%s_release_test2`)
+## Durchgeführter Release-Test (finaler Build, `%TEMP%s_release_test3`)
 
-- Frischer Datenordner `fs_release_data2`; Health OK, Port 51842.
-- Produktionsliste: 2 Einträge mit gültigen URLs, beide abspielbar.
+- Frischer Datenordner `fs_release_data3`; Health OK, Port 58385.
+- Produktionsliste: 2 Einträge mit gültigen URLs.
 - Projekt + 2 Clips + Dissolve (12 F) + Render: `done`, 8,0 s.
-- Frame bei 4,0 s zeigt den Marker „DISSOLVE 12F“ (`packaged_transition.png`).
-- Nach Schließen: Port geschlossen (`000`), keine Restprozesse des Tests.
+- Frame bei 4,0 s zeigt „DISSOLVE 12F“ (`final_packaged_transition.png`).
+- Nach Schließen: Port geschlossen (`000`).
 
 ## Erster Release-Test (Build 18:56 UTC)
 
