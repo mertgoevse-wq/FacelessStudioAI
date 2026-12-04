@@ -15,11 +15,14 @@ from app_paths import data_root, resource_root
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from gym.champion import DEFAULT_CHAMPION, load_champion
+from integrations.api import register_upstream_routes
 from studio.api import register_studio_routes
 from studio.service import RENDER_DIR, StudioService
 
 from providers.api import create_app
 from providers.credentials import CredentialVault, DpapiProtector, SecretProtector
+from providers.runtime import ProviderRuntime
 from providers.service import ProviderService
 from providers.store import SQLiteStore
 
@@ -47,11 +50,24 @@ def build_app(
     vault = CredentialVault(store, protector=protector or DpapiProtector())
     service = ProviderService(store=store, vault=vault)
 
-    app = create_app(service)
+    champion_path = PROJECT_ROOT / "training" / "models"
+    champion_error: str | None = None
+    try:
+        champion = load_champion(champion_path)
+    except (OSError, ValueError) as exc:
+        # Eine kaputte Champion-Datei darf den Start nicht verhindern.
+        champion = dict(DEFAULT_CHAMPION)
+        champion_error = f"Champion-Konfiguration unlesbar: {type(exc).__name__}"
+    runtime = ProviderRuntime(service, champion)
+
+    app = create_app(service, runtime=runtime)
     app.state.provider_service = service
+    app.state.provider_runtime = runtime
+    app.state.champion_error = champion_error
     studio = StudioService()
     app.state.studio_service = studio
-    register_studio_routes(app, studio, service)
+    register_studio_routes(app, studio, service, runtime)
+    register_upstream_routes(app, REA_DIR)
     app.mount(
         "/providers",
         StaticFiles(directory=WEB_DIR / "providers", html=True),

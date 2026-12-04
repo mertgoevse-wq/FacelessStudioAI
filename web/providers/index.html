@@ -298,6 +298,11 @@
     </header>
 
     <main>
+      <section id="runtime-section">
+        <h2>Laufzeit</h2>
+        <div id="runtime-status" class="empty">Lade Runtime-Konfiguration …</div>
+      </section>
+
       <section id="connected-section">
         <h2>Verbundene Provider</h2>
         <div id="providers-list" class="empty">
@@ -430,6 +435,49 @@
         resultEl.hidden = false;
         resultEl.classList.toggle("error", isError);
         resultEl.textContent = text;
+      }
+
+      async function loadRuntime() {
+        const el = $("runtime-status");
+        try {
+          const data = await api("GET", "/api/runtime/config");
+          if (!data.enabled) {
+            el.className = "empty";
+            el.textContent = "Provider-Runtime ist nicht verdrahtet.";
+            return;
+          }
+          const stats = data.orchestrator.stats || {};
+          const registered = Object.keys(stats).length;
+          const requests = Object.values(stats).reduce(
+            (sum, item) => sum + (item.requests || 0),
+            0,
+          );
+          const fallbacks = Object.values(stats).reduce(
+            (sum, item) => sum + (item.retries || 0),
+            0,
+          );
+          el.className = "";
+          el.textContent = "";
+          const badges = document.createElement("div");
+          badges.className = "badges";
+          const champion = document.createElement("span");
+          champion.className = "badge ok";
+          champion.textContent =
+            `Champion v${data.champion.version} · ${data.workflow.strategy}`;
+          const attempts = document.createElement("span");
+          attempts.className = "badge";
+          attempts.textContent =
+            `Orchestrator · max. ${data.workflow.max_attempts} Versuche`;
+          const usage = document.createElement("span");
+          usage.className = "badge";
+          usage.textContent =
+            `${registered} registriert · ${requests} Requests · ${fallbacks} Retries`;
+          badges.append(champion, attempts, usage);
+          el.append(badges);
+        } catch (error) {
+          el.className = "empty";
+          el.textContent = `Runtime-Status nicht verfügbar: ${error.message}`;
+        }
       }
 
       async function api(method, path, body) {
@@ -764,12 +812,19 @@
           setStep(9, "done");
           setStep(10, "done");
           const usage = data.usage || {};
+          const orchestration = data.orchestration || {};
+          const runtime = data.runtime || {};
           showResult(
             `Modell: ${data.model_id}\nAntwort: ${data.text}\n` +
-              `Latenz: ${Math.round(data.latency_ms)} ms · Tokens: ${usage.total_tokens ?? "?"}`,
+              `Latenz: ${Math.round(data.latency_ms)} ms · Tokens: ${usage.total_tokens ?? "?"}\n` +
+              `Runtime: Champion v${runtime.champion?.version ?? "?"} · ` +
+              `${runtime.workflow?.strategy ?? "?"} · ` +
+              `${orchestration.requests_delta ?? 0} Request(s), ` +
+              `${orchestration.retries_delta ?? 0} Retry(s) · Circuit ${orchestration.circuit_state ?? "?"}`,
           );
-          log(`Inferenztest erfolgreich (${Math.round(data.latency_ms)} ms).`);
+          log(`Inferenztest erfolgreich (${Math.round(data.latency_ms)} ms, Orchestrator).`);
           await refreshProviders();
+          await loadRuntime();
         } catch (error) {
           setStep(7, "error");
           log(`Inferenztest fehlgeschlagen: ${error.message}`);
@@ -811,6 +866,7 @@
         try {
           await loadPresets();
           await refreshProviders();
+          await loadRuntime();
           log("Provider Hub bereit. Konfiguration aus SQLite geladen.");
         } catch (error) {
           showResult(`Initialisierung fehlgeschlagen: ${error.message}`, true);

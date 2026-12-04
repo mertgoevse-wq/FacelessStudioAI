@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -21,13 +22,77 @@ DIST = ROOT / "dist"
 RELEASE_DOCS = ROOT / "docs" / "release"
 SEVEN_ZIP = Path("C:/Program Files/7-Zip/7z.exe")
 SEVEN_SFX = Path("C:/Program Files/7-Zip/7z.sfx")
+VERSION = "2.7.0"
+UPSTREAM_PINS = {
+    "rea-video": "https://github.com/JuneYaooo/rea-video@601e82b76234690de3101fcf8d43d01956cea1e3",
+    "capsule-cinema": "https://github.com/JuneYaooo/capsule-cinema@5cae00e854a6b7940a6f0a172c7e5232dc9285ae",
+    "videomd": "PyPI:videomd==1.2.0 (Apache-2.0)",
+}
 
 
-def run(args: list[str], cwd: Path | None = None) -> None:
+def run(args: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
     print("[build]", " ".join(args[:4]), "…")
-    completed = subprocess.run(args, cwd=cwd or ROOT, text=True, check=False)
+    completed = subprocess.run(args, cwd=cwd or ROOT, text=True, check=False, env=env)
     if completed.returncode != 0:
         raise SystemExit(f"Fehlgeschlagen: {args[0]} (Exit {completed.returncode})")
+
+
+def preflight() -> None:
+    """Fail before a long build when the documented toolchain is incomplete."""
+    problems: list[str] = []
+    if not (ROOT / "desktop_launcher.py").is_file():
+        problems.append("desktop_launcher.py fehlt")
+    if not shutil.which("ffmpeg"):
+        problems.append("ffmpeg nicht im PATH (für die Galerie-Regeneration erforderlich)")
+    if not shutil.which("ffprobe"):
+        problems.append("ffprobe nicht im PATH")
+    if not SEVEN_ZIP.is_file() or not SEVEN_SFX.is_file():
+        problems.append("7-Zip inkl. 7z.sfx fehlt (Setup-Build)")
+    probe = subprocess.run(
+        [sys.executable, "-m", "PyInstaller", "--version"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if probe.returncode != 0:
+        problems.append("PyInstaller fehlt in der Build-Python-Umgebung")
+    if problems:
+        raise SystemExit("Build-Preflight fehlgeschlagen:\n- " + "\n- ".join(problems))
+
+
+def _missing_media(manifest: Path, key: str) -> bool:
+    if not manifest.is_file():
+        return True
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return True
+    entries = data.get(key)
+    if not isinstance(entries, list) or not entries:
+        return True
+    root = manifest.parent
+    for entry in entries:
+        if not isinstance(entry, dict):
+            return True
+        preview = entry.get("preview")
+        if preview and not (root / str(preview)).is_file():
+            return True
+    return False
+
+
+def ensure_gallery_assets() -> None:
+    """Regenerate ignored, deterministic previews for a fresh checkout."""
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(ROOT / "scripts") + os.pathsep + str(ROOT),
+        "PYTHONIOENCODING": "utf-8",
+    }
+    if _missing_media(ROOT / "artifacts" / "effects" / "effects.json", "effects"):
+        print("[build] Effekt-Vorschauen fehlen oder sind unvollständig; regeneriere sie.")
+        run([sys.executable, str(ROOT / "scripts" / "effects" / "renderer.py")], env=env)
+    if _missing_media(ROOT / "artifacts" / "templates" / "templates.json", "templates"):
+        print("[build] Template-Vorschauen fehlen oder sind unvollständig; regeneriere sie.")
+        run([sys.executable, str(ROOT / "scripts" / "templates" / "renderer.py")], env=env)
 
 
 def stage() -> None:
@@ -35,56 +100,69 @@ def stage() -> None:
         shutil.rmtree(PACK)
     PACK.mkdir(parents=True)
     shutil.copytree(ROOT / "web", PACK / "web")
+    (PACK / "artifacts").mkdir(parents=True)
     for name in ("effects", "templates", "rea", "productions"):
         source = ROOT / "artifacts" / name
         if source.exists():
             shutil.copytree(source, PACK / "artifacts" / name)
+    champion_dir = ROOT / "training" / "models"
+    if champion_dir.exists():
+        shutil.copytree(champion_dir, PACK / "training" / "models")
+    licenses = PACK / "licenses"
+    licenses.mkdir(parents=True, exist_ok=True)
+    for name, source in (("rea-video-LICENSE.txt", ROOT / "rea-video" / "LICENSE"),
+                         ("capsule-cinema-LICENSE.txt", ROOT / "capsule-cinema" / "LICENSE")):
+        if source.is_file():
+            shutil.copy2(source, licenses / name)
 
 
 def build_portable() -> Path:
     DIST.mkdir(parents=True, exist_ok=True)
-    run(
-        [
-            sys.executable,
-            "-m",
-            "PyInstaller",
-            "--noconfirm",
-            "--clean",
-            "--onefile",
-            "--noconsole",
-            "--name",
-            "FacelessStudioAI-Portable",
-            "--distpath",
-            str(DIST),
-            "--workpath",
-            str(BUILD / "pyinstaller"),
-            "--specpath",
-            str(BUILD),
-            "--paths",
-            str(ROOT / "scripts"),
-            "--add-data",
-            f"{PACK / 'web'};web",
-            "--add-data",
-            f"{PACK / 'artifacts'};artifacts",
-            "--collect-submodules",
-            "uvicorn",
-            "--collect-submodules",
-            "fastapi",
-            "--collect-submodules",
-            "pydantic",
-            "--hidden-import",
-            "uvicorn.logging",
-            "--hidden-import",
-            "uvicorn.loops.auto",
-            "--hidden-import",
-            "uvicorn.protocols.http.auto",
-            "--hidden-import",
-            "uvicorn.protocols.websockets.auto",
-            "--hidden-import",
-            "uvicorn.lifespan.on",
-            str(ROOT / "desktop_launcher.py"),
-        ]
-    )
+    args = [
+        sys.executable,
+        "-m",
+        "PyInstaller",
+        "--noconfirm",
+        "--clean",
+        "--onefile",
+        "--noconsole",
+        "--name",
+        "FacelessStudioAI-Portable",
+        "--distpath",
+        str(DIST),
+        "--workpath",
+        str(BUILD / "pyinstaller"),
+        "--specpath",
+        str(BUILD),
+        "--paths",
+        str(ROOT / "scripts"),
+    ]
+    for folder in ("web", "artifacts", "training", "licenses"):
+        source = PACK / folder
+        if source.exists():
+            args += ["--add-data", f"{source};{folder}"]
+    args += [
+        "--collect-submodules",
+        "uvicorn",
+        "--collect-submodules",
+        "fastapi",
+        "--collect-submodules",
+        "pydantic",
+        "--hidden-import",
+        "uvicorn.logging",
+        "--hidden-import",
+        "uvicorn.loops.auto",
+        "--hidden-import",
+        "uvicorn.protocols.http.auto",
+        "--hidden-import",
+        "uvicorn.protocols.websockets.auto",
+        "--hidden-import",
+        "uvicorn.lifespan.on",
+        "--collect-submodules",
+        "videomd",
+        str(ROOT / "desktop_launcher.py"),
+    ]
+    run(args)
     exe = DIST / "FacelessStudioAI-Portable.exe"
     if not exe.exists():
         raise SystemExit("Portable-EXE wurde nicht erzeugt.")
@@ -185,13 +263,15 @@ def write_manifest(artifacts: list[Path]) -> None:
     ]
     manifest = {
         "product": "Faceless Studio AI",
-        "version": "2.7.0",
+        "version": VERSION,
         "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "signing": "unsigned (kein Code-Signing-Zertifikat vorhanden)",
         "python": sys.version.split()[0],
         "pyinstaller": subprocess.run(
             [sys.executable, "-m", "PyInstaller", "--version"], capture_output=True, text=True, check=False
         ).stdout.strip(),
+        "source": _source_state(),
+        "upstream_pins": UPSTREAM_PINS,
         "artifacts": entries,
     }
     (DIST / "BUILD_MANIFEST.json").write_text(
@@ -202,11 +282,60 @@ def write_manifest(artifacts: list[Path]) -> None:
         encoding="utf-8",
         newline="\n",
     )
+    write_sbom()
+
+
+def _source_state() -> dict[str, object]:
+    commit = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=False
+    ).stdout.strip()
+    dirty = subprocess.run(
+        ["git", "-C", str(ROOT), "status", "--porcelain"], capture_output=True, text=True, check=False
+    ).stdout.strip()
+    return {"commit": commit or None, "dirty": bool(dirty)}
+
+
+def write_sbom() -> None:
+    """Write a dependency inventory next to the release artifacts."""
+    packages = json.loads(
+        subprocess.run(
+            [sys.executable, "-m", "pip", "list", "--format=json"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    )
+    sbom = {
+        "format": "CycloneDX-like inventory (not a signed attestation)",
+        "product": "Faceless Studio AI",
+        "version": VERSION,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "python": sys.version.split()[0],
+        "packages": sorted(packages, key=lambda item: item.get("name", "").lower()),
+        "upstream_pins": UPSTREAM_PINS,
+    }
+    (DIST / "SBOM.json").write_text(json.dumps(sbom, indent=2, ensure_ascii=False), encoding="utf-8")
+    notices = [
+        "# Third-party notices",
+        "",
+        "Faceless Studio AI bundles the following pinned upstream components or uses their packages:",
+        "",
+    ]
+    notices += [f"- {name}: {value}" for name, value in UPSTREAM_PINS.items()]
+    notices += [
+        "",
+        "rea-video and capsule-cinema are Apache-2.0. videomd is Apache-2.0.",
+        "The full license texts are included in the portable package under licenses/ when the",
+        "corresponding submodules are initialized; otherwise run `git submodule update --init`.",
+        "FFmpeg/FFprobe are not bundled; the launcher requires a separately installed FFmpeg.",
+        "",
+    ]
+    (DIST / "THIRD_PARTY_LICENSES.md").write_text("\n".join(notices), encoding="utf-8", newline="\n")
 
 
 def main() -> int:
-    if not (ROOT / "desktop_launcher.py").exists():
-        raise SystemExit("desktop_launcher.py fehlt.")
+    preflight()
+    ensure_gallery_assets()
     stage()
     portable = build_portable()
     archive = build_zip(portable)

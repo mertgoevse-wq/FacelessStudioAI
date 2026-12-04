@@ -12,4 +12,4 @@
 ## Aktueller technischer Zustand
 - Alle Kernmodule (Scheduler, State, Timeline, Agents, Runtime, Providers) implementiert und mit Unit-Tests ausgestattet.
 - Web-UI (`web/studio/` & `web/providers/`) einsatzbereit.
-- Start-Skripte (`Start-Studio.ps1`) vorhanden.
+- Kanonischer Runtime-Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein dünner Wrapper. Die Duplikate `Start-Studio.bat` und `scripts/desktop_shell.py` sind entfernt.

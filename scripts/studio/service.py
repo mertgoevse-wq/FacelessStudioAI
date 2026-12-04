@@ -362,7 +362,9 @@ class StudioService:
 
     # -- Status -----------------------------------------------------------
 
-    def status(self, provider_service: Any | None = None) -> dict[str, Any]:
+    def status(
+        self, provider_service: Any | None = None, provider_runtime: Any | None = None
+    ) -> dict[str, Any]:
         projects = self.list_projects()
         providers: list[dict[str, Any]] = []
         if provider_service is not None:
@@ -376,6 +378,16 @@ class StudioService:
             if p.get("has_credential")
             or (p.get("auth_status") or "").lower() in {"connected", "authenticated", "ok"}
         ]
+        runtime = None
+        if provider_runtime is not None:
+            runtime = {
+                "enabled": True,
+                "champion": {
+                    key: provider_runtime.champion.get(key)
+                    for key in ("version", "strategy", "source", "created_at")
+                },
+                "workflow": dict(provider_runtime.workflow),
+            }
         return {
             "status": "online",
             "version": "2.7.0",
@@ -383,6 +395,7 @@ class StudioService:
             "current_project": projects[0]["id"] if projects else None,
             "providers_total": len(providers),
             "providers_connected": len(connected),
+            "runtime": runtime,
             "agents": [
                 {"id": "director", "name": "Director", "role": "Planung & Projektstruktur"},
                 {"id": "writer", "name": "Writer", "role": "Skript & Narration"},

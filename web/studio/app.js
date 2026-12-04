@@ -414,8 +414,21 @@ async function loadProductions() {
 async function loadProviders() {
   const panel = $("providerPresetList");
   try {
-    const { providers } = await api("/api/providers");
+    const [{ providers }, runtime] = await Promise.all([
+      api("/api/providers"),
+      api("/api/runtime/config").catch(() => ({ enabled: false })),
+    ]);
     panel.innerHTML = "";
+    if (runtime.enabled) {
+      const runtimeRow = el("div", "provider-item");
+      runtimeRow.append(
+        el("span", null, `Champion v${runtime.champion.version} · ${runtime.workflow.strategy}`),
+      );
+      runtimeRow.append(
+        el("span", "badge connected", `max. ${runtime.workflow.max_attempts} Versuche`),
+      );
+      panel.append(runtimeRow);
+    }
     if (!providers.length) {
       panel.append(el("div", "agent-empty", "Keine Provider verbunden."));
       return;

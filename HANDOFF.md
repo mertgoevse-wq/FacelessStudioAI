@@ -37,9 +37,10 @@
   - `POST /api/generate` — Triggert Pipeline + Render
   - `GET /api/status` — Job Status Polling
 
-### 5. Start-Skripte
-- **`Start-Studio.ps1`** (PowerShell) — One-Click: Dependencies prüfen, venv aktivieren, Server starten, Browser öffnen, optional Remotion Studio
-- **`Start-Studio.bat`** (Batch, Legacy) — Einfacher Windows-Start
+### 5. Start-Skript
+- **Kanonischer Einstieg:** `desktop_launcher.py` (startet den lokalen Studio-Server und das Edge-App-Fenster).
+- **`Start-Studio.ps1`** ist nur ein dünner Entwicklungs-Wrapper um denselben Einstieg.
+- Die früheren Duplikate `Start-Studio.bat` und `scripts/desktop_shell.py` wurden entfernt; es gibt keinen zweiten Server-Startpfad mehr.
 
 ### 6. Test-Render ERFOLGREICH ✅
 - **Outputs:**
@@ -153,8 +154,8 @@ FacelessStudioAI/
 ├── characters/Sascha/references/master.jpg
 ├── package.json                    # Remotion 4.x, React 18, TypeScript
 ├── requirements.txt                # Python Dependencies
-├── Start-Studio.ps1                # PowerShell Launcher
-└── Start-Studio.bat                # Batch Launcher (Legacy)
+├── desktop_launcher.py             # Kanonischer Runtime-Einstieg
+├── Start-Studio.ps1                # Dünner Entwicklungs-Wrapper
 ```
 
 ### Umgebungsvariablen (`.env`)
@@ -194,10 +195,10 @@ REMOTION_SERVE_URL=http://localhost:3000
 pnpm install
 python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
 
-# Development
-pnpm dev                    # Remotion Studio (Port 3000)
-python scripts/server.py    # Web Control Center (Port 8080)
-.\Start-Studio.ps1          # Alles-in-einem (PowerShell)
+# Development (kanonischer Einstieg)
+.\Start-Studio.ps1          # Wrapper um desktop_launcher.py
+# oder direkt:
+.venv\Scripts\python.exe desktop_launcher.py
 
 # Pipeline
 python scripts/pipeline.py  # Research → TTS → Manifest
@@ -214,9 +215,8 @@ ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_r
 
 ## Nächster Entwickler: Quick Start
 1. `cd FacelessStudioAI`
-2. `.\Start-Studio.ps1` — Startet Server + öffnet Browser
-3. Im Browser: Prompt eingeben → "Generate Video" klicken
-4. Warten bis Render fertig (~2-3 Min)
-5. `output/video.mp4` prüfen
+2. `.\Start-Studio.ps1` — startet `desktop_launcher.py` und öffnet das Studio-Fenster
+3. Im Studio: Provider verbinden, Produktion anlegen, Timeline bearbeiten
+4. Export im Studio rendern und die erzeugte Datei prüfen
 
 **Viel Erfolg! 🚀**

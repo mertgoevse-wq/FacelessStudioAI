@@ -11,7 +11,7 @@ from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from providers.base import (
     ProviderAuthError,
@@ -21,6 +21,8 @@ from providers.base import (
     ProviderRateLimitError,
     ProviderTimeoutError,
 )
+from providers.orchestrator import ProviderUnavailableError
+from providers.runtime import ProviderRuntime
 from providers.service import (
     ModelNotFoundError,
     NoModelSelectedError,
@@ -81,6 +83,19 @@ class InferenceTestRequest(BaseModel):
         return value.strip()
 
 
+class RuntimeChatRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=2000)
+    providers: list[str] | None = None
+    max_tokens: int = Field(default=64, ge=1, le=512)
+
+    @field_validator("prompt")
+    @classmethod
+    def _prompt_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Prompt darf nicht leer sein.")
+        return value.strip()
+
+
 def _error(status: int, code: str, message: str, headers: dict[str, str] | None = None):
     return JSONResponse(
         status_code=status,
@@ -89,7 +104,7 @@ def _error(status: int, code: str, message: str, headers: dict[str, str] | None 
     )
 
 
-def create_app(service: ProviderService) -> FastAPI:
+def create_app(service: ProviderService, runtime: ProviderRuntime | None = None) -> FastAPI:
     app = FastAPI(title="Faceless Studio AI — Provider Hub", version="0.1.0")
 
     # -- Fehlerabbildung --------------------------------------------------
@@ -199,7 +214,25 @@ def create_app(service: ProviderService) -> FastAPI:
 
     @app.post("/api/providers/{provider_id}/inference-test")
     def inference_test(provider_id: str, body: InferenceTestRequest) -> dict[str, Any]:
+        if runtime is not None:
+            return runtime.inference_test(provider_id, body.prompt)
         return service.inference_test(provider_id, body.prompt)
+
+    @app.get("/api/runtime/config")
+    def runtime_config() -> dict[str, Any]:
+        if runtime is None:
+            return {"enabled": False, "reason": "Runtime nicht verdrahtet"}
+        return {"enabled": True, **runtime.describe()}
+
+    @app.post("/api/runtime/chat")
+    def runtime_chat(body: RuntimeChatRequest) -> dict[str, Any]:
+        if runtime is None:
+            raise ProviderUnavailableError("Provider-Runtime ist nicht verdrahtet.")
+        return runtime.chat(
+            body.prompt,
+            provider_ids=body.providers,
+            max_tokens=body.max_tokens,
+        )
 
     @app.post("/api/providers/{provider_id}/health")
     def health(provider_id: str) -> dict[str, Any]:

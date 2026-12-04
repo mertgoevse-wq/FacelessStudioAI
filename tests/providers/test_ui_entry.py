@@ -103,6 +103,24 @@ def test_ui_uses_real_endpoints_only():
         assert endpoint in html, f"UI nutzt {endpoint} nicht"
 
 
+def test_upstream_status_exposes_pinned_adapters(tmp_path):
+    response = _client(tmp_path).get("/api/upstream/status")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["rea"]["pinned_commit"]
+    assert payload["capsule"]["pinned_commit"]
+    assert payload["rea"]["license_ok"] is True
+    assert payload["capsule"]["license_ok"] is True
+
+
+def test_rea_ui_uses_real_video_md_validation_endpoints():
+    html = (PROJECT_ROOT / "web" / "rea" / "index.html").read_text(encoding="utf-8")
+    assert "/video-md/export" in html
+    assert "/video-md/validation" in html
+    assert "Spec-Paket exportieren" in html
+
+
 def test_ui_contains_no_simulated_connection_state():
     html = (PROJECT_ROOT / "web" / "providers" / "index.html").read_text(encoding="utf-8")
 

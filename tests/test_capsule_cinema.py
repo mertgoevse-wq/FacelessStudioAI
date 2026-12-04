@@ -1,31 +1,38 @@
-"""Unit tests for Capsule Cinema Pipeline (M2C.6).
+"""Integration tests for the real Capsule Cinema upstream checkout.
+
+These tests exercise the pinned submodule adapter. They do not pretend that
+Capsule's agent skill is a local video generator: generation still requires
+the upstream workflows and their configured providers.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-# We will implement CapsuleCinemaPipeline in scripts/integrations/capsule_pipeline.py
-from scripts.integrations.capsule_pipeline import CapsuleCinemaPipeline
+import pytest
+
+from integrations import capsule_upstream
+
+ROOT = Path(__file__).resolve().parents[1]
+CAPSULE_ROOT = ROOT / "capsule-cinema"
 
 
-def test_capsule_pipeline_flow(tmp_path: Path):
-    # Setup test VIDEO.md
-    video_md = tmp_path / "VIDEO.md"
-    video_md.write_text(
-        "# Video Reference\n\n- Palette: #ff0000, #00ff00\n- Font: Inter\n- BPM: 120\n",
-        encoding="utf-8",
-    )
+def test_capsule_submodule_is_pinned_and_licensed():
+    status = capsule_upstream.status()
+    if not status["available"]:
+        pytest.skip("capsule-cinema submodule is not initialized")
+    assert status["commit"] == capsule_upstream.PINNED_COMMIT
+    assert status["pin_matches"] is True
+    assert status["license"] == "Apache-2.0"
+    assert status["license_ok"] is True
 
-    output_dir = tmp_path / "output"
-    pipeline = CapsuleCinemaPipeline(output_dir=output_dir)
 
-    # Run pipeline stage 1: analysis
-    dna = pipeline.analyze_reference(video_md)
-    assert dna is not None
-    assert "palette" in dna or "font" in dna or len(dna) > 0
-
-    # Run pipeline stage 2: template matching & capsule creation
-    capsule_path = pipeline.create_capsule(dna, template_name="TechShowcase")
-    assert capsule_path.exists()
-    assert "capsule.json" in capsule_path.name
+def test_capsule_packages_are_discovered_from_upstream():
+    capsules = capsule_upstream.list_capsules()
+    if not (CAPSULE_ROOT / "capsules").is_dir():
+        pytest.skip("capsule-cinema submodule is not initialized")
+    assert capsules
+    names = {item["name"] for item in capsules}
+    assert "art_motion" in names
+    for item in capsules:
+        assert Path(item["path"]).is_dir()

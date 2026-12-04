@@ -45,7 +45,10 @@ class TransitionRequest(BaseModel):
 
 
 def register_studio_routes(
-    app: FastAPI, service: StudioService, provider_service: Any | None = None
+    app: FastAPI,
+    service: StudioService,
+    provider_service: Any | None = None,
+    provider_runtime: Any | None = None,
 ) -> None:
     @app.exception_handler(StudioNotFound)
     async def _not_found(request: Request, exc: StudioNotFound) -> JSONResponse:
@@ -57,7 +60,7 @@ def register_studio_routes(
 
     @app.get("/api/studio/status")
     def status() -> dict[str, Any]:
-        return service.status(provider_service)
+        return service.status(provider_service, provider_runtime)
 
     @app.get("/api/studio/projects")
     def list_projects() -> dict[str, Any]:

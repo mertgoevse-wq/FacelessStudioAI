@@ -1,0 +1,8 @@
+[submodule "rea-video"]
+	path = rea-video
+	url = https://github.com/JuneYaooo/rea-video
+	branch = main
+[submodule "capsule-cinema"]
+	path = capsule-cinema
+	url = https://github.com/JuneYaooo/capsule-cinema
+	branch = main

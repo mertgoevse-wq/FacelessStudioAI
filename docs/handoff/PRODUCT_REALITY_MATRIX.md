@@ -13,7 +13,7 @@ Dieser Bericht dokumentiert den strengen Abgleich zwischen den behaupteten Featu
 | **7. Autonomous Production Runtime** | Vollständig | `scripts/autonomous_runtime.py`, `AutonomousProductionRuntime` | `tests/test_autonomous_runtime.py` (Grün) | **IMPLEMENTED & VERIFIED** (Autonome End-to-End Orchestrierung) |
 | **8. Multi-Provider Hub & DPAPI** | Vollständig (NVIDIA, Ollama, LMStudio) | `scripts/providers/`, `nvidia_adapter.py`, `dpapi.py` | `tests/providers/` (11 Tests grün) | **IMPLEMENTED & VERIFIED** (DPAPI-Credentials & API-Router aktiv) |
 | **9. REA-Video Style DNA Compiler** | Neu integriert | `scripts/integrations/rea_video_analyzer.py`, `rea-video/` | `tests/test_rea_video_analyzer.py` (Grün) | **IMPLEMENTED & VERIFIED** (Video-Zerlegung & Style-DNA) |
-| **10. Standalone Desktop Shell & Runtime** | Vollständig verifiziert | `scripts/desktop_shell.py`, `scripts/verify_runtime.py` | `verify_runtime.py` erfolgreich ausgeführt | **IMPLEMENTED & VERIFIED** (End-to-End Runtime Pipeline verifiziert) |
+| **10. Standalone Desktop Shell & Runtime** | Implementiert; Launcher konsolidiert | `desktop_launcher.py`, `Start-Studio.ps1` (Wrapper), `scripts/verify_runtime.py` | `verify_runtime.py` erfolgreich ausgeführt | **IMPLEMENTED; RUNTIME_VERIFIED für Provider-Chat, nicht für jede UI-Aktion** |
 | **11. Web Studio SPA** | Vorhanden (3-Panel UI) | `web/studio/index.html`, `app.js`, `style.css` | Statische UI vorhanden | **IMPLEMENTED (UI MOCK)** (Layout bereit, Backend-Anbindung in Arbeit) |
 
 ## Zusammenfassung

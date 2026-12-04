@@ -15,8 +15,10 @@ FacelessStudioAI/
 │   ├── timeline/               # Multitrack Timeline Engine
 │   ├── events/                 # Persistent Event Bus
 │   ├── autonomous_runtime.py   # Autonome Produktions-Runtime
-│   ├── desktop_shell.py        # Python Desktop Launcher
-│   └── server.py               # FastAPI Backend Server
+│   ├── integrations/           # Gepinnte rea-video-/Capsule-Adapter + VIDEO.md-Validator
+│   └── providers/              # FastAPI-Einstieg und Provider-Runtime
+├── desktop_launcher.py         # Kanonischer Runtime-Einstieg (Edge-App)
+├── Start-Studio.ps1            # Dünner Wrapper, kein zweiter Server
 ├── tests/                      # Umfangreiche pytest Test-Suite
 ├── docs/                       # Projektdokumentation & Handoffs
 └── output/                     # Generierte Video- und Manifest-Artefakte
