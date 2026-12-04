@@ -1,5 +1,7 @@
-import pyttsx3
 import os
+
+import pyttsx3
+
 
 def generate_tts_offline(text, output_path):
     os.makedirs(os.path.dirname(output_path), exist_ok=True)

@@ -1,7 +1,7 @@
+import json
 import subprocess
 import sys
-import json
-import os
+
 
 def run_pipeline(prompt: str):
     print(f"[*] Starting Faceless Studio AI Pipeline for prompt: '{prompt}'")

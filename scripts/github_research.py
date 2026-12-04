@@ -1,6 +1,8 @@
 import json
 import os
+
 import requests
+
 
 def fetch_trending_repos():
     url = "https://api.github.com/search/repositories?q=topic:ai+created:>2026-01-01&sort=stars&order=desc"
@@ -19,7 +21,7 @@ def fetch_trending_repos():
                     "language": item.get("language")
                 })
             return repos
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"API Error: {e}")
 
     # Fallback to verified real trending AI repositories if API rate-limited or offline

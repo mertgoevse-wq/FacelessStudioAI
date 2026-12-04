@@ -1,7 +1,7 @@
 import http.server
-import socketserver
 import json
 import os
+import socketserver
 import subprocess
 import sys
 
@@ -22,7 +22,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self.send_header('Content-Type', 'application/json')
                 self.end_headers()
                 self.wfile.write(json.dumps({"status": "success", "message": "Video production pipeline completed successfully!"}).encode('utf-8'))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 self.send_response(500)
                 self.send_header('Content-Type', 'application/json')
                 self.end_headers()

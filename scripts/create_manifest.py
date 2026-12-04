@@ -1,6 +1,7 @@
 import json
 import os
 
+
 def create_manifest():
     manifest = {
         "title": "5 New GitHub Repositories Every AI Developer Should Know",
