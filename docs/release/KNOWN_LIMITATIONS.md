@@ -15,6 +15,9 @@ was hier als offen steht.
 - **Keine Character-Continuity-Produktion** mit wiederkehrendem Charakter.
 - **Keine Musikproduktion**; nur synthetisiertes Ambient-Bett und SAPI-
   Narration.
+- **Der Studio-Timeline-Render ist stumm und zeigt Karten**, keine echten
+  Medien. Übergänge sind Marker, `gain_db` ist ohne Audio wirkungslos.
+- **Assets sind Beschriftungen**, keine importierten Videodateien.
 - **Google AI Pro / Flow** wurde nicht integriert; es gibt keinen
   verifizierten API- oder Assisted-Workflow dafür in diesem Build.
 

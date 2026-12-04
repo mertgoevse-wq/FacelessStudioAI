@@ -79,9 +79,28 @@ def render_timeline(timeline: MultitrackTimelineEngine, out_path: Path) -> dict[
             f"fontcolor=0x9fb4c7:fontsize=20:x=(w-text_w)/2:y=360:enable='{enable}'"
         )
 
+    # Übergänge sind im Karten-Preview Markierungen, keine echten Blends.
+    for transition in timeline.transitions.values():
+        target = timeline.clips.get(transition["to_clip"])
+        if target is None:
+            continue
+        boundary = target["start_frame"] / FPS
+        duration = transition["duration_frames"] / FPS
+        start = max(0.0, boundary - duration / 2)
+        end = boundary + duration / 2
+        enable = f"between(t,{start:.3f},{end:.3f})"
+        filters.append(
+            f"drawbox=x=80:y=120:w=iw-160:h=4:color=0xf4a261@0.9:t=fill:enable='{enable}'"
+        )
+        label = _escape(f"{transition['type'].upper()} {transition['duration_frames']}F")
+        filters.append(
+            "drawtext=fontfile='C\\:/Windows/Fonts/consola.ttf':"
+            f"text='{label}':fontcolor=0xf4a261:fontsize=18:x=90:y=90:enable='{enable}'"
+        )
+
     filters.append(
         "drawtext=fontfile='C\\:/Windows/Fonts/consola.ttf':"
-        "text='FACELESS STUDIO AI · TIMELINE KARTEN-PREVIEW':fontcolor=0x5f7085:fontsize=16:x=40:y=h-50"
+        "text='FACELESS STUDIO AI · TIMELINE KARTEN-PREVIEW (STUMM)':fontcolor=0x5f7085:fontsize=16:x=40:y=h-50"
     )
 
     filter_chain = ",".join(filters)

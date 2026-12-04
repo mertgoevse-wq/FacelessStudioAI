@@ -4,12 +4,12 @@ Starts the FastAPI backend, checks health, and opens a native desktop window (py
 
 from __future__ import annotations
 
-import os
 import sys
-import time
 import threading
-import uvicorn
+import time
 from pathlib import Path
+
+import uvicorn
 
 # Add scripts to path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +40,7 @@ def main():
                 if resp.status == 200:
                     print("[OK] Backend erfolgreich gestartet und erreichbar.")
                     break
-        except Exception:
+        except Exception:  # noqa: BLE001
             time.sleep(0.5)
     else:
         print("[ERROR] Fehler: Backend konnte nicht gestartet werden.")

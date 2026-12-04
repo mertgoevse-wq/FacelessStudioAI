@@ -347,9 +347,17 @@ class StudioService:
         items = json.loads(manifest.read_text(encoding="utf-8"))
         result = []
         for item in items if isinstance(items, list) else items.get("productions", []):
-            path = Path(str(item.get("path", "")))
-            name = path.name
-            result.append({**item, "url": f"/production-media/{name}" if name else None})
+            quality = item.get("quality") or {}
+            raw_path = quality.get("path") or item.get("path") or quality.get("file") or ""
+            name = Path(str(raw_path)).name
+            result.append(
+                {
+                    **item,
+                    "file": name or None,
+                    "duration_s": quality.get("duration_s"),
+                    "url": f"/production-media/{name}" if name else None,
+                }
+            )
         return result
 
     # -- Status -----------------------------------------------------------

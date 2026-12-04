@@ -30,7 +30,7 @@ und T12. `verified` erkennt sie über die Verifikation und korrigiert sie.
 
 - Roh-Demonstrationen: 40
 - Validiert: 28
-- Abgelehnt: 12 (10 fehlgeschlagene Verifikationen, 2 Duplikate)
+- Abgelehnt: 12 (6 fehlgeschlagene Verifikationen, 6 Duplikate)
 - Splits: 16 train / 3 val / 9 holdout
 - Regel: `sha256(task_id)[:8] % 10`, keine Task-ID in zwei Splits.
 - Dateien: `training/datasets/{raw,validated,rejected}`, Registry mit

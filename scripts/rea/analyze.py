@@ -415,13 +415,25 @@ def analyze_video(path: Path, *, out_root: Path | None = None) -> Analysis:
 
 
 def update_index(analyses: list[Analysis]) -> Path:
+    """Merged neue Analysen mit dem vorhandenen Index (kein Datenverlust)."""
     ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+    path = ARTIFACT_DIR / "analysis.json"
+    merged: dict[str, dict[str, Any]] = {}
+    if path.exists():
+        try:
+            existing = json.loads(path.read_text(encoding="utf-8"))
+            for item in existing.get("analyses", []):
+                if item.get("video_id"):
+                    merged[item["video_id"]] = item
+        except json.JSONDecodeError:
+            merged = {}
+    for analysis in analyses:
+        merged[analysis.video_id] = analysis.to_dict()
     payload = {
         "generated_at": datetime.now(UTC).isoformat(),
-        "count": len(analyses),
-        "analyses": [analysis.to_dict() for analysis in analyses],
+        "count": len(merged),
+        "analyses": list(merged.values()),
     }
-    path = ARTIFACT_DIR / "analysis.json"
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     return path
 

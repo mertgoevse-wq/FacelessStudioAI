@@ -135,9 +135,12 @@ def build_setup(exe: Path) -> Path:
         "/v DisplayVersion /d \"2.7.0\" /f >nul\r\n"
         "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FacelessStudioAI\" "
         "/v Publisher /d \"Faceless Studio AI\" /f >nul\r\n"
+        'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FacelessStudioAI" '
+        '/v UninstallString /d "cmd /c del ""%LOCALAPPDATA%\\Programs\\FacelessStudioAI\\FacelessStudioAI.exe"" '
+        '& del ""%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Faceless Studio AI.lnk"" '
+        '& rmdir ""%LOCALAPPDATA%\\Programs\\FacelessStudioAI""" /f >nul\r\n'
         "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FacelessStudioAI\" "
-        "/v UninstallString /d \"cmd /c del \"\"%TARGET%\\FacelessStudioAI.exe\"\" & del \"\"%APPDATA%"
-        "\\Microsoft\\Windows\\Start Menu\\Programs\\Faceless Studio AI.lnk\"\" & rmdir \"\"%TARGET%\"\"\" /f >nul\r\n"
+        "/v InstallLocation /d \"%LOCALAPPDATA%\\Programs\\FacelessStudioAI\" /f >nul\r\n"
         "echo.\r\n"
         "echo Faceless Studio AI wurde installiert.\r\n"
         "echo Start ueber das Startmenue: Faceless Studio AI\r\n"

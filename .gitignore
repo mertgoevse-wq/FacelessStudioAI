@@ -42,3 +42,5 @@ artifacts/productions/*.mp4
 artifacts/effects/previews/
 artifacts/templates/previews/
 artifacts/effects/source_plate.mp4
+
+artifacts/studio/

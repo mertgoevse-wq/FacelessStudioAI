@@ -3,10 +3,8 @@
 Tests für scripts/capture_github.py - Playwright GitHub Capture Agent
 """
 
-import json
 import os
 import sys
-import tempfile
 from pathlib import Path
 
 # Add scripts to path

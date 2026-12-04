@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T18:44:21.701202+00:00",
-  "count": 1,
+  "generated_at": "2026-12-04T19:10:23.931569+00:00",
+  "count": 2,
   "analyses": [
     {
       "video_id": "what_if_slow_earth",
@@ -70,6 +70,59 @@
           "end_s": 120.208,
           "duration_s": 15.291,
           "keyframe": "keyframes/shot_06.jpg"
+        }
+      ],
+      "interpretation": {
+        "label": "programmatic_motion_graphics",
+        "confidence": "medium",
+        "reasons": [
+          "vertikales Format (Social-Video)",
+          "sehr geringe Bilddifferenz zwischen Frames",
+          "moderate Sättigung, grafische Flächen",
+          "ruhiger Schnittrhythmus"
+        ],
+        "alternative": "live_action_or_ai_video",
+        "note": "Rein heuristisch aus messbaren Signalen; kein Modellklassifikator im Einsatz."
+      },
+      "uncertainties": [
+        "Shot-Erkennung basiert auf Frame-Differenzen; weiche Überblendungen können fehlen.",
+        "Produktionsmethode ist eine Heuristik, keine verifizierte Klassifikation.",
+        "Farbmittelwerte sind über den gesamten Film gemittelt, nicht pro Shot."
+      ]
+    },
+    {
+      "video_id": "aura_one_commercial",
+      "source": "artifacts\\productions\\aura_one_commercial.mp4",
+      "analyzed_at": "2026-12-04T19:10:23.924835+00:00",
+      "meta": {
+        "duration_s": 16.708,
+        "width": 1080,
+        "height": 1920,
+        "fps": 24.0,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "bitrate_kbps": 1199.6,
+        "size_bytes": 2505396,
+        "contact_sheet": "aura_one_commercial/contact_sheet.jpg"
+      },
+      "style_dna": {
+        "shot_count": 1,
+        "cut_rate_per_min": 0.0,
+        "avg_shot_s": 16.708,
+        "motion_energy": 0.528,
+        "y_mean": 32.18,
+        "u_mean": 132.28,
+        "v_mean": 124.32,
+        "saturation_mean": 6.62,
+        "loudness_lufs": -20.0
+      },
+      "shots": [
+        {
+          "index": 1,
+          "start_s": 0.0,
+          "end_s": 16.708,
+          "duration_s": 16.708,
+          "keyframe": "keyframes/shot_01.jpg"
         }
       ],
       "interpretation": {

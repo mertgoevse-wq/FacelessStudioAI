@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Faceless Studio AI — Live Cinema Workspace</title>
-    <link rel="stylesheet" href="style.css?v=30">
+    <link rel="stylesheet" href="style.css?v=31">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -57,7 +57,7 @@
                 <!-- Preview / Player Viewport -->
                 <div class="preview-viewport-panel">
                     <div class="viewport-toolbar">
-                        <span>Live Cinema Vorschau (16:9 1080p)</span>
+                        <span>Timeline-Karten-Vorschau (1280×720, stumm)</span>
                         <div class="viewport-actions">
                             <select class="btn-sm select" id="productionSelect" title="Fertige Produktion laden">
                                 <option value="">Produktionen …</option>
@@ -83,7 +83,7 @@
                             <button class="btn-sm" id="btnAddClip">+ Clip</button>
                             <button class="btn-sm" id="btnAddTrack">+ Spur</button>
                             <button class="btn-sm" id="btnSplitClip">Teilen</button>
-                            <button class="btn-sm" id="btnTransition">Überblenden</button>
+                            <button class="btn-sm" id="btnTransition" title="Setzt einen Übergang; im stummen Karten-Preview erscheint er als Marker, nicht als Blend.">Übergang markieren</button>
                             <button class="btn-sm danger" id="btnDeleteClip">Löschen</button>
                         </div>
                     </div>
@@ -117,17 +117,13 @@
                             <label>Dauer (Frames)</label>
                             <input type="number" id="inspectorDuration" value="300">
                         </div>
-                        <div class="form-group">
-                            <label>Gain (dB)</label>
-                            <input type="number" id="inspectorGain" value="0" step="0.5" min="-60" max="12">
-                        </div>
                         <button class="btn primary full-width" id="btnSaveInspector">Änderungen speichern</button>
                     </div>
                 </div>
 
                 <div class="tab-content" id="tabRevisions">
                     <div class="panel-header">
-                        <h3>Revisions-Historie (OCC)</h3>
+                        <h3>Revisions-Historie</h3>
                     </div>
                     <div class="revision-list" id="revisionListContainer"></div>
                 </div>
@@ -149,6 +145,6 @@
     </div>
 
     <div class="toast" id="toast" hidden></div>
-    <script src="app.js?v=30"></script>
+    <script src="app.js?v=31"></script>
 </body>
 </html>

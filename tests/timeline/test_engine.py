@@ -1,5 +1,5 @@
-import pytest
 from scripts.timeline.engine import MultitrackTimelineEngine
+
 
 def test_timeline_add_and_trim_clip():
     timeline = MultitrackTimelineEngine("proj_1")

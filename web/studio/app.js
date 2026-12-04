@@ -161,7 +161,6 @@ function clearInspector() {
   $("inspectorTitle").value = "";
   $("inspectorStart").value = 0;
   $("inspectorDuration").value = 0;
-  $("inspectorGain").value = 0;
 }
 
 function selectClip(clipId) {
@@ -175,7 +174,6 @@ function fillInspector(clip) {
   $("inspectorTitle").value = clip.asset_id;
   $("inspectorStart").value = clip.start_frame;
   $("inspectorDuration").value = clip.duration_frames;
-  $("inspectorGain").value = clip.gain_db ?? 0;
 }
 
 /* ---------------- Events / Agenten ---------------- */
@@ -236,13 +234,6 @@ function renderAgents() {
     info.append(name, status);
     card.append(info);
     card.append(el("span", "agent-last", last ? `${clock(last.ts)} · ${last.message}` : agent.role));
-    if (active) {
-      const bar = el("div", "agent-progress");
-      const fill = el("div", "progress-bar");
-      fill.style.width = "100%";
-      bar.append(fill);
-      card.append(bar);
-    }
     list.append(card);
   }
   $("agentCount").textContent = `${activeCount} aktiv`;
@@ -274,7 +265,6 @@ async function saveInspector() {
     asset_id: $("inspectorTitle").value.trim(),
     start_frame: Number($("inspectorStart").value),
     duration_frames: Number($("inspectorDuration").value),
-    gain_db: Number($("inspectorGain").value),
   };
   try {
     await api(`/api/studio/projects/${state.project.id}/clips/${state.selectedClipId}`, {

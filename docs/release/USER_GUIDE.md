@@ -13,8 +13,8 @@
 - **Vorschau** — Timeline-Render oder ausgewählte Produktion.
 - **Timeline** — echte Spuren und Clips aus SQLite; Überlappungen werden
   als Strukturproblem angezeigt.
-- **Inspektor** — Asset-Name, Startframe, Dauer, Gain; Änderungen erzeugen
-  eine neue Revision.
+- **Inspektor** — Asset-Name, Startframe, Dauer; Änderungen erzeugen eine
+  neue Revision.
 - **Revisions-Tab** — Historie der Timeline-Änderungen.
 - **Provider-Tab** — verbundene Provider aus dem lokalen Credential Store,
   Link zum vollständigen Provider Hub.
@@ -26,16 +26,17 @@
 | + Clip | Clip am Ende der ersten Videospur | Dauer > 0 |
 | + Spur | neue Video-/Audio-Spur | Name erforderlich |
 | Teilen | teilt am Mittelpunkt des Clips | Schnittpunkt im Clip |
-| Überblenden | Dissolve zum nächsten Clip derselben Spur | gleiche Spur, Dauer ≤ kürzerer Clip |
+| Übergang markieren | Dissolve-Metadatum zum nächsten Clip | gleiche Spur, Dauer ≤ kürzerer Clip; im Karten-Preview nur Marker |
 | Löschen | entfernt Clip und zugehörige Übergänge | — |
-| Speichern | Start/Dauer/Gain/Name | Gain −60…+12 dB, Dauer > 0 |
+| Speichern | Start/Dauer/Name | Dauer > 0 |
 
 ## Render
 
 „Timeline rendern“ startet einen Hintergrund-Job. Der Job ist echt:
-FFmpeg erzeugt ein MP4 aus dem aktuellen Timeline-Zustand, das Ergebnis wird
-in der Vorschau abgespielt und als Event protokolliert. Fehler werden im
-Feed und als Toast angezeigt.
+FFmpeg erzeugt ein **stummes Karten-MP4** aus dem aktuellen Timeline-Zustand,
+das Ergebnis wird in der Vorschau abgespielt und als Event protokolliert.
+Übergänge erscheinen darin als Marker, nicht als Blende; Audio-Clips sind
+nicht hörbar. Fehler werden im Feed und als Toast angezeigt.
 
 ## Manifest
 

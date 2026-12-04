@@ -2,7 +2,7 @@
 
 ## Meta
 - source: artifacts\productions\aura_one_commercial.mp4
-- analyzed_at: 2026-12-04T18:35:47.211216+00:00
+- analyzed_at: 2026-12-04T19:10:23.924835+00:00
 - duration_s: 16.708
 - resolution: 1080x1920
 - fps: 24.0

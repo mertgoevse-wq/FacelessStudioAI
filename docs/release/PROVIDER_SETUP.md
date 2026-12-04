@@ -11,6 +11,11 @@ ausschließlich prozessintern in den DPAPI-Credential-Store übernommen:
 Es wurden **keine Keys** in Chat, Logs, Reports, Git oder Artefakte
 geschrieben. Der Import-Report enthält nur Status und Modellzahlen.
 
+**Wichtig für die paketierte App:** Sie nutzt eine eigene Datenbank unter
+`%LOCALAPPDATA%\FacelessStudioAI\`. Die neun Provider sind dort **nicht**
+enthalten; Keys müssen im Provider Hub der Installation einmalig neu
+eingegeben werden. Absicht: kein Credential-Material im Release-Build.
+
 ## Live-Status (Probe vom 04.12.2026, 18:20 UTC)
 
 | Provider | Katalog | Chat/Inference | Beobachtung |
