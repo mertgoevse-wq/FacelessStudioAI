@@ -28,7 +28,10 @@
    `display:flex` überschrieben; explizite Regel ergänzt.
 7. **Inspektor zeigte „Intro Cinematic“ ohne Auswahl** — Default-Werte
    entfernt, leere Auswahl wird geleert.
-8. **Agentenzähler statisch „4 aktiv“** — wird aus echten Events berechnet;
+8. **Produktions-Dropdown war leer** — falsches Manifestfeld (`path` statt `quality.path`); beide Filme sind jetzt auswählbar und spielbar.
+9. **Übergang war unsichtbar** — der stumme Karten-Render zeichnet jetzt eine orange Markerlinie mit „DISSOLVE 30F“; verifiziert an `transition_marker.png`.
+10. **Gain-Regler ohne Wirkung** — aus dem Inspektor entfernt, statt eine hörbare Funktion vorzutäuschen.
+11. **Agentenzähler statisch „4 aktiv“** — wird aus echten Events berechnet;
    Label „Zuletzt aktiv“ statt „Aktiv“.
 
 ## Was die Screenshots nicht beweisen

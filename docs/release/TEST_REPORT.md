@@ -43,3 +43,13 @@ abgeschlossen ist — kein Vorab-Ergebnis.
 - Keine 4K-, Remotion-, Blender- oder KI-Videotests, weil nicht implementiert.
 - Die native Edge-App-Fensteroberfläche wurde nicht per Screenshot erfasst;
   geprüft wurden Server, HTTP-Endpunkte, DOM im Browser und Prozesszustand.
+
+## Nachtrag 20:15 UTC — finaler Rebuild
+
+- `py_compile scripts/build_windows.py` und Ruff: OK.
+- Paketierte EXE aus `%TEMP%s_release_test2` mit frischem `FACELESS_DATA_DIR`:
+  Health, 2 Produktionen mit URL, 2 Clips, Dissolve, Render 8,0 s, Markerframe
+  geprüft, Port nach Schließen zu.
+- `tests/test_capture_github.py` (7 Tests, echte Playwright-GitHub-Captures):
+  Der Lauf bleibt nach mehreren Minuten ohne Abschluss; er wird **nicht** als
+  bestanden gezählt. Die Suite ist nicht Teil der 161er-Baseline.

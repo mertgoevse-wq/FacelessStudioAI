@@ -12,6 +12,8 @@ Alle Befehle mit `PYTHONPATH=scripts` bzw. `PYTHONPATH=.` und
 | `tests/timeline` + `tests/studio` | 19 passed | 2,05 s |
 | `tests/test_gym.py` + `tests/timeline` | 18 passed | 5,93 s |
 | `tests/test_rea_shot_analysis.py` | 6 passed | 0,25 s |
+| Volle Suite ohne Capture | **161 passed** | 64,72 s |
+| Ruff | All checks passed | — |
 | `tests/test_effects.py` (Vorgänger) | 9 passed | — |
 | Gym `verified` | 12/12 Aufgaben | — |
 | Gym `direct` | 10/12 Aufgaben | — |
@@ -30,6 +32,6 @@ Alle Befehle mit `PYTHONPATH=scripts` bzw. `PYTHONPATH=.` und
 
 ## Ausstehend
 
-- Volle Testsuite inkl. `tests/test_capture_github.py` (dauert > 5 min).
-- Testlauf gegen die paketierte EXE.
-- Ergebnisse werden nach dem Lauf hier ergänzt; keine Vorab-Behauptung.
+- Capture-Suite (`tests/test_capture_github.py`): zwei Läufe blieben ohne Abschluss (Netzwerk-/Playwright-Captures); **nicht als bestanden gezählt**.
+- Paketierte EXE (finaler Build): Health, Produktionen, 2 Clips, Dissolve, 8,0-s-Render, Markerframe, Port-Cleanup — OK.
+- Die paketierte EXE wurde aus einem separaten Verzeichnis gestartet und per HTTP geprüft; ein interaktiver Setup-Dialog wurde nicht bedient.

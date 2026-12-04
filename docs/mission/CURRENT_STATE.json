@@ -1,7 +1,7 @@
 {
   "product": "Faceless Studio AI",
   "version": "2.7.0",
-  "checkpoint": "2026-12-04T19:55:00Z",
+  "checkpoint": "2026-12-04T20:16:00Z",
   "session": {
     "engineer": "Freebuff",
     "git_policy": "local commits only, no push",
@@ -10,15 +10,31 @@
   "studio": {
     "backend": "FastAPI + SQLite (data/studio_state.db)",
     "projects_persisted": true,
-    "timeline_ops": ["add_track", "add_clip", "move", "trim", "split", "transition", "gain", "rename", "delete", "validate"],
+    "timeline_ops": [
+      "add_track",
+      "add_clip",
+      "move",
+      "trim",
+      "split",
+      "transition",
+      "gain",
+      "rename",
+      "delete",
+      "validate"
+    ],
     "timeline_render": "ffmpeg structural card preview (silent)",
     "agents": "logical roster with server-generated events; no OS cursor automation",
-    "frontend": "web/studio (real API, responsive 880-1600px)"
+    "frontend": "web/studio (real API, responsive 880-1600px)",
+    "productions_dropdown": "repariert: beide Filme auswählbar"
   },
   "providers": {
     "authorized": 9,
     "credentials_imported": 9,
-    "chat_ok_observed": ["groq", "llm7", "literouter"],
+    "chat_ok_observed": [
+      "groq",
+      "llm7",
+      "literouter"
+    ],
     "blocked_observed": {
       "nvidia_nim": "403 Authorization failed",
       "kilo": "402 credits",
@@ -30,16 +46,36 @@
     "nvidia_840_rpm": "user-reported, unverified"
   },
   "media": {
-    "effects": {"count": 21, "previews": "artifacts/effects/previews"},
-    "templates": {"count": 6, "contact_sheet": "artifacts/templates/contact_sheet.png"},
+    "effects": {
+      "count": 21,
+      "previews": "artifacts/effects/previews"
+    },
+    "templates": {
+      "count": 6,
+      "contact_sheet": "artifacts/templates/contact_sheet.png"
+    },
     "productions": [
-      {"file": "aura_one_commercial.mp4", "duration_s": 16.708, "resolution": "1080x1920", "lufs": -20.0},
-      {"file": "what_if_slow_earth.mp4", "duration_s": 120.208, "resolution": "1080x1920", "lufs": -16.3, "rea_shots": 6}
+      {
+        "file": "aura_one_commercial.mp4",
+        "duration_s": 16.708,
+        "resolution": "1080x1920",
+        "lufs": -20.0
+      },
+      {
+        "file": "what_if_slow_earth.mp4",
+        "duration_s": 120.208,
+        "resolution": "1080x1920",
+        "lufs": -16.3,
+        "rea_shots": 6
+      }
     ],
     "ai_video_generation": false
   },
   "rea": {
-    "analyses": ["aura_one_commercial", "what_if_slow_earth"],
+    "analyses": [
+      "aura_one_commercial",
+      "what_if_slow_earth"
+    ],
     "upstream_integration": "not started",
     "video_md": "own schema"
   },
@@ -50,17 +86,34 @@
     "demos_input": 40,
     "demos_validated": 28,
     "demos_rejected": 12,
-    "champion": {"version": 1, "strategy": "verified"},
+    "champion": {
+      "version": 1,
+      "strategy": "verified"
+    },
     "fine_tuning": "not performed"
   },
   "release": {
-    "status": "in progress",
-    "artifacts": ["FacelessStudioAI-Portable.exe", "FacelessStudioAI-Portable.zip", "FacelessStudioAI-Setup.exe"],
+    "status": "final build verified",
+    "artifacts": {
+      "FacelessStudioAI-Portable.exe": 67387975,
+      "FacelessStudioAI-Portable.zip": 67022639,
+      "FacelessStudioAI-Setup.exe": 64768654
+    },
     "signed": false,
-    "requires": ["Microsoft Edge", "FFmpeg/FFprobe in PATH"]
+    "requires": [
+      "Microsoft Edge",
+      "FFmpeg/FFprobe in PATH"
+    ]
   },
   "tests": {
-    "known_green": ["tests/providers", "tests/timeline", "tests/studio", "tests/test_gym.py", "tests/test_rea_shot_analysis.py"],
-    "full_suite": "pending"
+    "known_green": [
+      "tests/providers",
+      "tests/timeline",
+      "tests/studio",
+      "tests/test_gym.py",
+      "tests/test_rea_shot_analysis.py"
+    ],
+    "full_suite": "161 passed (ohne Capture-Suite)",
+    "capture_suite": "7 Tests, Lauf ohne Abschluss (Netzwerk); nicht als bestanden gezählt"
   }
 }
