@@ -88,6 +88,16 @@ def main(argv: list[str] | None = None) -> int:
         assert runtime["enabled"] is True
         upstream = _request(base, "GET", "/api/upstream/status")
         assert "rea" in upstream and "capsule" in upstream
+        productions = _request(base, "GET", "/api/studio/productions")
+        for item in productions["productions"]:
+            if item["available"]:
+                assert item["url"], item
+            else:
+                assert item["url"] is None, item
+                assert item["missing_reason"] == "media_not_packaged", item
+        assert productions["available_count"] == sum(
+            1 for item in productions["productions"] if item["available"]
+        )
 
         project = _request(base, "POST", "/api/studio/projects", {"title": "Portable Smoke"})
         project_id = project["project"]["id"]
@@ -140,6 +150,8 @@ def main(argv: list[str] | None = None) -> int:
                     "workflow": runtime["workflow"],
                     "rea_available": upstream["rea"]["available"],
                     "capsule_available": upstream["capsule"]["available"],
+                    "productions": productions["count"],
+                    "available_productions": productions["available_count"],
                     "project": project_id,
                     "transition": transition,
                     "render": {"status": latest["status"], "url": latest["url"], "bytes": len(media)},

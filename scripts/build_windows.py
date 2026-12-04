@@ -506,6 +506,10 @@ def write_sbom(license_files: dict[str, list[str]]) -> None:
             or dist.metadata.get("License")
             or "see license files"
         )
+        if package == "pypiwin32":
+            license_name = "wrapper for pywin32; see pywin32 (PSF)"
+        elif str(license_name).strip().upper() in {"", "UNKNOWN", "NONE"}:
+            license_name = "see package metadata / license files"
         packages.append(
             {
                 "name": dist.metadata["Name"],
