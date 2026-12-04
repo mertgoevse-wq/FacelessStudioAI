@@ -5,7 +5,8 @@ from __future__ import annotations
 
 import uuid
 from typing import Any
-from scripts.agents.framework import BaseAgent, Task, ProductionPlan
+
+from scripts.agents.framework import BaseAgent, ProductionPlan, Task
 
 
 class PlannerAgent(BaseAgent):
@@ -25,8 +26,8 @@ class PlannerAgent(BaseAgent):
         t_writer = Task(task_id=f"writer_{plan_id[:6]}", agent_id="writer", prompt=f"Write script for: {prompt}", dependencies=[t_research.task_id])
         t_director = Task(task_id=f"director_{plan_id[:6]}", agent_id="director", prompt=f"Create shot list and scene graph for: {prompt}", dependencies=[t_writer.task_id])
         t_editor = Task(task_id=f"editor_{plan_id[:6]}", agent_id="editor", prompt=f"Generate Remotion composition for: {prompt}", dependencies=[t_director.task_id])
-        t_qa = Task(task_id=f"qa_{plan_id[:6]}", agent_id="qa", prompt=f"Run quality gates on video output", dependencies=[t_editor.task_id])
-        t_publisher = Task(task_id=f"publisher_{plan_id[:6]}", agent_id="publisher", prompt=f"Publish final production package", dependencies=[t_qa.task_id])
+        t_qa = Task(task_id=f"qa_{plan_id[:6]}", agent_id="qa", prompt="Run quality gates on video output", dependencies=[t_editor.task_id])
+        t_publisher = Task(task_id=f"publisher_{plan_id[:6]}", agent_id="publisher", prompt="Publish final production package", dependencies=[t_qa.task_id])
 
         for t in [t_research, t_writer, t_director, t_editor, t_qa, t_publisher]:
             plan.add_task(t)

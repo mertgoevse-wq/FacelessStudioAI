@@ -1,6 +1,7 @@
 import sqlite3
-import pytest
+
 from scripts.state.project import ProductionProjectState
+
 
 def test_project_state_revisions():
     conn = sqlite3.connect(":memory:")

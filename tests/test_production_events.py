@@ -4,9 +4,8 @@
 from __future__ import annotations
 
 from pathlib import Path
-import pytest
 
-from scripts.events.bus import ProductionEventBus, ProductionEvent
+from scripts.events.bus import ProductionEventBus
 
 
 def test_event_bus_publishing(tmp_path: Path):

@@ -3,9 +3,8 @@
 
 from __future__ import annotations
 
-import pytest
-from scripts.agents.framework import Task
 from scripts.agents.editor import EditorAgent
+from scripts.agents.framework import Task
 
 
 def test_editor_agent_composition():

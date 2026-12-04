@@ -3,9 +3,8 @@
 
 from __future__ import annotations
 
-import pytest
-from scripts.agents.framework import Task
 from scripts.agents.director import DirectorAgent
+from scripts.agents.framework import Task
 
 
 def test_director_agent_shot_list():

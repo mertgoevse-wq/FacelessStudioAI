@@ -11,10 +11,10 @@ sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from scripts.autonomous_runtime import AutonomousProductionRuntime
+from scripts.integrations.rea_video_analyzer import ReaVideoAnalyzer
+from scripts.quality_gates import QualityGates
 from scripts.state.project import ProductionProjectState
 from scripts.timeline.engine import MultitrackTimelineEngine
-from scripts.quality_gates import QualityGates
-from scripts.integrations.rea_video_analyzer import ReaVideoAnalyzer
 
 
 def verify_all():
@@ -59,8 +59,8 @@ def verify_all():
 
     # 4. Quality Gates
     print("[4] Teste QualityGates...")
-    qg = QualityGates("dummy.mp4")
-    print(f"    -> QualityGates Klasse erfolgreich initialisiert.")
+    _qg = QualityGates("dummy.mp4")
+    print("    -> QualityGates Klasse erfolgreich initialisiert.")
 
     # 5. REA-Video Analyzer
     print("[5] Teste ReaVideoAnalyzer...")

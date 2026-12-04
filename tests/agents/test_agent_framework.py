@@ -3,8 +3,9 @@
 
 from __future__ import annotations
 
-import pytest
-from scripts.agents.framework import BaseAgent, Task, ProductionPlan, DependencyManager
+from typing import Any
+
+from scripts.agents.framework import BaseAgent, ProductionPlan, Task
 
 
 def test_task_creation_and_dependencies():

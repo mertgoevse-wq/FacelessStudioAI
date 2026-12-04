@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
-import pytest
 
 from scripts.memory.manager import MemoryManager
 
@@ -13,6 +12,7 @@ from scripts.memory.manager import MemoryManager
 def test_memory_manager_init(tmp_path: Path):
     db_path = tmp_path / "memory_test.db"
     manager = MemoryManager(db_path=db_path)
+    assert manager is not None
     assert db_path.exists()
 
     # Verify entities table exists

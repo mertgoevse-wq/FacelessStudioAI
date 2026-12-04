@@ -3,9 +3,13 @@
 
 from __future__ import annotations
 
-import pytest
 from pathlib import Path
-from scripts.integrations.rea_video_analyzer import parse_video_md, extract_style_dna, match_template
+
+from scripts.integrations.rea_video_analyzer import (
+    extract_style_dna,
+    match_template,
+    parse_video_md,
+)
 
 
 def test_parse_video_md_valid(tmp_path: Path):

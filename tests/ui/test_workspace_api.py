@@ -1,6 +1,7 @@
-import pytest
 from fastapi.testclient import TestClient
+
 from scripts.providers.entry import build_app
+
 
 def test_studio_api_endpoints():
     app = build_app(db_path=":memory:")

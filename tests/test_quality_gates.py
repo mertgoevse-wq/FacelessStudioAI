@@ -3,9 +3,7 @@
 
 from __future__ import annotations
 
-import pytest
-from pathlib import Path
-from scripts.quality.gates import QualityGateEngine, QualityReport
+from scripts.quality.gates import QualityGateEngine
 
 
 def test_quality_gate_engine_passing_metrics():

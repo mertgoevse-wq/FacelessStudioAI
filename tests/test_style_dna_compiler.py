@@ -4,9 +4,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-import pytest
 
-from scripts.integrations.rea_video_analyzer import ReaVideoAnalyzer
 from scripts.integrations.style_compiler import StyleCompiler
 
 

@@ -4,9 +4,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-import pytest
 
-from scripts.integrations.rea_video_analyzer import ReaVideoAnalyzer
 # We will implement CapsuleCinemaPipeline in scripts/integrations/capsule_pipeline.py
 from scripts.integrations.capsule_pipeline import CapsuleCinemaPipeline
 

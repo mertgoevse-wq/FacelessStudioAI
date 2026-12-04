@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+
 from scripts.quality.baseline_audit import audit_video
 
 

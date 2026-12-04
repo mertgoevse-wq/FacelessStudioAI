@@ -3,8 +3,7 @@
 
 from __future__ import annotations
 
-import pytest
-from scripts.agents.modes import StudioMode, DirectorSession
+from scripts.agents.modes import DirectorSession, StudioMode
 
 
 def test_studio_mode_session():

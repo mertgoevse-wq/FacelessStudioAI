@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any
 
 
-
 def audit_video(video_path: str | Path = "output/video.mp4") -> dict[str, Any]:
     path = Path(video_path)
     if not path.exists():
@@ -28,7 +27,7 @@ def audit_video(video_path: str | Path = "output/video.mp4") -> dict[str, Any]:
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, check=True)
         data = json.loads(result.stdout)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return {"error": f"ffprobe fehlgeschlagen: {e}"}
 
     format_info = data.get("format", {})
@@ -45,7 +44,7 @@ def audit_video(video_path: str | Path = "output/video.mp4") -> dict[str, Any]:
             fps_val = float(num) / float(den) if float(den) > 0 else 0.0
         else:
             fps_val = float(fps_str)
-    except Exception:
+    except Exception:  # noqa: BLE001
         fps_val = 0.0
 
     audit_result = {

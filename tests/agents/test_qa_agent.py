@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import pytest
 from scripts.agents.framework import Task
 from scripts.agents.qa import QAAgent
 

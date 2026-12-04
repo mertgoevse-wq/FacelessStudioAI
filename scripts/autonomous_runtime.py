@@ -6,13 +6,11 @@ Ermöglicht eigenständige Video-Produktionen ohne Claude Code oder externe Tool
 from __future__ import annotations
 
 import sqlite3
-import uuid
 from typing import Any
 
 from scripts.agents.runtime import HybridAgentRuntime
 from scripts.agents.scheduler import TaskScheduler
 from scripts.state.project import ProductionProjectState
-from scripts.timeline.engine import MultitrackTimelineEngine
 
 
 class AutonomousProductionRuntime:
