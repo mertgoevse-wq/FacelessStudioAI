@@ -1,0 +1,88 @@
+{
+  "video_id": "what_if_slow_earth",
+  "source": "artifacts\\productions\\what_if_slow_earth.mp4",
+  "analyzed_at": "2026-12-04T18:44:21.696262+00:00",
+  "meta": {
+    "duration_s": 120.208,
+    "width": 1080,
+    "height": 1920,
+    "fps": 24.0,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "bitrate_kbps": 770.8,
+    "size_bytes": 11582565,
+    "contact_sheet": "what_if_slow_earth/contact_sheet.jpg"
+  },
+  "style_dna": {
+    "shot_count": 6,
+    "cut_rate_per_min": 2.5,
+    "avg_shot_s": 20.035,
+    "motion_energy": 0.455,
+    "y_mean": 30.67,
+    "u_mean": 132.68,
+    "v_mean": 124.04,
+    "saturation_mean": 7.47,
+    "loudness_lufs": -16.3
+  },
+  "shots": [
+    {
+      "index": 1,
+      "start_s": 0.0,
+      "end_s": 17.5,
+      "duration_s": 17.5,
+      "keyframe": "keyframes/shot_01.jpg"
+    },
+    {
+      "index": 2,
+      "start_s": 17.5,
+      "end_s": 53.708,
+      "duration_s": 36.208,
+      "keyframe": "keyframes/shot_02.jpg"
+    },
+    {
+      "index": 3,
+      "start_s": 53.708,
+      "end_s": 70.208,
+      "duration_s": 16.5,
+      "keyframe": "keyframes/shot_03.jpg"
+    },
+    {
+      "index": 4,
+      "start_s": 70.208,
+      "end_s": 88.333,
+      "duration_s": 18.125,
+      "keyframe": "keyframes/shot_04.jpg"
+    },
+    {
+      "index": 5,
+      "start_s": 88.333,
+      "end_s": 104.917,
+      "duration_s": 16.584,
+      "keyframe": "keyframes/shot_05.jpg"
+    },
+    {
+      "index": 6,
+      "start_s": 104.917,
+      "end_s": 120.208,
+      "duration_s": 15.291,
+      "keyframe": "keyframes/shot_06.jpg"
+    }
+  ],
+  "interpretation": {
+    "label": "programmatic_motion_graphics",
+    "confidence": "medium",
+    "reasons": [
+      "vertikales Format (Social-Video)",
+      "sehr geringe Bilddifferenz zwischen Frames",
+      "moderate Sättigung, grafische Flächen",
+      "ruhiger Schnittrhythmus"
+    ],
+    "alternative": "live_action_or_ai_video",
+    "note": "Rein heuristisch aus messbaren Signalen; kein Modellklassifikator im Einsatz."
+  },
+  "uncertainties": [
+    "Shot-Erkennung basiert auf Frame-Differenzen; weiche Überblendungen können fehlen.",
+    "Produktionsmethode ist eine Heuristik, keine verifizierte Klassifikation.",
+    "Farbmittelwerte sind über den gesamten Film gemittelt, nicht pro Shot."
+  ]
+}

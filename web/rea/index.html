@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REA Studio — Faceless Studio AI</title>
+<style>
+  :root{
+    --bg:#080a0f; --panel:#0e131b; --panel-2:#131a24; --line:#1d2632;
+    --text:#e8eef6; --muted:#8b9aad; --accent:#4cc9f0; --warm:#f4a261;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Inter","Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.5}
+  a{color:var(--accent);text-decoration:none}
+  header{display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding:18px 28px;border-bottom:1px solid var(--line);background:rgba(8,10,15,.92);
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(150deg,#0e2a47,#4cc9f0);color:#04121d;font-weight:800;font-size:13px}
+  h1{font-size:15px;margin:0;font-weight:600}
+  .sub{color:var(--muted);font-size:12px}
+  .nav-links{display:flex;gap:18px;font-size:12px}
+  .nav-links a{color:var(--muted)}
+  .nav-links a.active{color:var(--text);border-bottom:1px solid var(--accent);padding-bottom:3px}
+  main{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 71px)}
+  aside{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:71px;
+    height:calc(100vh - 71px);overflow:auto}
+  aside h2{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#5f7085;margin:0 10px 10px}
+  .analysis-btn{display:block;width:100%;text-align:left;background:none;border:0;color:var(--muted);
+    padding:10px 12px;border-radius:8px;cursor:pointer;font:inherit}
+  .analysis-btn:hover{background:var(--panel);color:var(--text)}
+  .analysis-btn.active{background:var(--panel-2);color:var(--text);box-shadow:inset 2px 0 0 var(--accent)}
+  .analysis-btn small{display:block;color:#5f7085;font-size:11px}
+  section{padding:22px 28px 60px;max-width:1200px}
+  .row{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:22px;align-items:start}
+  video{width:100%;max-height:560px;object-fit:contain;background:#000;border:1px solid var(--line);border-radius:var(--radius)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .panel h3{margin:0 0 10px;font-size:13px;font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin:16px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .kpi b{display:block;font-size:18px;font-weight:600}
+  .kpi span{color:var(--muted);font-size:11px}
+  .timeline{display:flex;gap:2px;height:46px;margin:14px 0 6px;border-radius:6px;overflow:hidden;
+    border:1px solid var(--line);background:#05070a}
+  .shot{background:#16283a;border-right:1px solid #05070a;position:relative;cursor:pointer;
+    transition:background .12s}
+  .shot:hover,.shot.active{background:#25486b}
+  .shot span{position:absolute;left:4px;top:4px;font-size:10px;color:#9fb4c7;
+    font-family:"JetBrains Mono",monospace}
+  .shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+  .shot-card{min-width:132px;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    overflow:hidden;cursor:pointer}
+  .shot-card img{width:100%;display:block;aspect-ratio:9/16;object-fit:cover;background:#000}
+  .shot-card div{padding:6px 8px;font-size:10px;color:var(--muted);font-family:"JetBrains Mono",monospace}
+  pre{white-space:pre-wrap;word-break:break-word;font-family:"JetBrains Mono",monospace;
+    font-size:11.5px;line-height:1.6;color:#b9c8d8;background:#05070a;border:1px solid var(--line);
+    border-radius:8px;padding:16px;max-height:520px;overflow:auto;margin:0}
+  .muted{color:var(--muted);font-size:12px}
+  .empty{padding:80px 20px;text-align:center;color:var(--muted)}
+  .tag{display:inline-block;font-size:10px;border:1px solid var(--line);color:#9fb4c7;
+    padding:2px 6px;border-radius:4px;margin:0 4px 4px 0;font-family:"JetBrains Mono",monospace}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  @media (max-width:1000px){ .row,.split{grid-template-columns:1fr} main{grid-template-columns:1fr} aside{position:static;height:auto} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">FS</div>
+    <div>
+      <h1>REA Studio</h1>
+      <div class="sub">Referenzanalyse: Shots, Style DNA und Reconstruction Blueprint</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="/studio/">Studio</a>
+    <a href="/effects/">Effects</a>
+    <a href="/templates/">Templates</a>
+    <a href="/rea/" class="active">REA</a>
+    <a href="/providers/">Provider</a>
+  </div>
+</header>
+<main>
+  <aside>
+    <h2>Analysen</h2>
+    <div id="list"></div>
+  </aside>
+  <section>
+    <div id="content"></div>
+  </section>
+</main>
+<script>
+let analyses = [];
+let active = null;
+
+function el(tag, cls, text){ const n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
+
+function renderList(){
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  for (const a of analyses) {
+    const b = el("button", "analysis-btn" + (active && a.video_id === active.video_id ? " active" : ""));
+    b.append(document.createTextNode(a.video_id), el("small", null,
+      `${a.style_dna.shot_count} Shots · ${a.meta.duration_s}s · ${a.style_dna.cut_rate_per_min} Cuts/min`));
+    b.onclick = () => select(a.video_id);
+    list.append(b);
+  }
+  if (!analyses.length) list.append(el("div","muted","Noch keine Analysen."));
+}
+
+function select(id){
+  active = analyses.find(a => a.video_id === id);
+  renderList();
+  renderDetail();
+}
+
+function renderDetail(){
+  const root = document.getElementById("content");
+  root.innerHTML = "";
+  if (!active) { root.append(el("div","empty","Keine Analyse ausgewählt.")); return; }
+  const meta = active.meta, dna = active.style_dna;
+
+  const head = el("div");
+  head.append(el("h2", null, active.video_id), el("div","muted", `Analysiert: ${active.analyzed_at} · Quelle: ${active.source}`));
+
+  const row = el("div","row");
+  const left = el("div");
+  const video = document.createElement("video");
+  video.controls = true;
+  video.src = `/production-media/${active.video_id}.mp4`;
+  video.poster = `/rea-media/${active.video_id}/keyframes/shot_01.jpg`;
+  left.append(video);
+  const tl = el("div","timeline");
+  for (const shot of active.shots) {
+    const seg = el("div","shot");
+    seg.style.flex = String(shot.duration_s);
+    seg.title = `Shot ${shot.index}: ${shot.start_s}s – ${shot.end_s}s`;
+    seg.append(el("span",null,String(shot.index)));
+    seg.onclick = () => { video.currentTime = shot.start_s + 0.1; video.play().catch(()=>{}); };
+    tl.append(seg);
+  }
+  left.append(tl, el("div","muted","Shot-Timeline: Klick springt an den Shot-Anfang."));
+
+  const right = el("div");
+  const kpis = el("div","kpis");
+  const items = [
+    [String(dna.shot_count), "Shots"],
+    [`${meta.width}×${meta.height}`, "Auflösung"],
+    [`${meta.fps} fps`, "Framerate"],
+    [`${dna.cut_rate_per_min}`, "Cuts / min"],
+    [dna.motion_energy == null ? "–" : String(dna.motion_energy), "Motion-Energie"],
+    [dna.loudness_lufs == null ? "–" : `${dna.loudness_lufs} LUFS`, "Loudness"],
+  ];
+  for (const [value, label] of items) {
+    const k = el("div","kpi"); k.append(el("b",null,value), el("span",null,label)); kpis.append(k);
+  }
+  const interp = el("div","panel");
+  interp.append(el("h3",null,"Interpretation (heuristisch)"));
+  interp.append(el("div",null, active.interpretation.label + " · Konfidenz " + active.interpretation.confidence));
+  const tags = el("div"); tags.style.marginTop = "8px";
+  (active.interpretation.reasons || []).forEach(r => tags.append(el("span","tag",r)));
+  interp.append(tags);
+  right.append(kpis, interp);
+
+  row.append(left, right);
+  root.append(head, row);
+
+  const shots = el("div");
+  shots.append(el("h3",null,"Keyframes"));
+  const strip = el("div","shots");
+  for (const shot of active.shots) {
+    if (!shot.keyframe) continue;
+    const card = el("div","shot-card");
+    const img = document.createElement("img");
+    img.src = `/rea-media/${active.video_id}/${shot.keyframe.replace("keyframes/","keyframes/")}`;
+    card.append(img, el("div", null, `#${shot.index} · ${shot.start_s}–${shot.end_s}s`));
+    card.onclick = () => { video.currentTime = shot.start_s + 0.1; video.play().catch(()=>{}); };
+    strip.append(card);
+  }
+  shots.append(strip);
+
+  const split = el("div","split");
+  const mdPanel = el("div","panel");
+  mdPanel.append(el("h3",null,"VIDEO.md"));
+  const pre = el("pre"); pre.id = "videoMd"; pre.textContent = "Lade …";
+  mdPanel.append(pre);
+  const dataPanel = el("div","panel");
+  dataPanel.append(el("h3",null,"Gemessene Werte"));
+  const pre2 = el("pre");
+  pre2.textContent = JSON.stringify({ meta, style_dna: dna, uncertainties: active.uncertainties }, null, 2);
+  dataPanel.append(pre2);
+  split.append(mdPanel, dataPanel);
+
+  root.append(shots, split);
+
+  fetch(`/api/rea/${encodeURIComponent(active.video_id)}`).then(r => r.json()).then(data => {
+    pre.textContent = data.video_md || "VIDEO.md nicht verfügbar.";
+  }).catch(() => { pre.textContent = "VIDEO.md nicht verfügbar."; });
+}
+
+fetch("/api/rea").then(r => r.json()).then(data => {
+  analyses = data.analyses || [];
+  if (analyses.length) select(analyses[0].video_id); else renderDetail();
+}).catch(() => {
+  document.getElementById("content").append(el("div","empty","REA-Manifest nicht erreichbar."));
+});
+</script>
+</body>
+</html>
