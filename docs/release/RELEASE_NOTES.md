@@ -2,7 +2,7 @@
 
 ## Neu
 
-- **Studio ist real angebunden**: Projekte, Spuren, Clips, Übergänge, Gain und
+- **Studio ist real angebunden**: Projekte, Spuren, Clips, Übergänge (Marker im Karten-Preview) und
   Revisionen liegen in SQLite (`studio_state.db`). Die Oberfläche zeigt keine
   statischen Demo-Clips mehr.
 - **Timeline-Render**: echter FFmpeg-Job aus dem Timeline-Zustand, mit

@@ -6,7 +6,7 @@
 Verifikation am echten Zustand (SQLite, Timeline, Provider-Store, Runtime):
 
 Projekt anlegen, Spur anlegen, Clip einfügen/verschieben/trimmen/splitten,
-Übergang, Gain, Audiopegel-Korrektur, Modell registrieren,
+Übergang, Gain-Metadaten, Audiopegel-Korrektur, Modell registrieren,
 Agenten-Task-Lifecycle, Überlappung beheben.
 
 Zwei Aufgaben injizieren absichtlich einen fehlerhaften ersten Versuch

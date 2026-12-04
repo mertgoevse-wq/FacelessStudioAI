@@ -4,8 +4,8 @@
 2. **Projekt** — „Neu“ legt ein Projekt mit Video- und Audio-Spur an.
 3. **Clip** — „+ Clip“ fragt Asset-Name und Dauer (Frames bei 30 fps) ab und
    legt den Clip am Ende der ersten Videospur an.
-4. **Bearbeiten** — Clip anklicken, Start/Dauer/Gain im Inspektor ändern,
-   „Änderungen speichern“. „Teilen“ halbiert den Clip, „Überblenden“ setzt
+4. **Bearbeiten** — Clip anklicken, Start/Dauer im Inspektor ändern,
+   „Änderungen speichern“. „Teilen“ halbiert den Clip, „Übergang markieren“ setzt
    einen Dissolve zum Folgeclip.
 5. **Rendern** — „Timeline rendern“ erzeugt ein stummes Struktur-MP4 der
    Timeline (Karten mit Clip-Namen) und spielt es in der Vorschau ab.

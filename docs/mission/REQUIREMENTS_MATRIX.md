@@ -20,7 +20,7 @@ tatsächlich ausgeführt und mit Pfad/Log belegt.
 | R-10 | P0 | REA-Analyse | INTEGRATED | echte FFmpeg-Messungen an 2 Filmen, API/UI + VIDEO.md |
 | R-11 | P1 | Upstream rea-video/capsule-cinema | NOT STARTED | keine Lizenz-/API-Prüfung, kein Adapter |
 | R-12 | P1 | VIDEO.md Import/Export | PARTIAL | eigenes Schema, kein Upstream-Validator |
-| R-13 | P0 | Effects Studio mit echten Previews | VERIFIED | 21 Vorschauen + Galerie, visuell geprüft |
+| R-13 | P0 | Effects Studio mit echten Previews | PARTIAL | 21 Vorschauen + Galerie; kein Parameter-Inspector |
 | R-14 | P0 | Template-Marketplace | VERIFIED | 6 Vorschauen + Kontaktbogen + Galerie |
 | R-15 | P0 | Premium-Commercial | VERIFIED | 16,708 s, 3 Frames geprüft |
 | R-16 | P0 | What-if-Doku ~120 s | VERIFIED | 120,208 s, 6 Shots, 4 Frames geprüft |
@@ -75,8 +75,8 @@ tatsächlich ausgeführt und mit Pfad/Log belegt.
 | R-23 | R-21 | — | nicht getestet | — | keine Modellgewichte trainiert |
 | R-24 | R-07 | UI-Test | Browser-Klicks | a797527 | keine nativen OS-Eingaben |
 | R-25 | — | UI | Screenshots | a301292 | Responsive-Breakpoints, kein Dock-Layout |
-| R-26 | R-06, R-28 | dist | Portable-Smoke + SHA256 | 71f1b7f | unsigniert, kein MSI, Setup nicht interaktiv |
+| R-26 | R-06, R-28 | dist | Portable-Smoke + SHA256 | cea5858 | unsigniert, kein MSI, Setup nicht interaktiv |
 | R-27 | R-02 | DPAPI | Scan + Diff-Review | aaf19c1 | DPAPI nutzergebunden |
-| R-28 | — | pytest | 165 passed + Ruff | (dieser Commit) | Capture-Suite opt-in, zweimal ohne Abschluss |
+| R-28 | — | pytest | 165 passed + Ruff | cea5858 | Capture-Suite opt-in, zweimal ohne Abschluss |
 | R-29 | — | docs | Review | 71f1b7f | laufend gepflegt |
 | R-30 | — | — | keine | — | keine verifizierte API |

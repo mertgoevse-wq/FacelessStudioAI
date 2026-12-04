@@ -41,4 +41,4 @@ Signatur: **unsigniert**. SmartScreen kann warnen.
 - **Setup nicht interaktiv installiert** (keine synthetische Eingabe in
   native Dialoge). Der Self-Extractor-Inhalt ist geprüft.
 - Native Edge-App-Fenster wurden nicht per Screenshot dokumentiert.
-- Prüfsummen werden nach dem letzten Rebuild mit `sha256sum -c` verifiziert.
+- Prüfsummen wurden mit `sha256sum -c SHA256SUMS.txt` verifiziert (3× OK).
