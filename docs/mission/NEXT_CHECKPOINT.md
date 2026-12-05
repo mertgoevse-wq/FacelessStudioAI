@@ -27,12 +27,14 @@ Pollinations. Beide Paare überlappen zeitlich, alle fünf Ergebnisse sind
 persistiert, `role_applied=true`, `role_fallback=false`, jeweils
 `cost_status=free` und kein gemeldeter Preis. [Erfolgsnachweis](live-parallel-draft-2026-12-05.json)
 · [erster fehlgeschlagener Versuch](live-parallel-draft-failed-2026-12-05.json).
-Der erste Versuch brach nach zwei Ergebnissen ab; der unmittelbare Retry
-bestand alle fünf. Die Ursache wurde nicht als Providerstatus persistiert und
-bleibt als transienter Fehler offen.
+Der erste Versuch brach nach zwei Ergebnissen ab; die Diagnose zeigte einen
+unvollständigen Kamera-Rollenaufruf. Die Runtime verwirft jetzt leere oder im
+Token-Limit abgeschnittene Antworten und versucht das nächste validierte freie
+Ziel. Zwei anschließende getrackte Läufe bestanden alle fünf Rollen; der
+Reproduktionsbefehl ist `scripts/qa/live_crew_draft.py`.
 
-**Aktueller Stand:** vollständige Suite **308 passed, 7 deselected**, Ruff clean,
-`node --check` clean. Feature-Commit `1b21fdf`; dieser Doku-Checkpoint folgt
+**Aktueller Stand:** vollständige Suite **310 passed, 7 deselected**, Ruff clean,
+`node --check` clean. Feature-Commit `c677c98`; dieser Doku-Checkpoint folgt
 direkt darauf. Kein Push.
 
 ## Rollen-Ausführung und UI-QA · 05.12.2026
@@ -80,7 +82,7 @@ Der Button wurde im Live-8080-Browserlauf bei 1280×720 angeklickt; Endpoint, Cl
 
 ## Übergabe an Freebuff · Provider und One-Prompt-Produktion
 
-Der aktuelle Feature-Commit ist `1b21fdf`; der Live-8080-Doku-Checkpoint folgt direkt darauf. Der ältere Rollen-/UI-QA-Block bezog sich auf `2b12621` / `9bd412c`.
+Der aktuelle Feature-Commit ist `c677c98`; der Live-8080-Doku-Checkpoint folgt direkt darauf. Der ältere Rollen-/UI-QA-Block bezog sich auf `2b12621` / `9bd412c`.
 Die Timeline speichert Undo und Redo mit Revisionsprüfung. Die
 Playwright-Suite bestand bei 1280 × 720, 1366 × 768 und 1920 × 1080.
 Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.
@@ -104,7 +106,7 @@ Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.
   Provider/Modell-Ziele auf und fällt sonst auf die normale freie Route
   zurück. Provider, Modell, Rolle, Start, Ende und Ergebnis werden pro Task
   persistiert. Der Server-Default bleibt sequenziell; die UI-Checkbox ist
-  optional. Der Live-Lauf mit NVIDIA NIM und Pollinations ist oben belegt und bestanden.
+  optional. Der Live-Lauf mit NVIDIA NIM und Pollinations ist oben zweifach belegt und bestanden; der getrackte Reproduktionsbefehl ist `scripts/qa/live_crew_draft.py`.
 - **Danach:** Einen kurzen Klärungsschritt mit Stil- und Formatvorschlägen,
   Template-Auswahl und visuellen Referenzvorschauen vor die Produktion
   setzen. Verifizierte Medienjobs aus dem Shotplan an die echte Timeline

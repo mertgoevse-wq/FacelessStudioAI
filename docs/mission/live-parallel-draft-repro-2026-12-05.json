@@ -1,0 +1,191 @@
+{
+  "checked_at": "2026-12-05T21:38:36.039566+00:00",
+  "base_url": "http://127.0.0.1:8080",
+  "project": {
+    "id": "proj_688746383a14",
+    "title": "Provider Crew Final Verification 2026-12-05"
+  },
+  "started_at": "2026-12-05T21:37:47.776626+00:00",
+  "brief": "A quiet, tactile launch film for a fictional reusable travel bottle called AURA ONE. Show condensation, brushed aluminium and a single hand movement. No invented claims, prices or statistics. Vertical 9:16, natural sound, one restrained title card.",
+  "draft": {
+    "id": "4465e8ef953043699d70f99257bc8bd0",
+    "project_id": "proj_688746383a14",
+    "brief": "A quiet, tactile launch film for a fictional reusable travel bottle called AURA ONE. Show condensation, brushed aluminium and a single hand movement. No invented claims, prices or statistics. Vertical 9:16, natural sound, one restrained title card.",
+    "status": "done",
+    "current_role": null,
+    "created_at": "2026-12-05T21:37:47.798472+00:00",
+    "updated_at": "2026-12-05T21:38:35.808483+00:00",
+    "results": [
+      {
+        "role": "writer",
+        "text": "0:00–0:04 | Hook: Close-up of condensation forming on brushed aluminium within a 1080×1920 vertical frame. A single hand moves into view, fingertip grazing the cold surface. Natural sound: a slow, solitary drip, then stillness.\n\n0:04–0:12 | Title Card: Centered text reads AURA ONE. No tagline, no statistic. Displayed for eight seconds, fade-out syncs with the final drip. Natural sound continues under the fade.",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-05T21:37:47.821168+00:00",
+        "finished_at": "2026-12-05T21:38:05.204580+00:00",
+        "latency_ms": 16821.56800001394,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "researcher",
+        "text": "**Audience**\n- Design-conscious commuters and frequent travellers drawn to understated, reusable objects.\n- Likely to respond to material detail and calm, credible presentation—not performance claims. Keep benefits unstated unless verified.\n\n**Format conventions**\n- Vertical 9:16, 1080×1920, 30 fps. Compose centrally for mobile viewing and keep the title clear of interface overlays.\n- Let condensation, brushed aluminium and one deliberate hand movement carry the film. Use close framing, natural light, restrained camera movement and natural sound.\n- End with one spare title card: **AURA ONE**. No price, specs, sustainability claims or availability.\n\n**Visual references**\n1. **Apple product films — iPhone material/detail shots:** polished macro surfaces and controlled light. Borrow the precision; avoid glossy, high-tech spectacle.\n2. **Muji product photography:** quiet compositions, neutral tones and useful objects shown without fuss. Borrow the restraint; let the bottle remain tactile rather than clinical.\n3. **Kinfolk editorial still life:** soft daylight, muted backgrounds and deliberate negative space. Borrow the atmosphere, while keeping the bottle and condensation sharply legible.\n\n**Practical sequence**\n- Condensation gathers on brushed aluminium.\n- A single hand enters and lifts or turns the bottle; no extra gestures.\n- Hold briefly on the object, then cut to the title card.\n\nKeep sound intimate: room tone, a light touch, and the bottle’s movement.",
+        "provider_id": "pollinations",
+        "model_id": "openai-fast",
+        "resolved_model": "gpt-6-luna-classic",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          },
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "Dokumentierte Kilo-Auto-Free-ID.",
+        "started_at": "2026-12-05T21:37:47.821815+00:00",
+        "finished_at": "2026-12-05T21:37:48.585264+00:00",
+        "latency_ms": 199.21679992694408,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "cinematographer",
+        "text": "1. Duration: 0:00–0:04 | Framing: Tight macro close-up of condensation on brushed aluminium, vertical 1080×1920. Movement: Single hand fingertip grazes cold surface, enters from top edge. Lighting: Diffuse natural overhead, subtle specular highlight on aluminium. Practical Asset/Reference: Brushed aluminium AURA ONE bottle concept; reference: Apple product material-detail shots for precision.  \n2. Duration: 0:04–0:12 | Framing: Centered AURA ONE title card, safe area clear of mobile interface overlays. Movement: Static display. Lighting: Even natural light, fade syncs final drip. Practical Asset/Reference: AURA ONE title card asset; reference: Kinfolk editorial still life layout, neutral background.",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-05T21:38:05.223963+00:00",
+        "finished_at": "2026-12-05T21:38:17.991253+00:00",
+        "latency_ms": 12421.36679997202,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "sound",
+        "text": "**Sound & Music Direction — AURA ONE**  \n**Format:** 1080×1920, 30 fps\n\n**Ambience:** Keep a soft, clean room tone beneath the close-ups. Feature the tiny drip, fingertip on cool metal and subtle bottle movement; retain natural texture without making the sounds feel oversized. Avoid added travel, water or outdoor ambience.\n\n**Voice:** No voiceover. Let the tactile sounds carry the film.\n\n**Music energy curve:** No music at the opening. Allow a restrained, warm tonal bed to emerge as the hand enters—sparse, low in energy, with no prominent beat or melody. Let it gently settle under the eight-second **AURA ONE** title card, then taper to silence with the final drip. If the final drip is not captured, end on room tone rather than faking one.\n\n**Mix notes:**\n1. Keep the drip and hand contact clear on phone speakers; control sharp transients so they remain delicate, not clicky.\n2. Duck the music slightly under the tactile details and title. Preserve enough room tone to avoid abrupt silence.\n3. Keep levels consistent across the cut to the title card; use a short, smooth fade and check the mix on phone speakers and headphones.",
+        "provider_id": "pollinations",
+        "model_id": "openai-fast",
+        "resolved_model": "gpt-6-luna-classic",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          },
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "Dokumentierte Kilo-Auto-Free-ID.",
+        "started_at": "2026-12-05T21:38:05.224296+00:00",
+        "finished_at": "2026-12-05T21:38:10.213003+00:00",
+        "latency_ms": 4655.242300010286,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "qa",
+        "text": "**Review Notes & Corrections**\n\n- **Timing:** Writer maps 12s (0:00–0:12), but title card is 8s with drip sync. Brief implies a single, restrained card occupying the full duration. *Correction:* Condense to exact 8s total: 0:00–0:04 condensation/hand hook, 0:04–0:12 centered AURA ONE title card fading with the final drip. No extended hook.\n\n- **Sound:** Sound draft introduces a “warm tonal bed” music track, contradicting the brief’s “natural sound only” mandate. *Correction:* Eliminate music. Design sound as diegetic only: soft room tone, authentic drip, fingertip contact, bottle movement. Fade all sound with the final drip at 0:12.\n\n- **Assets:** References to Apple/Muji/Kinfolk are inspirational, not production assets. No bottle prop, condensation VFX, or drip recording are confirmed. *Correction:* Source/construct the AURA ONE brushed aluminium bottle; shoot real condensation and record the actual drip on set; capture a minimum 30s room-tone loop.\n\n- **Continuity:** Cinematographer has hand entering from the top edge while the title card occupies the center-safe area. Risk of visual overlap during 0:04–0:12. *Correction:* Re-frame hand entry from the bottom or side, or delay title appearance until after the hand withdraws; keep lower safe area completely clear.\n\n- **Claims:** All drafts must be scanned for unverified sustainability, price or performance statements. Brief prohibits invented claims entirely.",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-05T21:38:18.005063+00:00",
+        "finished_at": "2026-12-05T21:38:35.801576+00:00",
+        "latency_ms": 17502.897099941038,
+        "reported_cost_usd": null
+      }
+    ],
+    "error": null
+  },
+  "roles": [
+    "cinematographer",
+    "qa",
+    "researcher",
+    "sound",
+    "writer"
+  ],
+  "providers": [
+    "nvidia_nim",
+    "pollinations"
+  ],
+  "checks": {
+    "completed": true,
+    "persisted": true,
+    "five_roles": true,
+    "two_providers": true,
+    "all_role_applied": true,
+    "no_role_fallback": true,
+    "all_cost_status_free": true,
+    "no_reported_cost": true,
+    "writer_researcher_overlap": true,
+    "cinematographer_sound_overlap": true
+  },
+  "passed": true
+}

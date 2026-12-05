@@ -1,0 +1,191 @@
+{
+  "checked_at": "2026-12-05T21:39:44.475599+00:00",
+  "base_url": "http://127.0.0.1:8080",
+  "project": {
+    "id": "proj_cfe6db52c45f",
+    "title": "Provider Crew Stability 2026-12-05"
+  },
+  "started_at": "2026-12-05T21:38:50.082406+00:00",
+  "brief": "A quiet, tactile launch film for a fictional reusable travel bottle called AURA ONE. Show condensation, brushed aluminium and a single hand movement. No invented claims, prices or statistics. Vertical 9:16, natural sound, one restrained title card.",
+  "draft": {
+    "id": "0d895b6de663498db8e6b4ef48d70859",
+    "project_id": "proj_cfe6db52c45f",
+    "brief": "A quiet, tactile launch film for a fictional reusable travel bottle called AURA ONE. Show condensation, brushed aluminium and a single hand movement. No invented claims, prices or statistics. Vertical 9:16, natural sound, one restrained title card.",
+    "status": "done",
+    "current_role": null,
+    "created_at": "2026-12-05T21:38:50.095801+00:00",
+    "updated_at": "2026-12-05T21:39:42.605119+00:00",
+    "results": [
+      {
+        "role": "writer",
+        "text": "Hook: A moment of stillness, held in aluminium and mist.  \n0:00–0:08: Extreme close-up of condensation forming on a brushed aluminium surface. Purely visual, no narration yet—only the faint ambient tone of the environment.  \n0:08–0:14: A single hand enters from the top edge, fingers finding the bottle’s curve. A slow, deliberate grip and lift. The movement is restrained, tactile.  \n0:14–0:18: The bottle pauses in mid-air, then settles into the palm. Silence returns. The moment lingers.  \nTitle card (0:18–0:20, center screen): AURA ONE",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-05T21:38:50.113186+00:00",
+        "finished_at": "2026-12-05T21:39:04.264622+00:00",
+        "latency_ms": 13785.79620004166,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "researcher",
+        "text": "**Audience**\n- Design-conscious commuters and frequent travellers drawn to understated, reusable objects.\n- Likely to respond to material detail and calm, credible presentation—not performance claims. Keep benefits unstated unless verified.\n\n**Format conventions**\n- Vertical 9:16, 1080×1920, 30 fps. Compose centrally for mobile viewing and keep the title clear of interface overlays.\n- Let condensation, brushed aluminium and one deliberate hand movement carry the film. Use close framing, natural light, restrained camera movement and natural sound.\n- End with one spare title card: **AURA ONE**. No price, specs, sustainability claims or availability.\n\n**Visual references**\n1. **Apple product films — iPhone material/detail shots:** polished macro surfaces and controlled light. Borrow the precision; avoid glossy, high-tech spectacle.\n2. **Muji product photography:** quiet compositions, neutral tones and useful objects shown without fuss. Borrow the restraint; let the bottle remain tactile rather than clinical.\n3. **Kinfolk editorial still life:** soft daylight, muted backgrounds and deliberate negative space. Borrow the atmosphere, while keeping the bottle and condensation sharply legible.\n\n**Practical sequence**\n- Condensation gathers on brushed aluminium.\n- A single hand enters and lifts or turns the bottle; no extra gestures.\n- Hold briefly on the object, then cut to the title card.\n\nKeep sound intimate: room tone, a light touch, and the bottle’s movement.",
+        "provider_id": "pollinations",
+        "model_id": "openai-fast",
+        "resolved_model": "gpt-6-luna-classic",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          },
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "Dokumentierte Kilo-Auto-Free-ID.",
+        "started_at": "2026-12-05T21:38:50.113566+00:00",
+        "finished_at": "2026-12-05T21:38:50.586378+00:00",
+        "latency_ms": 129.67809999827296,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "cinematographer",
+        "text": "**Shot 1** 0:00–0:08 | Duration: 8s at 30 fps. Framing: Extreme close-up, locked-off, centred. Movement: Static. Lighting: Soft natural daylight from above, preserving aluminium texture without gloss. Practical asset: Brushed aluminium surface of AURA ONE bottle. Reference: Apple product macro detail precision + Muji neutral object composition; avoid glossy high-tech spectacle.  \n\n**Shot 2** 0:08–0:14 | Duration: 6s. Framing: Medium close-up, hand entering from top edge, centred vertically. Movement: Slow, deliberate vertical lift; hand guides bottle curve. Lighting: Natural light with subtle shadow shift as aluminium lifts. Practical asset: Hand model lifting AURA ONE. Reference: Muji tactile object handling; restrained, functional hand movement per brief.  \n\n**Shot 3** 0:14–0:18 | Duration: 4s. Framing: Close-up, bottle centred in palm, negative space top/bottom. Movement: Hold; subtle settling as bottle rests in hand. Lighting: Diffuse daylight, muted background per Kinfolk still life. Practical asset: AURA ONE in hand. Reference: Kinfolk editorial atmosphere; bottle and condensation sharply legible.  \n\n**Shot 4** 0:18–0:20 | Duration: 2s. Framing: Center screen, large type. Movement: Clean cut-in from hold. Lighting: Even, minimal. Practical asset: Title card asset. Reference: Brief spec; AURA ONE only, no price/specs/claims.",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-05T21:39:04.301833+00:00",
+        "finished_at": "2026-12-05T21:39:25.490172+00:00",
+        "latency_ms": 20634.871099959128,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "sound",
+        "text": "**Sound & Music Direction — AURA ONE**  \n**Format:** 1080×1920, 30 fps; intimate, restrained, naturalistic.\n\n**Ambience:** Use quiet location room tone throughout: soft air, no distinct traffic or crowd sounds. Let the near-silence feel present, not digitally dead. Avoid added water drips or exaggerated condensation sounds.\n\n**Voice:** No narration. Keep the title card silent of speech; let the name read visually.\n\n**Music energy curve:** Begin with room tone alone. Introduce a sparse, warm sustained musical texture as the hand enters at 0:08—soft, slow, and without a prominent beat. Let it gently open during the lift, then thin back toward room tone as the bottle settles. Keep the title-card moment still and resolved. Use original or properly licensed music.\n\n**Mix notes:**\n1. Capture a close, soft fingertip contact and subtle bottle lift; keep the handling natural, not amplified into foley spectacle.\n2. Preserve headroom and dynamics. Music should sit beneath the tactile sounds, with no sudden swells or hard transient peaks.\n3. Keep the stereo image restrained and mobile-friendly; check the mix in mono and on phone speakers.",
+        "provider_id": "pollinations",
+        "model_id": "openai-fast",
+        "resolved_model": "gpt-6-luna-classic",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          },
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "Dokumentierte Kilo-Auto-Free-ID.",
+        "started_at": "2026-12-05T21:39:04.302736+00:00",
+        "finished_at": "2026-12-05T21:39:09.826331+00:00",
+        "latency_ms": 4978.706300025806,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "qa",
+        "text": "**Review & Correction Notes**\n\n- **Timing alignment:** All shots match the writer’s timeline and 30fps canvas (Shot 1: 8s, Shot 2: 6s, Shot 3: 4s, Shot 4: 2s → total 20s). No mismatches detected.\n\n- **Continuity risk:** Cinematographer Shot 2 describes hand entering “from the top edge” while framed “centred vertically.” Adjust blocking so the hand’s entry path remains visually continuous with the centred palm position; consider a top-to-bottom arc that keeps the bottle’s curve aligned with the frame centre throughout.\n\n- **Sound brief compliance:** The sound draft introduces a “sparse, warm sustained musical texture” at 0:08, but the production brief specifies “natural sound” without mention of scored music. Clarify whether the texture is diegetic (e.g., faint ambient resonance) or an added score; if scored, ensure it does not compete with the restrained tactile focus.\n\n- **Asset verification:** All practical assets are listed (brushed aluminium surface, hand model, AURA ONE in hand, title card). Confirm the title card asset is a clean centre‑screen “AURA ONE” in a legible sans‑serif, with no trailing tagline, price, or statistical overlay, per brief.\n\n- **Reference guardrails:** Visual references (Apple/Muji/Kinfolk) are guidance for tone and restraint. During shoot, enforce vertical 9:16 safe zones to keep the bottle, condensation, and title card clear of mobile interface overlays.\n\n- **Claim check:** No invented claims, prices, or statistics appear in any draft. All compliance verified.",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-05T21:39:25.503790+00:00",
+        "finished_at": "2026-12-05T21:39:42.597720+00:00",
+        "latency_ms": 16803.136600065045,
+        "reported_cost_usd": null
+      }
+    ],
+    "error": null
+  },
+  "roles": [
+    "cinematographer",
+    "qa",
+    "researcher",
+    "sound",
+    "writer"
+  ],
+  "providers": [
+    "nvidia_nim",
+    "pollinations"
+  ],
+  "checks": {
+    "completed": true,
+    "persisted": true,
+    "five_roles": true,
+    "two_providers": true,
+    "all_role_applied": true,
+    "no_role_fallback": true,
+    "all_cost_status_free": true,
+    "no_reported_cost": true,
+    "writer_researcher_overlap": true,
+    "cinematographer_sound_overlap": true
+  },
+  "passed": true
+}

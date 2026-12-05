@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests -q` (05.12.2026, final inkl. Storage/Kilo/Policy/QA) | **308 passed**, 7 network-deselected | 46,25 s |
+| `pytest tests -q` (05.12.2026, final inkl. Storage/Kilo/Policy/QA) | **310 passed**, 7 network-deselected | 52,30 s |
 | früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
@@ -51,9 +51,14 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 - Echter paralleler Draft: 5/5 Rollen, NVIDIA NIM + Pollinations, beide Paare
   zeitlich überlappend, persistiert, alle `cost_status=free`, kein gemeldeter
   Preis. `docs/mission/live-parallel-draft-2026-12-05.json`.
-- Der erste Crew-Versuch brach nach zwei Ergebnissen ab; der unmittelbare
-  Retry bestand alle fünf. Der Fehlversuch ist separat dokumentiert:
-  `docs/mission/live-parallel-draft-failed-2026-12-05.json`.
+- Reproduzierbar mit `scripts/qa/live_crew_draft.py`; zwei anschließende
+  getrackte Läufe bestanden 5/5 Rollen:
+  `docs/mission/live-parallel-draft-repro-2026-12-05.json` und
+  `docs/mission/live-parallel-draft-stability-2026-12-05.json`.
+- Der frühere Crew-Versuch brach nach zwei Ergebnissen ab; die Diagnose zeigte
+  einen unvollständigen Kamera-Rollenaufruf. Leere/`length`-Antworten werden
+  jetzt auf dem nächsten freien Ziel wiederholt. Der Fehlversuch bleibt separat
+  dokumentiert: `docs/mission/live-parallel-draft-failed-2026-12-05.json`.
 
 ## Installer
 

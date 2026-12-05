@@ -81,6 +81,26 @@ the browser or a required argument is unavailable.
 The JSON records measured panel geometry, clip counts, drag/trim values,
 persisted values, screenshots, drop metadata and collected browser errors.
 
+## Live crew verification
+
+`live_crew_draft.py` is the tracked HTTP-only repeatable check for the real
+two-provider crew path. It creates one QA project, runs the five roles with
+`parallel=true`, polls the persisted draft, and fails unless the result has
+five roles, at least two providers, overlapping writer/researcher and
+cinematographer/sound timestamps, `role_applied=true`, no role fallback, and
+`cost_status=free` with no reported cost for every result.
+
+```bash
+.venv/Scripts/python.exe scripts/qa/live_crew_draft.py \
+  --base http://127.0.0.1:8080 \
+  --out docs/mission/live-parallel-draft-repro.json
+```
+
+It never reads credentials and does not select a model or provider itself;
+the live Studio's zero-cost role routing remains authoritative. It creates a
+project in the target server's data directory, so use it only when that side
+effect is intended.
+
 ## Cleanup
 
 ```bash

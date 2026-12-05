@@ -8,7 +8,7 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "79385a1",
-    "last_stable_commit": "1b21fdf",
+    "last_stable_commit": "c677c98",
     "active_checkpoint": "live-8080-crew-verification",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
@@ -19,7 +19,8 @@
       "reset_10080m_europe_berlin": "2026-12-12T16:37:00+01:00",
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
-    }
+    },
+    "head_note": "The code baseline is c677c98. Any later commit in this checkpoint is docs/evidence only; use git log for the exact HEAD."
   },
   "codex_app_server": {
     "status": "PARTIAL",
@@ -154,11 +155,14 @@
       "route_order": "selected free model first; crew slots rotate the first two eligible free routes so paired tasks use different providers; NVIDIA NIM then Pollinations in the live run",
       "live_check": "six draft roles (writer, director, researcher, sound, cinematographer, qa) returned PONG via NVIDIA NIM nemotron-3.5-lightning-30b-a3b with role_applied=true and role_fallback=false",
       "evidence": "docs/mission/role-routing-live-2026-12-05.json",
-      "live_parallel_check": "A real parallel production draft completed on 8080 with five persisted results. Writer, cinematographer and QA used NVIDIA NIM; researcher and sound used Pollinations. Both crew pairs overlap in start/finish timestamps; all results report cost_status=free and no reported cost.",
+      "live_parallel_check": "Two consecutive tracked live drafts completed after the incomplete-response fallback: 5/5 roles each, NVIDIA NIM + Pollinations, both crew pairs overlapping, persisted, all cost_status=free, no reported cost.",
       "live_parallel_draft_id": "183bd31615ba43a1923141aa8c238cab",
       "live_parallel_project": "proj_5bafdba376e6",
       "live_parallel_evidence": "docs/mission/live-parallel-draft-2026-12-05.json",
-      "live_parallel_failure": "The first attempt (proj_91851f7bee9b) failed after writer and researcher; the retry completed all five. The failed attempt is documented separately and is not counted as success."
+      "live_parallel_failure": "The earlier failed attempt and the diagnostic failed attempt are documented separately. The camera task produced an incomplete/empty role answer; the runtime now rejects empty or length-truncated answers and tries the next validated free target. Two subsequent tracked runs passed all five roles.",
+      "route_contract": "ROLE_TARGET_SLOTS lives in scripts/providers/roles.py. service.role_routes filters automatic_allowed (free/local only), runtime rotates the eligible routes by crew slot, revalidates each target, and rejects empty/length responses before trying the next free target.",
+      "live_parallel_repro_evidence": "docs/mission/live-parallel-draft-repro-2026-12-05.json",
+      "live_parallel_stability_evidence": "docs/mission/live-parallel-draft-stability-2026-12-05.json"
     },
     "google_flow": {
       "status": "ASSISTED_HANDOFF_IMPLEMENTED",
@@ -173,12 +177,12 @@
     },
     "active_server": {
       "url": "http://127.0.0.1:8080",
-      "source_commit": "1b21fdf",
-      "pid": 952,
+      "source_commit": "c677c98",
+      "pid": 14804,
       "health": "HTTP 200; version 2.8.0 Signal",
       "role_matrix": "HTTP 200; 12 roles, 11 providers, 121303 assignments",
       "flow_handoff": "HTTP 200; mode=assisted, status=manual_handoff, popup redirects to flow.google.com",
-      "restart": "Old 8080 processes stopped after checking two projects, no active draft and only completed renders; restarted from the current source with uvicorn on 127.0.0.1:8080."
+      "restart": "Old 8080 processes stopped after checking projects for active drafts; current source restarted with uvicorn on 127.0.0.1:8080."
     }
   },
   "providers": {
@@ -363,7 +367,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "308 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after live 8080 and crew routing changes)",
+    "full_suite": "310 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after crew fallback diagnostics and incomplete-response retry)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -373,7 +377,8 @@
     "qa_harness": "studio_ui_check.py against live 8080: 3/3 viewports passed, 0 console/page errors, real-MP4 drops; results docs/mission/ui-qa-2026-12-05-8080/ui_check.json",
     "role_routing_live": "6/6 draft roles resolved through the real ProviderRuntime and NVIDIA NIM; role_applied=true, role_fallback=false; evidence docs/mission/role-routing-live-2026-12-05.json",
     "live_parallel_providers": "2/2 concurrent real free provider calls returned PONG; not a full draft; evidence docs/mission/live-parallel-providers-2026-12-05.json",
-    "live_parallel_draft": "5/5 roles completed in a real parallel ProductionDraft through NVIDIA NIM and Pollinations; paired tasks overlap; persisted; all cost_status=free; evidence docs/mission/live-parallel-draft-2026-12-05.json"
+    "live_parallel_draft": "Two consecutive tracked live crew drafts: 5/5 roles each, two providers, overlapping pairs, persisted, all cost_status=free; evidence docs/mission/live-parallel-draft-repro-2026-12-05.json and live-parallel-draft-stability-2026-12-05.json",
+    "tracked_live_qa": "scripts/qa/live_crew_draft.py: HTTP-only, discovers no secrets, creates a project, runs a parallel draft and checks persistence, role application, overlap, two providers and free cost status."
   },
   "open_limitations": [
     "Real generative video, 4K, character continuity, music not implemented",
@@ -390,8 +395,8 @@
     "stealth/tinsel-alpha text is supported; only its JSON probe ended in length and is unverified; baidu text got 429 and is unverified",
     "AURA QA media is a partial reconstruction, not byte-identical to the deleted original; the original d5e13... render was not recovered.",
     "The social reel is an FFmpeg/browser-assembled local test, not generative video; its visual source section is static. The AAC track was measured with FFmpeg silencedetect (-50 dB, 0.5 s) with no silence interval and astats RMS -12.8 dBFS.",
-    "The first live crew attempt failed after two results during the second group; the immediate retry completed all five. The cause was not captured as a provider status in the persisted draft, so this remains an observed transient failure rather than a fully diagnosed provider bug.",
-    "Google Flow remains an assisted/manual handoff; no account automation or Flow video is claimed. The AURA original render remains unrecoverable."
+    "Google Flow remains an assisted/manual handoff; no account automation or Flow video is claimed. The AURA original render remains unrecoverable.",
+    "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two subsequent live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable."
   ],
   "codename": "Signal"
 }
