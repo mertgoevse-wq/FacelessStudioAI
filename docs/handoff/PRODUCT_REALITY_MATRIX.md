@@ -49,7 +49,8 @@ VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
    interaktiv mit echten Dialogen prüfen.
 2. Capsule-Provider-Generierung autorisieren und ausführen; bis dahin
    bleibt nur die lokale Paketgenerierung belegt.
-3. Frontend bei 1280×720, 1366×768 und 1920×1080 sowie Drag/Trim/Split
-   vollständig prüfen.
+3. Drag&Drop-Upload, Dissolve und Recovery bei 1280×720, 1366×768 und
+   1920×1080 prüfen; Layout, Clip-Drag, Trim, Split und Reload sind
+   verifiziert.
 4. Timeline v2: Keyframes, Undo/Redo, Audio-Ducking, Farbkorrektur.
 5. Capture-Suite abschließen oder dauerhaft als nicht bestanden führen.

@@ -43,7 +43,7 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
 - **Interaktive Setup-/Uninstaller-Dialoge:** nicht getestet; nur direkter
   Silent-Lauf.
 - **Drag&Drop-Upload, Dissolve, Recovery:** in der Multi-Viewport-Runde
-  nicht erneut geprüft; Layout, Drag, Trim, Split und Reload sind für
+  nicht erneut geprüft; Layout, Clip-Drag, Trim, Split und Reload sind für
   1280×720/1366×768/1920×1080 verifiziert (`VISUAL_QA.md`).
 - **Capsule-Provider-Generierung:** nicht ausgeführt; nur lokale
   Paketgenerierung.

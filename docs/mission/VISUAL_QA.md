@@ -35,7 +35,7 @@ Frame-Deltas folgen aus der Pixel-pro-Frame-Skalierung (2,4× / 2,7× / 4,8×).
 Grenzfälle (1280×720): Clip-Drag −400 px → Start 0; Trim +400 px → 120
 Frames (Asset-Länge); Trim −500 px → 1 Frame; Split mit Playhead **exakt 0**
 → Fallback auf die Clip-Mitte (30 + 30 Frames, Toast „Split at frame 30“),
-5 Clips nach Reload. Ein Klick 2 px in den Ruler ergab Playhead Frame 1 und
+5 Clips nach Reload (Reload verifiziert). Ein Klick 2 px in den Ruler ergab Playhead Frame 1 und
 einen Split 1 + 59; das ist die normale „innerhalb des Clips“-Regel, kein
 Fehler. Die absichtliche Überlappung nach dem Maximal-Trim wird korrekt als
 „1 timeline issue“ gemeldet. Keine Konsolen- oder Seitenfehler.
@@ -43,7 +43,7 @@ Fehler. Die absichtliche Überlappung nach dem Maximal-Trim wird korrekt als
 **Bestätigte UI-Fehler in diesem Lauf: keine.** Daher wurde in diesem
 Schritt kein Produktionscode geändert.
 
-## Behobene visuelle Fehler in diesem Lauf
+## Früher behobene visuelle Fehler (Referenz)
 
 1. **Monitor wurde durch Video-Intrinsic-Breite gesprengt** — der Player ist
    jetzt explizit auf die Canvas-Proportion begrenzt (`fitProgramFrame`,
