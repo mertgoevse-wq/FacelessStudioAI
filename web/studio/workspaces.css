@@ -24,6 +24,9 @@
   outline-offset: 2px;
 }
 
+.settings-link { color: var(--dim); text-decoration: none; }
+.settings-link:is(:hover, :focus-visible) { color: var(--text); text-decoration: underline; }
+
 .workspace [hidden] { display: none; }
 
 .activity,

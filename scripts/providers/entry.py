@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from gym.champion import DEFAULT_CHAMPION, load_champion
 from integrations.api import register_upstream_routes
+from integrations.codex_app_server import register_codex_routes
 from storage.manager import StorageManager
 from studio.api import register_studio_routes
 from studio.service import StudioService
@@ -72,6 +73,7 @@ def build_app(
     app.state.studio_service = studio
     register_studio_routes(app, studio, service, runtime)
     register_upstream_routes(app, REA_DIR)
+    register_codex_routes(app, data_root())
     app.mount(
         "/providers",
         StaticFiles(directory=WEB_DIR / "providers", html=True),

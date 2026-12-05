@@ -401,6 +401,15 @@
         <div id="runtime-status" class="empty">Lade Runtime-Konfiguration …</div>
       </section>
 
+      <section id="ai-accounts">
+        <h2>KI-Konten</h2>
+        <p>Der Verbindungstest startet den lokalen Codex App Server mit einem temporären Profil.</p>
+        <div class="actions">
+          <button id="codex-probe" type="button" class="secondary">Codex-Verbindung testen</button>
+        </div>
+        <div id="codex-status" class="empty" role="status">Bereit zum Verbindungstest.</div>
+      </section>
+
       <section id="connected-section">
         <h2>Verbundene Provider</h2>
         <div id="providers-list" class="empty">
@@ -1610,6 +1619,26 @@
       probeBtn.addEventListener("click", runCapabilityProbe);
       allowUnknownPrice.addEventListener("change", updateCostPolicy);
       selectBtn.addEventListener("click", selectModel);
+      $("codex-probe").addEventListener("click", async () => {
+        const button = $("codex-probe");
+        const status = $("codex-status");
+        button.disabled = true;
+        status.textContent = "Codex App Server wird gestartet …";
+        try {
+          const result = await api("POST", "/api/codex/probe", {});
+          const messages = {
+            ready: "Codex App Server antwortet über stdio. Das Testprofil hat keine ChatGPT-Anmeldung.",
+            unavailable: "Die lokale Codex-CLI wurde im PATH nicht gefunden.",
+            timeout: "Der Codex-Verbindungstest hat das Zeitlimit erreicht.",
+            error: "Der lokale Codex App Server konnte den Verbindungstest nicht abschließen.",
+          };
+          status.textContent = messages[result.status] || messages.error;
+        } catch (error) {
+          status.textContent = `Verbindungstest fehlgeschlagen: ${error.message}`;
+        } finally {
+          button.disabled = false;
+        }
+      });
 
       (async function init() {
         try {

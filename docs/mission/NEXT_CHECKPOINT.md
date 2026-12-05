@@ -10,11 +10,15 @@ synchronisieren. Professional behält Timeline und Inspector. Die
 Moduspräferenz verwendet ein lokales Cookie, damit sie auch zwischen
 Launcher-Starts mit wechselnden Ports verfügbar bleibt.
 
-**Nächster konkreter Schritt:** den lokal installierten Codex App Server
-über einen gezielt gestarteten stdio-Kindprozess verbinden. Zuerst
-`initialize`/`initialized`, das Protokoll und sauberes Beenden testen.
-Danach den offiziell dokumentierten Sign-in-with-ChatGPT-Flow mit
-PKCE, Loopback-Callback und Windows-geschützter Speicherung anbinden.
+**Codex App Server:** In `AI Accounts` prüft das Studio den lokalen
+Codex App Server in einem temporären Profil. `initialize`,
+`initialized`, `account/read` und das Beenden wurden in der realen
+Windows-Runtime über die Provider-Hub-Oberfläche geprüft.
+[Verbindungstest](cinema-director-codex.png)
+
+**Nächster konkreter Schritt:** den offiziell dokumentierten
+Sign-in-with-ChatGPT-Flow mit PKCE, Loopback-Callback und
+Windows-geschützter Speicherung anbinden.
 Identität, Freigabe zur Plan-Nutzung und erfolgreiche Inferenz einzeln
 prüfen. Die derzeitige lokale Aktivitätsanzeige liefert keine Evidenz
 für laufende KI-Agenten. [App Server](https://learn.chatgpt.com/docs/app-server)
@@ -22,7 +26,7 @@ für laufende KI-Agenten. [App Server](https://learn.chatgpt.com/docs/app-server
 · [App Server mit ChatGPT-Plan](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server)
 
 **Quotenprotokoll:** Die offizielle Codex-Host-Abfrage meldete während des
-Arbeitsblocks zuletzt 92 % für 300 Minuten und 99 % für 10.080 Minuten.
+Arbeitsblocks zuletzt 86 % für 300 Minuten und 98 % für 10.080 Minuten.
 Reset-Zeitpunkte stehen in `CURRENT_STATE.json`. Vor dem nächsten
 Arbeitsblock neu abfragen. Die kleinste relevante Reserve bestimmt den
 Arbeitsmodus. Bei höchstens 8 % verbleibender Nutzung nur noch sichern
