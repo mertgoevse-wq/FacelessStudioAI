@@ -15,7 +15,7 @@ ausgeführten Läufen.
 
 Die volle Suite enthält die 5 Upstream-Tests, weil die Submodule lokal
 initialisiert sind. Im frischen `git archive` ohne Submodule:
-**188 passed, 5 skipped** (45,47 s); die Skips werden nicht als bestanden
+**188 passed, 5 skipped**; die Skips werden nicht als bestanden
 gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 
 ## Echte Medien-/Render-Evidenz

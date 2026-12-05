@@ -137,7 +137,7 @@
       "tests/test_rea_shot_analysis.py"
     ],
     "full_suite": "193 passed with upstream contents at the pins (Capture-Suite opt-in, not included)",
-    "clean_archive_suite": "188 passed, 5 skipped without upstream contents (45.47 s; skips not counted as passed)",
+    "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
     "focused_suite": "41 passed (studio/media/build/capsule)"

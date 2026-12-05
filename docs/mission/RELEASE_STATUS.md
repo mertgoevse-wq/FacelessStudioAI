@@ -26,7 +26,7 @@ Signatur: **unsigniert**. SmartScreen kann warnen.
 
 - **Clean-Archive-Build** ohne `.git`/Upstream-Inhalte, build-only venv:
   erfolgreich; Portable/ZIP/Setup-Hashes 3× OK.
-- **Clean-Archive-Tests**: 188 passed, 5 skipped (45,47 s; nur fehlende
+- **Clean-Archive-Tests**: 188 passed, 5 skipped (nur fehlende
   Upstream-Submodule, nicht als bestanden gezählt).
 - **Projekt-Tests mit Upstream**: 193 passed; Ruff clean.
 - **Portable-Smoke** auf dem Clean-Artefakt: Health OK, 21 Effekte,

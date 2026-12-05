@@ -10,7 +10,7 @@ in `dist/BUILD_MANIFEST.json`.
   dünner Wrapper. Kein zweiter Server-Startpfad.
 - **193 Tests** grün (`pytest tests --ignore=tests/test_capture_github.py`),
   **41** fokussierte Studio-/Timeline-/Build-/Capsule-Tests grün, Ruff grün;
-  im Clean-Archiv 188 passed/5 skipped (45,47 s).
+  im Clean-Archiv 188 passed/5 skipped.
 - Echte Medien-Timeline: Import per `ffprobe`, Video-/Audioclips, Dissolve
   mit Ripple, Gain in dB, Source-In, Still-Images, Overlay-Spur.
 - FFmpeg-9-Renderer mit `-/filter_complex <datei>`, Poster, Plan-JSON,

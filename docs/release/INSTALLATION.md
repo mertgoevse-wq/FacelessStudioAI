@@ -46,7 +46,8 @@ Deinstallation.
 
 Die Artefakte sind **nicht signiert** (kein Code-Signing-Zertifikat
 vorhanden). Windows SmartScreen kann warnen. Prüfsummen stehen in
-`SHA256SUMS.txt`, Metadaten in `BUILD_MANIFEST.json`.
+`SHA256SUMS.txt`, Metadaten in `BUILD_MANIFEST.json` (beide im
+Build-Ausgabeordner `dist/` neben den Artefakten, nicht im ZIP).
 
 ## Daten und Zurücksetzen
 

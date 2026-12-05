@@ -1,15 +1,16 @@
 # Test Report — Faceless Studio AI 2.8.0 „Signal“
 
 Stand: 05.12.2026. Alle Angaben stammen aus tatsächlich ausgeführten
-Kommandos. Artefaktgrößen und SHA256 stehen in `dist/BUILD_MANIFEST.json`
-und `dist/SHA256SUMS.txt`.
+Kommandos. Artefaktgrößen und SHA256 stehen im separat ausgelieferten
+Build-Ausgabeordner `dist/` (`BUILD_MANIFEST.json`, `SHA256SUMS.txt`), nicht
+im Portable-ZIP.
 
 ## Automatisierte Tests
 
 | Kommando | Ergebnis |
 |---|---|
 | `pytest tests --ignore=tests/test_capture_github.py` (Projektbaum) | **193 passed** (42,58 s) |
-| Dasselbe im frischen `git archive` ohne Submodule | **188 passed, 5 skipped** (45,47 s) |
+| Dasselbe im frischen `git archive` ohne Submodule | **188 passed, 5 skipped** |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** (11,10 s) |
 | `ruff check scripts tests` | All checks passed |
 
@@ -111,9 +112,9 @@ Klick-für-Klick-Regression durchgeführt.
 Der finale Stand wurde per `git archive` ohne `.git`/Submodule und mit
 Build-only-venv aus `requirements-build.txt` gebaut. Die exakten
 Artefaktgrößen und SHA256-Werte stehen ausschließlich in
-`dist/BUILD_MANIFEST.json` und `dist/SHA256SUMS.txt`; sie werden bewusst
-nicht in dieses mitgelieferte Dokument kopiert, damit ein Neubau keine
-veralteten Angaben hinterlässt.
+`BUILD_MANIFEST.json` und `SHA256SUMS.txt` im Build-Ausgabeordner `dist/`;
+sie werden bewusst nicht in dieses mitgelieferte Dokument kopiert, damit ein
+Neubau keine veralteten Angaben hinterlässt.
 
 - `sha256sum -c`: 3× OK
 - Clean-Portable-Smoke: Health OK, 3 echte Assets, 12-Frame-Dissolve,

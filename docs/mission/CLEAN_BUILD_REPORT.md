@@ -42,7 +42,7 @@ enthalten `licenses/`, `SBOM.json` und `THIRD_PARTY_LICENSES.md`.
 
 Im Archivbaum mit der Projekt-Testumgebung ausgeführt:
 
-- **188 passed, 5 skipped** (45,47 s). Die 5 Skips sind ausschließlich die
+- **188 passed, 5 skipped**. Die 5 Skips sind ausschließlich die
   Upstream-Tests, weil die Submodule im `git archive` fehlen. Sie werden
   nicht als bestanden gezählt.
 - Der volle Lauf im Projektbaum mit initialisierten Submodulen ist

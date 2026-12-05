@@ -7,7 +7,7 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
 - **Python-Suite mit Upstream-Inhalten auf den Pins:** **193 passed**, 0 failed
   (`tests/test_capture_github.py` ausgeschlossen).
 - **Frisches `git archive` ohne Submodule:** **188 passed, 5 skipped**,
-  0 failed (45,47 s). Die 5 Skips sind ausschließlich fehlende
+  0 failed. Die 5 Skips sind ausschließlich fehlende
   Upstream-Tests und werden nicht als bestanden gezählt.
 - **Fokussierte Medien-/Timeline-Suite:** 41 passed.
 - **Ruff:** `ruff check scripts tests` → All checks passed.
