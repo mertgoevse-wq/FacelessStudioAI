@@ -44,7 +44,7 @@
         "layoutProblems": [],
         "screenshot": "docs\\mission\\ui-qa-2026-12-05-8080\\ui_1280x720_reload.png"
       },
-      "project": "proj_48b5f8c080e4",
+      "project": "proj_84332b661665",
       "clipFrames": 60,
       "drag": {
         "startBefore": 0,
@@ -70,10 +70,10 @@
       },
       "drop": {
         "name": "QA_Drop_1280x720.mp4",
-        "before": 10,
-        "after": 11,
+        "before": 13,
+        "after": 14,
         "asset": {
-          "asset_id": "asset_d557be871973",
+          "asset_id": "asset_18a2e0535905",
           "name": "QA_Drop_1280x720.mp4",
           "kind": "video",
           "duration_s": 2.0,
@@ -83,8 +83,8 @@
           "has_audio": false,
           "bytes": 3268,
           "sha256": "b0744964897fb327afa7ae7c46151a469f08bb827125778f34bb7c74fb8aa44e",
-          "created_at": "2026-12-05T21:48:45.944190+00:00",
-          "url": "/studio-assets/asset_d557be871973.mp4"
+          "created_at": "2026-12-05T21:58:28.508310+00:00",
+          "url": "/studio-assets/asset_18a2e0535905.mp4"
         },
         "screenshot": "docs\\mission\\ui-qa-2026-12-05-8080\\ui_drop_1280x720.png",
         "failures": []
@@ -138,7 +138,7 @@
         "layoutProblems": [],
         "screenshot": "docs\\mission\\ui-qa-2026-12-05-8080\\ui_1366x768_reload.png"
       },
-      "project": "proj_342471400523",
+      "project": "proj_e693cbe66363",
       "clipFrames": 60,
       "drag": {
         "startBefore": 0,
@@ -164,10 +164,10 @@
       },
       "drop": {
         "name": "QA_Drop_1366x768.mp4",
-        "before": 11,
-        "after": 12,
+        "before": 14,
+        "after": 15,
         "asset": {
-          "asset_id": "asset_da1cdbf6221c",
+          "asset_id": "asset_dcdc744fd7cc",
           "name": "QA_Drop_1366x768.mp4",
           "kind": "video",
           "duration_s": 2.0,
@@ -177,8 +177,8 @@
           "has_audio": false,
           "bytes": 3268,
           "sha256": "b0744964897fb327afa7ae7c46151a469f08bb827125778f34bb7c74fb8aa44e",
-          "created_at": "2026-12-05T21:48:56.239595+00:00",
-          "url": "/studio-assets/asset_da1cdbf6221c.mp4"
+          "created_at": "2026-12-05T21:58:38.714173+00:00",
+          "url": "/studio-assets/asset_dcdc744fd7cc.mp4"
         },
         "screenshot": "docs\\mission\\ui-qa-2026-12-05-8080\\ui_drop_1366x768.png",
         "failures": []
@@ -232,7 +232,7 @@
         "layoutProblems": [],
         "screenshot": "docs\\mission\\ui-qa-2026-12-05-8080\\ui_1920x1080_reload.png"
       },
-      "project": "proj_3675ffdc8061",
+      "project": "proj_d58d494c9f28",
       "clipFrames": 60,
       "drag": {
         "startBefore": 0,
@@ -258,10 +258,10 @@
       },
       "drop": {
         "name": "QA_Drop_1920x1080.mp4",
-        "before": 12,
-        "after": 13,
+        "before": 15,
+        "after": 16,
         "asset": {
-          "asset_id": "asset_350967de386f",
+          "asset_id": "asset_7c7c70c16561",
           "name": "QA_Drop_1920x1080.mp4",
           "kind": "video",
           "duration_s": 2.0,
@@ -271,8 +271,8 @@
           "has_audio": false,
           "bytes": 3268,
           "sha256": "b0744964897fb327afa7ae7c46151a469f08bb827125778f34bb7c74fb8aa44e",
-          "created_at": "2026-12-05T21:49:06.659926+00:00",
-          "url": "/studio-assets/asset_350967de386f.mp4"
+          "created_at": "2026-12-05T21:58:49.218361+00:00",
+          "url": "/studio-assets/asset_7c7c70c16561.mp4"
         },
         "screenshot": "docs\\mission\\ui-qa-2026-12-05-8080\\ui_drop_1920x1080.png",
         "failures": []
@@ -285,6 +285,6 @@
     }
   ],
   "server": "http://127.0.0.1:8080",
-  "server_pid": 30004,
-  "source_commit": "fc7c6a0"
+  "server_pid": 32188,
+  "source_commit": "f9c0abe"
 }

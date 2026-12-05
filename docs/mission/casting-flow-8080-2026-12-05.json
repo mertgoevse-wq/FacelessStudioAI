@@ -11,7 +11,7 @@
   "casting": {
     "provider_cards": 11,
     "role_chips": 91,
-    "assignment_rows": 0
+    "assignment_rows": 100
   },
   "flow": {
     "http": 200,
@@ -28,6 +28,6 @@
   },
   "passed": true,
   "server": "http://127.0.0.1:8080",
-  "server_pid": 30004,
-  "source_commit": "fc7c6a0"
+  "server_pid": 32188,
+  "source_commit": "f9c0abe"
 }

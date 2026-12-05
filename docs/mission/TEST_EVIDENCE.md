@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests -q` (05.12.2026, final inkl. Storage/Kilo/Policy/QA) | **310 passed**, 7 network-deselected | 48,12 s |
+| `pytest tests -q` (05.12.2026, final inkl. Storage/Kilo/Policy/QA) | **310 passed**, 7 network-deselected | 47,72 s |
 | früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
@@ -45,16 +45,20 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   Drag/Trim/Split/Reload und Drop wie in der Tabelle oben, bei 1280 zusätzlich
   Render/Download/Fullscreen. Rohwerte:
   `docs/mission/ui-qa-2026-12-05-8080/ui_check.json`.
-- Casting-Panel: 11 Provider-Karten, 91 Rollen-Chips, 25 Writer-Zeilen;
-  Flow-Handoff HTTP 200, Clipboard enthält den Brief, Popup endet auf
-  `flow.google.com/about`. `docs/mission/casting-flow-8080-2026-12-05.json`.
+- Casting-Panel: 11 Provider-Karten, 91 Rollen-Chips, 100 Assignment-Zeilen
+  (davon 25 Writer-Zeilen); Flow-Handoff HTTP 200, Clipboard enthält den Brief,
+  Popup endet auf `flow.google.com/`. `docs/mission/casting-flow-8080-2026-12-05.json`.
 - Echter paralleler Draft: 5/5 Rollen, NVIDIA NIM + Pollinations, beide Paare
   zeitlich überlappend, persistiert, alle `cost_status=free`, kein gemeldeter
   Preis. `docs/mission/live-parallel-draft-2026-12-05.json`.
 - Reproduzierbar mit `scripts/qa/live_crew_draft.py`; zwei anschließende
-  getrackte Läufe bestanden 5/5 Rollen:
+  getrackte Läufe bestanden 5/5 Rollen und das exakte Paar NVIDIA NIM +
+  Pollinations:
   `docs/mission/live-parallel-draft-repro-2026-12-05.json` und
   `docs/mission/live-parallel-draft-stability-2026-12-05.json`.
+- Casting/Flow: `scripts/qa/casting_flow_check.py` belegt 11 Karten, 91 Chips,
+  100 Assignment-Zeilen, Clipboard-Prompt und `flow.google.com`-Popup ohne
+  Console-/Page-Fehler.
 - Der frühere Crew-Versuch brach nach zwei Ergebnissen ab; die Diagnose zeigte
   einen unvollständigen Kamera-Rollenaufruf. Leere/`length`-Antworten werden
   jetzt auf dem nächsten freien Ziel wiederholt. Der Fehlversuch bleibt separat

@@ -2,16 +2,17 @@
 
 ## Live-8080-Verifikation · 05.12.2026
 
-Der laufende Studio-Prozess auf **127.0.0.1:8080** (PID 30004) wurde nach einer Vorprüfung
+Der laufende Studio-Prozess auf **127.0.0.1:8080** (PID 32188) wurde nach einer Vorprüfung
 (keine aktiven Drafts, zwei Projekte, nur abgeschlossene Renders) kontrolliert
 neu gestartet. Er bedient jetzt den aktuellen Quellstand; AURA auf 64474 blieb
 unangetastet. Die Rollenmatrix antwortet dort mit **HTTP 200**, 12 Rollen,
 11 Providern und **121.303** Katalogzuordnungen. Das Casting-Panel lud im
-Browser 11 Provider-Karten, 91 Rollen-Chips und 25 Writer-Zeilen.
+Browser 11 Provider-Karten, 91 Rollen-Chips und 100 Assignment-Zeilen
+(davon 25 Writer-Zeilen).
 
 Der **„Open Flow (assisted)“**-Button funktionierte im laufenden App-Fenster:
 Der Handoff antwortete HTTP 200, der Prompt mit dem Brief landete im Clipboard,
-das Popup navigierte nach `https://flow.google.com/about`; Console und Page
+das Popup navigierte nach `https://flow.google.com/`; Console und Page
 blieben fehlerfrei. Es bleibt ein manueller Assisted-Handoff, keine
 Account-Automatisierung.
 
@@ -34,7 +35,7 @@ Ziel. Zwei anschließende getrackte Läufe bestanden alle fünf Rollen; der
 Reproduktionsbefehl ist `scripts/qa/live_crew_draft.py`.
 
 **Aktueller Stand:** vollständige Suite **310 passed, 7 deselected**, Ruff clean,
-`node --check` clean. Feature-Commit `fc7c6a0`; dieser Doku-Checkpoint folgt
+`node --check` clean. Feature-Commit `f9c0abe`; dieser Doku-Checkpoint folgt
 direkt darauf. Kein Push.
 
 ## Rollen-Ausführung und UI-QA · 05.12.2026
@@ -82,7 +83,7 @@ Der Button wurde im Live-8080-Browserlauf bei 1280×720 angeklickt; Endpoint, Cl
 
 ## Übergabe an Freebuff · Provider und One-Prompt-Produktion
 
-Der aktuelle Feature-Commit ist `fc7c6a0`; der Live-8080-Doku-Checkpoint folgt direkt darauf. Der ältere Rollen-/UI-QA-Block bezog sich auf `2b12621` / `9bd412c`.
+Der aktuelle Feature-Commit ist `f9c0abe`; der Live-8080-Doku-Checkpoint folgt direkt darauf. Der ältere Rollen-/UI-QA-Block bezog sich auf `2b12621` / `9bd412c`.
 Die Timeline speichert Undo und Redo mit Revisionsprüfung. Die
 Playwright-Suite bestand bei 1280 × 720, 1366 × 768 und 1920 × 1080.
 Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.
