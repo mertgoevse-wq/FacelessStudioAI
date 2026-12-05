@@ -40,7 +40,6 @@ from providers.orchestrator import (
     RequestOrchestrator,
 )
 from providers.policy import CostDecision, CostStatus, ProviderCostPolicyError
-from providers.roles import ROLE_TARGET_SLOTS
 from providers.service import (
     NoModelSelectedError,
     ProviderNotFoundError,
@@ -231,12 +230,7 @@ class ProviderRuntime:
         """
         targets: list[tuple[str, str]] = []
         decisions: dict[str, CostDecision] = {}
-        routes = self.service.role_routes(role)
-        slot = ROLE_TARGET_SLOTS.get(role, 0)
-        if len(routes) > 1:
-            slot %= len(routes)
-            routes = routes[slot:] + routes[:slot]
-        for route in routes:
+        for route in self.service.role_routes(role):
             provider_id = route["provider_id"]
             if provider_id in decisions:
                 continue

@@ -28,7 +28,7 @@ from providers.omniroute import OmniRouteAdapter
 from providers.openai_compat import OpenAICompatibleAdapter
 from providers.policy import CostDecision, CostPolicy
 from providers.rate_gate import RateGate
-from providers.roles import ROLE_DEFINITIONS, RoleCaster
+from providers.roles import ROLE_DEFINITIONS, ROLE_TARGET_SLOTS, RoleCaster
 from providers.store import SQLiteStore
 
 AdapterFactory = Callable[..., Any]
@@ -667,8 +667,9 @@ class ProviderService:
         Die Rollenbesetzung bleibt katalogbasiert. Eine Rolle darf niemals
         einen unbekannten Preis automatisch auswählen; dafür wäre eine
         bewusste Einzelentscheidung nötig. Deshalb filtert diese Auswahl nur
-        ``automatic_allowed`` (free/local). Die Runtime prüft denselben
-        Kandidaten danach nochmals über ihren gemeinsamen ``_target``-Pfad.
+        ``automatic_allowed`` (free/local), ordnet die ersten beiden Plätze
+        anhand der Crew-Rollen zu und die Runtime prüft denselben Kandidaten
+        danach nochmals über ihren gemeinsamen ``_target``-Pfad.
         """
         if role not in ROLE_DEFINITIONS:
             raise ValueError(f"Unbekannte Studio-Rolle: {role}")
@@ -692,6 +693,10 @@ class ProviderService:
                     "cost_evidence": decision.evidence,
                 }
             )
+        slot = ROLE_TARGET_SLOTS.get(role, 0)
+        if len(routes) > 1:
+            slot %= len(routes)
+            routes = routes[slot:] + routes[:slot]
         return routes
 
     @staticmethod
