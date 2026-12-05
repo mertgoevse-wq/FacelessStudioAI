@@ -55,6 +55,19 @@ bei 403; der lokale Scheduler begrenzt unabhängig davon konservativ auf
 - Streaming (`/api/providers/kilo/chat/stream`) und JSON-Test
   (`/structured-test`) sind über die Studio-API und die Provider-UI verfügbar;
   der Live-Lauf ist in `docs/mission/kilo-free-live-2026-12-05.json` belegt.
+- Die Runtime prüft vor jedem Chat, Inferenztest, Stream, JSON-Aufruf und
+  Fähigkeiten-Test dieselbe zentrale 0-EUR-Policy. Ein Modell mit unbekanntem
+  Preis ist ohne ausdrückliche Freigabe gesperrt; die Freigabe wird pro
+  Provider in der UI gesetzt (`PUT /api/providers/{id}/cost-policy`) und gilt
+  **nie** für automatische Fallbacks. Bekannte Preise bleiben immer gesperrt.
+- Die Modellliste zeigt `Free`, `Lokal`, `Preis unbekannt · gesperrt` bzw.
+  `Preis unbekannt · freigegeben` sowie getrennte Text-/JSON-/Stream-Status.
+  `Fähigkeiten-Stichprobe` testet bis zu sechs Modelle und speichert
+  `supported`, `unsupported` oder `unverified`; Discovery überschreibt diese
+  Ergebnisse nicht. Live-Beleg: 8 von 16 Modellen getestet, 6× Text OK,
+  5× davon auch JSON OK, 1× Toolcall-only nicht unterstützt, 1× Text (429)
+  und 1× JSON (Reasoning-Limit) unbestimmt
+  (`docs/mission/kilo-free-capability-sample-2026-12-05.json`).
 
 ## Provider hinzufügen
 
@@ -66,11 +79,11 @@ bei 403; der lokale Scheduler begrenzt unabhängig davon konservativ auf
 
 Keys werden über DPAPI geschützt und nie im Klartext zurückgegeben.
 
-Die Runtime nutzt `free_only=true` für **automatische** Fallbacks: nur
-kostenlose, textausgebende Modelle mit Nullpreis-Metadaten werden ohne
-explizite Auswahl versucht. Eine explizite Provider-Auswahl (z. B. ein
-bewusster Inferenztest) wird nicht stillschweigend auf einen anderen Anbieter
-umgeleitet; Kilo blockiert anonyme bezahlte Modelle weiterhin vor dem Request.
+Die Runtime ist immer im strikten 0-EUR-Modus. Automatische Fallbacks nutzen
+nur verifizierte Nullpreise oder lokale Modelle. Eine explizite Auswahl wird
+nicht stillschweigend auf einen anderen Anbieter umgeleitet. Unbekannte Preise
+sind ohne den bewussten Provider-Opt-in gesperrt; bekannte Kosten bleiben
+unabhängig davon gesperrt, auch mit Opt-in.
 
 ## Kosten
 

@@ -61,6 +61,12 @@
 7. **Provider-Härtung**: NVIDIA-Live-403 klären, 402/403/429 unterscheiden,
    Rotation/Kostenmessung, keine unkontrollierten Retries. Kilo Free und der
    lokale 40-RPM-Gate sind umgesetzt; Anbieterlimits bleiben live ungemessen.
+   Die strikte 0-EUR-Policy (unbekannter Preis nur per Provider-Opt-in,
+   bezahlte Modelle immer blockiert, automatische Fallbacks nur free/local)
+   und die persistierte Fähigkeiten-Probe sind seit 05.12.2026 umgesetzt;
+   offen bleiben vollständige 16/16-Modellabdeckung und echte Anbieterlimits.
+   Live-Stichprobe: 6/8 Text OK, 5/8 Text+JSON OK, 1 Toolcall-only nicht
+   unterstützt, 1 Text (429) und 1 JSON (Reasoning-Limit) unbestimmt.
 8. **Computer Use**: echte Browser-/OS-Aktionen mit Ownership, Pause,
    Emergency Stop und Human Takeover.
 9. **4K/Character Continuity/Musik**: erst nach echtem Renderpfad und

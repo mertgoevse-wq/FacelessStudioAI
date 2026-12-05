@@ -10,6 +10,7 @@ from providers.base import ChatResult, ModelInfo, ProviderAuthError, ProviderErr
 from providers.credentials import CredentialVault, InMemoryProtector
 from providers.nvidia_adapter import NvidiaAdapter
 from providers.rate_gate import RateGate
+from providers.runtime import ProviderRuntime
 from providers.service import ProviderService
 from providers.store import SQLiteStore
 from providers.structured import (
@@ -74,8 +75,9 @@ def test_empty_length_response_is_an_actionable_error(tmp_path):
     service.discover("kilo")
     service.select_model("kilo", "test/model:free")
 
+    runtime = ProviderRuntime(service, {"strategy": "direct"})
     with pytest.raises(ProviderError, match="max_tokens"):
-        service.inference_test("kilo", "PONG")
+        runtime.inference_test("kilo", "PONG")
 
 
 def test_kilo_catalog_is_anonymous_and_prefers_free_model():
@@ -204,7 +206,8 @@ def test_kilo_service_connects_without_key_and_normalizes_alias(tmp_path):
 
     provider = service.select_model("kilo", "kc/kilo-auto/free")
     assert provider["selected_model"] == "kilo-auto/free"
-    result = service.inference_test("kilo", "ping")
+    runtime = ProviderRuntime(service, {"strategy": "direct"})
+    result = runtime.inference_test("kilo", "ping")
     assert result["text"] == "PONG"
     assert seen == [None, None, None]
 
@@ -315,8 +318,9 @@ def test_structured_schema_mismatch_is_rejected(tmp_path):
     service.discover("kilo")
     service.select_model("kilo", "test/model:free")
 
+    runtime = ProviderRuntime(service, {"strategy": "direct"})
     with pytest.raises(ProviderError, match="json_schema"):
-        service.structured_test(
+        runtime.structured_test(
             "kilo",
             "status",
             schema={"type": "object", "required": ["status"]},

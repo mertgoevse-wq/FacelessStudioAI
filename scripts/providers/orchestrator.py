@@ -15,7 +15,7 @@ import hashlib
 import json
 import threading
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -106,7 +106,9 @@ class TokenBucket:
                 wait_for = self._wait_time(tokens)
             if deadline is not None and self._clock() + wait_for > deadline:
                 return False
-            self._sleep(min(wait_for, 0.25))
+            # Rundungsreste dürfen keinen Busy-Loop erzeugen: bei z. B.
+            # 40 RPM bleibt nach 1,5 s ein Rest von ~1e-16 Token.
+            self._sleep(min(max(wait_for, 0.001), 0.25))
 
     @property
     def tokens(self) -> float:
@@ -538,6 +540,86 @@ class RequestOrchestrator:
     def check_budget(self, estimated_cost_usd: float = 0.0) -> None:
         """Öffentlicher Budget-Gate für Streaming und andere Pfade."""
         self._budget.check(estimated_cost_usd)
+
+    def execute_stream(
+        self,
+        provider_id: str,
+        *,
+        model: str,
+        messages: list[dict[str, Any]],
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+        response_format: dict[str, Any] | None = None,
+        estimated_cost_usd: float = 0.0,
+    ) -> Iterator[dict[str, Any]]:
+        """Führt einen SSE-Stream unter denselben lokalen Gates aus.
+
+        Streaming wird nach dem ersten Token nicht wiederholt, weil ein Retry
+        bereits sichtbaren Text duplizieren würde. Rate-, Budget-, Circuit-
+        und Concurrency-Grenzen gelten dennoch exakt wie bei ``execute``.
+        """
+        adapter = self._adapter(provider_id)
+        stream = getattr(adapter, "stream_chat_events", None)
+        if not callable(stream):
+            raise ProviderError(
+                f"Provider {provider_id} unterstützt kein strukturiertes Streaming."
+            )
+        state = self.state_for(provider_id)
+        limit = self._limit_for(provider_id)
+        if not state.breaker.allow():
+            raise ProviderUnavailableError(
+                f"Circuit Breaker für {provider_id} ist offen."
+            )
+        self._budget.check(estimated_cost_usd)
+        wait_budget = max(5.0, min(30.0, 2.0 / max(limit.requests_per_second, 0.1)))
+        if not state.bucket.acquire(timeout=wait_budget):
+            raise ProviderUnavailableError(
+                f"Lokales Rate-Limit für {provider_id} hat das Warten abgelehnt."
+            )
+        if not state.concurrency.acquire(timeout=limit.max_concurrency * 10.0):
+            raise ProviderUnavailableError(
+                f"Keine freie Parallelität für {provider_id}."
+            )
+
+        started = time.perf_counter()
+        finished = False
+        failed = False
+        try:
+            for event in stream(
+                model=model,
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                response_format=response_format,
+            ):
+                kind = event.get("type")
+                if kind == "error":
+                    failed = True
+                    state.breaker.record_failure()
+                    self._set_error(
+                        state,
+                        ProviderError(str(event.get("message") or "Streaming-Fehler")),
+                    )
+                elif kind == "done":
+                    finished = True
+                    state.breaker.record_success()
+                    self._budget.record(estimated_cost_usd)
+                    latency_ms = (time.perf_counter() - started) * 1000
+                    with self._lock:
+                        state.stats["requests"] += 1
+                        state.stats["successes"] += 1
+                        state.stats["latency_ms_total"] += latency_ms
+                yield event
+            if not finished and not failed:
+                raise ProviderError(
+                    "SSE-Stream endete ohne done- oder error-Ereignis."
+                )
+        except (ProviderTimeoutError, ProviderConnectionError, ProviderError) as exc:
+            state.breaker.record_failure()
+            self._set_error(state, exc)
+            raise
+        finally:
+            state.concurrency.release(success=finished and not failed)
 
     def record_budget(self, cost_usd: float = 0.0) -> None:
         self._budget.record(cost_usd)

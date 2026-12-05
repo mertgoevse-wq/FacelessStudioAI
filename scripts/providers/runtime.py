@@ -1,17 +1,14 @@
 """Laufzeit-Verdrahtung von Provider-Orchestrierung und Champion-Konfiguration.
 
-Die Provider-Hub-Oberfläche und der Runtime-Chat rufen nicht mehr direkt den
-Adapter auf, sondern diese Schicht:
+Alle Ausführungspfade — normaler Chat, Inferenztest, Structured Output,
+Streaming und die Modell-Stichprobe — laufen durch dieselbe Kostenpolicy und
+denselben Orchestrator. Streaming wird nicht wiederholt, sobald Text sichtbar
+ist, nutzt aber dieselben Rate-, Budget-, Circuit- und Concurrency-Grenzen wie
+ein normaler Request.
 
-* jeder Provider wird lazy als Proxy registriert, der den aktuellen DPAPI-Key
-  erst beim Request lädt (kein Key im Speicher-Snapshot, keine veralteten Keys),
-* ``RequestOrchestrator`` erzwingt lokale Rate-Limits, Circuit Breaker,
-  Retries und Fallbacks,
-* die Champion-Konfiguration aus ``training/models/champion.json`` bestimmt
-  die erlaubte Versuchsstrategie und wird in jeder Antwort ausgewiesen.
-
-Es werden keine Provider-Limits erfunden: die lokalen ``RateLimit``-Werte sind
-bewusst konservativ und nur das Verhalten dieser Anwendung.
+Die Policy unterscheidet verifizierte Nullpreise, lokale Endpunkte, unbekannte
+Preise (nur nach bewusster Freigabe) und bekannte Kosten (immer gesperrt).
+Automatische Fallbacks verwenden ausschließlich kostenlose oder lokale Modelle.
 """
 
 from __future__ import annotations
@@ -22,7 +19,17 @@ import time
 from collections.abc import Iterator
 from typing import Any
 
-from providers.base import ChatResult, ProviderError
+from providers.base import (
+    ChatResult,
+    ProviderAuthError,
+    ProviderConnectionError,
+    ProviderError,
+    ProviderHTTPError,
+    ProviderInconclusiveResponseError,
+    ProviderPaymentRequiredError,
+    ProviderRateLimitError,
+    ProviderTimeoutError,
+)
 from providers.catalog import PROVIDER_SPECS
 from providers.orchestrator import (
     BudgetExceededError,
@@ -31,6 +38,7 @@ from providers.orchestrator import (
     RequestBudget,
     RequestOrchestrator,
 )
+from providers.policy import CostDecision, ProviderCostPolicyError
 from providers.service import (
     NoModelSelectedError,
     ProviderNotFoundError,
@@ -45,6 +53,9 @@ from providers.structured import (
 #: Lokale, konservative Obergrenzen. Keine Aussage über Anbieter-Limits.
 LOCAL_RATE_LIMIT = RateLimit(requests_per_second=0.5, burst=2, max_concurrency=1)
 
+CHAT_PROMPT = "Antworte mit genau einem Wort: PONG"
+JSON_PROMPT = 'Return only this JSON object: {"status":"ok"}'
+
 
 class _ServiceAdapter:
     """Proxy, der den Adapter (und damit den DPAPI-Key) pro Aufruf frisch lädt."""
@@ -58,6 +69,15 @@ class _ServiceAdapter:
         adapter = self.service.adapter_for(self.provider_id)
         try:
             return adapter.chat(**kwargs)
+        finally:
+            close = getattr(adapter, "close", None)
+            if callable(close):
+                close()
+
+    def stream_chat_events(self, **kwargs: Any) -> Iterator[dict[str, Any]]:
+        adapter = self.service.adapter_for(self.provider_id)
+        try:
+            yield from adapter.stream_chat_events(**kwargs)
         finally:
             close = getattr(adapter, "close", None)
             if callable(close):
@@ -79,8 +99,11 @@ class ProviderRuntime:
         sleeper: Any = time.sleep,
         clock: Any = time.monotonic,
     ) -> None:
+        if not free_only:
+            # Ein abschaltbarer Kostenfilter wäre ein zweiter, ungesicherter
+            # Ausführungspfad. Der Runtime-Vertrag ist strikt 0 EUR.
+            raise ValueError("ProviderRuntime unterstützt nur den strikten 0-EUR-Modus.")
         self.service = service
-        self.free_only = free_only
         self.champion = copy.deepcopy(champion)
         strategy = str(self.champion.get("strategy") or "direct")
         self.workflow = {
@@ -118,8 +141,7 @@ class ProviderRuntime:
         return self._default_limit
 
     def _ensure_registered(self, provider_id: str) -> None:
-        state = self.orchestrator.stats()
-        if provider_id not in state:
+        if provider_id not in self.orchestrator.stats():
             self.orchestrator.register(
                 provider_id, self._adapter(provider_id), self._limit_for(provider_id)
             )
@@ -128,102 +150,188 @@ class ProviderRuntime:
         provider = self.service.store.get_provider(provider_id)
         if provider is None:
             raise ProviderNotFoundError(f"Provider nicht verbunden: {provider_id}")
+        anonymous = bool((provider.get("extra") or {}).get("anonymous"))
+        if not self.service.vault.has(provider_id) and not anonymous:
+            raise ProviderAuthError(
+                "Für diesen Provider ist kein API-Key gespeichert."
+            )
         return provider
 
-    def _targets(self, provider_ids: list[str] | None = None) -> list[tuple[str, str]]:
-        if provider_ids:
-            providers = []
-            for provider_id in provider_ids:
-                provider = self._provider(provider_id)
-                anonymous = bool((provider.get("extra") or {}).get("anonymous"))
-                providers.append(
-                    {
-                        **provider,
-                        "has_credential": self.service.vault.has(provider_id)
-                        or anonymous,
-                    }
-                )
-        else:
-            providers = sorted(
-                self.service.list_providers(), key=lambda item: item["provider_id"]
+    def _target(
+        self,
+        provider_id: str,
+        *,
+        automatic: bool = False,
+        model_id: str | None = None,
+    ) -> tuple[str, str, CostDecision]:
+        """Ein Ziel inklusive verbindlicher Kostenentscheidung."""
+        provider = self._provider(provider_id)
+        selected = model_id or provider.get("selected_model")
+        if not selected:
+            raise NoModelSelectedError(
+                "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
             )
+        clean = self.service._normalize_model_id(provider_id, str(selected))
+        self.service.ensure_model_allowed(provider_id, clean)
+        decision = self.service.cost_decision(provider_id, clean, automatic=automatic)
+        self.service.cost_policy.enforce(decision, automatic=automatic)
+        return provider_id, clean, decision
+
+    def _targets(
+        self, provider_ids: list[str] | None = None
+    ) -> tuple[list[tuple[str, str]], dict[str, CostDecision]]:
         targets: list[tuple[str, str]] = []
-        for provider in providers:
-            if not provider.get("has_credential"):
+        decisions: dict[str, CostDecision] = {}
+        if provider_ids:
+            for provider_id in provider_ids:
+                provider_id, model, decision = self._target(provider_id)
+                targets.append((provider_id, model))
+                decisions[provider_id] = decision
+            return targets, decisions
+
+        for provider in sorted(
+            self.service.list_providers(), key=lambda item: item["provider_id"]
+        ):
+            if not provider.get("has_credential") or not provider.get("selected_model"):
                 continue
-            model = provider.get("selected_model")
-            if model:
-                self.service.ensure_model_allowed(provider["provider_id"], model)
-                if self.free_only and self.service.model_is_known_paid(
-                    provider["provider_id"], model
-                ):
-                    if provider_ids:
-                        raise BudgetExceededError(
-                            f"0-EUR-Budget: '{provider['provider_id']}/{model}' "
-                            "hat bekannte Kosten; der Request wird nicht gesendet."
-                        )
-                    continue
-                if (
-                    not provider_ids
-                    and self.free_only
-                    and not self.service.model_is_free(provider["provider_id"], model)
-                ):
-                    # Automatischer Fallback bleibt strikt kostenlos. Eine
-                    # explizite Provider-Auswahl ist eine bewusste Nutzeraktion
-                    # und wird nicht stillschweigend umgeleitet.
-                    continue
-                targets.append((provider["provider_id"], model))
-        return targets
+            try:
+                provider_id, model, decision = self._target(
+                    provider["provider_id"], automatic=True
+                )
+            except (ProviderCostPolicyError, ProviderAuthError, NoModelSelectedError):
+                # Automatische Routen bleiben strikt kostenlos. Eine explizite
+                # Auswahl wird dagegen nie stillschweigend übersprungen.
+                continue
+            targets.append((provider_id, model))
+            decisions[provider_id] = decision
+        return targets, decisions
 
     # -- Ausführung -------------------------------------------------------
 
-    def inference_test(self, provider_id: str, prompt: str, *, max_tokens: int = 64) -> dict[str, Any]:
+    @staticmethod
+    def _response_format(schema: dict[str, Any] | None) -> dict[str, Any]:
+        if schema is None:
+            return {"type": "json_object"}
+        return {
+            "type": "json_schema",
+            "json_schema": {"name": "studio_structured", "schema": schema},
+        }
+
+    def _execute_once(
+        self,
+        provider_id: str,
+        model_id: str,
+        prompt: str,
+        *,
+        max_tokens: int,
+        response_format: dict[str, Any] | None = None,
+        schema: dict[str, Any] | None = None,
+        capability: str,
+        event_kind: str,
+        include_runtime: bool = True,
+    ) -> dict[str, Any]:
+        """Der gemeinsame Request-Pfad für Text und Structured Output."""
+        if schema is not None:
+            try:
+                validate_schema_supported(schema)
+            except SchemaValidationError as exc:
+                raise ProviderError(
+                    f"Structured Output verletzt json_schema: {exc}"
+                ) from exc
+
+        _pid, clean, decision = self._target(
+            provider_id, model_id=model_id, automatic=False
+        )
+        self._ensure_registered(provider_id)
+        before = copy.deepcopy(self.orchestrator.stats().get(provider_id, {}))
+        result = self.orchestrator.execute(
+            provider_id,
+            model=clean,
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=max_tokens,
+            response_format=response_format,
+        )
+        after = self.orchestrator.stats().get(provider_id, {})
+
+        payload: dict[str, Any] = {
+            "text": result.text,
+            "reasoning": result.reasoning,
+            "resolved_model": result.resolved_model,
+            "finish_reason": result.finish_reason,
+            "model_id": clean,
+            "usage": result.usage,
+            "latency_ms": result.latency_ms,
+            "cost_status": decision.status.value,
+            "cost_evidence": decision.evidence,
+        }
+        if schema is not None or response_format is not None:
+            try:
+                parsed = json.loads(result.text)
+            except ValueError as exc:
+                if result.finish_reason == "length":
+                    raise ProviderInconclusiveResponseError(
+                        "Structured Output endete im Token-Limit, bevor gültiges "
+                        "JSON sichtbar war (finish_reason=length)."
+                    ) from exc
+                raise ProviderError(
+                    "Structured Output war kein gültiges JSON "
+                    f"(finish_reason={result.finish_reason or 'unbekannt'})."
+                ) from exc
+            if schema is not None:
+                try:
+                    validate_json_schema(parsed, schema)
+                except SchemaValidationError as exc:
+                    raise ProviderError(
+                        f"Structured Output verletzt json_schema: {exc}"
+                    ) from exc
+            payload["json"] = parsed
+            payload["response_format"] = (
+                "json_schema" if schema is not None else "json_object"
+            )
+        elif not result.text.strip():
+            if result.finish_reason == "length":
+                raise ProviderInconclusiveResponseError(
+                    "Die Antwort enthielt keinen sichtbaren Text "
+                    "(finish_reason=length) — max_tokens war zu klein für "
+                    "Reasoning + Antwort."
+                )
+            raise ProviderError(
+                "Die Antwort enthielt keinen sichtbaren Text "
+                f"(finish_reason={result.finish_reason or 'unbekannt'})."
+            )
+
+        self.service.store.set_model_capability(
+            provider_id, clean, capability, "supported"
+        )
+        self.service.store.append_event(
+            provider_id,
+            event_kind,
+            f"Erfolgreich mit {clean} ({capability})",
+        )
+        payload["orchestration"] = self._orchestration_delta(
+            provider_id, clean, before, after
+        )
+        if include_runtime:
+            payload["runtime"] = self.describe()
+        return payload
+
+    def inference_test(
+        self, provider_id: str, prompt: str, *, max_tokens: int = 64
+    ) -> dict[str, Any]:
         provider = self._provider(provider_id)
         model_id = provider.get("selected_model")
         if not model_id:
             raise NoModelSelectedError(
                 "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
             )
-        self.service.ensure_model_allowed(provider_id, model_id)
-        if self.free_only and self.service.model_is_known_paid(provider_id, model_id):
-            raise BudgetExceededError(
-                f"0-EUR-Budget: '{provider_id}/{model_id}' hat bekannte Kosten; "
-                "der Request wird nicht gesendet."
-            )
-        self._ensure_registered(provider_id)
-        before = copy.deepcopy(
-            self.orchestrator.stats().get(provider_id, {})
-        )
-        result = self.orchestrator.execute(
+        return self._execute_once(
             provider_id,
-            model=model_id,
-            messages=[{"role": "user", "content": prompt}],
+            str(model_id),
+            prompt,
             max_tokens=max_tokens,
+            capability="text",
+            event_kind="inference",
         )
-        after = self.orchestrator.stats().get(provider_id, {})
-        if not result.text.strip():
-            hint = ""
-            if result.finish_reason == "length":
-                hint = " — max_tokens war zu klein für Reasoning + Antwort"
-            raise ProviderError(
-                "Die Antwort enthielt keinen sichtbaren Text "
-                f"(finish_reason={result.finish_reason or 'unbekannt'}){hint}."
-            )
-        self.service.store.set_model_capability(provider_id, model_id, "text", "supported")
-        self.service.store.append_event(
-            provider_id, "inference", f"Runtime-Test erfolgreich mit {model_id}"
-        )
-        return {
-            "text": result.text,
-            "reasoning": result.reasoning,
-            "resolved_model": result.resolved_model,
-            "finish_reason": result.finish_reason,
-            "model_id": model_id,
-            "usage": result.usage,
-            "latency_ms": result.latency_ms,
-            "runtime": self.describe(),
-            "orchestration": self._orchestration_delta(provider_id, model_id, before, after),
-        }
 
     def structured_test(
         self,
@@ -233,70 +341,22 @@ class ProviderRuntime:
         max_tokens: int = 128,
         schema: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Echter JSON-Modus; ein nicht parsebares Ergebnis ist ein Fehler."""
         provider = self._provider(provider_id)
         model_id = provider.get("selected_model")
         if not model_id:
             raise NoModelSelectedError(
                 "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
             )
-        self.service.ensure_model_allowed(provider_id, model_id)
-        if self.free_only and self.service.model_is_known_paid(provider_id, model_id):
-            raise BudgetExceededError(
-                f"0-EUR-Budget: '{provider_id}/{model_id}' hat bekannte Kosten; "
-                "der Request wird nicht gesendet."
-            )
-        self._ensure_registered(provider_id)
-        if schema is not None:
-            response_format: dict[str, Any] = {
-                "type": "json_schema",
-                "json_schema": {"name": "studio_structured", "schema": schema},
-            }
-        else:
-            response_format = {"type": "json_object"}
-        before = copy.deepcopy(self.orchestrator.stats().get(provider_id, {}))
-        result = self.orchestrator.execute(
+        return self._execute_once(
             provider_id,
-            model=model_id,
-            messages=[{"role": "user", "content": prompt}],
+            str(model_id),
+            prompt,
             max_tokens=max_tokens,
-            response_format=response_format,
+            response_format=self._response_format(schema),
+            schema=schema,
+            capability="structured_output",
+            event_kind="structured",
         )
-        after = self.orchestrator.stats().get(provider_id, {})
-        try:
-            parsed = json.loads(result.text)
-        except ValueError as exc:
-            raise ProviderError(
-                "Structured Output war kein gültiges JSON "
-                f"(finish_reason={result.finish_reason or 'unbekannt'})."
-            ) from exc
-        if schema is not None:
-            try:
-                validate_schema_supported(schema)
-                validate_json_schema(parsed, schema)
-            except SchemaValidationError as exc:
-                raise ProviderError(
-                    f"Structured Output verletzt json_schema: {exc}"
-                ) from exc
-        self.service.store.set_model_capability(
-            provider_id, model_id, "structured_output", "supported"
-        )
-        self.service.store.append_event(
-            provider_id, "structured", f"JSON-Test erfolgreich mit {model_id}"
-        )
-        return {
-            "json": parsed,
-            "text": result.text,
-            "response_format": "json_schema" if schema is not None else "json_object",
-            "resolved_model": result.resolved_model,
-            "model_id": model_id,
-            "usage": result.usage,
-            "latency_ms": result.latency_ms,
-            "runtime": self.describe(),
-            "orchestration": self._orchestration_delta(
-                provider_id, model_id, before, after
-            ),
-        }
 
     def open_stream(
         self,
@@ -307,33 +367,36 @@ class ProviderRuntime:
         response_format: dict[str, Any] | None = None,
     ) -> tuple[dict[str, Any], Iterator[dict[str, Any]]]:
         """Validiere das Ziel sofort; der eigentliche Stream bleibt lazy."""
-        targets = self._targets(provider_ids)
+        targets, decisions = self._targets(provider_ids)
         if not targets:
             raise ProviderUnavailableError(
-                "Kein verbundener Provider mit ausgewähltem Modell verfügbar."
+                "Kein verbundener Provider mit kostenlosem Modell verfügbar."
             )
         provider_id, model_id = targets[0]
+        decision = decisions[provider_id]
+        self._ensure_registered(provider_id)
         self.orchestrator.check_budget(0.0)
-        adapter = self.service.adapter_for(provider_id)
         meta = {
             "provider_id": provider_id,
             "model": model_id,
             "targets": [{"provider_id": pid, "model": model} for pid, model in targets],
             "routing": "stream-direct-no-fallback",
+            "cost_status": decision.status.value,
+            "cost_reason": decision.reason,
         }
 
         def events() -> Iterator[dict[str, Any]]:
             started = time.perf_counter()
             try:
                 yield {"type": "start", **meta}
-                for event in adapter.stream_chat_events(
+                for event in self.orchestrator.execute_stream(
+                    provider_id,
                     model=model_id,
                     messages=[{"role": "user", "content": prompt}],
                     max_tokens=max_tokens,
                     response_format=response_format,
                 ):
                     if event.get("type") == "done":
-                        self.orchestrator.record_budget(0.0)
                         self.service.store.set_model_capability(
                             provider_id, model_id, "streaming", "supported"
                         )
@@ -346,6 +409,7 @@ class ProviderRuntime:
                             **event,
                             "provider_id": provider_id,
                             "model_id": model_id,
+                            "cost_status": decision.status.value,
                             "elapsed_ms": round(
                                 (time.perf_counter() - started) * 1000, 1
                             ),
@@ -357,10 +421,6 @@ class ProviderRuntime:
                     "message": str(exc),
                     "status_code": exc.status_code,
                 }
-            finally:
-                close = getattr(adapter, "close", None)
-                if callable(close):
-                    close()
 
         return meta, events()
 
@@ -371,10 +431,10 @@ class ProviderRuntime:
         provider_ids: list[str] | None = None,
         max_tokens: int = 64,
     ) -> dict[str, Any]:
-        targets = self._targets(provider_ids)
+        targets, decisions = self._targets(provider_ids)
         if not targets:
             raise ProviderUnavailableError(
-                "Kein verbundener Provider mit ausgewähltem Modell verfügbar."
+                "Kein verbundener Provider mit kostenlosem Modell verfügbar."
             )
         for provider_id, _model in targets:
             self._ensure_registered(provider_id)
@@ -385,6 +445,7 @@ class ProviderRuntime:
             max_tokens=max_tokens,
         )
         elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
+        decision = decisions[routing["provider_id"]]
         self.service.store.append_event(
             routing["provider_id"],
             "runtime",
@@ -395,12 +456,241 @@ class ProviderRuntime:
             "model_id": routing["model"],
             "usage": result.usage,
             "latency_ms": result.latency_ms,
+            "cost_status": decision.status.value,
+            "cost_evidence": decision.evidence,
             "runtime": self.describe(),
             "routing": {
                 **routing,
                 "elapsed_ms": elapsed_ms,
-                "targets": [{"provider_id": pid, "model": model} for pid, model in targets],
+                "targets": [
+                    {"provider_id": pid, "model": model} for pid, model in targets
+                ],
             },
+        }
+
+    # -- Ehrliche Modell-Fähigkeiten -------------------------------------
+
+    @staticmethod
+    def _capability_status(exc: ProviderError) -> str:
+        """Infrastrukturfehler sind keine Aussage über das Modell."""
+        if isinstance(
+            exc,
+            (
+                ProviderInconclusiveResponseError,
+                ProviderAuthError,
+                ProviderRateLimitError,
+                ProviderTimeoutError,
+                ProviderConnectionError,
+                ProviderPaymentRequiredError,
+                ProviderUnavailableError,
+                BudgetExceededError,
+            ),
+        ):
+            return "unverified"
+        if isinstance(exc, ProviderHTTPError):
+            status = exc.status_code or 0
+            if 400 <= status < 500 and status not in (401, 402, 403, 408, 409, 425, 429):
+                return "unsupported"
+            return "unverified"
+        # Parse-/Leerantworten und sonstige fachliche Fehler belegen, dass die
+        # getestete Fähigkeit mit diesem Modell nicht nutzbar war.
+        return "unsupported"
+
+    @staticmethod
+    def _detail(exc: Exception) -> str:
+        return f"{type(exc).__name__}: {exc}"[:500]
+
+    def _sample_models(self, provider: dict[str, Any], limit: int) -> list[str]:
+        model_ids = [m["model_id"] for m in self.service.list_models_view(
+            provider["provider_id"]
+        )]
+        if not model_ids or limit <= 0:
+            return []
+        if limit >= len(model_ids):
+            return model_ids
+        selected = provider.get("selected_model")
+        first = selected if selected in model_ids else model_ids[0]
+        picks = [str(first)]
+        remaining = [model_id for model_id in model_ids if model_id != first]
+        slots = min(limit - len(picks), len(remaining))
+        if slots <= 0:
+            return picks
+        if slots == len(remaining):
+            return picks + remaining
+        if slots == 1:
+            return picks + [remaining[len(remaining) // 2]]
+        indices = sorted(
+            {
+                round(index * (len(remaining) - 1) / (slots - 1))
+                for index in range(slots)
+            }
+        )
+        return picks + [remaining[index] for index in indices]
+
+    def _probe_text(
+        self, provider_id: str, model_id: str, *, max_tokens: int
+    ) -> dict[str, Any]:
+        try:
+            payload = self._execute_once(
+                provider_id,
+                model_id,
+                CHAT_PROMPT,
+                max_tokens=max_tokens,
+                capability="text",
+                event_kind="capability_text",
+                include_runtime=False,
+            )
+        except ProviderError as exc:
+            status = self._capability_status(exc)
+            detail = self._detail(exc)
+            self.service.store.set_model_capability(
+                provider_id, model_id, "text", status, detail
+            )
+            return {"status": status, "detail": detail}
+        return {
+            "status": "supported",
+            "latency_ms": payload["latency_ms"],
+            "usage": payload["usage"],
+            "text": payload["text"][:80],
+        }
+
+    def _probe_json(
+        self, provider_id: str, model_id: str, *, max_tokens: int
+    ) -> dict[str, Any]:
+        try:
+            payload = self._execute_once(
+                provider_id,
+                model_id,
+                JSON_PROMPT,
+                max_tokens=max_tokens,
+                response_format=self._response_format(None),
+                capability="structured_output",
+                event_kind="capability_json",
+                include_runtime=False,
+            )
+        except ProviderError as exc:
+            status = self._capability_status(exc)
+            detail = self._detail(exc)
+            self.service.store.set_model_capability(
+                provider_id, model_id, "structured_output", status, detail
+            )
+            return {"status": status, "detail": detail}
+        return {
+            "status": "supported",
+            "latency_ms": payload["latency_ms"],
+            "usage": payload["usage"],
+            "json": payload["json"],
+        }
+
+    def capability_probe(
+        self,
+        provider_id: str,
+        *,
+        model_ids: list[str] | None = None,
+        limit: int = 6,
+        include_json: bool = True,
+        max_tokens: int = 128,
+    ) -> dict[str, Any]:
+        """Testet eine Stichprobe und persistiert jede ehrliche Beobachtung.
+
+        ``discovery`` allein ändert keinen Fähigkeitsstatus. Der Probe-Test
+        schreibt nur ``supported``/``unsupported``/``unverified``; ein
+        Kostenblock wird als solcher ausgewiesen und nicht als Modellfehler.
+        """
+        provider = self._provider(provider_id)
+        limit = max(1, min(int(limit), 12))
+        available = {
+            model["model_id"]
+            for model in self.service.list_models_view(provider_id)
+        }
+        if model_ids is not None:
+            normalized = [
+                self.service._normalize_model_id(provider_id, model_id)
+                for model_id in model_ids
+            ]
+            unknown = [model for model in normalized if model not in available]
+            if unknown:
+                raise ValueError(f"Unbekannte Modelle: {', '.join(unknown)}")
+            selected_ids = list(dict.fromkeys(normalized))[:limit]
+        else:
+            selected_ids = self._sample_models(provider, limit)
+
+        results: list[dict[str, Any]] = []
+        for model_id in selected_ids:
+            decision = self.service.cost_decision(provider_id, model_id)
+            if not decision.explicit_allowed:
+                results.append(
+                    {
+                        "model_id": model_id,
+                        "text": {
+                            "status": "blocked",
+                            "detail": f"0-EUR-Policy: {decision.reason}",
+                        },
+                        "structured_output": {
+                            "status": "blocked",
+                            "detail": f"0-EUR-Policy: {decision.reason}",
+                        },
+                    }
+                )
+                continue
+            text = self._probe_text(
+                provider_id, model_id, max_tokens=max_tokens
+            )
+            entry: dict[str, Any] = {"model_id": model_id, "text": text}
+            if not include_json:
+                entry["structured_output"] = {"status": "not_tested"}
+            elif text["status"] in {"supported", "unsupported"}:
+                # Auch nach einem Chat-Fehler wird JSON separat getestet:
+                # Ein 400 für Plain-Chat beweist nicht, dass json_object
+                # ebenfalls scheitert.
+                entry["structured_output"] = self._probe_json(
+                    provider_id, model_id, max_tokens=max_tokens
+                )
+            else:
+                detail = "Text-Test unbestimmt; JSON nicht separat getestet."
+                entry["structured_output"] = {
+                    "status": "unverified",
+                    "detail": detail,
+                }
+                self.service.store.set_model_capability(
+                    provider_id, model_id, "structured_output", "unverified", detail
+                )
+            results.append(entry)
+
+        models = self.service.list_models_view(provider_id)
+        summary: dict[str, Any] = {
+            "models": len(models),
+            "tested": len(results),
+            "text_supported": sum(
+                1 for r in results if r["text"].get("status") == "supported"
+            ),
+            "text_unsupported": sum(
+                1 for r in results if r["text"].get("status") == "unsupported"
+            ),
+            "text_unverified": sum(
+                1 for r in results if r["text"].get("status") == "unverified"
+            ),
+            "json_supported": sum(
+                1
+                for r in results
+                if r["structured_output"].get("status") == "supported"
+            ),
+            "json_unsupported": sum(
+                1
+                for r in results
+                if r["structured_output"].get("status") == "unsupported"
+            ),
+            "blocked": sum(
+                1 for r in results if r["text"].get("status") == "blocked"
+            ),
+        }
+        return {
+            "provider_id": provider_id,
+            "sampled": model_ids is None,
+            "requested": selected_ids,
+            "results": results,
+            "summary": summary,
+            "models": models,
         }
 
     def _orchestration_delta(
@@ -434,10 +724,18 @@ class ProviderRuntime:
                 "metrics": champion.get("metrics") or {},
             },
             "workflow": dict(self.workflow),
-            "free_only": self.free_only,
+            "free_only": True,
+            "cost_policy": {
+                "mode": "strict-zero-cost",
+                "free": "Gateway-Preis 0/0 oder dokumentierte Free-ID",
+                "local": "Loopback-Endpunkt",
+                "unknown": "expliziter Opt-in pro Provider nötig",
+                "paid": "immer gesperrt",
+                "automatic": "nur free/local",
+            },
             "fallback_policy": (
-                "automatic fallback nur mit kostenlosen Modellen; "
-                "explizite Provider-Auswahl bleibt explizit"
+                "automatische Fallbacks nur mit verifiziert kostenlosen oder "
+                "lokalen Modellen; unbekannte Preise niemals automatisch"
             ),
             "orchestrator": {
                 "enabled": True,
@@ -454,6 +752,7 @@ class ProviderRuntime:
                 {
                     "provider_id": provider["provider_id"],
                     "selected_model": provider.get("selected_model"),
+                    "allow_unknown_price": bool(provider.get("allow_unknown_price")),
                     "registered": provider["provider_id"] in self.orchestrator.stats(),
                 }
                 for provider in sorted(

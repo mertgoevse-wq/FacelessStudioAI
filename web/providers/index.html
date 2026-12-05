@@ -177,6 +177,30 @@
         color: var(--err);
         border-color: #4a2430;
       }
+      .badge.warn {
+        color: var(--warn);
+        border-color: #4a3b16;
+      }
+      .checkbox-line {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin: 14px 0 0;
+        color: var(--text);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .checkbox-line input {
+        margin-top: 2px;
+        accent-color: var(--warn);
+        flex: none;
+      }
+      .policy-note {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.45;
+      }
       .meta {
         font-size: 12px;
         color: var(--muted);
@@ -273,7 +297,7 @@
       }
       .model-option {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 8px;
         padding: 8px 10px;
         border: 1px solid var(--border);
@@ -283,6 +307,28 @@
       }
       .model-option input {
         accent-color: var(--accent);
+        margin-top: 3px;
+        flex: none;
+      }
+      .model-text {
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+      }
+      .model-id {
+        overflow-wrap: anywhere;
+      }
+      .model-flags {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      .model-flags .badge {
+        font-size: 10px;
+        padding: 2px 7px;
+      }
+      .model-summary {
+        margin: 10px 0 4px;
       }
       .storage-summary {
         display: grid;
@@ -432,9 +478,26 @@
           <button id="structured-btn" type="button" class="secondary" disabled>
             JSON-Test
           </button>
+          <button id="probe-btn" type="button" class="secondary" disabled>
+            Fähigkeiten-Stichprobe
+          </button>
         </div>
 
+        <label class="checkbox-line" for="allow-unknown-price">
+          <input id="allow-unknown-price" type="checkbox" disabled />
+          <span>
+            Unbekannte Preise für diesen Provider ausdrücklich freigeben
+            (kostenpflichtig möglich)
+          </span>
+        </label>
+        <p class="policy-note">
+          Standard: Nur verifizierte Nullpreise und lokale Modelle sind
+          erlaubt. Bekannte Kosten bleiben immer gesperrt; automatische
+          Fallbacks verwenden nie unbekannte Preise.
+        </p>
+
         <div id="models-container">
+          <div id="model-summary" class="meta model-summary"></div>
           <div id="models-list" class="models"></div>
           <div class="actions" id="select-actions" hidden>
             <button id="select-btn" type="button">
@@ -521,6 +584,9 @@
       const testBtn = $("test-btn");
       const streamBtn = $("stream-btn");
       const structuredBtn = $("structured-btn");
+      const probeBtn = $("probe-btn");
+      const allowUnknownPrice = $("allow-unknown-price");
+      const modelSummary = $("model-summary");
       const modelsList = $("models-list");
       const selectActions = $("select-actions");
       const selectBtn = $("select-btn");
@@ -741,6 +807,21 @@
         testBtn.disabled = !connected;
         streamBtn.disabled = !connected || !provider?.selected_model;
         structuredBtn.disabled = !connected || !provider?.selected_model;
+        probeBtn.disabled = !connected || !state.discoveredModels.length;
+      }
+
+      function syncPolicyControls() {
+        const provider = activeProvider();
+        allowUnknownPrice.disabled = !provider;
+        allowUnknownPrice.checked = Boolean(provider?.allow_unknown_price);
+      }
+
+      function failureHealth(error) {
+        // Ein lokaler Kostenblock ist kein Ausfall des Providers.
+        if (error?.status === 402 && error?.code === "budget_exceeded") {
+          return "blocked";
+        }
+        return "unavailable";
       }
 
       function setProviderHealth(providerId, status, detail = "") {
@@ -777,6 +858,9 @@
           if (health?.status === "unavailable") {
             statusBadge.className = "badge err";
             statusBadge.textContent = "nicht verfügbar";
+          } else if (health?.status === "blocked") {
+            statusBadge.className = "badge warn";
+            statusBadge.textContent = "Kostenpolicy blockiert";
           } else if (health?.status === "available") {
             statusBadge.className = "badge ok";
             statusBadge.textContent =
@@ -805,6 +889,14 @@
             hint.textContent = `Key ${provider.credential_hint}`;
             badges.append(hint);
           }
+          if (provider.allow_unknown_price) {
+            const policyBadge = document.createElement("span");
+            policyBadge.className = "badge warn";
+            policyBadge.textContent = "Preis-Opt-in";
+            policyBadge.title =
+              "Unbekannte Preise sind für diesen Provider ausdrücklich freigegeben.";
+            badges.append(policyBadge);
+          }
           head.append(title, badges);
 
           const meta = document.createElement("div");
@@ -831,6 +923,7 @@
           useBtn.addEventListener("click", () => {
             state.activeProviderId = provider.provider_id;
             presetSelect.value = provider.preset_id;
+            updatePresetNote();
             log(`Aktiver Provider: ${provider.display_name}`);
             updateButtons();
             refreshModels().catch((err) => showResult(err.message, true));
@@ -873,6 +966,7 @@
           card.append(head, meta, actions);
           providersList.append(card);
         }
+        syncPolicyControls();
       }
 
       async function refreshProviders() {
@@ -880,6 +974,11 @@
         state.providers = data.providers;
         if (!state.activeProviderId && state.providers.length) {
           state.activeProviderId = state.providers[0].provider_id;
+          const presetId = state.providers[0].preset_id;
+          if (state.presets.some((item) => item.preset_id === presetId)) {
+            presetSelect.value = presetId;
+            updatePresetNote();
+          }
         }
         renderProviders();
         updateButtons();
@@ -888,14 +987,17 @@
       async function refreshModels() {
         const provider = activeProvider();
         if (!provider) return;
-        const data = await api("GET", `/api/providers/${provider.provider_id}`);
-        // Modelle werden über Discovery geladen; hier nur Label aktualisieren.
-        modelsList.innerHTML = "";
-        selectActions.hidden = true;
-        if (data.provider.selected_model) {
+        const [providerData, modelsData] = await Promise.all([
+          api("GET", `/api/providers/${provider.provider_id}`),
+          api("GET", `/api/providers/${provider.provider_id}/models`),
+        ]);
+        state.discoveredModels = modelsData.models || [];
+        if (providerData.provider.selected_model) {
           setStep(6, "done");
-          log(`Gespeichertes Modell: ${data.provider.selected_model}`);
+          log(`Gespeichertes Modell: ${providerData.provider.selected_model}`);
         }
+        renderModels();
+        updateButtons();
       }
 
       function updatePresetNote() {
@@ -1031,14 +1133,61 @@
         }
       }
 
+      function capabilityFlag(model, key, label) {
+        const status = model.capabilities?.[key] || "unverified";
+        const evidence = model.capability_evidence?.[key];
+        const badge = document.createElement("span");
+        const labels = {
+          supported: "unterstützt",
+          unsupported: "nicht unterstützt",
+          unverified: "ungetestet",
+        };
+        badge.className =
+          "badge " +
+          (status === "supported"
+            ? "ok"
+            : status === "unsupported"
+              ? "err"
+              : "");
+        badge.textContent = `${label}: ${labels[status] || status}`;
+        if (evidence?.detail) badge.title = evidence.detail;
+        return badge;
+      }
+
+      function costFlag(model) {
+        const badge = document.createElement("span");
+        if (model.cost_status === "free") {
+          badge.className = "badge ok";
+          badge.textContent = "Free";
+        } else if (model.cost_status === "local") {
+          badge.className = "badge ok";
+          badge.textContent = "Lokal";
+        } else if (model.cost_status === "paid") {
+          badge.className = "badge err";
+          badge.textContent = "Kostenpflichtig · gesperrt";
+        } else if (model.cost_allowed) {
+          badge.className = "badge warn";
+          badge.textContent = "Preis unbekannt · freigegeben";
+        } else {
+          badge.className = "badge err";
+          badge.textContent = "Preis unbekannt · gesperrt";
+        }
+        badge.title = model.cost_evidence || "";
+        return badge;
+      }
+
       function renderModels() {
         modelsList.innerHTML = "";
         const provider = activeProvider();
-        if (!state.discoveredModels.length) {
+        const models = state.discoveredModels;
+        if (!models.length) {
           selectActions.hidden = true;
+          modelSummary.textContent = provider
+            ? "Keine Modelle gespeichert — Discovery ausführen."
+            : "";
           return;
         }
-        for (const model of state.discoveredModels) {
+        for (const model of models) {
           const label = document.createElement("label");
           label.className = "model-option";
           const radio = document.createElement("input");
@@ -1048,16 +1197,44 @@
           if (provider && model.model_id === provider.selected_model) {
             radio.checked = true;
           }
-          const name = document.createElement("span");
-          const supported = Object.entries(model.capabilities || {})
-            .filter(([, value]) => value === "supported")
-            .map(([key]) => key);
-          name.textContent = supported.length
-            ? `${model.model_id} · ${supported.join(", ")}`
-            : model.model_id;
-          label.append(radio, name);
+          const text = document.createElement("span");
+          text.className = "model-text";
+          const id = document.createElement("span");
+          id.className = "model-id";
+          id.textContent = model.model_id;
+          const flags = document.createElement("span");
+          flags.className = "model-flags";
+          flags.append(
+            costFlag(model),
+            capabilityFlag(model, "text", "Text"),
+            capabilityFlag(model, "structured_output", "JSON"),
+          );
+          if (model.capabilities?.streaming) {
+            flags.append(capabilityFlag(model, "streaming", "Stream"));
+          }
+          text.append(id, flags);
+          label.append(radio, text);
           modelsList.append(label);
         }
+        const textSupported = models.filter(
+          (model) => model.capabilities?.text === "supported",
+        ).length;
+        const jsonSupported = models.filter(
+          (model) => model.capabilities?.structured_output === "supported",
+        ).length;
+        const jsonUnsupported = models.filter(
+          (model) => model.capabilities?.structured_output === "unsupported",
+        ).length;
+        const untested = models.filter(
+          (model) =>
+            !model.capabilities?.text ||
+            model.capabilities.text === "unverified",
+        ).length;
+        modelSummary.textContent =
+          `${models.length} Modelle · Text geprüft: ${textSupported} · ` +
+          `JSON unterstützt: ${jsonSupported} · ` +
+          `JSON nicht unterstützt: ${jsonUnsupported} · ` +
+          `ungetestet: ${untested}`;
         const anyChecked = Boolean(modelsList.querySelector("input:checked"));
         if (anyChecked) setStep(6, "done");
         selectActions.hidden = false;
@@ -1131,12 +1308,13 @@
           );
           log(`Inferenztest erfolgreich (${Math.round(data.latency_ms)} ms, Orchestrator).`);
           await refreshProviders();
+          await refreshModels();
           await loadRuntime();
         } catch (error) {
           setStep(7, "error");
           setProviderHealth(
             provider.provider_id,
-            "unavailable",
+            failureHealth(error),
             `Inferenz fehlgeschlagen: ${error.message}`,
           );
           log(`Inferenztest fehlgeschlagen: ${error.message}`);
@@ -1245,12 +1423,13 @@
               `Tokens: ${usage.total_tokens ?? "?"} · Modell: ${provider.selected_model}`,
           );
           log(`Streaming-Test erfolgreich (${text.length} Zeichen).`);
+          await refreshModels();
           await loadRuntime();
         } catch (error) {
           setStep(7, "error");
           setProviderHealth(
             provider.provider_id,
-            "unavailable",
+            failureHealth(error),
             `Streaming fehlgeschlagen: ${error.message}`,
           );
           log(`Streaming-Test fehlgeschlagen: ${error.message}`);
@@ -1291,17 +1470,93 @@
           );
           log("JSON-Test erfolgreich.");
           await refreshProviders();
+          await refreshModels();
         } catch (error) {
           setStep(7, "error");
           setProviderHealth(
             provider.provider_id,
-            "unavailable",
+            failureHealth(error),
             `JSON-Test fehlgeschlagen: ${error.message}`,
           );
           log(`JSON-Test fehlgeschlagen: ${error.message}`);
           showResult(`JSON-Test fehlgeschlagen: ${error.message}`, true);
         } finally {
           updateButtons();
+        }
+      }
+
+      async function runCapabilityProbe() {
+        const provider = activeProvider();
+        if (!provider) return;
+        if (!state.discoveredModels.length) await refreshModels();
+        if (!state.discoveredModels.length) {
+          showResult("Fähigkeiten-Test benötigt zuerst eine Model Discovery.", true);
+          return;
+        }
+        probeBtn.disabled = true;
+        setStep(7, "active");
+        try {
+          const data = await api(
+            "POST",
+            `/api/providers/${provider.provider_id}/capability-probe`,
+            { limit: 6, include_json: true, max_tokens: 256 },
+          );
+          state.discoveredModels = data.models || [];
+          renderModels();
+          setStep(7, "done");
+          const summary = data.summary || {};
+          const blocked = Number(summary.blocked || 0);
+          const lines = [
+            `Fähigkeiten-Stichprobe: ${summary.tested ?? 0} von ${summary.models ?? 0} Modellen`,
+            `Text unterstützt: ${summary.text_supported ?? 0} · Text nicht unterstützt: ${summary.text_unsupported ?? 0} · unbestimmt: ${summary.text_unverified ?? 0}`,
+            `JSON unterstützt: ${summary.json_supported ?? 0} · JSON nicht unterstützt: ${summary.json_unsupported ?? 0}`,
+          ];
+          if (blocked) lines.push(`Kostenpolicy-blockiert: ${blocked}`);
+          const unsupported = (data.results || [])
+            .filter(
+              (item) =>
+                item.text?.status === "unsupported" ||
+                item.structured_output?.status === "unsupported",
+            )
+            .map((item) => item.model_id);
+          if (unsupported.length) lines.push(`Nicht nutzbar: ${unsupported.join(", ")}`);
+          showResult(lines.join("\n"));
+          log(`Fähigkeiten-Stichprobe abgeschlossen (${summary.tested ?? 0} Modelle).`);
+        } catch (error) {
+          setStep(7, "error");
+          log(`Fähigkeiten-Test fehlgeschlagen: ${error.message}`);
+          showResult(`Fähigkeiten-Test fehlgeschlagen: ${error.message}`, true);
+        } finally {
+          updateButtons();
+        }
+      }
+
+      async function updateCostPolicy() {
+        const provider = activeProvider();
+        if (!provider) return;
+        const enabled = allowUnknownPrice.checked;
+        try {
+          await api(
+            "PUT",
+            `/api/providers/${provider.provider_id}/cost-policy`,
+            { allow_unknown_price: enabled },
+          );
+          log(
+            enabled
+              ? "Unbekannte Preise ausdrücklich freigegeben — bekannte Kosten bleiben gesperrt."
+              : "Unbekannte Preise wieder gesperrt.",
+          );
+          showResult(
+            enabled
+              ? "Kostenpolicy: unbekannte Preise sind für diesen Provider ausdrücklich freigegeben. Automatische Fallbacks bleiben kostenlos; bekannte Preise bleiben gesperrt."
+              : "Kostenpolicy: unbekannte Preise sind wieder gesperrt.",
+          );
+          await refreshProviders();
+          await refreshModels();
+        } catch (error) {
+          log(`Kostenpolicy konnte nicht gespeichert werden: ${error.message}`);
+          showResult(error.message, true);
+          syncPolicyControls();
         }
       }
 
@@ -1344,12 +1599,15 @@
       testBtn.addEventListener("click", runInferenceTest);
       streamBtn.addEventListener("click", runStreamTest);
       structuredBtn.addEventListener("click", runStructuredTest);
+      probeBtn.addEventListener("click", runCapabilityProbe);
+      allowUnknownPrice.addEventListener("change", updateCostPolicy);
       selectBtn.addEventListener("click", selectModel);
 
       (async function init() {
         try {
           await loadPresets();
           await refreshProviders();
+          if (state.activeProviderId) await refreshModels();
           await loadRuntime();
           await loadStorage();
           log("Provider Hub bereit. Konfiguration aus SQLite geladen.");

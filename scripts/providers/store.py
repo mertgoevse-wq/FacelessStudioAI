@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS provider_models (
     model_id     TEXT NOT NULL,
     capabilities TEXT NOT NULL DEFAULT '{}',
     metadata     TEXT NOT NULL DEFAULT '{}',
+    capability_evidence TEXT NOT NULL DEFAULT '{}',
     discovered_at TEXT NOT NULL,
     PRIMARY KEY (provider_id, model_id)
 );
@@ -72,7 +73,22 @@ class SQLiteStore:
         self._connection = sqlite3.connect(str(self.db_path), check_same_thread=False)
         self._connection.row_factory = sqlite3.Row
         self._connection.executescript(_SCHEMA)
+        self._migrate()
         self._connection.commit()
+
+    def _migrate(self) -> None:
+        """Ergänzt Spalten in bestehenden Datenbanken ohne Datenverlust."""
+        columns = {
+            row["name"]
+            for row in self._connection.execute(
+                "PRAGMA table_info(provider_models)"
+            ).fetchall()
+        }
+        if "capability_evidence" not in columns:
+            self._connection.execute(
+                "ALTER TABLE provider_models ADD COLUMN "
+                "capability_evidence TEXT NOT NULL DEFAULT '{}'"
+            )
 
     def close(self) -> None:
         self._connection.close()
@@ -156,30 +172,45 @@ class SQLiteStore:
 
     def replace_models(self, provider_id: str, models: list[dict[str, Any]]) -> None:
         now = _now()
+        previous = {
+            row["model_id"]: row for row in self.list_models(provider_id)
+        }
         with self._connection:
             self._connection.execute(
                 "DELETE FROM provider_models WHERE provider_id = ?", (provider_id,)
             )
             for model in models:
                 model_id = model["model_id"]
-                capabilities = json.dumps(model.get("capabilities") or {}, ensure_ascii=False)
+                old = previous.get(model_id) or {}
+                # Discovery is not a capability test. Preserve verified and
+                # failed results across a catalog refresh; new models start
+                # unverified.
+                capabilities = json.dumps(
+                    old.get("capabilities") or model.get("capabilities") or {},
+                    ensure_ascii=False,
+                )
+                evidence = json.dumps(
+                    old.get("capability_evidence") or {}, ensure_ascii=False
+                )
                 metadata = json.dumps(
                     {k: v for k, v in model.items() if k not in ("model_id", "capabilities")},
                     ensure_ascii=False,
                 )
                 self._connection.execute(
                     """INSERT OR REPLACE INTO provider_models
-                       (provider_id, model_id, capabilities, metadata, discovered_at)
-                       VALUES (?, ?, ?, ?, ?)""",
-                    (provider_id, model_id, capabilities, metadata, now),
+                       (provider_id, model_id, capabilities, metadata,
+                        capability_evidence, discovered_at)
+                       VALUES (?, ?, ?, ?, ?, ?)""",
+                    (provider_id, model_id, capabilities, metadata, evidence, now),
                 )
 
     def add_model(self, provider_id: str, model_id: str) -> None:
         """Fügt ein einzelnes Modell hinzu, ohne den übrigen Katalog zu löschen."""
         self._connection.execute(
             """INSERT OR REPLACE INTO provider_models
-               (provider_id, model_id, capabilities, metadata, discovered_at)
-               VALUES (?, ?, ?, '{}', ?)""",
+               (provider_id, model_id, capabilities, metadata,
+                capability_evidence, discovered_at)
+               VALUES (?, ?, ?, '{}', '{}', ?)""",
             (provider_id, model_id, json.dumps({"text": "unverified"}), _now()),
         )
         self._connection.commit()
@@ -199,16 +230,33 @@ class SQLiteStore:
         return self._model_row_to_dict(row) if row else None
 
     def set_model_capability(
-        self, provider_id: str, model_id: str, capability: str, status: str
+        self,
+        provider_id: str,
+        model_id: str,
+        capability: str,
+        status: str,
+        detail: str = "",
     ) -> None:
         model = self.get_model(provider_id, model_id)
         if model is None:
             raise KeyError(f"Unbekanntes Modell: {provider_id}/{model_id}")
         capabilities = model["capabilities"]
         capabilities[capability] = status
+        evidence = dict(model.get("capability_evidence") or {})
+        evidence[capability] = {
+            "status": status,
+            "checked_at": _now(),
+            "detail": (detail or "")[:500],
+        }
         self._connection.execute(
-            "UPDATE provider_models SET capabilities = ? WHERE provider_id = ? AND model_id = ?",
-            (json.dumps(capabilities, ensure_ascii=False), provider_id, model_id),
+            "UPDATE provider_models SET capabilities = ?, capability_evidence = ? "
+            "WHERE provider_id = ? AND model_id = ?",
+            (
+                json.dumps(capabilities, ensure_ascii=False),
+                json.dumps(evidence, ensure_ascii=False),
+                provider_id,
+                model_id,
+            ),
         )
         self._connection.commit()
 
@@ -217,6 +265,9 @@ class SQLiteStore:
         data = json.loads(row["metadata"])
         data["model_id"] = row["model_id"]
         data["capabilities"] = json.loads(row["capabilities"] or "{}")
+        data["capability_evidence"] = json.loads(
+            row["capability_evidence"] or "{}"
+        )
         data["discovered_at"] = row["discovered_at"]
         return data
 

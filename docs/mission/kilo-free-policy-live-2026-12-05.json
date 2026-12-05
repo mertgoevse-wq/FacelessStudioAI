@@ -1,0 +1,413 @@
+{
+  "inference": {
+    "http": 200,
+    "ms": 1639.4,
+    "body": {
+      "text": "PONG",
+      "reasoning": "The user asks: \"Antworte mit genau einem Wort: PONG\". They want exactly one word answer: PONG. So final should be just \"PONG\". Need ensure no extra.",
+      "resolved_model": "reflection/beam-contributor",
+      "finish_reason": "stop",
+      "model_id": "kilo-auto/free",
+      "usage": {
+        "prompt_tokens": 55,
+        "completion_tokens": 52,
+        "total_tokens": 107
+      },
+      "latency_ms": 1385.1324999704957,
+      "cost_status": "free",
+      "cost_evidence": "Dokumentierte Kilo-Auto-Free-ID.",
+      "orchestration": {
+        "provider_id": "kilo",
+        "model": "kilo-auto/free",
+        "attempts_allowed": 2,
+        "requests_delta": 1,
+        "retries_delta": 0,
+        "circuit_state": "closed",
+        "concurrency_limit": 2
+      },
+      "runtime": {
+        "champion": {
+          "version": 1,
+          "strategy": "verified",
+          "source": "challenger",
+          "created_at": "2026-12-04T18:39:26.017096+00:00",
+          "metrics": {
+            "success_rate": 1.0,
+            "average_attempts": 1.167,
+            "by_family": {
+              "project": {
+                "total": 1,
+                "success": 1
+              },
+              "timeline": {
+                "total": 7,
+                "success": 7
+              },
+              "audio": {
+                "total": 2,
+                "success": 2
+              },
+              "providers": {
+                "total": 1,
+                "success": 1
+              },
+              "agents": {
+                "total": 1,
+                "success": 1
+              }
+            }
+          }
+        },
+        "workflow": {
+          "strategy": "verified",
+          "max_attempts": 2
+        },
+        "free_only": true,
+        "cost_policy": {
+          "mode": "strict-zero-cost",
+          "free": "Gateway-Preis 0/0 oder dokumentierte Free-ID",
+          "local": "Loopback-Endpunkt",
+          "unknown": "expliziter Opt-in pro Provider nötig",
+          "paid": "immer gesperrt",
+          "automatic": "nur free/local"
+        },
+        "fallback_policy": "automatische Fallbacks nur mit verifiziert kostenlosen oder lokalen Modellen; unbekannte Preise niemals automatisch",
+        "orchestrator": {
+          "enabled": true,
+          "default_limit": {
+            "requests_per_second": 0.5,
+            "burst": 2,
+            "max_concurrency": 1
+          },
+          "stats": {
+            "kilo": {
+              "requests": 13,
+              "successes": 13,
+              "failures": 4,
+              "rate_limited": 2,
+              "retries": 1,
+              "latency_ms_total": 184532.6994000934,
+              "last_error": "ProviderHTTPError: HTTP 400: 400: response_format is not supported by the toolcall model, which only returns tool calls",
+              "circuit_state": "closed",
+              "concurrency_limit": 2,
+              "concurrency_peak": 1,
+              "model": "kilo"
+            }
+          },
+          "cache_hits": 0,
+          "budget": {
+            "requests": 13,
+            "cost_usd": 0.0,
+            "max_requests": null,
+            "max_cost_usd": 0.0
+          }
+        },
+        "providers": [
+          {
+            "provider_id": "kilo",
+            "selected_model": "kilo-auto/free",
+            "allow_unknown_price": false,
+            "registered": true
+          }
+        ]
+      }
+    }
+  },
+  "stream": {
+    "http": 200,
+    "ms": 8795.4,
+    "content_type": "text/event-stream; charset=utf-8",
+    "raw": "event: start\ndata: {\"type\": \"start\", \"provider_id\": \"kilo\", \"model\": \"kilo-auto/free\", \"targets\": [{\"provider_id\": \"kilo\", \"model\": \"kilo-auto/free\"}], \"routing\": \"stream-direct-no-fallback\", \"cost_status\": \"free\", \"cost_reason\": \"verifizierter Nullpreis\"}\n\nevent: meta\ndata: {\"type\": \"meta\", \"model\": \"kilo-auto/free\", \"resolved_model\": \"reflection/beam-contributor\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \"The user wants me to reply\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \" with exactly one word: PONG.\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \" I should output just\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \" that word,\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \" nothing else.\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"PONG\", \"reasoning\": \"\"}\n\nevent: done\ndata: {\"type\": \"done\", \"finish_reason\": \"stop\", \"complete\": true, \"usage\": {\"prompt_tokens\": 53, \"completion_tokens\": 36, \"total_tokens\": 89, \"cost\": 0, \"is_byok\": false, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0, \"video_tokens\": 0}, \"cost_details\": {\"upstream_inference_cost\": 0, \"upstream_inference_prompt_cost\": 0, \"upstream_inference_completions_cost\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 31, \"image_tokens\": 0}, \"cache_creation_input_tokens\": 0}, \"provider_id\": \"kilo\", \"model_id\": \"kilo-auto/free\", \"cost_status\": \"free\", \"elapsed_ms\": 8691.8}\n\n",
+    "events": [
+      {
+        "type": "start",
+        "provider_id": "kilo",
+        "model": "kilo-auto/free",
+        "targets": [
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "routing": "stream-direct-no-fallback",
+        "cost_status": "free",
+        "cost_reason": "verifizierter Nullpreis"
+      },
+      {
+        "type": "meta",
+        "model": "kilo-auto/free",
+        "resolved_model": "reflection/beam-contributor"
+      },
+      {
+        "type": "delta",
+        "text": "",
+        "reasoning": "The user wants me to reply"
+      },
+      {
+        "type": "delta",
+        "text": "",
+        "reasoning": " with exactly one word: PONG."
+      },
+      {
+        "type": "delta",
+        "text": "",
+        "reasoning": " I should output just"
+      },
+      {
+        "type": "delta",
+        "text": "",
+        "reasoning": " that word,"
+      },
+      {
+        "type": "delta",
+        "text": "",
+        "reasoning": " nothing else."
+      },
+      {
+        "type": "delta",
+        "text": "PONG",
+        "reasoning": ""
+      },
+      {
+        "type": "done",
+        "finish_reason": "stop",
+        "complete": true,
+        "usage": {
+          "prompt_tokens": 53,
+          "completion_tokens": 36,
+          "total_tokens": 89,
+          "cost": 0,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0,
+            "upstream_inference_prompt_cost": 0,
+            "upstream_inference_completions_cost": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 31,
+            "image_tokens": 0
+          },
+          "cache_creation_input_tokens": 0
+        },
+        "provider_id": "kilo",
+        "model_id": "kilo-auto/free",
+        "cost_status": "free",
+        "elapsed_ms": 8691.8
+      }
+    ]
+  },
+  "structured": {
+    "http": 200,
+    "ms": 17857.3,
+    "body": {
+      "text": "{\"status\":\"ok\",\"provider\":\"kilo\"}",
+      "reasoning": "The user wants me to return JSON only with exactly this shape: {\"status\":\"ok\",\"provider\":\"kilo\"}\n\nI should output only that JSON, nothing else.",
+      "resolved_model": "reflection/beam-contributor",
+      "finish_reason": "stop",
+      "model_id": "kilo-auto/free",
+      "usage": {
+        "prompt_tokens": 63,
+        "completion_tokens": 53,
+        "total_tokens": 116
+      },
+      "latency_ms": 17804.361399961635,
+      "cost_status": "free",
+      "cost_evidence": "Dokumentierte Kilo-Auto-Free-ID.",
+      "json": {
+        "status": "ok",
+        "provider": "kilo"
+      },
+      "response_format": "json_object",
+      "orchestration": {
+        "provider_id": "kilo",
+        "model": "kilo-auto/free",
+        "attempts_allowed": 2,
+        "requests_delta": 1,
+        "retries_delta": 0,
+        "circuit_state": "closed",
+        "concurrency_limit": 2
+      },
+      "runtime": {
+        "champion": {
+          "version": 1,
+          "strategy": "verified",
+          "source": "challenger",
+          "created_at": "2026-12-04T18:39:26.017096+00:00",
+          "metrics": {
+            "success_rate": 1.0,
+            "average_attempts": 1.167,
+            "by_family": {
+              "project": {
+                "total": 1,
+                "success": 1
+              },
+              "timeline": {
+                "total": 7,
+                "success": 7
+              },
+              "audio": {
+                "total": 2,
+                "success": 2
+              },
+              "providers": {
+                "total": 1,
+                "success": 1
+              },
+              "agents": {
+                "total": 1,
+                "success": 1
+              }
+            }
+          }
+        },
+        "workflow": {
+          "strategy": "verified",
+          "max_attempts": 2
+        },
+        "free_only": true,
+        "cost_policy": {
+          "mode": "strict-zero-cost",
+          "free": "Gateway-Preis 0/0 oder dokumentierte Free-ID",
+          "local": "Loopback-Endpunkt",
+          "unknown": "expliziter Opt-in pro Provider nötig",
+          "paid": "immer gesperrt",
+          "automatic": "nur free/local"
+        },
+        "fallback_policy": "automatische Fallbacks nur mit verifiziert kostenlosen oder lokalen Modellen; unbekannte Preise niemals automatisch",
+        "orchestrator": {
+          "enabled": true,
+          "default_limit": {
+            "requests_per_second": 0.5,
+            "burst": 2,
+            "max_concurrency": 1
+          },
+          "stats": {
+            "kilo": {
+              "requests": 15,
+              "successes": 15,
+              "failures": 4,
+              "rate_limited": 2,
+              "retries": 1,
+              "latency_ms_total": 211038.02120010369,
+              "last_error": "ProviderHTTPError: HTTP 400: 400: response_format is not supported by the toolcall model, which only returns tool calls",
+              "circuit_state": "closed",
+              "concurrency_limit": 2,
+              "concurrency_peak": 1,
+              "model": "kilo"
+            }
+          },
+          "cache_hits": 0,
+          "budget": {
+            "requests": 15,
+            "cost_usd": 0.0,
+            "max_requests": null,
+            "max_cost_usd": 0.0
+          }
+        },
+        "providers": [
+          {
+            "provider_id": "kilo",
+            "selected_model": "kilo-auto/free",
+            "allow_unknown_price": false,
+            "registered": true
+          }
+        ]
+      }
+    }
+  },
+  "config": {
+    "http": 200,
+    "body": {
+      "enabled": true,
+      "champion": {
+        "version": 1,
+        "strategy": "verified",
+        "source": "challenger",
+        "created_at": "2026-12-04T18:39:26.017096+00:00",
+        "metrics": {
+          "success_rate": 1.0,
+          "average_attempts": 1.167,
+          "by_family": {
+            "project": {
+              "total": 1,
+              "success": 1
+            },
+            "timeline": {
+              "total": 7,
+              "success": 7
+            },
+            "audio": {
+              "total": 2,
+              "success": 2
+            },
+            "providers": {
+              "total": 1,
+              "success": 1
+            },
+            "agents": {
+              "total": 1,
+              "success": 1
+            }
+          }
+        }
+      },
+      "workflow": {
+        "strategy": "verified",
+        "max_attempts": 2
+      },
+      "free_only": true,
+      "cost_policy": {
+        "mode": "strict-zero-cost",
+        "free": "Gateway-Preis 0/0 oder dokumentierte Free-ID",
+        "local": "Loopback-Endpunkt",
+        "unknown": "expliziter Opt-in pro Provider nötig",
+        "paid": "immer gesperrt",
+        "automatic": "nur free/local"
+      },
+      "fallback_policy": "automatische Fallbacks nur mit verifiziert kostenlosen oder lokalen Modellen; unbekannte Preise niemals automatisch",
+      "orchestrator": {
+        "enabled": true,
+        "default_limit": {
+          "requests_per_second": 0.5,
+          "burst": 2,
+          "max_concurrency": 1
+        },
+        "stats": {
+          "kilo": {
+            "requests": 15,
+            "successes": 15,
+            "failures": 4,
+            "rate_limited": 2,
+            "retries": 1,
+            "latency_ms_total": 211038.02120010369,
+            "last_error": "ProviderHTTPError: HTTP 400: 400: response_format is not supported by the toolcall model, which only returns tool calls",
+            "circuit_state": "closed",
+            "concurrency_limit": 2,
+            "concurrency_peak": 1,
+            "model": "kilo"
+          }
+        },
+        "cache_hits": 0,
+        "budget": {
+          "requests": 15,
+          "cost_usd": 0.0,
+          "max_requests": null,
+          "max_cost_usd": 0.0
+        }
+      },
+      "providers": [
+        {
+          "provider_id": "kilo",
+          "selected_model": "kilo-auto/free",
+          "allow_unknown_price": false,
+          "registered": true
+        }
+      ]
+    }
+  }
+}

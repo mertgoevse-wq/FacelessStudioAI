@@ -30,6 +30,38 @@ und `docs/mission/TEST_EVIDENCE.md`.
 - 40 RPM ist ein **lokaler** Schutz für NVIDIA, keine Aussage über das
   tatsächliche Kontingent des Nutzers.
 
+## Strikte 0-EUR-Policy (05.12.2026)
+
+`providers/policy.py` ist die zentrale Entscheidung für alle Pfade:
+
+- **free:** Preis-Metadaten `prompt=0`/`completion=0` oder die dokumentierte
+  ID `kilo-auto/free`.
+- **local:** Loopback-Endpunkt; keine externen Inferenzkosten.
+- **unknown:** ohne gespeicherten Opt-in blockiert. Der Opt-in erfolgt
+  bewusst pro Provider über `PUT /api/providers/{id}/cost-policy` und wird
+  nie für automatische Fallbacks verwendet.
+- **paid:** immer blockiert, auch mit Opt-in.
+
+Chat, Inferenztest, Streaming, Structured Output und Fähigkeiten-Probe
+verwenden dieselbe Policy. Streaming nutzt außerdem dieselben lokalen
+Rate-/Budget-/Circuit-/Concurrency-Gates; nach sichtbaren Tokens wird nicht
+wiederholt. Auch der Diagnose-Lauf `scripts/providers/probe.py` ruft keine
+Modelle mehr direkt auf, sondern geht durch `ProviderRuntime`; unbekannte
+Preise werden dort ohne Opt-in nicht gesendet, bekannte Kosten nie.
+
+## Modell-Fähigkeiten statt Discovery-Annahme
+
+Discovery bedeutet nur, dass ein Modell im Katalog steht. Die
+Fähigkeiten-Probe (`POST /api/providers/{id}/capability-probe`) testet eine
+Stichprobe getrennt auf Text und `json_object` und persistiert:
+`supported`, `unsupported` oder `unverified` inklusive Evidenz. Ein erneuter
+Katalogabruf überschreibt diese Ergebnisse nicht.
+
+Live-Stichprobe 05.12.2026 (8 von 16 Kilo-Free-Modellen): 6× Text unterstützt,
+5× davon auch JSON; 1× Toolcall-only ehrlich nicht unterstützt; 1× Text wegen
+429 unbestimmt; 1× JSON wegen `finish_reason=length` unbestimmt. Details:
+`docs/mission/kilo-free-capability-sample-2026-12-05.json`.
+
 ## Ausblick
 
 Sinnvoll als Nächstes: Free-Tier-Rotation innerhalb der neun autorisierten

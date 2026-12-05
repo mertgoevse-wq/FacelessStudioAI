@@ -5,14 +5,14 @@ PARTIAL · MOCK ONLY · BLOCKED · FAILED.
 
 `IMPLEMENTED` bedeutet Code vorhanden, nicht geprüft. `VERIFIED` bedeutet:
 tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
-**253 passed, 7 network-deselected** (`pytest tests -q`, 05.12.2026);
+**265 passed, 7 network-deselected** (`pytest tests -q`, 05.12.2026);
 früherer Stand 193 Tests mit Upstream-Inhalten; Clean-Archiv 188 passed/5 skipped.
 
 | ID | Prio | Anforderung | Status | Nachweis / Einschränkung |
 |---|---|---|---|---|
 | R-01 | P0 | Repository konsolidieren, Dead Code prüfen | PARTIAL | Launcher-Duplikate entfernt; `.gitmodules` für beide Upstreams vorhanden; Ruff grün; weitere Altlasten nicht massenhaft gelöscht |
 | R-02 | P0 | 9 cc-Provider sicher migrieren | VERIFIED | 9/9 DPAPI-Import, Report ohne Secrets |
-| R-03 | P0 | Provider-Verbindungen real testen | PARTIAL | 4/9 Chat OK; **Kilo Free anonym live: 16 Free-Modelle, PONG, SSE, JSON**; NVIDIA 403, weitere 402/403/429 |
+| R-03 | P0 | Provider-Verbindungen real testen | PARTIAL | 4/9 Chat OK; **Kilo Free anonym live: 16 Free-Modelle, PONG, SSE, JSON, 8-Modell-Fähigkeitsstichprobe**; NVIDIA 403, weitere 402/403/429 |
 | R-04 | P0 | Rate-Limiter/Queue/Circuit Breaker | VERIFIED | `providers/orchestrator.py` + `RateGate`; NVIDIA lokal 40 RPM, Kilo Free 200/h; Streaming nutzt dasselbe Gate und das 0-EUR-Budget-Gate; Unit-Tests; NVIDIA-Live weiter 403 |
 | R-05 | P1 | Lokale Modelle erkennen/benchmarken | BLOCKED | Ollama ohne Modelle, LM Studio nur TTS |
 | R-06 | P0 | Desktop-App tatsächlich starten | VERIFIED | Portable-EXE aus frischem Checkout mit frischem Datenordner und `FACELESS_HEADLESS`; Edge-App-Fenster nicht erneut visuell geprüft |
@@ -37,11 +37,13 @@ früherer Stand 193 Tests mit Upstream-Inhalten; Clean-Archiv 188 passed/5 skipp
 | R-25 | P1 | Professionelles Design | PARTIAL | NLE-Workspace mit Media Bin/Monitor/Timeline/Inspector/Receipt; 1600×900 + drei Viewports mit Drag/Trim/Split/Reload; Storage-Settings-UI; vollständige Interaktionsregression offen |
 | R-26 | P0 | Windows-Release | VERIFIED | Clean-Archive-Build aus frischem venv + Portable/ZIP/Setup, SHA256 OK; 16/16 Installer-Checks und Silent-Zyklus; kein separates OS-Konto/interaktive Dialoge |
 | R-27 | P0 | Secret-Sicherheit | VERIFIED | DPAPI, keine Keys in Reports; Scan vor Commit |
-| R-28 | P0 | Vollständige Test-Baseline | VERIFIED | **253 passed, 7 network-deselected**; Clean-Archiv 188 passed/5 skipped; Capture-Suite opt-in, weiterhin ohne Abschluss |
+| R-28 | P0 | Vollständige Test-Baseline | VERIFIED | **265 passed, 7 network-deselected**; Clean-Archiv 188 passed/5 skipped; Capture-Suite opt-in, weiterhin ohne Abschluss |
 | R-29 | P0 | Mission-Control-Dokumente | IMPLEMENTED | dieser Ordner inkl. RELEASE_STATUS |
 | R-30 | P2 | Google AI Pro / Flow | NOT STARTED | keine verifizierte API |
 | R-31 | P0 | Storage-Management + Preflight | VERIFIED | `storage/manager.py`, API/UI, 26 Tests; 507 vor Render/Upload, 411 ohne Content-Length, 409 bei Überschreitung der deklarierten Länge; Cleanup nur im app-eigenen Cache-Unterbaum oder markierte leere externe Caches; Pfadwechsel bis Neustart gesperrt |
 | R-32 | P1 | Reproduzierbarer UI-QA-Harness | VERIFIED | `scripts/qa/studio_ui_check.py` + `make_fixtures.py` + README + 5 Contract-Tests; leerer Datenordner, 3 Viewports + Drop, Exit 0 |
+| R-33 | P0 | Strikte 0-EUR-Policy ohne Unknown-Price-Bypass | VERIFIED | `providers/policy.py`; free/local erlaubt, bekannte Preise immer blockiert, unbekannte Preise nur per Provider-Opt-in, automatische Fallbacks nur free/local; Chat/Stream/JSON/Probe via `ProviderRuntime`; Regressionen |
+| R-34 | P1 | Modellfähigkeiten statt Discovery-Annahme | PARTIAL | persistierte Text-/JSON-Probe mit Evidenz; live 8/16 getestet: 6× Text OK, 5× Text+JSON OK, 1× Toolcall-only unsupported, 1× Text/429 und 1× JSON/Length unverified; UI-Badges 1280×720 |
 
 ## Bewusst nicht als erledigt markiert
 
@@ -81,7 +83,7 @@ früherer Stand 193 Tests mit Upstream-Inhalten; Clean-Archiv 188 passed/5 skipp
 | R-25 | — | UI | Screenshot 1600×900 + Playwright, 3 Viewports | final | Dissolve/Undo/Recovery offen |
 | R-26 | R-06, R-28 | dist | Clean-Build + Smoke + 16/16 Installer + Silent-Zyklus | final | unsigniert; kein separates OS-Konto/interaktive Dialoge |
 | R-27 | R-02 | DPAPI | Scan + Diff-Review | aaf19c1 | DPAPI nutzergebunden |
-| R-28 | — | pytest | 253 passed, 7 network-deselected; 188+5 im Clean-Archiv; Ruff | final | Capture-Suite opt-in, weiterhin ohne Abschluss |
+| R-28 | — | pytest | 265 passed, 7 network-deselected; 188+5 im Clean-Archiv; Ruff | final | Capture-Suite opt-in, weiterhin ohne Abschluss |
 | R-29 | — | docs | Review | 71f1b7f | laufend gepflegt |
 | R-30 | — | — | keine | — | keine verifizierte API |
 | R-31 | R-07 | Storage/API/UI | 26 Tests + Live-Server + 1280×720-Screenshot | HEAD | externe Laufwerke/Remount und tatsächlicher SSD-Wechsel offen |

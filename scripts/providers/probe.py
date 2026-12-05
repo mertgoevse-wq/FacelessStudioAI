@@ -18,6 +18,7 @@ from typing import Any
 from providers.catalog import AUTHORIZED_PROVIDER_IDS, get_spec
 from providers.credentials import CredentialVault
 from providers.entry import DEFAULT_DB_PATH
+from providers.runtime import ProviderRuntime
 from providers.store import SQLiteStore
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -81,7 +82,14 @@ def _choose_model(models: list[str]) -> str | None:
     return usable[0] if usable else None
 
 
-def probe_provider(service, provider_id: str, *, timeout_note: float, json_test: bool) -> ProviderProbe:
+def probe_provider(
+    service,
+    runtime: ProviderRuntime,
+    provider_id: str,
+    *,
+    timeout_note: float,
+    json_test: bool,
+) -> ProviderProbe:
     spec = get_spec(provider_id)
     store: SQLiteStore = service.store
     vault: CredentialVault = service.vault
@@ -107,6 +115,7 @@ def probe_provider(service, provider_id: str, *, timeout_note: float, json_test:
         extra={"protocol": spec.protocol, "display_name": spec.display_name},
     )
 
+    adapter = None
     try:
         adapter = service.adapter_for(provider_id)
         models = adapter.list_models()
@@ -125,6 +134,9 @@ def probe_provider(service, provider_id: str, *, timeout_note: float, json_test:
     except Exception as exc:  # noqa: BLE001 - Diagnose statt Abbruch
         probe.error = f"{type(exc).__name__}: {_redact(str(exc), secret)}"
         return probe
+    finally:
+        if adapter is not None:
+            service._close_adapter(adapter)
 
     if not probe.selected_model:
         probe.error = "kein Testmodell aus dem Katalog auswählbar"
@@ -132,16 +144,15 @@ def probe_provider(service, provider_id: str, *, timeout_note: float, json_test:
 
     started = time.perf_counter()
     try:
-        result = adapter.chat(
-            model=probe.selected_model,
-            messages=[{"role": "user", "content": "Reply with exactly one word: PONG"}],
-            temperature=0.0,
+        payload = runtime.inference_test(
+            provider_id,
+            "Reply with exactly one word: PONG",
             max_tokens=16,
         )
         probe.chat_ok = True
         probe.chat_latency_ms = round((time.perf_counter() - started) * 1000, 1)
-        probe.chat_text_preview = _redact(result.text.strip(), secret)
-        probe.usage = result.usage
+        probe.chat_text_preview = _redact(str(payload.get("text") or "").strip(), secret)
+        probe.usage = payload.get("usage") or {}
     except Exception as exc:  # noqa: BLE001
         probe.chat_latency_ms = round((time.perf_counter() - started) * 1000, 1)
         probe.error = f"{type(exc).__name__}: {_redact(str(exc), secret)}"
@@ -149,20 +160,13 @@ def probe_provider(service, provider_id: str, *, timeout_note: float, json_test:
 
     if json_test:
         try:
-            result = adapter.chat(
-                model=probe.selected_model,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": 'Return only this JSON object: {"status": "ok"}',
-                    }
-                ],
-                temperature=0.0,
+            payload = runtime.structured_test(
+                provider_id,
+                'Return only this JSON object: {"status": "ok"}',
                 max_tokens=32,
-                response_format={"type": "json_object"},
             )
-            payload = json.loads(result.text)
-            probe.json_mode_ok = isinstance(payload, dict) and payload.get("status") == "ok"
+            parsed = payload.get("json")
+            probe.json_mode_ok = isinstance(parsed, dict) and parsed.get("status") == "ok"
         except Exception as exc:  # noqa: BLE001
             probe.json_mode_ok = False
             probe.json_error = f"{type(exc).__name__}: {_redact(str(exc), secret)}"
@@ -183,12 +187,22 @@ def main(argv: list[str] | None = None) -> int:
     from providers.service import ProviderService
 
     service = ProviderService(store=store, vault=vault)
+    # Auch der Diagnose-Lauf geht durch die strikte 0-EUR-Policy und den
+    # lokalen Orchestrator. Es gibt keinen direkten Adapter-Chat mehr.
+    runtime = ProviderRuntime(
+        service,
+        {"version": 0, "strategy": "direct", "source": "probe"},
+    )
 
     results: list[ProviderProbe] = []
     for provider_id in providers:
         print(f"[probe] {provider_id} ...", flush=True)
         probe = probe_provider(
-            service, provider_id, timeout_note=45.0, json_test=not args.no_json_test
+            service,
+            runtime,
+            provider_id,
+            timeout_note=45.0,
+            json_test=not args.no_json_test,
         )
         results.append(probe)
         status = "OK" if probe.chat_ok else ("KATALOG" if probe.catalog_ok else "FEHLER")

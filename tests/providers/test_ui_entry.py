@@ -97,10 +97,15 @@ def test_ui_uses_real_endpoints_only():
         "/discover",
         "/select-model",
         "/inference-test",
+        "/capability-probe",
+        "/cost-policy",
         "/credentials",
         "/health",
     ):
         assert endpoint in html, f"UI nutzt {endpoint} nicht"
+    assert "Fähigkeiten-Stichprobe" in html
+    assert "Preis unbekannt" in html
+    assert "nicht unterstützt" in html
 
 
 def test_upstream_status_exposes_pinned_adapters(tmp_path):

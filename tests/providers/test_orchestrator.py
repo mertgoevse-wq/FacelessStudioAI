@@ -71,6 +71,17 @@ def test_token_bucket_acquire_respects_timeout():
     assert bucket.acquire(timeout=0.0) is False
 
 
+def test_token_bucket_refill_boundary_does_not_busy_loop():
+    """40 RPM refills exactly 1 token, but floating point leaves a tiny rest."""
+    clock = FakeClock()
+    bucket = TokenBucket(40 / 60, 1, clock=clock, sleeper=clock.sleep)
+    assert bucket.acquire(timeout=5) is True
+
+    assert bucket.acquire(timeout=5) is True
+    assert clock.now == pytest.approx(1.5, abs=0.01)
+    assert len(clock.sleeps) < 20
+
+
 def test_circuit_breaker_opens_after_threshold_and_recovers():
     clock = FakeClock()
     breaker = CircuitBreaker(failure_threshold=2, cooldown_s=10, clock=clock)

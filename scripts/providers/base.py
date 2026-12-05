@@ -82,6 +82,10 @@ class ProviderError(RuntimeError):
         self.status_code = status_code
 
 
+class ProviderInconclusiveResponseError(ProviderError):
+    """Der Test war unschlüssig, z. B. weil Reasoning das Token-Limit füllte."""
+
+
 class ProviderAuthError(ProviderError):
     """401/403 — Key ungültig oder ohne Berechtigung."""
 

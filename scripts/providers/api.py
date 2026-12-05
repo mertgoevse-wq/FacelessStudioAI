@@ -23,7 +23,7 @@ from providers.base import (
     ProviderRateLimitError,
     ProviderTimeoutError,
 )
-from providers.orchestrator import BudgetExceededError, ProviderUnavailableError
+from providers.orchestrator import BudgetExceededError
 from providers.runtime import ProviderRuntime
 from providers.service import (
     ModelNotFoundError,
@@ -113,6 +113,17 @@ class StructuredTestRequest(BaseModel):
         return value.strip()
 
 
+class CostPolicyRequest(BaseModel):
+    allow_unknown_price: bool = False
+
+
+class CapabilityProbeRequest(BaseModel):
+    model_ids: list[str] | None = None
+    limit: int = Field(default=6, ge=1, le=8)
+    include_json: bool = True
+    max_tokens: int = Field(default=256, ge=32, le=512)
+
+
 class RuntimeChatRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=2000)
     providers: list[str] | None = None
@@ -135,7 +146,14 @@ def _error(status: int, code: str, message: str, headers: dict[str, str] | None 
 
 
 def create_app(service: ProviderService, runtime: ProviderRuntime | None = None) -> FastAPI:
+    # Auch Test- und Einbettungsclients laufen durch dieselbe Policy und den
+    # Orchestrator. Es gibt keinen direkten Service-Fallback mehr.
+    if runtime is None:
+        runtime = ProviderRuntime(
+            service, {"version": 0, "strategy": "direct", "source": "default"}
+        )
     app = FastAPI(title="Faceless Studio AI — Provider Hub", version="0.1.0")
+    app.state.provider_runtime = runtime
 
     # -- Fehlerabbildung --------------------------------------------------
 
@@ -215,6 +233,10 @@ def create_app(service: ProviderService, runtime: ProviderRuntime | None = None)
                 return {"provider": provider}
         raise ProviderNotFoundError(f"Provider nicht verbunden: {provider_id}")
 
+    @app.get("/api/providers/{provider_id}/models")
+    def list_models(provider_id: str) -> dict[str, Any]:
+        return {"models": service.list_models_view(provider_id)}
+
     @app.post("/api/providers/{preset_id}/connect")
     def connect(preset_id: str, body: ConnectRequest) -> dict[str, Any]:
         return {"provider": service.connect(preset_id, body.api_key)}
@@ -250,20 +272,23 @@ def create_app(service: ProviderService, runtime: ProviderRuntime | None = None)
     def select_model(provider_id: str, body: SelectModelRequest) -> dict[str, Any]:
         return {"provider": service.select_model(provider_id, body.model_id)}
 
+    @app.put("/api/providers/{provider_id}/cost-policy")
+    def set_cost_policy(provider_id: str, body: CostPolicyRequest) -> dict[str, Any]:
+        return {
+            "provider": service.set_cost_policy(
+                provider_id,
+                allow_unknown_price=body.allow_unknown_price,
+            )
+        }
+
     @app.post("/api/providers/{provider_id}/inference-test")
     def inference_test(provider_id: str, body: InferenceTestRequest) -> dict[str, Any]:
-        if runtime is not None:
-            return runtime.inference_test(
-                provider_id, body.prompt, max_tokens=body.max_tokens
-            )
-        return service.inference_test(
+        return runtime.inference_test(
             provider_id, body.prompt, max_tokens=body.max_tokens
         )
 
     @app.post("/api/providers/{provider_id}/chat/stream")
     def stream_chat(provider_id: str, body: StreamChatRequest):
-        if runtime is None:
-            raise ProviderUnavailableError("Provider-Runtime ist nicht verdrahtet.")
         _meta, events = runtime.open_stream(
             body.prompt,
             provider_ids=[provider_id],
@@ -283,30 +308,29 @@ def create_app(service: ProviderService, runtime: ProviderRuntime | None = None)
 
     @app.post("/api/providers/{provider_id}/structured-test")
     def structured_test(provider_id: str, body: StructuredTestRequest) -> dict[str, Any]:
-        if runtime is not None:
-            return runtime.structured_test(
-                provider_id,
-                body.prompt,
-                max_tokens=body.max_tokens,
-                schema=body.json_schema,
-            )
-        return service.structured_test(
+        return runtime.structured_test(
             provider_id,
             body.prompt,
             max_tokens=body.max_tokens,
             schema=body.json_schema,
         )
 
+    @app.post("/api/providers/{provider_id}/capability-probe")
+    def capability_probe(provider_id: str, body: CapabilityProbeRequest) -> dict[str, Any]:
+        return runtime.capability_probe(
+            provider_id,
+            model_ids=body.model_ids,
+            limit=body.limit,
+            include_json=body.include_json,
+            max_tokens=body.max_tokens,
+        )
+
     @app.get("/api/runtime/config")
     def runtime_config() -> dict[str, Any]:
-        if runtime is None:
-            return {"enabled": False, "reason": "Runtime nicht verdrahtet"}
         return {"enabled": True, **runtime.describe()}
 
     @app.post("/api/runtime/chat")
     def runtime_chat(body: RuntimeChatRequest) -> dict[str, Any]:
-        if runtime is None:
-            raise ProviderUnavailableError("Provider-Runtime ist nicht verdrahtet.")
         return runtime.chat(
             body.prompt,
             provider_ids=body.providers,

@@ -4,8 +4,9 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
 
 ## Verifiziert
 
-- **Python-Suite:** **253 passed**, 0 failed, 7 network-deselected
-  (`pytest tests -q`, 05.12.2026; inkl. Storage, Kilo-Free und QA-Harness).
+- **Python-Suite:** **265 passed**, 0 failed, 7 network-deselected
+  (`pytest tests -q`, 05.12.2026; inkl. strikter 0-EUR-Policy,
+  Fähigkeiten-Probe, Storage, Kilo-Free und QA-Harness).
 - **Frisches `git archive` ohne Submodule:** **188 passed, 5 skipped**,
   0 failed. Die 5 Skips sind ausschließlich fehlende
   Upstream-Tests und werden nicht als bestanden gezählt.
@@ -45,9 +46,17 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   externen Cache. Settings-UI bei 1280×720 im echten Server,
   0 Konsolenfehler, kein Überlauf.
 - **Kilo Free:** anonym ohne Key live; 468 Katalogmodelle, 16 freie Modelle,
-  `kilo-auto/free`, Alias-Normalisierung, PONG in 1,37 s, Streaming 8–12 SSE-Events
-  (88 Tokens) und JSON `{"status":"ok"}` (97 Tokens); bezahlte Modelle werden
+  `kilo-auto/free`, Alias-Normalisierung, PONG, Streaming 9 SSE-Events
+  (`done`, `cost=0`) und JSON `{"status":"ok"}`; bezahlte Modelle werden
   lokal vor dem Request mit 401 abgewiesen.
+- **Strikte 0-EUR-Policy:** unbekannte Preise ohne Provider-Opt-in blockiert,
+  bekannte Preise immer blockiert, automatische Fallbacks nur free/local;
+  Chat/Inferenz/Stream/JSON/Probe teilen `ProviderRuntime` und `CostPolicy`.
+- **Kilo-Fähigkeiten:** 8/16 live getestet; 6× Text unterstützt, 5× davon
+  auch JSON; 1× Toolcall-only ehrlich `unsupported`; 1× Text (429) und
+  1× JSON (Reasoning-Limit) `unverified`; UI zeigt die Status getrennt und
+  ohne Konsolenfehler bei 1280×720. Evidenz:
+  `docs/mission/kilo-free-capability-sample-2026-12-05.json`.
 - **QA-Harness:** `scripts/qa/studio_ui_check.py` + `make_fixtures.py` +
   5 Contract-Tests; leerer Datenordner, drei Viewports + Drop, Exit 0.
 

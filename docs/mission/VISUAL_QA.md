@@ -63,6 +63,23 @@ Cleanup-Aktionen; die Kategoriepfade werden aus der API angezeigt und sind
 Konsolen-/Seitenfehler, Speicherstatus und Pfade werden aus der API geladen.
 Screenshot: `docs/mission/storage-settings-1280.png`.
 
+## Provider-Fähigkeiten und strikte Kostenpolicy (05.12.2026)
+
+Die Provider-Seite wurde mit der echten isolierten Studio-API bei 1280×720
+geöffnet, nachdem die 8-Modell-Stichprobe persistiert war. Zu sehen sind:
+16 Modelle, für jedes Modell ein `Free`-Badge sowie getrennte
+`Text`-/`JSON`-/`Stream`-Badges. `kilo-auto/free` zeigt unterstützt,
+`scaledown/toolcall:free` sichtbar `nicht unterstützt`,
+`baidu/ernie-5.5-flash-preview:free` und `stealth/tinsel-alpha` `ungetestet`;
+die Zusammenfassung meldet 6 Text geprüft, 5 JSON unterstützt,
+1 JSON nicht unterstützt, 9 ungetestet.
+Checkbox für unbekannte Preise und Probe-Button sind vorhanden; keine
+Konsolen- oder Seitenfehler, kein horizontaler Überlauf.
+
+Screenshot: `docs/mission/kilo-free-capabilities-1280.png` (Full Page,
+1280×2026), Messwerte:
+`docs/mission/kilo-free-capabilities-ui-2026-12-05.json`.
+
 Der Screenshot dokumentiert den realen Füllstand nach der sicheren
 Cache-Bereinigung: **2,9 GiB frei von 475,7 GiB (99,4 % belegt)**. Vor der
 Bereinigung lagen während der Prüfung zeitweise nur rund 0,55–0,8 GiB frei

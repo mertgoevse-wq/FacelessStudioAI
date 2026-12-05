@@ -16,6 +16,7 @@ from providers.orchestrator import (
     ProviderUnavailableError,
     RequestBudget,
 )
+from providers.policy import ProviderCostPolicyError
 from providers.runtime import ProviderRuntime
 from providers.service import ProviderService
 from providers.store import SQLiteStore
@@ -130,14 +131,21 @@ def test_explicit_known_paid_route_is_still_blocked(tmp_path):
     assert adapter.calls == 0
 
 
-def test_explicit_unpriced_provider_works_but_is_not_an_auto_fallback(tmp_path):
+def test_explicit_unpriced_provider_is_blocked_without_opt_in(tmp_path):
     adapter = UnpricedAdapter()
-    _service, runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)
+    service, runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)
 
+    with pytest.raises(ProviderCostPolicyError, match="keinen belegten Preis"):
+        runtime.inference_test("nvidia_nim", "PING")
+    assert adapter.calls == 0
+
+    service.set_cost_policy("nvidia_nim", allow_unknown_price=True)
     result = runtime.inference_test("nvidia_nim", "PING")
     assert result["text"] == "PONG"
+    assert result["cost_status"] == "unknown"
     assert adapter.calls == 1
 
+    # An explicit opt-in never turns an unknown price into an automatic fallback.
     with pytest.raises(ProviderUnavailableError):
         runtime.chat("PING")
 

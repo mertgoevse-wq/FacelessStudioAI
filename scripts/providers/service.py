@@ -7,7 +7,6 @@ Der Adapter wird injiziert, damit Tests vollständig offline laufen.
 
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -19,13 +18,9 @@ from providers.base import ProviderAuthError, ProviderError
 from providers.catalog import PROVIDER_SPECS, ProviderSpec, catalog_view
 from providers.credentials import CredentialVault
 from providers.openai_compat import OpenAICompatibleAdapter
+from providers.policy import CostDecision, CostPolicy
 from providers.rate_gate import RateGate
 from providers.store import SQLiteStore
-from providers.structured import (
-    SchemaValidationError,
-    validate_json_schema,
-    validate_schema_supported,
-)
 
 AdapterFactory = Callable[..., Any]
 
@@ -133,6 +128,7 @@ class ProviderService:
         self.vault = vault
         self._factory_override = adapter_factory
         self._rate_gates: dict[str, RateGate] = {}
+        self.cost_policy = CostPolicy(self)
 
     # -- Hilfen -----------------------------------------------------------
 
@@ -214,6 +210,9 @@ class ProviderService:
         view["has_credential"] = has_key or anonymous
         view["credential_hint"] = self.vault.hint(provider_id)
         view["auth_mode"] = "api_key" if has_key else ("anonymous" if anonymous else "none")
+        view["allow_unknown_price"] = bool(
+            (provider.get("extra") or {}).get("allow_unknown_price")
+        )
         return view
 
     @staticmethod
@@ -291,6 +290,57 @@ class ProviderService:
             except (TypeError, ValueError):
                 continue
         return False
+
+    def cost_decision(
+        self, provider_id: str, model_id: str, *, automatic: bool = False
+    ) -> CostDecision:
+        """Eine zentrale Kostenentscheidung für alle Ausführungspfade."""
+        clean = self._normalize_model_id(provider_id, model_id)
+        return self.cost_policy.decide(provider_id, clean, automatic=automatic)
+
+    def list_models_view(self, provider_id: str) -> list[dict[str, Any]]:
+        """Modelle inklusive Kostenstatus — Discovery ist keine Verfügbarkeit."""
+        self._require_provider(provider_id)
+        models: list[dict[str, Any]] = []
+        for model in self.store.list_models(provider_id):
+            decision = self.cost_decision(provider_id, model["model_id"])
+            models.append(
+                {
+                    **model,
+                    "cost_status": decision.status.value,
+                    "cost_evidence": decision.evidence,
+                    "cost_reason": decision.reason,
+                    "cost_allowed": decision.explicit_allowed,
+                    "cost_requires_opt_in": decision.requires_opt_in,
+                    "automatic_allowed": decision.automatic_allowed,
+                }
+            )
+        return models
+
+    def set_cost_policy(self, provider_id: str, *, allow_unknown_price: bool) -> dict[str, Any]:
+        """Speichert die bewusste Freigabe unbekannter Preise pro Provider."""
+        provider = self._require_provider(provider_id)
+        # Die Freigabe betrifft nur unbekannte Preise; bekannte Kosten
+        # bleiben unabhängig davon gesperrt (die Policy prüft das separat).
+        extra = dict(provider.get("extra") or {})
+        extra["allow_unknown_price"] = bool(allow_unknown_price)
+        self.store.upsert_provider(
+            provider_id=provider_id,
+            preset_id=provider["preset_id"],
+            display_name=provider["display_name"],
+            protocol=provider["protocol"],
+            base_url=provider["base_url"],
+            auth_style=provider.get("auth_style") or "bearer",
+            extra=extra,
+        )
+        self.store.append_event(
+            provider_id,
+            "cost_policy",
+            "Unbekannte Preise ausdrücklich freigegeben"
+            if allow_unknown_price
+            else "Unbekannte Preise wieder gesperrt",
+        )
+        return self._view(self._require_provider(provider_id))
 
     @staticmethod
     def _is_anonymous(provider: dict[str, Any]) -> bool:
@@ -500,7 +550,7 @@ class ProviderService:
         if selected:
             self.store.set_selected_model(provider_id, selected)
         self.store.append_event(provider_id, "discover", f"{len(models)} Modelle gefunden")
-        return self.store.list_models(provider_id)
+        return self.list_models_view(provider_id)
 
     @staticmethod
     def _normalize_model_id(provider_id: str, model_id: str) -> str:
@@ -532,106 +582,6 @@ class ProviderService:
             raise ModelNotFoundError(f"Unbekanntes Modell: {clean}")
         self.store.set_selected_model(provider_id, clean)
         return self._view(self._require_provider(provider_id))
-
-    def inference_test(
-        self, provider_id: str, prompt: str, *, max_tokens: int = 64
-    ) -> dict[str, Any]:
-        provider = self._require_provider(provider_id)
-        model_id = provider.get("selected_model")
-        if not model_id:
-            raise NoModelSelectedError("Kein Modell ausgewählt — bitte zuerst Discovery ausführen.")
-        self.ensure_model_allowed(provider_id, model_id)
-        adapter = self._adapter_for(provider_id)
-        try:
-            result = adapter.chat(
-                model=model_id,
-                messages=[{"role": "user", "content": prompt}],
-                max_tokens=max_tokens,
-            )
-        finally:
-            self._close_adapter(adapter)
-        if not result.text.strip():
-            hint = ""
-            if result.finish_reason == "length":
-                hint = " — max_tokens war zu klein für Reasoning + Antwort"
-            raise ProviderError(
-                "Die Antwort enthielt keinen sichtbaren Text "
-                f"(finish_reason={result.finish_reason or 'unbekannt'}){hint}."
-            )
-        self.store.set_model_capability(provider_id, model_id, "text", "supported")
-        self.store.append_event(provider_id, "inference", f"Test erfolgreich mit {model_id}")
-        return {
-            "text": result.text,
-            "reasoning": result.reasoning,
-            "resolved_model": result.resolved_model,
-            "finish_reason": result.finish_reason,
-            "model_id": model_id,
-            "usage": result.usage,
-            "latency_ms": result.latency_ms,
-        }
-
-    def structured_test(
-        self,
-        provider_id: str,
-        prompt: str,
-        *,
-        max_tokens: int = 128,
-        schema: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
-        provider = self._require_provider(provider_id)
-        model_id = provider.get("selected_model")
-        if not model_id:
-            raise NoModelSelectedError(
-                "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
-            )
-        self.ensure_model_allowed(provider_id, model_id)
-        if schema is not None:
-            response_format = {
-                "type": "json_schema",
-                "json_schema": {"name": "studio_structured", "schema": schema},
-            }
-        else:
-            response_format = {"type": "json_object"}
-        adapter = self._adapter_for(provider_id)
-        try:
-            result = adapter.chat(
-                model=model_id,
-                messages=[{"role": "user", "content": prompt}],
-                max_tokens=max_tokens,
-                response_format=response_format,
-            )
-        finally:
-            self._close_adapter(adapter)
-        try:
-            parsed = json.loads(result.text)
-        except ValueError as exc:
-            raise ProviderError(
-                "Structured Output war kein gültiges JSON "
-                f"(finish_reason={result.finish_reason or 'unbekannt'})."
-            ) from exc
-        if schema is not None:
-            try:
-                validate_schema_supported(schema)
-                validate_json_schema(parsed, schema)
-            except SchemaValidationError as exc:
-                raise ProviderError(
-                    f"Structured Output verletzt json_schema: {exc}"
-                ) from exc
-        self.store.set_model_capability(
-            provider_id, model_id, "structured_output", "supported"
-        )
-        self.store.append_event(
-            provider_id, "structured", f"JSON-Test erfolgreich mit {model_id}"
-        )
-        return {
-            "json": parsed,
-            "text": result.text,
-            "response_format": "json_schema" if schema is not None else "json_object",
-            "resolved_model": result.resolved_model,
-            "model_id": model_id,
-            "usage": result.usage,
-            "latency_ms": result.latency_ms,
-        }
 
     def adapter_for(self, provider_id: str):
         """Öffentlicher Zugriff für Orchestrierung und Probe-Läufe."""

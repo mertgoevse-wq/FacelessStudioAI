@@ -99,6 +99,10 @@ def test_discover_persists_models_and_selects_preferred(tmp_path):
     assert response.status_code == 200
     models = response.json()["models"]
     assert len(models) == 2
+    # Discovery is not availability: without pricing evidence the model is unknown.
+    assert models[0]["cost_status"] == "unknown"
+    assert models[0]["cost_allowed"] is False
+    assert client.get(f"/api/providers/{provider_id}/models").json()["models"] == models
     provider = service.store.get_provider(provider_id)
     assert provider["selected_model"] == "nvidia/nemotron-3-ultra-550b-a55b"
 
@@ -116,8 +120,15 @@ def test_select_model_rejects_unknown_model(tmp_path):
     assert response.status_code == 404
 
 
-def test_inference_test_calls_real_model_and_marks_capability(tmp_path):
-    client, service = build_client(tmp_path, happy_handler)
+def test_inference_with_unknown_price_is_blocked_before_the_request(tmp_path):
+    calls = {"chat": 0}
+
+    def counting_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/chat/completions"):
+            calls["chat"] += 1
+        return happy_handler(request)
+
+    client, service = build_client(tmp_path, counting_handler)
     provider_id = client.post(
         "/api/providers/nvidia_nim/connect", json={"api_key": "nvapi-live-secret-4242"}
     ).json()["provider"]["provider_id"]
@@ -125,11 +136,51 @@ def test_inference_test_calls_real_model_and_marks_capability(tmp_path):
 
     response = client.post(f"/api/providers/{provider_id}/inference-test", json={"prompt": "ping"})
 
+    assert response.status_code == 402
+    assert response.json()["error"]["code"] == "budget_exceeded"
+    assert "keinen belegten Preis" in response.json()["error"]["message"]
+    assert calls["chat"] == 0
+
+    policy = client.put(
+        f"/api/providers/{provider_id}/cost-policy",
+        json={"allow_unknown_price": True},
+    )
+    assert policy.status_code == 200
+    assert policy.json()["provider"]["allow_unknown_price"] is True
+
+    response = client.post(f"/api/providers/{provider_id}/inference-test", json={"prompt": "ping"})
+
     assert response.status_code == 200
     body = response.json()
     assert body["text"] == "PONG"
+    assert body["cost_status"] == "unknown"
     model = service.store.get_model(provider_id, "nvidia/nemotron-3-ultra-550b-a55b")
     assert model["capabilities"]["text"] == "supported"
+
+
+def test_capability_probe_reports_blocked_models_without_calling(tmp_path):
+    calls = {"chat": 0}
+
+    def counting_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/chat/completions"):
+            calls["chat"] += 1
+        return happy_handler(request)
+
+    client, _service = build_client(tmp_path, counting_handler)
+    provider_id = client.post(
+        "/api/providers/nvidia_nim/connect", json={"api_key": "nvapi-live-secret-4242"}
+    ).json()["provider"]["provider_id"]
+    client.post(f"/api/providers/{provider_id}/discover")
+
+    response = client.post(
+        f"/api/providers/{provider_id}/capability-probe",
+        json={"model_ids": ["nvidia/nemotron-3-ultra-550b-a55b"]},
+    )
+
+    assert response.status_code == 200
+    result = response.json()["results"][0]
+    assert result["text"]["status"] == "blocked"
+    assert calls["chat"] == 0
 
 
 def test_inference_test_without_selected_model_is_rejected(tmp_path):

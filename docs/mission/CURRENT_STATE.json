@@ -79,8 +79,29 @@
       "alias_live_check": "kc/kilo-auto/free -> 401 PAID_MODEL_AUTH_REQUIRED; wird vor dem Request normalisiert",
       "paid_guard": "anonyme Auswahl bezahlter Modelle -> lokale 401, kein Request",
       "http_402": "offiziell: insufficient balance für bezahlte Modelle; Free-Route antwortet 200",
-      "runtime_policy": "free_only=true für automatische Fallbacks; 0-EUR-Budget; explizite Provider-Auswahl bleibt explizit",
-      "rate_limit": "200 requests/hour/IP (official)"
+      "runtime_policy": "one ProviderRuntime path for chat, inference, streaming, structured output and capability probes; streaming shares budget/rate/circuit/concurrency, no retry after visible tokens",
+      "rate_limit": "200 requests/hour/IP (official)",
+      "cost_policy": "strict 0-EUR: free/local allowed; known paid always blocked; unknown price blocked unless a deliberate per-provider opt-in is stored; automatic fallbacks only free/local",
+      "unknown_price_opt_in": "providers.extra.allow_unknown_price via PUT /api/providers/{id}/cost-policy; never used for automatic fallback",
+      "capability_probe": "batch endpoint tests representative models for text and json_object, persists supported/unsupported/unverified and evidence; discovery preserves results",
+      "capability_sample_2026_12_05": {
+        "tested_models": 8,
+        "of_discovered": 16,
+        "text_supported": 6,
+        "json_supported": 5,
+        "text_unsupported": 1,
+        "text_unverified": 1,
+        "unsupported_model": "scaledown/toolcall:free (HTTP 400: requires non-empty tools array; JSON also tested and failed)",
+        "unverified_model": "stealth/tinsel-alpha (finish_reason=length even at max_tokens=512; not labeled unsupported)",
+        "evidence": "docs/mission/kilo-free-capability-sample-2026-12-05.json",
+        "json_unverified": 1,
+        "notes": "Baidu 429 during this run -> unverified; tinsel text supported but JSON ended in length -> unverified; scaledown requires tools -> unsupported",
+        "unverified_models": [
+          "baidu/ernie-5.5-flash-preview:free (429 rate limit; not claimed unsupported)",
+          "stealth/tinsel-alpha (text supported; JSON ended in length at max_tokens=256 -> unverified)"
+        ]
+      },
+      "capability_ui": "Model cards show Free/Lokal/Preis unbekannt and Text/JSON/Stream status; 1280x720 capture docs/mission/kilo-free-capabilities-1280.png; no console/page errors"
     },
     "champion_runtime": {
       "version": 1,
@@ -162,14 +183,14 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "253 passed, 7 network-deselected (pytest tests -q, 05.12.2026; includes storage/Kilo/QA)",
+    "full_suite": "265 passed, 7 network-deselected (pytest tests -q, 05.12.2026; strict policy + capability probe regression)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
     "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
     "storage_suite": "18 manager + 8 API tests",
-    "kilo_suite": "15 tests + live anonymous PONG, SSE and JSON",
-    "qa_harness": "5 contract tests + clean-checkout 3-viewport run with make_fixtures.py, exit 0"
+    "kilo_suite": "Kilo/Policy/Runtime tests in tests/providers; live anonymous PONG, SSE, JSON and 8-model capability sample",
+    "qa_harness": "provider_ui_check.py + 3-viewport studio_ui_check.py; current 1280x720 run exit 0"
   },
   "open_limitations": [
     "Real generative video, 4K, character continuity, music not implemented",
@@ -181,7 +202,10 @@
     "Build is reproducibly executable, not byte-identical",
     "Native Edge window and real Windows Explorer drag not tested",
     "NVIDIA live 403; 40 RPM is a local gate, not a provider measurement",
-    "Storage paths on external drives and restart remount only tested with mocked disk measurements, not a physical SSD"
+    "Storage paths on external drives and restart remount only tested with mocked disk measurements, not a physical SSD",
+    "Capability sample covers 8/16 discovered Kilo models; the other 8 remain unverified until probed",
+    "scaledown/toolcall:free is a tools-only endpoint and is honestly marked unsupported for plain chat/JSON",
+    "stealth/tinsel-alpha exhausted 512 max_tokens with reasoning only; status is unverified, not unsupported"
   ],
   "codename": "Signal"
 }
