@@ -43,7 +43,7 @@
       "categories": 10,
       "config": "data/storage.json (created on first save)",
       "preflight": "HTTP 507 before render/declared upload when free space minus reserve is insufficient; 411 without Content-Length; 409 until restart after path changes",
-      "cleanup": "previews/proxies/temp only and only below the storage root or a marked empty external cache; assets/renders/exports/models/training untouched",
+      "cleanup": "previews/proxies/temp only below <root>/.faceless-studio/cache or in a marked empty external cache; assets/renders/exports/models/training untouched",
       "ui": "Provider Hub -> Storage & Performance, 1280x720 runtime check"
     }
   },
@@ -154,12 +154,12 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "229 passed, 7 network-deselected (pytest tests -q, 05.12.2026; includes storage/Kilo/QA)",
+    "full_suite": "233 passed, 7 network-deselected (pytest tests -q, 05.12.2026; includes storage/Kilo/QA)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
     "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
-    "storage_suite": "15 manager + 7 API tests",
+    "storage_suite": "17 manager + 8 API tests",
     "kilo_suite": "7 tests + live anonymous PONG",
     "qa_harness": "5 contract tests + clean-checkout 3-viewport run with make_fixtures.py, exit 0"
   },

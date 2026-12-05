@@ -29,13 +29,18 @@ DEFAULT_TEMP_MAX_AGE_HOURS = 24
 
 #: Relativer Standardpfad je Kategorie. Alle Pfade bleiben unter dem Root,
 #: sofern der Nutzer nicht ausdrücklich einen absoluten externen Pfad setzt.
+#: Nur dieser app-eigene Unterbaum des Roots ist automatisch löschbar.
+#: Ein frei gewählter Root (z. B. Dokumente) macht seine übrigen Dateien
+#: dadurch nicht zu Studio-Caches.
+MANAGED_CACHE_DIR = ".faceless-studio/cache"
+
 CATEGORY_DEFAULTS: dict[str, str] = {
     "assets": "media",
     "models": "models",
     "renders": "renders",
-    "previews": "cache/previews",
-    "proxies": "cache/proxies",
-    "temp": "temp",
+    "previews": f"{MANAGED_CACHE_DIR}/previews",
+    "proxies": f"{MANAGED_CACHE_DIR}/proxies",
+    "temp": f"{MANAGED_CACHE_DIR}/temp",
     "training": "training",
     "builds": "build",
     "exports": "exports",
@@ -192,6 +197,16 @@ class StorageManager:
                 payload = {}
 
         config = StorageConfig.from_dict(payload, fallback_root=str(configured_root))
+        # Migration: frühere Defaults lagen direkt im Root; die neuen Defaults
+        # liegen im app-eigenen Cache-Unterbaum.
+        legacy_defaults = {
+            "previews": "cache/previews",
+            "proxies": "cache/proxies",
+            "temp": "temp",
+        }
+        for category, old_value in legacy_defaults.items():
+            if config.paths.get(category) == old_value:
+                config.paths.pop(category, None)
         selected_root = Path(config.root).expanduser()
         if root is not None:
             selected_root = configured_root
@@ -255,8 +270,9 @@ class StorageManager:
         return {category: str(self.path(category)) for category in CATEGORY_DEFAULTS}
 
     def _is_managed(self, category: str, target: Path) -> bool:
-        """Nur der Storage-Root oder ein markierter externer Cache ist löschbar."""
-        if _is_within(_resolved(target), self._root):
+        """Nur der dedizierte Cache-Unterbaum oder ein markierter Externer ist löschbar."""
+        cache_root = _resolved(self._root / MANAGED_CACHE_DIR)
+        if _is_within(_resolved(target), cache_root):
             return True
         marker = target / MANAGED_MARKER
         try:
@@ -364,6 +380,18 @@ class StorageManager:
         if paths is not None:
             for category, value in paths.items():
                 target = self._validate_category_path(category, str(value), root=new_root)
+                if (
+                    category in CLEANABLE_CATEGORIES
+                    and _is_within(_resolved(target), _resolved(new_root))
+                    and not _is_within(
+                        _resolved(target), _resolved(new_root / MANAGED_CACHE_DIR)
+                    )
+                ):
+                    raise StorageError(
+                        f"{category} muss innerhalb von "
+                        f"{MANAGED_CACHE_DIR} unter dem Storage-Root liegen, "
+                        "damit keine privaten Root-Dateien gelöscht werden."
+                    )
                 new_paths[category] = str(value).strip()
                 self._claim_managed(category, target)
 

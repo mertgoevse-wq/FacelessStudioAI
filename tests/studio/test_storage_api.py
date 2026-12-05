@@ -100,6 +100,21 @@ def test_chunked_upload_without_length_is_rejected_before_streaming(tmp_path):
     assert client.get("/api/studio/assets").json()["count"] == 0
 
 
+def test_upload_rejects_a_body_longer_than_declared_length(tmp_path):
+    client, manager = _client(tmp_path)
+
+    response = client.post(
+        "/api/studio/assets?filename=lying.mp4",
+        content=b"x" * 4096,
+        headers={"Content-Type": "video/mp4", "Content-Length": "1"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"] == "conflict"
+    assert client.get("/api/studio/assets").json()["count"] == 0
+    assert not list(manager.path("assets").glob("fs_upload_*"))
+
+
 def test_path_change_blocks_upload_and_render_until_restart(tmp_path):
     client, _manager = _client(tmp_path)
     project = client.post("/api/studio/projects", json={"title": "Restart"}).json()[

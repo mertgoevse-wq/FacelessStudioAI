@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+import json
 import os
 from collections import namedtuple
 
 import pytest
-from storage.manager import GIB, MANAGED_MARKER, MIB, StorageError, StorageManager
+from storage.manager import (
+    GIB,
+    MANAGED_CACHE_DIR,
+    MANAGED_MARKER,
+    MIB,
+    StorageError,
+    StorageManager,
+)
 
 Disk = namedtuple("Disk", "total used free")
 
@@ -24,7 +32,7 @@ def test_default_paths_stay_below_the_configured_root(tmp_path):
 
     assert manager.path("assets") == tmp_path / "media"
     assert manager.path("renders") == tmp_path / "renders"
-    assert manager.path("previews") == tmp_path / "cache" / "previews"
+    assert manager.path("previews") == tmp_path / MANAGED_CACHE_DIR / "previews"
     assert manager.config.min_free_bytes == 256 * MIB
 
 
@@ -46,6 +54,24 @@ def test_root_must_be_a_directory(tmp_path):
 
     with pytest.raises(StorageError, match="Verzeichnis"):
         manager.update(root=str(file_path))
+
+
+def test_legacy_default_cache_paths_migrate_to_the_managed_subtree(tmp_path):
+    config = tmp_path / "storage.json"
+    config.write_text(
+        json.dumps(
+            {
+                "root": str(tmp_path),
+                "paths": {"temp": "temp", "previews": "cache/previews"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    manager = StorageManager(config_path=config)
+
+    assert manager.path("temp") == tmp_path / MANAGED_CACHE_DIR / "temp"
+    assert manager.path("previews") == tmp_path / MANAGED_CACHE_DIR / "previews"
 
 
 def test_relative_path_escape_is_rejected(tmp_path):
@@ -170,8 +196,11 @@ def test_cleanup_claims_a_new_empty_external_cache(tmp_path):
 
 def test_cleanup_rejects_overlapping_category_paths(tmp_path):
     manager = _manager(tmp_path)
-    manager.ensure(("previews", "proxies"))
-    manager.update(paths={"previews": "cache"})
+    external = tmp_path.parent / f"{tmp_path.name}-overlap"
+    external.mkdir()
+    manager.update(
+        paths={"previews": str(external), "proxies": str(external / "proxies")}
+    )
     keep = manager.path("proxies") / "keep.mp4"
     keep.write_bytes(b"keep")
 
@@ -179,6 +208,21 @@ def test_cleanup_rejects_overlapping_category_paths(tmp_path):
         manager.cleanup(["previews"], max_age_hours=0)
 
     assert keep.exists()
+
+
+def test_personal_root_cache_paths_are_not_deletable(tmp_path):
+    personal = tmp_path.parent / f"{tmp_path.name}-personal-root"
+    (personal / "temp").mkdir(parents=True)
+    keep = personal / "temp" / "keep-me.txt"
+    keep.write_text("private", encoding="utf-8")
+    manager = StorageManager(root=personal)
+
+    result = manager.cleanup(["temp"], max_age_hours=0)
+
+    assert result["files"] == 0
+    assert keep.exists()
+    with pytest.raises(StorageError, match=r"\.faceless-studio/cache"):
+        manager.update(paths={"temp": str(personal / "temp")})
 
 
 def test_unreachable_drive_is_a_warning_not_a_500(tmp_path):

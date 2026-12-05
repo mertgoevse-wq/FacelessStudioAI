@@ -14,7 +14,7 @@
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
   dünner Wrapper; `Start-Studio.bat` und `scripts/desktop_shell.py` sind
   entfernt.
-- **229 Tests grün**, 7 Netzwerktests deselektiert (`pytest tests -q`,
+- **233 Tests grün**, 7 Netzwerktests deselektiert (`pytest tests -q`,
   05.12.2026, inkl. Storage/Kilo/QA); im frischen `git archive` ohne
   Submodule 188 passed, 5 skipped (Skips werden nicht als bestanden gezählt).
   Ruff und JavaScript-Syntax clean.

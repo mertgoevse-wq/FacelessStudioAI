@@ -4,7 +4,7 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
 
 ## Verifiziert
 
-- **Python-Suite:** **229 passed**, 0 failed, 7 network-deselected
+- **Python-Suite:** **233 passed**, 0 failed, 7 network-deselected
   (`pytest tests -q`, 05.12.2026; inkl. Storage, Kilo-Free und QA-Harness).
 - **Frisches `git archive` ohne Submodule:** **188 passed, 5 skipped**,
   0 failed. Die 5 Skips sind ausschließlich fehlende
@@ -38,10 +38,11 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   nicht geprüft.
 - **Capsule:** Shim für `art_motion` 0 Fehler; lokale
   `studio_render_receipt.capsule` 0 Fehler/0 Warnungen.
-- **Storage:** 15 Manager- + 7 API-Tests; echte Laufwerkswerte, Preflight,
+- **Storage:** 17 Manager- + 8 API-Tests; echte Laufwerkswerte, Preflight,
   HTTP 507 vor Render/Upload, 411 ohne Content-Length, 409 bis Neustart nach
-  Pfadwechsel. Cleanup nur unter dem Root oder in einem markierten, vorher
-  leeren externen Cache. Settings-UI bei 1280×720 im echten Server,
+  Pfadwechsel und bei einem Body größer als die deklarierte Länge. Cleanup nur
+  unter `<root>/.faceless-studio/cache` oder in einem markierten, vorher leeren
+  externen Cache. Settings-UI bei 1280×720 im echten Server,
   0 Konsolenfehler, kein Überlauf.
 - **Kilo Free:** anonym ohne Key live; 468 Modelle, `kilo-auto/free`,
   Alias-Normalisierung, Antwort PONG in 1,21 s (103 Tokens).

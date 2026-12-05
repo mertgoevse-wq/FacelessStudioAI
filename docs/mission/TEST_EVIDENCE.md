@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/QA) | **229 passed**, 7 network-deselected | 72,23 s |
+| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/QA) | **233 passed**, 7 network-deselected | 119,20 s |
 | früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
@@ -68,8 +68,9 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   eine isolierte Datenkopie; Clip-Drag 0 → 13/11/6 Frames, Trim 60 → 51/53/56
   Frames, Split 4 → 5 Clips, Reload mit persistierten Werten. Kein
   Seitenüberlauf, keine Konsolen- oder Seitenfehler. Screenshots:
-  `docs/mission/ui-qa-*.png`. Der Lauf wurde mit dem jetzt versionierten
-  Harness `scripts/qa/studio_ui_check.py` wiederholt (Exit 0); Rohwerte in
+  `docs/mission/ui-qa-*.png`. Der Lauf wurde nach den Storage-Änderungen mit
+  dem versionierten Harness `scripts/qa/studio_ui_check.py` erneut ausgeführt
+  (Exit 0); Rohwerte in
   `docs/mission/ui-qa-harness-2026-12-05.json`. Der jüngste Lauf startete mit
   leerem Datenordner, erzeugte die Medien mit `scripts/qa/make_fixtures.py`
   und brauchte kein `.tmp/preview_data`.
@@ -81,8 +82,8 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   Trim −500 px → 1 Frame. Split mit Playhead exakt 0 → Clip-Mitte
   (30 + 30 Frames); ein Klick bei Frame 1 splittet dagegen 1 + 59. Die
   absichtliche Überlappung wird als Timeline-Issue gemeldet.
-- Der UI-Lauf selbst fand keinen UI-Defekt. Die neuen Storage-/Provider-
-  Funktionen wurden danach implementiert; die Studio-UI blieb dabei unverändert.
+- Der erneute UI-Lauf nach den Storage-/Provider-Änderungen fand keinen
+  UI-Defekt; die Studio-UI blieb dabei unverändert.
 - Keine vollständige Klick-für-Klick-Regression; Dissolve, Undo/Redo und
   Recovery nach Absturz nicht erneut geprüft.
 
@@ -90,13 +91,15 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 
 - **Storage-API:** `GET /api/studio/storage` liefert echte Laufwerkswerte,
   konfigurierte Pfade und Warnungen; PATCH persistiert Limits. Cleanup ist auf
-  den Storage-Root oder ein explizit markiertes, vorher leeres externes
-  Cache-Verzeichnis begrenzt; ein nicht markiertes Verzeichnis mit privaten
-  Dateien wird verweigert. Tests: 15 Manager- und 7 API-Tests.
+  den app-eigenen Unterbaum `<root>/.faceless-studio/cache` oder ein explizit
+  markiertes, vorher leeres externes Cache-Verzeichnis begrenzt; ein frei
+  gewählter persönlicher Root und seine übrigen Dateien werden nie gelöscht.
+  Tests: 17 Manager- und 8 API-Tests.
 - **Render-/Upload-Preflight:** Bei zu wenig freiem Speicher antwortet die API
   mit HTTP 507 und einer kurzen Reserveempfehlung, bevor ein Render queued
   oder ein Upload mit `Content-Length` gestreamt wird. Uploads ohne Länge werden
-  vor dem Streamen mit HTTP 411 abgelehnt. Nach einer Pfadänderung sind Upload
+  vor dem Streamen mit HTTP 411 abgelehnt; ein Body, der die deklarierte Länge
+  überschreitet, wird während des Streamens mit HTTP 409 gestoppt. Nach einer Pfadänderung sind Upload
   und Render bis zum Neustart mit HTTP 409 gesperrt, damit nicht in den alten
   Pfad geschrieben wird. Tests mit virtuellem 100-MiB-Laufwerk und
   Chunked-Request.

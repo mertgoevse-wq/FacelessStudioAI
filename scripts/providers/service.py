@@ -18,6 +18,7 @@ from providers.base import ProviderAuthError, ProviderError
 from providers.catalog import PROVIDER_SPECS, ProviderSpec, catalog_view
 from providers.credentials import CredentialVault
 from providers.openai_compat import OpenAICompatibleAdapter
+from providers.rate_gate import RateGate
 from providers.store import SQLiteStore
 
 AdapterFactory = Callable[..., Any]
@@ -125,6 +126,7 @@ class ProviderService:
         self.store = store
         self.vault = vault
         self._factory_override = adapter_factory
+        self._rate_gates: dict[str, RateGate] = {}
 
     # -- Hilfen -----------------------------------------------------------
 
@@ -144,12 +146,33 @@ class ProviderService:
             raise ProviderNotFoundError(f"Provider nicht verbunden: {provider_id}")
         return provider
 
+    @staticmethod
+    def _close_adapter(adapter: Any) -> None:
+        close = getattr(adapter, "close", None)
+        if callable(close):
+            close()
+
+    def _gate_for(self, provider_id: str) -> RateGate | None:
+        """Ein gemeinsames Gate je Provider, auch für Probe-Aufrufe."""
+        spec = PROVIDER_SPECS.get(provider_id)
+        if spec is None or spec.local_rpm is None:
+            return None
+        gate = self._rate_gates.get(provider_id)
+        if gate is None:
+            gate = RateGate(spec.local_rpm, burst=spec.local_burst)
+            self._rate_gates[provider_id] = gate
+        return gate
+
     def _adapter_for(self, provider_id: str):
         provider = self._require_provider(provider_id)
         api_key = self.vault.get(provider_id)
         if api_key is None and not bool((provider.get("extra") or {}).get("anonymous")):
             raise ProviderAuthError("Für diesen Provider ist kein API-Key gespeichert.")
-        return self._adapter_for_provider(provider, api_key or "")
+        adapter = self._adapter_for_provider(provider, api_key or "")
+        gate = self._gate_for(provider_id)
+        if gate is not None and hasattr(adapter, "rate_gate"):
+            adapter.rate_gate = gate
+        return adapter
 
     def _adapter_for_provider(self, provider: dict[str, Any], api_key: str):
         preset = PRESETS.get(provider["preset_id"])
@@ -225,8 +248,12 @@ class ProviderService:
 
         # Erst validieren — ein ungültiger Key wird nie persistiert.
         adapter = self._adapter(preset, preset.base_url, key)
-        models = adapter.list_models()
-        if not models and not self._catalog_empty(adapter):
+        try:
+            models = adapter.list_models()
+            catalog_empty = self._catalog_empty(adapter)
+        finally:
+            self._close_adapter(adapter)
+        if not models and not catalog_empty:
             raise ProviderError("Der Provider meldet keine verfügbaren Modelle.")
 
         self.store.upsert_provider(
@@ -287,8 +314,12 @@ class ProviderService:
             adapter = OpenAICompatibleAdapter(
                 provider_id=provider_id, display_name=name, base_url=url, api_key=key
             )
-        models = adapter.list_models()
-        if not models and not self._catalog_empty(adapter):
+        try:
+            models = adapter.list_models()
+            catalog_empty = self._catalog_empty(adapter)
+        finally:
+            self._close_adapter(adapter)
+        if not models and not catalog_empty:
             raise ProviderError("Der Endpunkt meldet keine verfügbaren Modelle.")
 
         self.store.upsert_provider(
@@ -309,7 +340,10 @@ class ProviderService:
         if not key:
             raise ValueError("API-Key darf nicht leer sein.")
         adapter = self._adapter_for_provider(provider, key)
-        adapter.list_models()
+        try:
+            adapter.list_models()
+        finally:
+            self._close_adapter(adapter)
         self.vault.save(provider_id, key)
         self.store.append_event(provider_id, "credential", "API-Key aktualisiert")
         return self._view(self._require_provider(provider_id))
@@ -323,7 +357,10 @@ class ProviderService:
     def discover(self, provider_id: str) -> list[dict[str, Any]]:
         provider = self._require_provider(provider_id)
         adapter = self._adapter_for(provider_id)
-        models = adapter.list_models()
+        try:
+            models = adapter.list_models()
+        finally:
+            self._close_adapter(adapter)
         self.store.replace_models(
             provider_id,
             [
@@ -380,11 +417,14 @@ class ProviderService:
         if not model_id:
             raise NoModelSelectedError("Kein Modell ausgewählt — bitte zuerst Discovery ausführen.")
         adapter = self._adapter_for(provider_id)
-        result = adapter.chat(
-            model=model_id,
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=64,
-        )
+        try:
+            result = adapter.chat(
+                model=model_id,
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=64,
+            )
+        finally:
+            self._close_adapter(adapter)
         self.store.set_model_capability(provider_id, model_id, "text", "supported")
         self.store.append_event(provider_id, "inference", f"Test erfolgreich mit {model_id}")
         return {
@@ -400,7 +440,10 @@ class ProviderService:
 
     def health(self, provider_id: str) -> dict[str, Any]:
         adapter = self._adapter_for(provider_id)
-        result = adapter.health_check()
+        try:
+            result = adapter.health_check()
+        finally:
+            self._close_adapter(adapter)
         return {
             "ok": result.ok,
             "status_code": result.status_code,

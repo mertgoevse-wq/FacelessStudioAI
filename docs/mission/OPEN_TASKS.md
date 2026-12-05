@@ -28,8 +28,9 @@
 
 1. **Storage-Management implementiert:** 10 Kategorien, echte Laufwerkswerte,
    konfigurierbare Pfade/Limits, Preflight mit HTTP 507 vor Render/Upload und
-   411 ohne Content-Length; Cleanup nur unter dem Root oder in markierten,
-   vorher leeren externen Caches; Pfadwechsel bis Neustart gesperrt; Settings-UI.
+   411 ohne Content-Length und 409 bei einem Body größer als die deklarierte Länge;
+   Cleanup nur unter `<root>/.faceless-studio/cache` oder in markierten, vorher
+   leeren externen Caches; Pfadwechsel bis Neustart gesperrt; Settings-UI.
 2. **QA-Harness versioniert:** `scripts/qa/studio_ui_check.py` +
    `make_fixtures.py` + README + Contract-Tests; leerer Datenordner, drei
    Viewports und Drop mit Exit 0 reproduziert.

@@ -143,6 +143,22 @@ def test_kilo_service_connects_without_key_and_normalizes_alias(tmp_path):
     assert seen == [None, None, None]
 
 
+def test_probe_rate_gate_is_shared_per_provider(tmp_path):
+    store = SQLiteStore(tmp_path / "studio.db")
+    service = ProviderService(
+        store=store,
+        vault=CredentialVault(store, protector=InMemoryProtector()),
+    )
+
+    first = service._gate_for("nvidia_nim")
+    second = service._gate_for("nvidia_nim")
+
+    assert first is second
+    assert first is not None
+    assert first.describe() == {"requests_per_minute": 40.0, "burst": 1}
+    assert service._gate_for("groq") is None
+
+
 def test_preset_view_exposes_free_mode_without_secret(tmp_path):
     store = SQLiteStore(tmp_path / "studio.db")
     service = ProviderService(

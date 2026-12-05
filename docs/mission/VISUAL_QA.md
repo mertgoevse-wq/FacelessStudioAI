@@ -63,8 +63,9 @@ Cleanup-Aktionen; die Kategoriepfade werden aus der API angezeigt und sind
 Konsolen-/Seitenfehler, Speicherstatus und Pfade werden aus der API geladen.
 Screenshot: `docs/mission/storage-settings-1280.png`.
 
-Der Screenshot zeigt 1,2 GiB frei von 475,7 GiB (99,8 % belegt); das ist
-der reale Zustand der Systemplatte, keine Beispielzahl. Die Storage-API
+Der Screenshot dokumentiert den realen, stark schwankenden Füllstand der
+Systemplatte; während der Prüfung lagen zeitweise nur rund 0,55–0,8 GiB frei
+(100 % belegt). Das ist kein Beispielwert. Die Storage-API
 wurde zusätzlich mit virtuellen Laufwerken (10 GiB frei bzw. 100 MiB frei)
 getestet, damit Preflight und HTTP 507 deterministisch belegt sind.
 

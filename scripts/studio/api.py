@@ -218,6 +218,11 @@ def register_studio_routes(
                     written += len(chunk)
                     if written > MAX_UPLOAD_BYTES:
                         raise StudioConflict("Datei überschreitet das Upload-Limit von 4 GiB.")
+                    if written > declared_bytes:
+                        raise StudioConflict(
+                            "Upload überschreitet die angekündigte Content-Length; "
+                            "die Speicherprüfung wäre ungültig."
+                        )
                     handle.write(chunk)
             asset = service.import_asset(upload_path, filename)
         except Exception:
