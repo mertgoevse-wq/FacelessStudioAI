@@ -659,6 +659,9 @@ class RequestOrchestrator:
                 "attempted": attempted,
             }
         if last_exc is not None:
+            # Keep the route diagnostics on the raised exception. The studio
+            # can persist them without exposing prompts or credentials.
+            last_exc.attempted = attempted
             raise last_exc
         raise ProviderUnavailableError("Keine Fallback-Ziele angegeben.")
 

@@ -82,6 +82,23 @@ class ProductionDrafts:
         data["results"] = json.loads(data["results"])
         return data
 
+    @staticmethod
+    def _failure_detail(role: str, error: ProviderError) -> str:
+        """A short, secret-free description of a failed role request."""
+        status = getattr(error, "status_code", None)
+        attempted = getattr(error, "attempted", None) or []
+        targets = ", ".join(
+            f"{item.get('provider_id')}/{item.get('model')}"
+            for item in attempted
+            if isinstance(item, dict)
+        )
+        detail = f"{role}: {type(error).__name__}"
+        if status:
+            detail += f" HTTP {status}"
+        if targets:
+            detail += f" · tried {targets}"
+        return detail[:500]
+
     def _expire(self, conn: Any, row: Any) -> None:
         if row["status"] in ACTIVE and row["lease_until"] <= time.time():
             conn.execute(
@@ -223,10 +240,11 @@ class ProductionDrafts:
                 message="Script, shot plan and review are ready.", results=results,
             )
         except ProviderError as error:
+            detail = self._failure_detail(role, error)
             self._update(
                 draft_id, project_id, status="failed", role=role, kind="draft_failed",
                 message=f"{role.capitalize()} · provider request failed ({type(error).__name__}).",
-                results=results, error="The provider could not finish this task. Check the Provider Hub and retry.",
+                results=results, error=detail,
             )
         except Exception as error:  # noqa: BLE001 - prevent a stuck run without logging prompts
             LOGGER.error("Production draft %s failed: %s", draft_id, type(error).__name__)
@@ -305,12 +323,13 @@ class ProductionDrafts:
                         try:
                             completed[item_role] = future.result()
                         except ProviderError as error:
+                            detail = self._failure_detail(item_role, error)
                             self._update(
                                 draft_id, project_id, status="failed", role=item_role,
                                 kind="draft_failed",
                                 message=f"{item_role.capitalize()} · provider request failed ({type(error).__name__}).",
                                 results=results,
-                                error="A crew member could not finish. Check the Provider Hub and retry.",
+                                error=detail,
                             )
                             return
                         except Exception as error:  # noqa: BLE001

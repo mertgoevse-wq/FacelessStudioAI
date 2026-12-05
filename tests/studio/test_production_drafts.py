@@ -7,7 +7,7 @@ import time
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from providers.base import ChatResult, ModelInfo
+from providers.base import ChatResult, ModelInfo, ProviderError
 from providers.credentials import CredentialVault, InMemoryProtector
 from providers.orchestrator import ProviderUnavailableError
 from providers.roles import ROLE_DEFINITIONS
@@ -49,6 +49,16 @@ class FixtureRuntime:
             },
             "usage": {"cost": 0}, "latency_ms": 5, "finish_reason": "stop",
         }
+
+
+class FailingRuntime(FixtureRuntime):
+    def chat(self, prompt, *, role=None, max_tokens):
+        error = ProviderError("fixture provider failure")
+        error.attempted = [
+            {"provider_id": "nvidia_nim", "model": "test/free", "error": "ProviderConnectionError"},
+            {"provider_id": "pollinations", "model": "test/free", "error": "ProviderTimeoutError"},
+        ]
+        raise error
 
 
 def test_every_draft_task_role_is_declared_by_the_role_catalog():
@@ -149,6 +159,23 @@ def test_no_free_route_rejects_draft_without_a_provider_request(tmp_path):
     path = f"/api/studio/projects/{project}/production-draft"
     assert client.post(path, json={"brief": "Use a free provider."}).status_code == 409
     assert runtime.prompts == []
+
+
+def test_failed_crew_persists_a_sanitized_route_diagnosis(tmp_path):
+    runtime = FailingRuntime()
+    client, project, _ = build(tmp_path, runtime)
+    path = f"/api/studio/projects/{project}/production-draft"
+
+    assert client.post(
+        path, json={"brief": "Diagnose a failed crew task.", "parallel": True}
+    ).status_code == 202
+    draft = done(client, path)
+
+    assert draft["status"] == "failed"
+    assert "writer" in draft["error"]
+    assert "ProviderError" in draft["error"]
+    assert "nvidia_nim/test/free" in draft["error"]
+    assert "pollinations/test/free" in draft["error"]
 
 
 def test_parallel_draft_runs_through_a_real_provider_runtime(tmp_path):

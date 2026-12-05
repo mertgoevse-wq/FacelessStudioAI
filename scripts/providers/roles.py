@@ -27,6 +27,17 @@ ROLE_DEFINITIONS = {
     "rerank": "Ranking",
 }
 
+#: Deterministic crew slots for the first two eligible free routes. The
+#: paired crew tasks (writer/researcher and cinematographer/sound) must not
+#: collapse onto the same provider. Runtime still revalidates every target.
+ROLE_TARGET_SLOTS = {
+    "writer": 0,
+    "researcher": 1,
+    "cinematographer": 0,
+    "sound": 1,
+    "qa": 0,
+}
+
 _MEDIA_TOKENS = {
     "image": ("image", "flux", "sdxl", "stable-diffusion", "dall-e", "imagen"),
     "video": ("video", "veo", "kling", "runway", "sora", "pika", "wan-"),
