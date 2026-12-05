@@ -374,7 +374,9 @@
             <div class="draft-actions">
               <button type="submit" class="btn small accent" id="draftStart" disabled>Generate draft</button>
               <button type="button" class="btn small" id="draftCancel" hidden>Stop after request</button>
+              <button type="button" class="btn small" id="draftFlow" disabled>Open Flow (assisted)</button>
             </div>
+            <p class="dim draft-note">Google Flow: Studio prepares and copies a prompt, then opens Flow in a new tab. Sign-in and generation remain manual; there is no account API automation.</p>
           </form>
           <p id="draftStatus" class="dim" role="status">No production draft yet.</p>
           <div id="draftResults"></div>

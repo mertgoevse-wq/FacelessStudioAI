@@ -231,7 +231,7 @@ class ProviderRuntime:
         """
         targets: list[tuple[str, str]] = []
         decisions: dict[str, CostDecision] = {}
-        for route in self.service.role_routes(role, limit=120):
+        for route in self.service.role_routes(role):
             provider_id = route["provider_id"]
             if provider_id in decisions:
                 continue

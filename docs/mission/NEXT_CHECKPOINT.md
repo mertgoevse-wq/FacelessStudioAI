@@ -24,8 +24,8 @@ das ist **kein byte-identischer Original-Render**. Alle fünf Asset-URLs und der
 Render liefern wieder HTTP 200 auf `127.0.0.1:64474`. Das offene AURA-Fenster
 hält noch ein kleines Profil/DB (~17 MB).
 
-Verifikation: vollständige Suite nach den Audit-Fixes **306 passed,
-7 deselected**; fokussierte Provider-/Studio-Suite **29 passed**; Ruff clean; `node --check` für Studio- und Draft-JS clean.
+Verifikation: vollständige Suite nach den Audit-Fixes **307 passed,
+7 deselected**; fokussierte Provider-/Studio-Suite **197 passed**; Ruff clean; `node --check` für Studio- und Draft-JS clean.
 Keine bestätigten UI-Fehler, daher kein Layout-Eingriff. Die Prompt-Galerie
 wurde auf die deklarierten Template-Parameter abgeglichen.
 
@@ -34,14 +34,16 @@ wurde auf die deklarierten Template-Parameter abgeglichen.
 geprüft; alle sechs antworteten über NVIDIA NIM mit PONG, `role_applied=true`
 und `role_fallback=false`. [Nachweis](role-routing-live-2026-12-05.json)
 
-**Nächster konkreter Schritt:** Die Google-Flow-Handoff-Ansicht als klar
-gekennzeichneten Assisted-Modus anbinden (kein vorgetäuschter API-Zugriff).
+**Google Flow, Assisted:** Der Draft-Button „Open Flow (assisted)“ bereitet den
+Prompt lokal vor, kopiert ihn und öffnet Flow in einem neuen Tab. Anmeldung und
+Generierung bleiben manuell; es gibt keine vorgetäuschte API-Automatisierung.
+Der neue Button wurde noch nicht in einem Browser angeklickt.
 
 **NVIDIA-Nachtest am 05.12.2026:** Neuer DPAPI-Schlüssel gespeichert. Katalog HTTP 200. Ultra, Lightning und Bolt antworteten jeweils HTTP 200 mit PONG. Die Antworten enthielten keine Kostenangabe. Das offizielle Fünf-Stunden-Kontingent meldete anschließend 0 %, das Wochenkontingent 84 %. [Nachweis](nvidia-nemotron-retest-2026-12-05.json)
 
 ## Übergabe an Freebuff · Provider und One-Prompt-Produktion
 
-Der letzte stabile Source-Commit vor diesem Arbeitsblock ist `7392147` auf `master`.
+Der letzte stabile Source-Commit vor diesem Arbeitsblock ist `319d88f` auf `master`.
 Die Timeline speichert Undo und Redo mit Revisionsprüfung. Die
 Playwright-Suite bestand bei 1280 × 720, 1366 × 768 und 1920 × 1080.
 Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.

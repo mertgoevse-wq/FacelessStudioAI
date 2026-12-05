@@ -32,7 +32,7 @@ in Timeline-Revision 7.
 fünf QA-Assets und der ursprüngliche Render versehentlich gelöscht. Die
 Assets wurden aus der überlebenden Endfassung neu geschnitten; der neue
 Render ist mit dieser Endfassung byte-identisch, nicht mit dem verlorenen
-Original `d5e13…`. Eine unveränderliche Kopie liegt unter
+Original `d5e13…`. Eine durable Kopie liegt unter
 `artifacts/productions/aura_one_qa_repair/` mit SHA256SUMS und Messwerten.
 [Reparatur-Evidenz](AURA_QA_REPAIR.md)
 

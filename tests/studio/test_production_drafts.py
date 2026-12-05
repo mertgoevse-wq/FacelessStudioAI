@@ -78,6 +78,25 @@ def done(client, path):
     raise AssertionError("Draft did not settle")
 
 
+def test_google_flow_handoff_is_explicitly_assisted(tmp_path):
+    runtime = FixtureRuntime()
+    client, _project, _ = build(tmp_path, runtime)
+
+    response = client.post(
+        "/api/studio/google-flow/handoff",
+        json={"brief": "A quiet AURA product film for mobile.", "format": "9:16"},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["mode"] == "assisted"
+    assert payload["status"] == "manual_handoff"
+    assert payload["url"] == "https://labs.google/fx/tools/flow"
+    assert "A quiet AURA product film" in payload["prompt"]
+    assert "no documented agent API" in payload["note"]
+    assert runtime.prompts == []
+
+
 def test_draft_runs_sequenced_provider_tasks_and_saves_results(tmp_path):
     runtime = FixtureRuntime()
     client, project, other = build(tmp_path, runtime)

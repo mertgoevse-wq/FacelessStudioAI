@@ -8,7 +8,7 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "79385a1",
-    "last_stable_commit": "79385a1",
+    "last_stable_commit": "319d88f",
     "active_checkpoint": "role-execution-and-ui-qa-rerun",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
@@ -152,6 +152,14 @@
       "route_order": "selected free model first; NVIDIA NIM then Pollinations/Kilo where cost metadata allows",
       "live_check": "six draft roles (writer, director, researcher, sound, cinematographer, qa) returned PONG via NVIDIA NIM nemotron-3.5-lightning-30b-a3b with role_applied=true and role_fallback=false",
       "evidence": "docs/mission/role-routing-live-2026-12-05.json"
+    },
+    "google_flow": {
+      "status": "ASSISTED_HANDOFF_IMPLEMENTED",
+      "route": "POST /api/studio/google-flow/handoff",
+      "ui": "web/studio production draft panel, button \"Open Flow (assisted)\"",
+      "behavior": "validates the brief locally, prepares a prompt, copies it and opens https://labs.google/fx/tools/flow in a new tab; sign-in and generation remain manual",
+      "not_claimed": "no Google Flow agent API, no account automation, no generated Flow video",
+      "test": "tests/studio/test_production_drafts.py::test_google_flow_handoff_is_explicitly_assisted"
     }
   },
   "providers": {
@@ -336,7 +344,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "306 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after role/store audit fixes)",
+    "full_suite": "307 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after flow handoff and role/store audit fixes)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",

@@ -13,6 +13,7 @@ export function createProductionDraft({ $, api, el }) {
   const start = $("draftStart");
   const cancel = $("draftCancel");
   const parallel = $("draftParallel");
+  const flow = $("draftFlow");
   const results = $("draftResults");
   const status = $("draftStatus");
   let projectId = null;
@@ -31,6 +32,7 @@ export function createProductionDraft({ $, api, el }) {
     brief.disabled = !projectId || active;
     cancel.hidden = !active;
     cancel.disabled = actionInFlight || draft?.status === "cancelling";
+    if (flow) flow.disabled = !projectId || actionInFlight;
   }
 
   function render(next) {
@@ -85,6 +87,57 @@ export function createProductionDraft({ $, api, el }) {
     }
   }
 
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      const copied = document.execCommand("copy");
+      area.remove();
+      return copied;
+    }
+  }
+
+  async function handoffToFlow() {
+    if (!projectId || actionInFlight) return;
+    const text = brief.value.trim();
+    if (text.length < 5) {
+      status.textContent = "Enter a production brief before preparing a Flow handoff.";
+      return;
+    }
+    actionInFlight = true;
+    controls();
+    const tab = window.open("about:blank", "_blank");
+    try {
+      const response = await api("/api/studio/google-flow/handoff", {
+        method: "POST",
+        body: JSON.stringify({ brief: text }),
+      });
+      const copied = await copyText(response.prompt);
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = response.url;
+        status.textContent = copied
+          ? "Flow prompt copied. Sign in to Flow and run it manually."
+          : "Flow opened. Copy the prepared prompt from the studio manually.";
+      } else {
+        status.textContent = "Flow was blocked by the browser. Allow pop-ups or open Flow manually.";
+      }
+    } catch (error) {
+      if (tab) tab.close();
+      status.textContent = `Flow handoff unavailable · ${error.message}`;
+    } finally {
+      actionInFlight = false;
+      controls();
+    }
+  }
+
   async function action(path, payload) {
     if (!projectId || actionInFlight) return;
     const id = projectId;
@@ -115,6 +168,7 @@ export function createProductionDraft({ $, api, el }) {
   cancel.addEventListener("click", () => {
     if (draft) void action(`/${encodeURIComponent(draft.id)}/cancel`, {});
   });
+  flow?.addEventListener("click", () => void handoffToFlow());
   $("tab-btn-draft").addEventListener("click", load);
 
   return {

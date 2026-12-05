@@ -65,6 +65,11 @@ class Brief(BaseModel):
     parallel: bool = False
 
 
+class FlowHandoffRequest(BaseModel):
+    brief: str = Field(min_length=5, max_length=4000)
+    format: str = Field(default="9:16", pattern=r"^(9:16|16:9|1:1)$")
+
+
 class ProductionDrafts:
     def __init__(self, studio: StudioService, runtime: ProviderRuntime) -> None:
         self.studio = studio
@@ -371,3 +376,27 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     def cancel(project_id: str, draft_id: str, request: Request) -> dict[str, Any]:
         local_origin(request, json_post=True)
         return {"draft": drafts.cancel(project_id, draft_id)}
+
+    @app.post("/api/studio/google-flow/handoff")
+    def google_flow_handoff(body: FlowHandoffRequest, request: Request) -> dict[str, Any]:
+        """Prepare a prompt for Google Flow; never pretend to automate an account."""
+        local_origin(request, json_post=True)
+        prompt = (
+            "Create a short cinematic video in Google Flow. "
+            f"Aspect ratio: {body.format}. "
+            "Use a consistent subject, controlled camera movement, natural sound "
+            "and one clear title card. Keep every shot legible on mobile. "
+            "Do not invent product claims, prices or statistics; no logos, "
+            "watermarks or unreadable microcopy.\n\n"
+            f"Production brief:\n{body.brief.strip()}"
+        )
+        return {
+            "mode": "assisted",
+            "status": "manual_handoff",
+            "url": "https://labs.google/fx/tools/flow",
+            "prompt": prompt,
+            "note": (
+                "Google Flow has no documented agent API. Studio prepares the prompt "
+                "and opens Flow; the user signs in and runs the generation manually."
+            ),
+        }
