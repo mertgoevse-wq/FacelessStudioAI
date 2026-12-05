@@ -270,10 +270,18 @@ class StorageManager:
         return {category: str(self.path(category)) for category in CATEGORY_DEFAULTS}
 
     def _is_managed(self, category: str, target: Path) -> bool:
-        """Nur der dedizierte Cache-Unterbaum oder ein markierter Externer ist löschbar."""
+        """Nur der dedizierte Cache-Unterbaum oder ein markierter Externer ist löschbar.
+
+        Liegt ein Ziel unter dem Root, gilt der Marker nicht: Nach einem
+        Root-Wechsel auf ein Elternverzeichnis darf ein früher externer Cache
+        keine privaten Dateien unter dem neuen Root freigeben.
+        """
+        resolved = _resolved(target)
         cache_root = _resolved(self._root / MANAGED_CACHE_DIR)
-        if _is_within(_resolved(target), cache_root):
+        if _is_within(resolved, cache_root):
             return True
+        if _is_within(resolved, _resolved(self._root)):
+            return False
         marker = target / MANAGED_MARKER
         try:
             payload = json.loads(marker.read_text(encoding="utf-8"))
@@ -394,6 +402,22 @@ class StorageManager:
                     )
                 new_paths[category] = str(value).strip()
                 self._claim_managed(category, target)
+
+        if new_root != old_root:
+            # Auch bestehende Cleanable-Pfade müssen zum neuen Root passen;
+            # sonst könnte ein früher markierter Cache unter dem neuen Root
+            # private Dateien freigeben.
+            for category in CLEANABLE_CATEGORIES:
+                raw = new_paths.get(category) or CATEGORY_DEFAULTS[category]
+                target = self._validate_category_path(category, raw, root=new_root)
+                if _is_within(
+                    target, new_root
+                ) and not _is_within(target, new_root / MANAGED_CACHE_DIR):
+                    raise StorageError(
+                        f"{category} liegt nach dem Root-Wechsel unter dem neuen "
+                        f"Root, aber außerhalb von {MANAGED_CACHE_DIR}; "
+                        "der Root-Wechsel wird verweigert."
+                    )
 
         if min_free_bytes is not None:
             if int(min_free_bytes) < 0:

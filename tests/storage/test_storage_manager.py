@@ -210,6 +210,21 @@ def test_cleanup_rejects_overlapping_category_paths(tmp_path):
     assert keep.exists()
 
 
+def test_marked_external_cache_cannot_become_deletable_via_root_change(tmp_path):
+    outside = tmp_path.parent / f"{tmp_path.name}-marked"
+    outside.mkdir()
+    manager = StorageManager(root=tmp_path)
+    manager.update(paths={"temp": str(outside)})
+    keep = outside / "keep.txt"
+    keep.write_text("private", encoding="utf-8")
+
+    with pytest.raises(StorageError, match="Root-Wechsel"):
+        manager.update(root=outside.parent)
+
+    assert keep.exists()
+    assert manager.root == tmp_path
+
+
 def test_personal_root_cache_paths_are_not_deletable(tmp_path):
     personal = tmp_path.parent / f"{tmp_path.name}-personal-root"
     (personal / "temp").mkdir(parents=True)

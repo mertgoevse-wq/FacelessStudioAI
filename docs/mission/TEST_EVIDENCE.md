@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/QA) | **233 passed**, 7 network-deselected | 119,20 s |
+| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/QA) | **234 passed**, 7 network-deselected | 102,65 s |
 | früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
@@ -94,12 +94,15 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   den app-eigenen Unterbaum `<root>/.faceless-studio/cache` oder ein explizit
   markiertes, vorher leeres externes Cache-Verzeichnis begrenzt; ein frei
   gewählter persönlicher Root und seine übrigen Dateien werden nie gelöscht.
-  Tests: 17 Manager- und 8 API-Tests.
+  Ein markierter externer Cache verliert seine Löschbarkeit, sobald er durch
+  einen Root-Wechsel unter den Root fällt; ein solcher Root-Wechsel wird
+  verweigert. Tests: 18 Manager- und 8 API-Tests.
 - **Render-/Upload-Preflight:** Bei zu wenig freiem Speicher antwortet die API
   mit HTTP 507 und einer kurzen Reserveempfehlung, bevor ein Render queued
   oder ein Upload mit `Content-Length` gestreamt wird. Uploads ohne Länge werden
   vor dem Streamen mit HTTP 411 abgelehnt; ein Body, der die deklarierte Länge
-  überschreitet, wird während des Streamens mit HTTP 409 gestoppt. Nach einer Pfadänderung sind Upload
+  überschreitet, wird während des Streamens mit HTTP 409 gestoppt. Nach einer
+  Pfadänderung sind Upload
   und Render bis zum Neustart mit HTTP 409 gesperrt, damit nicht in den alten
   Pfad geschrieben wird. Tests mit virtuellem 100-MiB-Laufwerk und
   Chunked-Request.
