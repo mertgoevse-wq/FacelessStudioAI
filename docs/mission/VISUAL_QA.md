@@ -82,6 +82,24 @@ Screenshot: `docs/mission/kilo-free-capabilities-1280.png` (Full Page,
 1280×2012), Messwerte:
 `docs/mission/kilo-free-capabilities-ui-2026-12-05.json`.
 
+## Studio-Timeline erneut nach Provider-Härtung (05.12.2026, 17:07)
+
+Der versionierte Harness lief auf einem frischen isolierten Server (Port
+8137, eigener Datenordner, getrackte FFmpeg-Fixtures) nach den
+Provider-Änderungen erneut. Ergebnis: **3/3 Viewports bestanden**, jeweils
+Drag/Trim/Split/Reload und synthetischer Media-Drop:
+
+| Viewport | Drag | Trim | Split | Reload | Drop | Konsole/Page |
+|---|---|---|---|---|---|---|
+| 1280×720 | 0 → 13 f | 60 → 51 f | 4 → 5 Clips | 13 f / 5 Clips | 4 → 5 Assets | 0/0 |
+| 1366×768 | 0 → 11 f | 60 → 53 f | 4 → 5 Clips | 11 f / 5 Clips | 5 → 6 Assets | 0/0 |
+| 1920×1080 | 0 → 6 f | 60 → 56 f | 4 → 5 Clips | 6 f / 5 Clips | 6 → 7 Assets | 0/0 |
+
+Keine Layoutprobleme, kein horizontaler Überlauf. Belege:
+`docs/mission/studio-ui-qa-2026-12-05.json`,
+`docs/mission/ui-qa-1280x720.png`, `docs/mission/ui-qa-1366x768.png`,
+`docs/mission/ui-qa-1920x1080.png`.
+
 Der Screenshot dokumentiert den realen Füllstand nach der sicheren
 Cache-Bereinigung: **2,9 GiB frei von 475,7 GiB (99,4 % belegt)**. Vor der
 Bereinigung lagen während der Prüfung zeitweise nur rund 0,55–0,8 GiB frei

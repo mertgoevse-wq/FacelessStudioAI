@@ -143,11 +143,11 @@
     "screenshot_full_page": true,
     "positive_screenshot_size": [
       1280,
-      1726
+      2144
     ],
     "unavailable_screenshot_size": [
       1280,
-      1731
+      2191
     ],
     "badge_after_success": "verfügbar · Free",
     "badge_after_simulated_402": "nicht verfügbar",

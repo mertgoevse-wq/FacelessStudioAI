@@ -192,10 +192,25 @@ class SQLiteStore:
                 evidence = json.dumps(
                     old.get("capability_evidence") or {}, ensure_ascii=False
                 )
-                metadata = json.dumps(
-                    {k: v for k, v in model.items() if k not in ("model_id", "capabilities")},
-                    ensure_ascii=False,
-                )
+                # A catalog refresh must not erase a real billing observation.
+                # Pricing metadata is provider-supplied; observed costs are our
+                # own evidence and win across discovery/restart.
+                old_metadata = old.get("metadata")
+                new_metadata = dict(model.get("metadata") or {})
+                if isinstance(old_metadata, dict):
+                    for cost_key in (
+                        "observed_cost_usd",
+                        "observed_cost_at",
+                    ):
+                        if cost_key in old_metadata:
+                            new_metadata[cost_key] = old_metadata[cost_key]
+                payload = {
+                    k: v
+                    for k, v in model.items()
+                    if k not in ("model_id", "capabilities")
+                }
+                payload["metadata"] = new_metadata
+                metadata = json.dumps(payload, ensure_ascii=False)
                 self._connection.execute(
                     """INSERT OR REPLACE INTO provider_models
                        (provider_id, model_id, capabilities, metadata,

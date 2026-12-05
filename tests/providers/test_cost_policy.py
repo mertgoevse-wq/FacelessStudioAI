@@ -325,8 +325,17 @@ def test_actual_reported_cost_blocks_the_model_for_future_calls(tmp_path):
     assert model["metadata"]["observed_cost_usd"] == pytest.approx(0.0004)
     assert service.cost_decision("nvidia_nim", "billed/free").status == "paid"
 
-    with pytest.raises(ProviderCostPolicyError, match="gesperrt|bekannte Kosten"):
-        runtime.inference_test("nvidia_nim", "PING")
+    # Discovery with fresh zero-priced metadata must not erase the observation.
+    service.discover("nvidia_nim")
+    assert service.cost_decision("nvidia_nim", "billed/free").status == "paid"
+    restarted_service = ProviderService(
+        store=service.store,
+        vault=service.vault,
+        adapter_factory=lambda _base, _key: adapter,
+    )
+    restarted = _runtime(restarted_service, adapter)
+    with pytest.raises(ProviderCostPolicyError):
+        restarted.inference_test("nvidia_nim", "PING")
     assert adapter.calls == 1
 
 
@@ -448,6 +457,7 @@ def test_capability_probe_marks_unsupported_models_and_preserves_them(tmp_path):
     )
 
     results = {item["model_id"]: item for item in payload["results"]}
+    assert payload["summary"]["json_unverified"] >= 2
     assert results["good/free"]["text"]["status"] == "supported"
     assert results["good/free"]["structured_output"]["status"] == "supported"
     assert results["prose/free"]["text"]["status"] == "supported"

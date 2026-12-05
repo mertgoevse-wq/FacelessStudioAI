@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/Policy/QA) | **271 passed**, 7 network-deselected | 53,62 s |
+| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/Policy/QA) | **271 passed**, 7 network-deselected | 41,44 s |
 | früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
@@ -130,13 +130,13 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   direkt an den Gateway gesendet liefert der Alias **HTTP 401
   PAID_MODEL_AUTH_REQUIRED** und ist damit kein gültiger Gateway-Modellname.
 - **Kilo Completion:** HTTP 200, Text `PONG`, aufgelöst auf
-  `reflection/beam-contributor`, 89 Tokens, 1.367,7 ms Provider-Latenz.
+  `reflection/beam-contributor`, 91 Tokens, 1.408,5 ms Provider-Latenz.
 - **Kilo Streaming:** HTTP 200 `text/event-stream`, im finalen Lauf
   **8 SSE-Ereignisse** (`start`, `meta`, 5× `delta`, `done`), Text `PONG`,
-  `complete=true`, 88 Tokens, 991,3 ms. Die Delta-Anzahl ist variabel:
+  `complete=true`, 85 Tokens, 944,7 ms. Die Delta-Anzahl ist variabel:
   beobachtet wurden 8, 9 und 12 Events bei gleichem Prompt; alle mit `done`.
 - **Kilo Structured Output:** HTTP 200, `response_format=json_object`, geparst
-  `{"status":"ok","provider":"kilo"}`, 97 Tokens, 869,9 ms.
+  `{"status":"ok","provider":"kilo"}`, 127 Tokens, 1.094,8 ms.
 - **Kilo Fehler/Gate:** anonyme Auswahl eines bezahlten Modells wird lokal mit
   HTTP 401 abgewiesen, bevor ein Request entsteht. Offizielles HTTP 402 heißt
   „Insufficient balance“ für bezahlte Modelle; der Free-Pfad liefert 200.
@@ -199,6 +199,10 @@ Ausgeführt auf dem lokalen Arbeitsbaum, anonymes Kilo, isolierte Datenbank:
   Modellzeile, wird sie defensiv angelegt; die Laufzeitsperre greift sofort.
   Regressionen: `test_nested_cost_details...`,
   `test_cost_incident_is_persisted_when_the_model_row_is_missing`.
+  `replace_models()` übernimmt `observed_cost_usd`/`observed_cost_at` aus der
+  vorherigen Modellzeile; `test_actual_reported_cost...` prüft Discovery und
+  einen neuen Service-/Runtime-Start danach. Das verhindert, dass ein
+  Katalog-Refresh eine echte Kostenbeobachtung wieder als frei darstellt.
 - **Fähigkeiten-Stichprobe (8/16):** 6× Text unterstützt, davon 5× auch JSON;
   `scaledown/toolcall:free` verlangt ein nichtleeres `tools`-Array und ist
   für normalen Chat/JSON ehrlich `unsupported` (JSON wurde separat getestet);
@@ -217,7 +221,7 @@ Ausgeführt auf dem lokalen Arbeitsbaum, anonymes Kilo, isolierte Datenbank:
   Inferenz 1.004 ms/90 Tokens, Stream 92 Tokens, JSON 110 Tokens,
   simulierter 402 → `nicht verfügbar`; Full-Page-Maße 1280×2144 und
   1280×2191. `docs/mission/kilo-free-ui-2026-12-05.json`.
-- **Regression:** `pytest tests -q` → **271 passed, 7 deselected** in 53,62 s;
+- **Regression:** `pytest tests -q` → **271 passed, 7 deselected** in 41,44 s;
   Ruff clean; Provider-Inline-JS `node --check`-äquivalent clean.
 - **Nicht behauptet:** vollständige 16/16-Abdeckung, echte 402-Antwort,
   Tool-Calling-Test für `scaledown`, Streaming-Fähigkeit für ungetestete

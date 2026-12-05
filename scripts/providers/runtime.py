@@ -766,6 +766,11 @@ class ProviderRuntime:
                 for r in results
                 if r["structured_output"].get("status") == "unsupported"
             ),
+            "json_unverified": sum(
+                1
+                for r in results
+                if r["structured_output"].get("status") == "unverified"
+            ),
             "blocked": sum(
                 1 for r in results if r["text"].get("status") == "blocked"
             ),

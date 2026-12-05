@@ -101,7 +101,7 @@
         ]
       },
       "capability_ui": "Model cards show Free/Lokal/Preis unbekannt and Text/JSON/Stream status; summary includes JSON unbestimmt and Kostenpolicy gesperrt; 1280x720 capture docs/mission/kilo-free-capabilities-1280.png; no console/page errors",
-      "actual_cost_guard": "Every non-stream response and stream done usage is checked for gateway-reported cost; any cost > 0 is persisted as observed_cost_usd and the model is blocked as paid for future calls."
+      "actual_cost_guard": "Every non-stream response and stream done usage is checked for gateway-reported cost; top-level cost and nested cost_details are aggregated by maximum. Any cost > 0 is persisted as observed_cost_usd, the model is blocked as paid for future calls, and discovery preserves that observation across catalog refresh and restart."
     },
     "champion_runtime": {
       "version": 1,
