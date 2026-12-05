@@ -1,0 +1,155 @@
+"""Tests für die zentrale Speicherverwaltung."""
+
+from __future__ import annotations
+
+import os
+from collections import namedtuple
+
+import pytest
+from storage.manager import GIB, MIB, StorageError, StorageManager
+
+Disk = namedtuple("Disk", "total used free")
+
+
+def _manager(tmp_path, free=10 * GIB, *, clock=None):
+    return StorageManager(
+        root=tmp_path,
+        disk_usage=lambda _path: Disk(100 * GIB, 100 * GIB - free, free),
+        **({"clock": clock} if clock else {}),
+    )
+
+
+def test_default_paths_stay_below_the_configured_root(tmp_path):
+    manager = _manager(tmp_path)
+
+    assert manager.path("assets") == tmp_path / "media"
+    assert manager.path("renders") == tmp_path / "renders"
+    assert manager.path("previews") == tmp_path / "cache" / "previews"
+    assert manager.config.min_free_bytes == 256 * MIB
+
+
+def test_config_is_persisted_and_reloaded(tmp_path):
+    manager = _manager(tmp_path)
+    result = manager.update(min_free_bytes=1 * GIB, temp_max_age_hours=6)
+
+    assert result["restart_required"] is False
+    assert manager.config_path.is_file()
+    reloaded = StorageManager(config_path=manager.config_path)
+    assert reloaded.config.min_free_bytes == 1 * GIB
+    assert reloaded.config.temp_max_age_hours == 6
+
+
+def test_root_must_be_a_directory(tmp_path):
+    file_path = tmp_path / "not-a-directory.txt"
+    file_path.write_text("x", encoding="utf-8")
+    manager = _manager(tmp_path)
+
+    with pytest.raises(StorageError, match="Verzeichnis"):
+        manager.update(root=str(file_path))
+
+
+def test_relative_path_escape_is_rejected(tmp_path):
+    manager = _manager(tmp_path)
+
+    with pytest.raises(StorageError, match="verlässt"):
+        manager.update(paths={"assets": "../outside"})
+
+
+def test_absolute_external_path_is_allowed(tmp_path):
+    manager = _manager(tmp_path)
+    external = tmp_path.parent / "external-ssd"
+    result = manager.update(paths={"renders": str(external)})
+
+    assert result["restart_required"] is True
+    assert manager.path("renders") == external.resolve()
+
+
+def test_preflight_reports_shortfall_after_reserve(tmp_path):
+    manager = _manager(tmp_path, free=100 * MIB)
+
+    blocked = manager.preflight(60 * MIB, reserve_bytes=50 * MIB)
+    allowed = manager.preflight(40 * MIB, reserve_bytes=50 * MIB)
+
+    assert blocked["ok"] is False
+    assert blocked["shortfall_bytes"] == 10 * MIB
+    assert blocked["suggestion"]
+    assert allowed["ok"] is True
+    assert allowed["shortfall_bytes"] == 0
+
+
+def test_preflight_measures_the_category_drive_not_only_the_root(tmp_path):
+    external = tmp_path / "external-ssd"
+    external.mkdir()
+
+    def usage(path):
+        if "external-ssd" in str(path):
+            return Disk(100 * GIB, 100 * GIB - 10 * MIB, 10 * MIB)
+        return Disk(100 * GIB, 100 * GIB - 10 * GIB, 10 * GIB)
+
+    manager = StorageManager(
+        root=tmp_path,
+        paths={"renders": str(external)},
+        disk_usage=usage,
+    )
+
+    assert manager.preflight(1 * GIB)["ok"] is True
+    blocked = manager.preflight(1 * GIB, category="renders")
+    assert blocked["ok"] is False
+    assert blocked["category"] == "renders"
+    assert blocked["target"] == str(external)
+    assert blocked["free_bytes"] == 10 * MIB
+
+
+def test_render_estimate_scales_with_pixels_and_duration():
+    small = StorageManager.estimate_render_bytes(
+        width=1280, height=720, fps=30, duration_s=10
+    )
+    large = StorageManager.estimate_render_bytes(
+        width=3840, height=2160, fps=30, duration_s=10
+    )
+    longer = StorageManager.estimate_render_bytes(
+        width=3840, height=2160, fps=30, duration_s=20
+    )
+
+    assert 64 * MIB <= small <= large < longer
+
+
+def test_cleanup_only_touches_cleanable_categories(tmp_path):
+    manager = _manager(tmp_path)
+    manager.ensure(("assets", "previews", "temp"))
+    asset = manager.path("assets") / "keep.mp4"
+    preview = manager.path("previews") / "old_preview.mp4"
+    old_temp = manager.path("temp") / "old.tmp"
+    new_temp = manager.path("temp") / "new.tmp"
+    for path in (asset, preview, old_temp, new_temp):
+        path.write_bytes(b"x" * 1024)
+    old = 0
+    os.utime(preview, (old, old))
+    os.utime(old_temp, (old, old))
+
+    result = manager.cleanup(["previews", "temp"])
+
+    assert asset.exists()
+    assert not preview.exists()
+    assert not old_temp.exists()
+    assert new_temp.exists()
+    assert result["files"] == 2
+    assert result["freed_bytes"] == 2048
+
+
+def test_cleanup_rejects_unlisted_categories(tmp_path):
+    manager = _manager(tmp_path)
+
+    with pytest.raises(StorageError, match="Nicht bereinigbare"):
+        manager.cleanup(["assets"])
+
+
+def test_summary_reports_real_disk_and_warnings(tmp_path):
+    manager = _manager(tmp_path, free=100 * MIB)
+
+    summary = manager.summary()
+
+    assert summary["disk"]["free_bytes"] == 100 * MIB
+    assert summary["disk"]["used_percent"] == 99.9
+    assert any(item["code"] == "free_below_reserve" for item in summary["warnings"])
+    assert summary["cleanable_categories"] == ["previews", "proxies", "temp"]

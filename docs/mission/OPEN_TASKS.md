@@ -24,6 +24,18 @@
    Audio-Wellenform, Inspector, Receipt; Runtime-Zahlen und ARIA korrigiert.
 9. Zwei Audits; bestätigte Befunde behoben.
 
+## 3.0-Fundament (05.12.2026)
+
+1. **Storage-Management implementiert:** 10 Kategorien, echte Laufwerkswerte,
+   konfigurierbare Pfade/Limits, Preflight mit HTTP 507 vor Render/Upload,
+   sicherer Cleanup nur für Preview-/Proxy-/Temp-Caches, Settings-UI.
+2. **QA-Harness versioniert:** `scripts/qa/studio_ui_check.py` + README +
+   Contract-Tests; drei Viewports und Drop mit Exit 0 reproduziert.
+3. **Kilo Free integriert:** anonymes `kilo-auto/free`, Alias-Normalisierung,
+   200/h-Notiz; live 468 Modelle und PONG in 1,21 s (kein Key).
+4. **NVIDIA auf 40 RPM korrigiert:** lokaler `RateGate`, Tests; Live-403
+   bleibt bestehen und wird nicht als Erfolg gezählt.
+
 ## Offen (priorisiert)
 
 1. **Echter separater Windows-Benutzeraccount**: Installation, Start,
@@ -39,9 +51,11 @@
    aufteilen; ein getyptes API-/View-Model statt Ad-hoc-Antworten.
 6. **Restliche Interaktionsprüfung**: Dissolve, Undo/Redo und Recovery bei
    1280×720, 1366×768 und 1920×1080. Layout, Clip-Drag, Trim, Split, Reload
-   und synthetischer Media-Drop sind am 05.12.2026 verifiziert.
-7. **Provider-Härtung**: 402/403/429 unterscheiden, Rotation, Kostenmessung,
-   keine unkontrollierten Retries.
+   und synthetischer Media-Drop sind am 05.12.2026 verifiziert und über
+   `scripts/qa/studio_ui_check.py` reproduzierbar.
+7. **Provider-Härtung**: NVIDIA-Live-403 klären, 402/403/429 unterscheiden,
+   Rotation/Kostenmessung, keine unkontrollierten Retries. Kilo Free und der
+   lokale 40-RPM-Gate sind umgesetzt; Anbieterlimits bleiben live ungemessen.
 8. **Computer Use**: echte Browser-/OS-Aktionen mit Ownership, Pause,
    Emergency Stop und Human Takeover.
 9. **4K/Character Continuity/Musik**: erst nach echtem Renderpfad und

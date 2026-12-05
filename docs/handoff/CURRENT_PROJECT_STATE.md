@@ -14,9 +14,10 @@
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
   dünner Wrapper; `Start-Studio.bat` und `scripts/desktop_shell.py` sind
   entfernt.
-- **193 Tests** mit Upstream-Inhalten grün; im frischen `git archive` ohne
-  Submodule **188 passed, 5 skipped** (Skips sind ausschließlich fehlende
-  Upstream-Tests und werden nicht als bestanden gezählt). Ruff clean.
+- **220 Tests grün**, 7 Netzwerktests deselektiert (`pytest tests -q`,
+  05.12.2026, inkl. Storage/Kilo/QA); im frischen `git archive` ohne
+  Submodule 188 passed, 5 skipped (Skips werden nicht als bestanden gezählt).
+  Ruff und JavaScript-Syntax clean.
 - Clean-Build aus frischem Archiv und Build-only-venv:
   - Portable/ZIP/Setup gebaut; exakte Größen und SHA256 stehen in
     `dist/BUILD_MANIFEST.json` und `SHA256SUMS.txt`.
@@ -45,7 +46,14 @@
   Windows-Pfadfehler wird durch einen Studio-Shim nur in-memory behoben.
   Lokale Capsule 0/0 validiert; **keine Provider-Generierung**.
 - **Provider:** Champion v1 `verified`, echte Groq-Requests belegt; übrige
-  Provider teilweise durch 402/403/429 blockiert. Keine Kostenbehauptung.
+  Provider teilweise durch 402/403/429 blockiert. **Kilo Free** läuft anonym
+  (`kilo-auto/free`), 468 Modelle live, PONG in 1,21 s; **NVIDIA** hat einen
+  lokalen 40-RPM-Scheduler, der Live-403 bleibt offen. Keine Kostenbehauptung.
+- **Storage:** zentrale Verwaltung für 10 Kategorien, konfigurierbare Pfade,
+  echte Laufwerkswerte, HTTP-507-Preflight vor Render/Upload und sicherer
+  Preview-/Proxy-/Temp-Cleanup; Settings-UI im Provider Hub.
+- **QA:** versionierter Playwright-Harness für drei Viewports und Drop;
+  reproduzierbar mit `scripts/qa/studio_ui_check.py`.
 - **Frontend:** dichte NLE-Oberfläche statt Demo-Karten; Runtime-Karte zeigt
   echte Produktionszahlen, Audio-Clips eine dekodierte Wellenform.
 
@@ -55,4 +63,6 @@
 - Clean-Pakete enthalten keine der zwei Demo-Produktionsmedien; die
   Studio-Timeline funktioniert mit eigenen Importen.
 - `tests/test_capture_github.py` ist nicht Teil des Standardlaufs.
+- Natives Edge-App-Fenster und echter Windows-Explorer-Drag nicht geprüft.
+- NVIDIA-Live-403; 40 RPM ist lokal getestet, keine Anbieter-Messung.
 - Kein Computer-Use-, 4K- oder Character-Continuity-Pfad.

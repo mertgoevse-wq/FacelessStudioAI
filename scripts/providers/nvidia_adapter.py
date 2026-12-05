@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any, Self
 
 import httpx
@@ -29,6 +29,7 @@ from providers.base import (
     SupportStatus,
     Usage,
 )
+from providers.rate_gate import RateGate
 
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 PREFERRED_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
@@ -47,17 +48,30 @@ class NvidiaAdapter:
         *,
         transport: httpx.BaseTransport | None = None,
         timeout: float = 60.0,
+        requests_per_minute: float | None = None,
+        rate_burst: int = 1,
+        rate_clock: Callable[[], float] | None = None,
+        rate_sleeper: Callable[[float], None] | None = None,
     ) -> None:
-        if not api_key or not api_key.strip():
-            raise ValueError("NVIDIA API-Key fehlt.")
+        key = (api_key or "").strip()
+        headers = {"Accept": "application/json"}
+        if key:
+            headers["Authorization"] = f"Bearer {key}"
         self._client = httpx.Client(
             base_url=base_url.rstrip("/"),
-            headers={
-                "Authorization": f"Bearer {api_key.strip()}",
-                "Accept": "application/json",
-            },
+            headers=headers,
             timeout=httpx.Timeout(timeout, connect=15.0),
             transport=transport,
+        )
+        self.rate_gate = (
+            RateGate(
+                requests_per_minute,
+                burst=rate_burst,
+                clock=rate_clock or time.monotonic,
+                sleeper=rate_sleeper or time.sleep,
+            )
+            if requests_per_minute is not None
+            else None
         )
 
     def close(self) -> None:
@@ -105,7 +119,12 @@ class NvidiaAdapter:
                 return str(error)
         return json.dumps(payload)[:500]
 
+    def _throttle(self) -> None:
+        if self.rate_gate is not None:
+            self.rate_gate.acquire()
+
     def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+        self._throttle()
         try:
             response = self._client.request(method, url, **kwargs)
         except httpx.TimeoutException as exc:
@@ -145,6 +164,7 @@ class NvidiaAdapter:
     def health_check(self) -> HealthResult:
         started = time.perf_counter()
         try:
+            self._throttle()
             response = self._client.get("/models")
         except httpx.TimeoutException:
             return HealthResult(False, None, (time.perf_counter() - started) * 1000, "Timeout")
@@ -234,6 +254,7 @@ class NvidiaAdapter:
             body["max_tokens"] = max_tokens
 
         try:
+            self._throttle()
             with self._client.stream("POST", "/chat/completions", json=body) as response:
                 self._raise_for_response(response)
                 for line in response.iter_lines():

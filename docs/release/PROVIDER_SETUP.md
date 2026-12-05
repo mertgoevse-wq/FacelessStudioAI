@@ -24,15 +24,25 @@ eingegeben werden. Absicht: kein Credential-Material im Release-Build.
 | LLM7 | OK, 90 Modelle | OK | `codestral-latest` |
 | LiteRouter | OK, 1967 Modelle | OK | `deepseek-flash` |
 | NVIDIA NIM | OK, 31 Modelle | **403 Authorization failed** | Key wird vom Endpoint abgelehnt |
-| Kilo | Katalog | **402 Credits** | Gratis-Kontingent erschöpft |
+| Kilo | 468 Modelle | **OK anonym** | `kilo-auto/free`, PONG in 1,21 s am 05.12.2026 |
 | OpenRouter | Katalog | **402 Credits** | Gratis-Kontingent erschöpft |
 | UnoRouter | Katalog | **403 Consent erforderlich** | Zustimmung im Account nötig |
 | Nara (Bynara) | Katalog | **402** | Kontingent |
 | Mistral | Katalog | **429 Rate Limit** | später erneut versuchen |
 
-Diese Werte sind beobachtet, keine Provider-Garantien. Das vom Nutzer
-angegebene NVIDIA-Limit von 840 RPM konnte wegen des 403 **nicht verifiziert**
-werden; der Rate-Limiter startet konservativ.
+Diese Werte sind beobachtet, keine Provider-Garantien. NVIDIA bleibt live
+bei 403; der lokale Scheduler begrenzt unabhängig davon konservativ auf
+**40 RPM**. Das ist kein Nachweis des Anbieter-Kontingents.
+
+## Kilo Free (anonym)
+
+- Basis: `https://ai-gateway.kilo.ai/api/v1`, Modell `kilo-auto/free`.
+- Im Provider Hub den Preset **Kilo AI Gateway** wählen und das Key-Feld
+  **leer lassen**. Der Button verbindet dann anonym.
+- Offiziell: 200 Requests/Stunde pro IP; Free-Modelle können Prompts beim
+  Upstream-Anbieter protokollieren. Keine vertraulichen Inhalte senden.
+- Der historische Alias `kc/kilo-auto/free` wird auf `kilo-auto/free`
+  normalisiert. Ein Key ist optional, aber nicht erforderlich.
 
 ## Provider hinzufügen
 

@@ -8,7 +8,8 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
+| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/QA) | **220 passed**, 7 network-deselected | 103,63 s |
+| früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
 | `ruff check scripts tests` | All checks passed | — |
@@ -67,7 +68,9 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   eine isolierte Datenkopie; Clip-Drag 0 → 13/11/6 Frames, Trim 60 → 51/53/56
   Frames, Split 4 → 5 Clips, Reload mit persistierten Werten. Kein
   Seitenüberlauf, keine Konsolen- oder Seitenfehler. Screenshots:
-  `docs/mission/ui-qa-*.png`.
+  `docs/mission/ui-qa-*.png`. Der Lauf wurde mit dem jetzt versionierten
+  Harness `scripts/qa/studio_ui_check.py` wiederholt (Exit 0); Rohwerte in
+  `docs/mission/ui-qa-harness-2026-12-05.json`.
 - Media-Drag&Drop (synthetisches `DataTransfer`, echte MP4-Bytes): bei
   1280×720, 1366×768 und 1920×1080 Asset-Zähler 4 → 5 → 6 → 7; ffprobe
   erkennt die 14.847-B-Datei als 4,0 s / 960×540 / 30 fps; keine
@@ -76,9 +79,29 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   Trim −500 px → 1 Frame. Split mit Playhead exakt 0 → Clip-Mitte
   (30 + 30 Frames); ein Klick bei Frame 1 splittet dagegen 1 + 59. Die
   absichtliche Überlappung wird als Timeline-Issue gemeldet.
-- Keine bestätigten UI-Fehler; kein Produktionscode geändert.
+- Der UI-Lauf selbst fand keinen UI-Defekt. Die neuen Storage-/Provider-
+  Funktionen wurden danach implementiert; die Studio-UI blieb dabei unverändert.
 - Keine vollständige Klick-für-Klick-Regression; Dissolve, Undo/Redo und
   Recovery nach Absturz nicht erneut geprüft.
+
+## Storage & Provider (05.12.2026)
+
+- **Storage-API:** `GET /api/studio/storage` liefert echte Laufwerkswerte,
+  konfigurierte Pfade und Warnungen; PATCH persistiert Limits; Cleanup löscht
+  ausschließlich Preview-/Proxy-/Temp-Dateien. Tests: 11 Manager- und 5 API-Tests.
+- **Render-/Upload-Preflight:** Bei zu wenig freiem Speicher antwortet die API
+  mit HTTP 507 und einer kurzen Reserveempfehlung, bevor ein Render queued
+  oder ein Upload gestreamt wird. Test mit virtuellem 100-MiB-Laufwerk.
+- **Provider-Seite:** Storage & Performance bei 1280×720 im echten Server
+  geprüft, keine Konsolenfehler, kein horizontaler Überlauf;
+  `docs/mission/storage-settings-1280.png`.
+- **Kilo Free live (anonym, ohne Key):** `GET /models` HTTP 200, 468 Modelle,
+  `kilo-auto/free` vorhanden; `kc/kilo-auto/free` wird auf die dokumentierte
+  ID normalisiert; Chat `PONG` in 1,21 s (103 Tokens). Offizielle Grenze:
+  200 Requests/Stunde/IP; Prompts können vom Upstream protokolliert werden.
+  Beleg: `docs/mission/kilo-free-live-2026-12-05.json`.
+- **NVIDIA:** lokaler Scheduler konservativ 40 RPM; der Live-403 ist damit
+  nicht behoben und wird nicht als Provider-Erfolg gezählt.
 
 ## Clean-Archive-Build
 
@@ -90,5 +113,8 @@ Clean-Setup-Zyklus wie oben, mit denselben Ergebnissen.
 ## Offen
 
 - Interaktive Installer-Dialoge.
-- Capture-Suite.
+- Capture-Suite (7 Netzwerktests deselektiert).
 - Capsule-Provider-Generierung (nur lokale Paketgenerierung belegt).
+- Natives Edge-App-Fenster und echter Windows-Explorer-Drag.
+- NVIDIA-Live-Key (403); 40 RPM ist lokal getestet, nicht beim Anbieter.
+- Externe SSD/alternativer Windows-Datenträger für Storage-Pfade.

@@ -8,6 +8,7 @@ optionale Zusatz-Header (z. B. für OpenRouter-Attribution).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -28,8 +29,21 @@ class OpenAICompatibleAdapter(NvidiaAdapter):
         transport: httpx.BaseTransport | None = None,
         timeout: float = 60.0,
         extra_headers: dict[str, str] | None = None,
+        requests_per_minute: float | None = None,
+        rate_burst: int = 1,
+        rate_clock: Callable[[], float] | None = None,
+        rate_sleeper: Callable[[float], None] | None = None,
     ) -> None:
-        super().__init__(api_key=api_key, base_url=base_url, transport=transport, timeout=timeout)
+        super().__init__(
+            api_key=api_key,
+            base_url=base_url,
+            transport=transport,
+            timeout=timeout,
+            requests_per_minute=requests_per_minute,
+            rate_burst=rate_burst,
+            rate_clock=rate_clock,
+            rate_sleeper=rate_sleeper,
+        )
         self.preset_id = provider_id
         self.display_name = display_name
         self.provider_id = provider_id
@@ -47,4 +61,5 @@ class OpenAICompatibleAdapter(NvidiaAdapter):
             "display_name": self.display_name,
             "base_url": self.base_url,
             "protocol": "openai",
+            "rate_limit": self.rate_gate.describe() if self.rate_gate else None,
         }

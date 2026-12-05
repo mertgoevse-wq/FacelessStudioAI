@@ -1,0 +1,267 @@
+{
+  "base": "http://127.0.0.1:8137",
+  "results": [
+    {
+      "viewport": "1280x720",
+      "failures": [],
+      "before": {
+        "clipCount": 4,
+        "timelineBody": {
+          "x": 248,
+          "y": 430,
+          "width": 720,
+          "height": 237,
+          "right": 968,
+          "bottom": 667,
+          "scrollHeight": 237,
+          "clientHeight": 237,
+          "scrollWidth": 856,
+          "clientWidth": 720
+        },
+        "inspector": {
+          "x": 968,
+          "y": 58,
+          "width": 312,
+          "height": 636,
+          "right": 1280,
+          "bottom": 694,
+          "scrollHeight": 636,
+          "clientHeight": 636,
+          "scrollWidth": 311,
+          "clientWidth": 311
+        },
+        "docScroll": [
+          1280,
+          720
+        ],
+        "timelineLabel": "4 clips · 4 tracks · 8.00 s",
+        "screenshot": "docs/mission/ui-qa-1280x720.png"
+      },
+      "afterSplit": "docs/mission/ui-qa-1280x720.png",
+      "reload": {
+        "clipCount": 5,
+        "timelineLabel": "5 clips · 4 tracks · 8.00 s",
+        "layoutProblems": [],
+        "screenshot": "docs/mission/ui-qa-1280x720.png"
+      },
+      "project": "proj_01cb4651e53b",
+      "clipFrames": 60,
+      "drag": {
+        "startBefore": 0,
+        "startAfter": 13,
+        "startPersisted": 13
+      },
+      "trim": {
+        "durationBefore": 60,
+        "durationAfter": 51,
+        "durationPersisted": 51
+      },
+      "split": {
+        "before": 4,
+        "after": 5,
+        "persisted": 5
+      },
+      "drop": {
+        "name": "QA_Drop_1280x720.mp4",
+        "before": 4,
+        "after": 5,
+        "asset": {
+          "asset_id": "asset_8f4cc25cba8d",
+          "name": "QA_Drop_1280x720.mp4",
+          "kind": "video",
+          "duration_s": 4.0,
+          "width": 960,
+          "height": 540,
+          "fps": 30.0,
+          "has_audio": false,
+          "bytes": 76254,
+          "sha256": "d1d9163421ae2841029fc2b7c5a59998cc223fa7bbde00e7065a68be82c03dbf",
+          "created_at": "2026-12-05T11:00:00.624262+00:00",
+          "url": "/studio-assets/asset_8f4cc25cba8d.mp4"
+        },
+        "screenshot": "docs/mission/ui-qa-1280x720.png",
+        "failures": []
+      },
+      "errors": {
+        "console": [],
+        "page": []
+      },
+      "passed": true
+    },
+    {
+      "viewport": "1366x768",
+      "failures": [],
+      "before": {
+        "clipCount": 4,
+        "timelineBody": {
+          "x": 248,
+          "y": 478,
+          "width": 806,
+          "height": 237,
+          "right": 1054,
+          "bottom": 715,
+          "scrollHeight": 237,
+          "clientHeight": 237,
+          "scrollWidth": 942,
+          "clientWidth": 806
+        },
+        "inspector": {
+          "x": 1054,
+          "y": 58,
+          "width": 312,
+          "height": 684,
+          "right": 1366,
+          "bottom": 742,
+          "scrollHeight": 684,
+          "clientHeight": 684,
+          "scrollWidth": 311,
+          "clientWidth": 311
+        },
+        "docScroll": [
+          1366,
+          768
+        ],
+        "timelineLabel": "4 clips · 4 tracks · 8.00 s",
+        "screenshot": "docs/mission/ui-qa-1366x768.png"
+      },
+      "afterSplit": "docs/mission/ui-qa-1366x768.png",
+      "reload": {
+        "clipCount": 5,
+        "timelineLabel": "5 clips · 4 tracks · 8.00 s",
+        "layoutProblems": [],
+        "screenshot": "docs/mission/ui-qa-1366x768.png"
+      },
+      "project": "proj_270c7737d07f",
+      "clipFrames": 60,
+      "drag": {
+        "startBefore": 0,
+        "startAfter": 11,
+        "startPersisted": 11
+      },
+      "trim": {
+        "durationBefore": 60,
+        "durationAfter": 53,
+        "durationPersisted": 53
+      },
+      "split": {
+        "before": 4,
+        "after": 5,
+        "persisted": 5
+      },
+      "drop": {
+        "name": "QA_Drop_1366x768.mp4",
+        "before": 5,
+        "after": 6,
+        "asset": {
+          "asset_id": "asset_25c640c4f4da",
+          "name": "QA_Drop_1366x768.mp4",
+          "kind": "video",
+          "duration_s": 4.0,
+          "width": 960,
+          "height": 540,
+          "fps": 30.0,
+          "has_audio": false,
+          "bytes": 76254,
+          "sha256": "d1d9163421ae2841029fc2b7c5a59998cc223fa7bbde00e7065a68be82c03dbf",
+          "created_at": "2026-12-05T11:00:08.728306+00:00",
+          "url": "/studio-assets/asset_25c640c4f4da.mp4"
+        },
+        "screenshot": "docs/mission/ui-qa-1366x768.png",
+        "failures": []
+      },
+      "errors": {
+        "console": [],
+        "page": []
+      },
+      "passed": true
+    },
+    {
+      "viewport": "1920x1080",
+      "failures": [],
+      "before": {
+        "clipCount": 4,
+        "timelineBody": {
+          "x": 272,
+          "y": 790,
+          "width": 1312,
+          "height": 237,
+          "right": 1584,
+          "bottom": 1027,
+          "scrollHeight": 237,
+          "clientHeight": 237,
+          "scrollWidth": 1448,
+          "clientWidth": 1312
+        },
+        "inspector": {
+          "x": 1584,
+          "y": 58,
+          "width": 336,
+          "height": 996,
+          "right": 1920,
+          "bottom": 1054,
+          "scrollHeight": 996,
+          "clientHeight": 996,
+          "scrollWidth": 335,
+          "clientWidth": 335
+        },
+        "docScroll": [
+          1920,
+          1080
+        ],
+        "timelineLabel": "4 clips · 4 tracks · 8.00 s",
+        "screenshot": "docs/mission/ui-qa-1920x1080.png"
+      },
+      "afterSplit": "docs/mission/ui-qa-1920x1080.png",
+      "reload": {
+        "clipCount": 5,
+        "timelineLabel": "5 clips · 4 tracks · 8.00 s",
+        "layoutProblems": [],
+        "screenshot": "docs/mission/ui-qa-1920x1080.png"
+      },
+      "project": "proj_39ea36cc7990",
+      "clipFrames": 60,
+      "drag": {
+        "startBefore": 0,
+        "startAfter": 6,
+        "startPersisted": 6
+      },
+      "trim": {
+        "durationBefore": 60,
+        "durationAfter": 56,
+        "durationPersisted": 56
+      },
+      "split": {
+        "before": 4,
+        "after": 5,
+        "persisted": 5
+      },
+      "drop": {
+        "name": "QA_Drop_1920x1080.mp4",
+        "before": 6,
+        "after": 7,
+        "asset": {
+          "asset_id": "asset_7cd94d808661",
+          "name": "QA_Drop_1920x1080.mp4",
+          "kind": "video",
+          "duration_s": 4.0,
+          "width": 960,
+          "height": 540,
+          "fps": 30.0,
+          "has_audio": false,
+          "bytes": 76254,
+          "sha256": "d1d9163421ae2841029fc2b7c5a59998cc223fa7bbde00e7065a68be82c03dbf",
+          "created_at": "2026-12-05T11:00:17.811141+00:00",
+          "url": "/studio-assets/asset_7cd94d808661.mp4"
+        },
+        "screenshot": "docs/mission/ui-qa-1920x1080.png",
+        "failures": []
+      },
+      "errors": {
+        "console": [],
+        "page": []
+      },
+      "passed": true
+    }
+  ],
+  "note": "Der Lauf nutzte einen isolierten Server auf 127.0.0.1:8137. Die temporaeren before/reload-Screenshots wurden nach dem Lauf entfernt; die dauerhaften Viewport-Screenshots liegen unter docs/mission/ui-qa-*.png."
+}

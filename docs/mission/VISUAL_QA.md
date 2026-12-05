@@ -46,8 +46,24 @@ einen Split 1 + 59; das ist die normale „innerhalb des Clips“-Regel, kein
 Fehler. Die absichtliche Überlappung nach dem Maximal-Trim wird korrekt als
 „1 timeline issue“ gemeldet. Keine Konsolen- oder Seitenfehler.
 
-**Bestätigte UI-Fehler in diesem Lauf: keine.** Daher wurde in diesem
-Schritt kein Produktionscode geändert.
+**Bestätigte UI-Fehler in diesem Lauf: keine.** Der Lauf wurde später mit
+dem versionierten Harness `scripts/qa/studio_ui_check.py` reproduziert
+(Exit 0, dieselben Messwerte). Die danach implementierten Storage- und
+Provider-Funktionen ändern die Timeline-UI nicht.
+
+## Storage & Performance (05.12.2026)
+
+Die Provider-Seite (`/providers/`) wurde bei 1280×720 im echten Server
+geöffnet. Der neue Abschnitt zeigt echte Laufwerkswerte, konfigurierbare
+Pfade, Cache-Limit, Temp-Alter, Warnungen und die begrenzten
+Cleanup-Aktionen. Geprüft: kein horizontaler Überlauf, keine
+Konsolen-/Seitenfehler, Speicherstatus und Pfade werden aus der API geladen.
+Screenshot: `docs/mission/storage-settings-1280.png`.
+
+Der Screenshot zeigt 1,2 GiB frei von 475,7 GiB (99,7 % belegt); das ist
+der reale Zustand der Systemplatte, keine Beispielzahl. Die Storage-API
+wurde zusätzlich mit virtuellen Laufwerken (10 GiB frei bzw. 100 MiB frei)
+getestet, damit Preflight und HTTP 507 deterministisch belegt sind.
 
 ## Früher behobene visuelle Fehler (Referenz)
 
@@ -74,3 +90,7 @@ Schritt kein Produktionscode geändert.
   Windows-Dateimanager gezogen.
 - Die Multi-Viewport-Prüfung lief headless in Chromium, nicht im nativen
   Edge-App-Fenster; Geräte-Pixel-Ratios und Touch wurden nicht geprüft.
+- Der Storage-Screenshot prüft die Provider-Einstellungsseite, nicht das
+  native Settings-Fenster der paketierten Anwendung.
+- Die 40-RPM-Grenze ist ein lokaler Scheduler-Test; NVIDIA antwortete live
+  weiterhin mit 403.

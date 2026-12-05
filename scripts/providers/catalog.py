@@ -25,6 +25,13 @@ class ProviderSpec:
     free_tier_note: str = ""
     notes: str = ""
     authorized_launcher: bool = False
+    #: Free-Modelle dürfen ohne API-Key genutzt werden (z. B. Kilo Free).
+    anonymous_allowed: bool = False
+    #: Vom Anbieter dokumentierte, bevorzugte Modell-ID (kein erfundener Wert).
+    preferred_model: str | None = None
+    #: Konservativer lokaler Request-Scheduler; ``None`` = kein Gate.
+    local_rpm: float | None = None
+    local_burst: int = 1
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -54,9 +61,12 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
         protocol="openai",
         key_env="NVIDIA_API_KEY",
         docs_url="https://build.nvidia.com",
-        notes="Direkter OpenAI-kompatibler NIM-Endpunkt. Rate-Limits sind "
-        "kontospezifisch; 840 RPM sind eine Nutzerangabe und nicht verifiziert.",
+        notes="Direkter OpenAI-kompatibler NIM-Endpunkt. Der lokale Scheduler "
+        "ist konservativ auf 40 RPM begrenzt; die tatsächlichen Kontingente "
+        "bleiben kontospezifisch.",
         authorized_launcher=True,
+        local_rpm=40.0,
+        local_burst=1,
     ),
     "groq": ProviderSpec(
         provider_id="groq",
@@ -93,8 +103,19 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
         base_url="https://ai-gateway.kilo.ai/api/v1",
         protocol="openai",
         key_env="KILO_API_KEY",
-        docs_url="https://kilo.ai",
+        docs_url="https://kilo.ai/docs/gateway",
+        free_tier_note="Kilo Free Modelle sind ohne Key anonym nutzbar; "
+        "offiziell 200 Requests/Stunde pro IP. Prompts können vom "
+        "Upstream-Anbieter protokolliert werden.",
+        notes="Modell-ID kilo-auto/free; der historische Alias "
+        "kc/kilo-auto/free wird auf die dokumentierte ID normalisiert.",
         authorized_launcher=True,
+        anonymous_allowed=True,
+        preferred_model="kilo-auto/free",
+        local_rpm=200.0 / 60.0,
+        # Ein kleiner Burst verhindert 18-Sekunden-Pausen während Onboarding
+        # (Connect, Health, Discovery); der 200/h-Schnitt bleibt begrenzt.
+        local_burst=5,
     ),
     "openrouter": ProviderSpec(
         provider_id="openrouter",
@@ -160,7 +181,8 @@ def catalog_view() -> list[dict[str, object]]:
         {
             **spec.to_dict(),
             "authorized": spec.provider_id in AUTHORIZED_PROVIDER_IDS,
-            "requires_api_key": True,
+            "requires_api_key": not spec.anonymous_allowed,
+            "allows_anonymous": spec.anonymous_allowed,
         }
         for spec in PROVIDER_SPECS.values()
     ]

@@ -33,14 +33,14 @@ from providers.service import (
 
 
 class ConnectRequest(BaseModel):
-    api_key: str
+    #: Leer ist nur für Presets mit dokumentiertem anonymem Free-Zugang erlaubt
+    #: (aktuell Kilo Free); der Service prüft das Preset.
+    api_key: str = ""
 
     @field_validator("api_key")
     @classmethod
-    def _non_blank(cls, value: str) -> str:
-        if not value or not value.strip():
-            raise ValueError("API-Key darf nicht leer sein.")
-        return value.strip()
+    def _trim(cls, value: str) -> str:
+        return (value or "").strip()
 
 
 class SelectModelRequest(BaseModel):

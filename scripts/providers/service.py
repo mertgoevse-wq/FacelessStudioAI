@@ -31,6 +31,11 @@ class ProviderPreset:
     base_url: str
     default_factory: AdapterFactory
     preferred_model: str | None = None
+    allows_anonymous: bool = False
+    docs_url: str = ""
+    free_tier_note: str = ""
+    local_rpm: float | None = None
+    local_burst: int = 1
 
 
 def _factory_for(spec: ProviderSpec) -> AdapterFactory:
@@ -44,11 +49,17 @@ def _factory_for(spec: ProviderSpec) -> AdapterFactory:
                 base_url=base_url,
                 api_key=api_key,
             )
+        rate_options = (
+            {"requests_per_minute": spec.local_rpm, "rate_burst": spec.local_burst}
+            if spec.local_rpm is not None
+            else {}
+        )
         return OpenAICompatibleAdapter(
             provider_id=spec.provider_id,
             display_name=spec.display_name,
             base_url=base_url,
             api_key=api_key,
+            **rate_options,
         )
 
     return factory
@@ -61,6 +72,12 @@ PRESETS: dict[str, ProviderPreset] = {
         protocol=spec.protocol,
         base_url=spec.base_url,
         default_factory=_factory_for(spec),
+        preferred_model=spec.preferred_model,
+        allows_anonymous=spec.anonymous_allowed,
+        docs_url=spec.docs_url,
+        free_tier_note=spec.free_tier_note,
+        local_rpm=spec.local_rpm,
+        local_burst=spec.local_burst,
     )
     for spec in PROVIDER_SPECS.values()
 }
@@ -130,9 +147,9 @@ class ProviderService:
     def _adapter_for(self, provider_id: str):
         provider = self._require_provider(provider_id)
         api_key = self.vault.get(provider_id)
-        if api_key is None:
+        if api_key is None and not bool((provider.get("extra") or {}).get("anonymous")):
             raise ProviderAuthError("Für diesen Provider ist kein API-Key gespeichert.")
-        return self._adapter_for_provider(provider, api_key)
+        return self._adapter_for_provider(provider, api_key or "")
 
     def _adapter_for_provider(self, provider: dict[str, Any], api_key: str):
         preset = PRESETS.get(provider["preset_id"])
@@ -163,8 +180,11 @@ class ProviderService:
         """Öffentliche Provider-Sicht — enthält niemals das Secret."""
         provider_id = provider["provider_id"]
         view = dict(provider)
-        view["has_credential"] = self.vault.has(provider_id)
+        anonymous = bool((provider.get("extra") or {}).get("anonymous"))
+        has_key = self.vault.has(provider_id)
+        view["has_credential"] = has_key or anonymous
         view["credential_hint"] = self.vault.hint(provider_id)
+        view["auth_mode"] = "api_key" if has_key else ("anonymous" if anonymous else "none")
         return view
 
     @staticmethod
@@ -181,7 +201,11 @@ class ProviderService:
                 "protocol": preset.protocol,
                 "base_url": preset.base_url,
                 "preferred_model": preset.preferred_model,
-                "requires_api_key": True,
+                "requires_api_key": not preset.allows_anonymous,
+                "allows_anonymous": preset.allows_anonymous,
+                "docs_url": preset.docs_url,
+                "free_tier_note": preset.free_tier_note,
+                "local_rpm": preset.local_rpm,
             }
             for preset in PRESETS.values()
         ]
@@ -196,7 +220,7 @@ class ProviderService:
     def connect(self, preset_id: str, api_key: str) -> dict[str, Any]:
         preset = self._preset(preset_id)
         key = (api_key or "").strip()
-        if not key:
+        if not key and not preset.allows_anonymous:
             raise ValueError("API-Key darf nicht leer sein.")
 
         # Erst validieren — ein ungültiger Key wird nie persistiert.
@@ -211,10 +235,21 @@ class ProviderService:
             display_name=preset.display_name,
             protocol=preset.protocol,
             base_url=preset.base_url,
-            extra={"protocol": preset.protocol, "display_name": preset.display_name},
+            extra={
+                "protocol": preset.protocol,
+                "display_name": preset.display_name,
+                "anonymous": not bool(key),
+            },
         )
-        self.vault.save(preset.preset_id, key)
-        detail = "Verbindung erfolgreich geprüft"
+        if key:
+            self.vault.save(preset.preset_id, key)
+        else:
+            self.vault.delete(preset.preset_id)
+        detail = (
+            "Verbindung erfolgreich geprüft (anonymes Free-Modell)"
+            if not key
+            else "Verbindung erfolgreich geprüft"
+        )
         if not models:
             detail = "Verbindung gespeichert; Provider bietet keinen Modellkatalog"
         self.store.append_event(preset.preset_id, "connect", detail)
@@ -310,10 +345,20 @@ class ProviderService:
         self.store.append_event(provider_id, "discover", f"{len(models)} Modelle gefunden")
         return self.store.list_models(provider_id)
 
+    @staticmethod
+    def _normalize_model_id(provider_id: str, model_id: str) -> str:
+        """Map the historical OpenCode prefix ``kc/`` to the gateway model ID."""
+        clean = (model_id or "").strip()
+        if provider_id == "kilo" and clean.startswith("kc/"):
+            candidate = clean[3:]
+            if candidate.startswith("kilo-auto/"):
+                return candidate
+        return clean
+
     def register_model(self, provider_id: str, model_id: str) -> dict[str, Any]:
         """Trägt ein Modell manuell ein (für Gateways ohne Modellkatalog)."""
         self._require_provider(provider_id)
-        clean = (model_id or "").strip()
+        clean = self._normalize_model_id(provider_id, model_id)
         if not clean:
             raise ValueError("Modell-ID darf nicht leer sein.")
         self.store.add_model(provider_id, clean)
@@ -323,9 +368,10 @@ class ProviderService:
 
     def select_model(self, provider_id: str, model_id: str) -> dict[str, Any]:
         self._require_provider(provider_id)
-        if self.store.get_model(provider_id, model_id) is None:
-            raise ModelNotFoundError(f"Unbekanntes Modell: {model_id}")
-        self.store.set_selected_model(provider_id, model_id)
+        clean = self._normalize_model_id(provider_id, model_id)
+        if self.store.get_model(provider_id, clean) is None:
+            raise ModelNotFoundError(f"Unbekanntes Modell: {clean}")
+        self.store.set_selected_model(provider_id, clean)
         return self._view(self._require_provider(provider_id))
 
     def inference_test(self, provider_id: str, prompt: str) -> dict[str, Any]:
@@ -360,4 +406,5 @@ class ProviderService:
             "status_code": result.status_code,
             "latency_ms": result.latency_ms,
             "detail": result.detail,
+            "auth_mode": self._view(self._require_provider(provider_id))["auth_mode"],
         }

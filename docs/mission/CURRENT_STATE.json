@@ -37,7 +37,15 @@
     ],
     "timeline_render": "real FFmpeg multitrack render: imported video/audio, source-window audio delay, dissolve with ripple, gain, source-in, overlays, stills, poster, plan JSON",
     "agents": "logical roster with server-generated events; no OS cursor automation",
-    "frontend": "web/studio NLE workspace with media bin, program monitor, source-window audio waveform, inspector, receipt and runtime counts; Playwright check at 1600x900 plus 1280x720/1366x768/1920x1080 with clip-drag/trim/split/reload and media drag-and-drop upload, no console errors"
+    "frontend": "web/studio NLE workspace with media bin, program monitor, source-window audio waveform, inspector, receipt and runtime counts; Playwright check at 1600x900 plus 1280x720/1366x768/1920x1080 with clip-drag/trim/split/reload and media drag-and-drop upload, no console errors; tracked harness scripts/qa/studio_ui_check.py",
+    "storage": {
+      "manager": "scripts/storage/manager.py",
+      "categories": 10,
+      "config": "data/storage.json (created on first save)",
+      "preflight": "HTTP 507 before render/upload when free space minus reserve is insufficient",
+      "cleanup": "previews/proxies/temp only; assets/renders/exports/models/training untouched",
+      "ui": "Provider Hub -> Storage & Performance, 1280x720 runtime check"
+    }
   },
   "providers": {
     "authorized": 9,
@@ -49,13 +57,23 @@
     ],
     "blocked_observed": {
       "nvidia_nim": "403 Authorization failed",
-      "kilo": "402 credits",
+      "kilo": "anonymous kilo-auto/free OK (PONG, 1.21s); 402 only on paid routes",
       "openrouter": "402 credits",
       "unorouter": "403 consent required",
       "nara": "402",
       "mistral": "429 rate limit"
     },
-    "nvidia_840_rpm": "user-reported, unverified",
+    "nvidia_40_rpm": "local scheduler default; provider limit not live-verified (403)",
+    "kilo_free": {
+      "base_url": "https://ai-gateway.kilo.ai/api/v1",
+      "model": "kilo-auto/free",
+      "alias": "kc/kilo-auto/free -> kilo-auto/free",
+      "anonymous": true,
+      "observed_models": 468,
+      "observed_reply": "PONG",
+      "latency_ms": 1212.65,
+      "rate_limit": "200 requests/hour/IP (official)"
+    },
     "champion_runtime": {
       "version": 1,
       "strategy": "verified",
@@ -136,11 +154,14 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "193 passed with upstream contents at the pins (Capture-Suite opt-in, not included)",
+    "full_suite": "220 passed, 7 network-deselected (pytest tests -q, 05.12.2026; includes storage/Kilo/QA)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
-    "focused_suite": "41 passed (studio/media/build/capsule)"
+    "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
+    "storage_suite": "11 manager + 5 API tests",
+    "kilo_suite": "6 tests + live anonymous PONG",
+    "qa_harness": "4 contract tests + 3-viewport runtime run, exit 0"
   },
   "open_limitations": [
     "Real generative video, 4K, character continuity, music not implemented",
@@ -149,7 +170,10 @@
     "5 upstream capsules warn; x_lai_animal_fable has a real capability error",
     "No OS-level computer use or human takeover",
     "Unsigned builds; interactive installer dialogs not exercised",
-    "Build is reproducibly executable, not byte-identical"
+    "Build is reproducibly executable, not byte-identical",
+    "Native Edge window and real Windows Explorer drag not tested",
+    "NVIDIA live 403; 40 RPM is a local gate, not a provider measurement",
+    "Storage paths on external drives and restart remount not tested"
   ],
   "codename": "Signal"
 }

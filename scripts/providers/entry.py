@@ -17,8 +17,9 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from gym.champion import DEFAULT_CHAMPION, load_champion
 from integrations.api import register_upstream_routes
+from storage.manager import StorageManager
 from studio.api import register_studio_routes
-from studio.service import RENDER_DIR, StudioService
+from studio.service import StudioService
 from version import CODENAME, VERSION
 
 from providers.api import create_app
@@ -65,7 +66,9 @@ def build_app(
     app.state.provider_service = service
     app.state.provider_runtime = runtime
     app.state.champion_error = champion_error
-    studio = StudioService()
+    storage = StorageManager()
+    studio = StudioService(storage=storage)
+    app.state.storage_manager = storage
     app.state.studio_service = studio
     register_studio_routes(app, studio, service, runtime)
     register_upstream_routes(app, REA_DIR)
@@ -102,8 +105,12 @@ def build_app(
         app.mount("/rea-media", StaticFiles(directory=REA_DIR), name="rea-media")
     if PRODUCTIONS_DIR.exists():
         app.mount("/production-media", StaticFiles(directory=PRODUCTIONS_DIR), name="production-media")
-    RENDER_DIR.mkdir(parents=True, exist_ok=True)
-    app.mount("/studio-media", StaticFiles(directory=RENDER_DIR), name="studio-media")
+    studio.render_dir.mkdir(parents=True, exist_ok=True)
+    app.mount(
+        "/studio-media",
+        StaticFiles(directory=studio.render_dir),
+        name="studio-media",
+    )
     app.mount(
         "/studio-assets",
         StaticFiles(directory=studio.media_dir),

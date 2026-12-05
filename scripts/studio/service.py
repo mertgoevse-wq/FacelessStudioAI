@@ -25,6 +25,7 @@ from typing import Any
 from urllib.parse import quote
 
 from app_paths import data_root, resource_root
+from storage.manager import StorageInsufficient, StorageManager
 from studio.renderer import MediaAsset, render_timeline
 from timeline.engine import MultitrackTimelineEngine
 from version import VERSION
@@ -184,12 +185,24 @@ class StudioService:
         *,
         media_dir: Path | str | None = None,
         render_dir: Path | str | None = None,
+        storage: StorageManager | None = None,
     ) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self.media_dir = Path(media_dir) if media_dir else MEDIA_DIR
+        if storage is None:
+            if media_dir is None and render_dir is None:
+                storage = StorageManager()
+            else:
+                media = Path(media_dir) if media_dir else MEDIA_DIR
+                renders = Path(render_dir) if render_dir else RENDER_DIR
+                storage = StorageManager(
+                    root=media.parent,
+                    paths={"assets": str(media), "renders": str(renders)},
+                )
+        self.storage = storage
+        self.media_dir = Path(media_dir) if media_dir else storage.path("assets")
         self.media_dir.mkdir(parents=True, exist_ok=True)
-        self.render_dir = Path(render_dir) if render_dir else RENDER_DIR
+        self.render_dir = Path(render_dir) if render_dir else storage.path("renders")
         self.render_dir.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         self._threads: dict[str, threading.Thread] = {}
@@ -261,6 +274,14 @@ class StudioService:
             )
         if not source.is_file() or source.stat().st_size == 0:
             raise StudioConflict("Die hochgeladene Datei ist leer.")
+        upload_bytes = source.stat().st_size
+        preflight = self.storage.preflight(upload_bytes, category="assets")
+        if not preflight["ok"]:
+            raise StorageInsufficient(
+                "Medienimport wegen zu wenig freiem Speicher abgebrochen: "
+                + preflight["message"],
+                preflight,
+            )
         metadata = probe_media(source, original_name)
         asset_id = f"asset_{uuid.uuid4().hex[:12]}"
         filename = f"{asset_id}{suffix}"
@@ -618,6 +639,21 @@ class StudioService:
 
     def start_render(self, project_id: str) -> dict[str, Any]:
         project = self.get_project(project_id)
+        timeline_state = self.timeline(project_id)
+        duration_s = float(timeline_state.get("render_duration_s") or 0.0)
+        required = self.storage.estimate_render_bytes(
+            width=int(project["width"]),
+            height=int(project["height"]),
+            fps=int(project["fps"]),
+            duration_s=duration_s,
+        )
+        preflight = self.storage.preflight(required, category="renders")
+        if not preflight["ok"]:
+            raise StorageInsufficient(
+                "Render wegen zu wenig freiem Speicher nicht gestartet: "
+                + preflight["message"],
+                preflight,
+            )
         with self._lock, self._connect() as conn:
             running = conn.execute(
                 "SELECT id FROM renders WHERE project_id = ? AND status IN ('queued','running')",
@@ -768,6 +804,7 @@ class StudioService:
             "assets": len(assets),
             "video_assets": sum(1 for item in assets if item["kind"] == "video"),
             "audio_assets": sum(1 for item in assets if item["kind"] == "audio"),
+            "storage": self.storage.summary(include_categories=False),
             "agents": [
                 {"id": "director", "name": "Director", "role": "Planung & Projektstruktur"},
                 {"id": "writer", "name": "Writer", "role": "Skript & Narration"},

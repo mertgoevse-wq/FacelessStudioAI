@@ -1,0 +1,77 @@
+# Studio UI QA harness
+
+`studio_ui_check.py` is the tracked Playwright smoke test for the Studio
+timeline. It uses the real HTTP API and the real web UI; it does not mutate the
+project's `data/` directory when you follow the isolated-server steps below.
+
+## Requirements
+
+- A running Studio server at a loopback address.
+- FFmpeg/ffprobe on `PATH`.
+- At least **3 video assets** and **1 audio asset** in that server's data
+  directory (the harness discovers them via `/api/studio/assets`).
+- Python Playwright and a Chromium build:
+
+```bash
+.venv/Scripts/python.exe -m pip install -r requirements-optional.txt
+.venv/Scripts/python.exe -m playwright install chromium
+```
+
+## Isolated server
+
+Run these commands from the repository root in Git Bash. The source copy is the
+existing preview data; replace it with any directory that already contains
+imported media if it is not available.
+
+```bash
+rm -rf .tmp/qa_data
+cp -a .tmp/preview_data .tmp/qa_data
+FACELESS_DATA_DIR="$(pwd)/.tmp/qa_data" STUDIO_PORT=8137 \
+  .venv/Scripts/python.exe -c "import sys; sys.path.insert(0,'scripts'); \
+  from providers.entry import build_app; import uvicorn; \
+  uvicorn.run(build_app(), host='127.0.0.1', port=8137, log_level='warning')"
+```
+
+Keep that server running in its own terminal. Do not point the harness at the
+real `data/` directory unless you intend to create QA projects there.
+
+## Run
+
+```bash
+.venv/Scripts/python.exe scripts/qa/studio_ui_check.py \
+  --base http://127.0.0.1:8137 \
+  --out .tmp/qa
+```
+
+Optional synthetic media drop (a real MP4 file is read locally and sent through
+a browser `DataTransfer`; this is not an OS Explorer drag):
+
+```bash
+.venv/Scripts/python.exe scripts/qa/studio_ui_check.py \
+  --base http://127.0.0.1:8137 \
+  --out .tmp/qa \
+  --media .tmp/qa_data/media/<imported>.mp4
+```
+
+The command exits `0` only when every viewport passes. It exits `1` on a failed
+layout check, assertion, console error or page error, and `2` when Playwright,
+the browser or a required argument is unavailable.
+
+## Output
+
+- `ui_check.json` in `--out` (default `.tmp/qa/`).
+- Per viewport: `ui_<width>x<height>_before.png`,
+  `ui_<width>x<height>_after.png`, `ui_<width>x<height>_reload.png`.
+- With `--media`: `ui_drop_<width>x<height>.png`.
+
+The JSON records measured panel geometry, clip counts, drag/trim values,
+persisted values, screenshots, drop metadata and collected browser errors.
+
+## Cleanup
+
+```bash
+rm -rf .tmp/qa_data
+```
+
+Stop the server with `Ctrl+C` in its terminal. The harness never stops a server
+it did not start.

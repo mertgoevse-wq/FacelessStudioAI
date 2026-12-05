@@ -15,7 +15,9 @@ VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
 | Kanonischer Desktop-Einstieg | **RUNTIME_VERIFIED** | `desktop_launcher.py`; `Start-Studio.ps1` nur Wrapper; Duplikate entfernt | natives Edge-Fenster nicht erneut gescreenshottet |
 | Portable Windows-Release | **RELEASE_VERIFIED** | frisches `git archive`, neue venv, 188+5 Tests, SHA256 3× OK, Smoke | unsigniert; Setup nicht interaktiv/separatem OS-Konto getestet |
 | Provider-Orchestrator + Champion | **LIVE_PROVIDER_VERIFIED** | Champion v1/`verified` in echten Groq-Requests; Nara→Groq-Fallback; Runtime-Evidenz | keine Kostenabrechnung; 402/429-Rotation fehlt |
-| Provider Hub / DPAPI | **INTEGRATION_VERIFIED** | 9/9 Credential-Import, Tests, Secret-freie Reports | 3/9 Provider antworteten live; Rest 402/403/429 |
+| Provider Hub / DPAPI | **INTEGRATION_VERIFIED** | 9/9 Credential-Import, Tests, Secret-freie Reports; Kilo Free anonym live (468 Modelle, PONG) | NVIDIA live weiter 403; 402/403/429 bei mehreren Anbietern |
+| Storage Management | **RUNTIME_VERIFIED** | `scripts/storage/manager.py`; echte Laufwerkswerte, 10 Kategorien, Preflight/507, sicherer Preview-/Temp-Cleanup, API + Settings-UI; 16 Tests | externe SSD/alternative Laufwerke und Neustart-Remount nicht geprüft |
+| Reproduzierbarer QA-Harness | **RUNTIME_VERIFIED** | `scripts/qa/studio_ui_check.py`, README, 4 Contract-Tests; 3 Viewports + Drop mit Exit 0 | benötigt laufenden Server, FFmpeg und 3 Video-/1 Audio-Asset; kein nativer Explorer-Drag |
 | SQLite-Projektzustand | **INTEGRATION_VERIFIED** | Projekt-/Clip-/Render-API + Persistenz-Tests; Media-Drop im Web-Studio verifiziert | Undo/Redo und volle OCC-UI fehlen |
 | Multitrack-Timeline | **RUNTIME_VERIFIED** | echte importierte Assets, ffprobe, 12-Frame-Dissolve, −6 dB Gain, AAC, Render 72.112 B / 3,6 s, RGB 126/0/128 | Keyframes, Farbkorrektur, Undo/Redo fehlen; Trim-Wellenform jetzt quellfensterkorrekt |
 | Effekte | **PARTIAL** | 21 Effekt-Previews + Galerie | kein vollständiger Parameter-Inspector/Effect-Stack |
@@ -25,7 +27,7 @@ VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
 | VIDEO.md | **INTEGRATION_VERIFIED** | `videomd==1.2.0` validiert native Exporte (6 Shots, 0 Fehler) | Import/Versionierung nur v1 |
 | Multi-Agent-Runtime | **PARTIAL** | Agenten-/Scheduler-/Runtime-Tests, Event-Feed | kein vollständiger autonomer Produktionslauf mit neun Agenten |
 | Computer Use | **PARTIAL** | Browser-Klicks auf echter App | keine OS-level Eingaben, kein Human Takeover |
-| Web-Studio | **VISUALLY_VERIFIED** | NLE-Workspace, Media Bin, Monitor, Timeline mit echter Wellenform, Inspector, Receipt; Screenshot + Playwright bei 1600×900; zusätzlich 1280×720/1366×768/1920×1080 mit Clip-Drag/Trim/Split/Reload und synthetischem Media-Drop, 0 Konsolenfehler | Dissolve, Recovery und vollständige Interaktionsregression offen; echter OS-Dateimanager-Drag ungetestet; `app.js`/CSS noch groß |
+| Web-Studio | **VISUALLY_VERIFIED** | NLE-Workspace, Media Bin, Monitor, Timeline mit echter Wellenform, Inspector, Receipt; Screenshot + Playwright bei 1600×900; zusätzlich 1280×720/1366×768/1920×1080 mit Clip-Drag/Trim/Split/Reload und synthetischem Media-Drop, 0 Konsolenfehler; jetzt reproduzierbar über den versionierten Harness | Dissolve, Recovery und vollständige Interaktionsregression offen; echter OS-Dateimanager-Drag ungetestet; `app.js`/CSS noch groß |
 | Produktions-Wiedergabe | **PARTIAL** | API/UI meldet `available`; Quell-Preview 2/2, Clean-Paket korrekt 0/2 (`media_not_packaged`) | Clean-Paket enthält 0 abspielbare Demo-Produktionen; Timeline davon unabhängig |
 | KI-Videogenerierung | **NOT_STARTED** | — | keine verifizierte Text-/Image-to-Video-API im Build |
 | 4K / Character Continuity / Musik | **NOT_STARTED** | — | nicht behauptet |
@@ -47,10 +49,12 @@ VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
 
 1. Setup/Uninstaller in einem **separaten Windows-Benutzerkonto** und
    interaktiv mit echten Dialogen prüfen.
+   Storage-Pfade auf einer externen SSD/alternativem Laufwerk inklusive
+   Neustart-Remount prüfen.
 2. Capsule-Provider-Generierung autorisieren und ausführen; bis dahin
    bleibt nur die lokale Paketgenerierung belegt.
 3. Dissolve und Recovery bei 1280×720, 1366×768 und 1920×1080 prüfen;
    Layout, Clip-Drag, Trim, Split, Reload und synthetischer Media-Drop sind
-   verifiziert.
+   verifiziert und über `scripts/qa/studio_ui_check.py` reproduzierbar.
 4. Timeline v2: Keyframes, Undo/Redo, Audio-Ducking, Farbkorrektur.
 5. Capture-Suite abschließen oder dauerhaft als nicht bestanden führen.

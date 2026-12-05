@@ -1,0 +1,21 @@
+{
+  "provider": "kilo",
+  "base_url": "https://ai-gateway.kilo.ai/api/v1",
+  "model": "kilo-auto/free",
+  "alias_input": "kc/kilo-auto/free",
+  "alias_normalized": "kilo-auto/free",
+  "anonymous": true,
+  "api_key_sent": false,
+  "models_count": 468,
+  "response_text": "PONG",
+  "usage": {
+    "prompt_tokens": 55,
+    "completion_tokens": 48,
+    "total_tokens": 103
+  },
+  "latency_ms": 1212.65,
+  "observed_on": "2026-12-05",
+  "official_limit": "200 requests/hour/IP",
+  "script": ".tmp/kilo_live_test.py (temporary, removed after the run)",
+  "note": "Live request against the public Kilo gateway without an API key; no credential was read or stored."
+}

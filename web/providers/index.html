@@ -27,6 +27,9 @@
       * {
         box-sizing: border-box;
       }
+      [hidden] {
+        display: none !important;
+      }
       body {
         margin: 0;
         background: radial-gradient(
@@ -80,7 +83,8 @@
       }
       select,
       input[type="password"],
-      input[type="text"] {
+      input[type="text"],
+      input[type="number"] {
         width: 100%;
         padding: 10px 12px;
         background: var(--bg);
@@ -280,6 +284,54 @@
       .model-option input {
         accent-color: var(--accent);
       }
+      .storage-summary {
+        display: grid;
+        gap: 4px;
+        margin-top: 14px;
+        font-size: 13px;
+      }
+      .storage-bar {
+        height: 9px;
+        border-radius: 999px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        margin: 10px 0 14px;
+      }
+      .storage-bar > div {
+        height: 100%;
+        width: 0;
+        background: var(--ok);
+        transition: width 180ms ease, background 180ms ease;
+      }
+      .storage-paths {
+        display: grid;
+        gap: 5px;
+        margin-top: 12px;
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 11px;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .storage-paths span {
+        color: var(--text);
+      }
+      .warnings {
+        display: grid;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .warning {
+        border-left: 3px solid var(--warn);
+        padding: 7px 10px;
+        background: var(--bg);
+        border-radius: 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .warning.error {
+        border-left-color: var(--err);
+      }
       @media (max-width: 700px) {
         .row {
           grid-template-columns: 1fr;
@@ -361,6 +413,7 @@
             />
           </div>
         </div>
+        <div id="preset-note" class="meta" style="margin-top: 10px"></div>
 
         <div class="actions">
           <button id="connect-btn" type="button">Verbinden</button>
@@ -387,6 +440,54 @@
         <div id="result" class="result" hidden></div>
         <div id="log" class="log"></div>
       </section>
+
+      <section id="storage-section">
+        <h2>Storage &amp; Performance</h2>
+        <p class="empty" style="margin-top: 0">
+          Echte Laufwerkswerte. Nur Preview-, Proxy- und Temp-Caches können
+          bereinigt werden; Assets, Renders, Exporte und Modelle bleiben
+          unangetastet. Pfadänderungen werden beim nächsten Serverstart aktiv.
+        </p>
+        <div class="row">
+          <div>
+            <label for="storage-root">Storage-Root (absolut)</label>
+            <input id="storage-root" type="text" spellcheck="false" />
+          </div>
+          <div>
+            <label for="storage-min-free">Mindestreserve (GB)</label>
+            <input id="storage-min-free" type="number" min="0" step="0.1" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="storage-cache-limit">Cache-Limit (GB)</label>
+            <input id="storage-cache-limit" type="number" min="0.1" step="0.1" />
+          </div>
+          <div>
+            <label for="storage-temp-age">Temp-Alter (Stunden)</label>
+            <input id="storage-temp-age" type="number" min="1" step="1" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="storage-save" type="button">Speichern</button>
+          <button id="storage-refresh" type="button" class="secondary">
+            Aktualisieren
+          </button>
+          <button id="storage-clean-previews" type="button" class="secondary">
+            Preview-/Proxy-Cache leeren
+          </button>
+          <button id="storage-clean-temp" type="button" class="secondary">
+            Alte Temp-Dateien leeren
+          </button>
+        </div>
+        <div id="storage-summary" class="storage-summary empty">
+          Lade Speicherstatus …
+        </div>
+        <div class="storage-bar"><div id="storage-bar-fill"></div></div>
+        <div id="storage-paths" class="storage-paths"></div>
+        <div id="storage-warnings" class="warnings"></div>
+        <div id="storage-result" class="result" hidden></div>
+      </section>
     </main>
 
     <script>
@@ -397,6 +498,7 @@
         providers: [],
         activeProviderId: null,
         discoveredModels: [],
+        storage: null,
       };
 
       const $ = (id) => document.getElementById(id);
@@ -413,6 +515,117 @@
       const modelsList = $("models-list");
       const selectActions = $("select-actions");
       const selectBtn = $("select-btn");
+      const presetNote = $("preset-note");
+      const storageRoot = $("storage-root");
+      const storageMinFree = $("storage-min-free");
+      const storageCacheLimit = $("storage-cache-limit");
+      const storageTempAge = $("storage-temp-age");
+      const storageSummary = $("storage-summary");
+      const storageBar = $("storage-bar-fill");
+      const storagePaths = $("storage-paths");
+      const storageWarnings = $("storage-warnings");
+      const storageResult = $("storage-result");
+      const GIB = 1024 ** 3;
+
+      function formatBytes(value) {
+        const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+        let size = Number(value) || 0;
+        let index = 0;
+        while (size >= 1024 && index < units.length - 1) {
+          size /= 1024;
+          index += 1;
+        }
+        return `${size.toFixed(index ? 1 : 0)} ${units[index]}`;
+      }
+
+      function showStorageResult(text, isError = false) {
+        storageResult.hidden = false;
+        storageResult.classList.toggle("error", isError);
+        storageResult.textContent = text;
+      }
+
+      function renderStorage(data) {
+        state.storage = data;
+        const disk = data.disk;
+        storageRoot.value = data.config.root;
+        storageMinFree.value = (data.config.min_free_bytes / GIB).toFixed(2);
+        storageCacheLimit.value = (data.config.cache_limit_bytes / GIB).toFixed(2);
+        storageTempAge.value = data.config.temp_max_age_hours;
+        storageSummary.className = "storage-summary";
+        storageSummary.textContent =
+          `${disk.free_human} frei von ${disk.total_human} · ` +
+          `${disk.used_percent}% belegt · Root ${data.root}`;
+        storageBar.style.width = `${Math.min(100, disk.used_percent)}%`;
+        storageBar.style.background = disk.used_percent >= 95 ? "var(--err)" : "var(--ok)";
+
+        storagePaths.innerHTML = "";
+        for (const [name, path] of Object.entries(data.paths || {})) {
+          const line = document.createElement("div");
+          line.textContent = `${name.padEnd(10, " ")} `;
+          const value = document.createElement("span");
+          value.textContent = path;
+          line.append(value);
+          const usage = data.categories?.[name];
+          if (usage) {
+            line.append(` · ${usage.exists ? formatBytes(usage.bytes) + ` / ${usage.files} Datei(en)` : "nicht angelegt"}`);
+          }
+          storagePaths.append(line);
+        }
+
+        storageWarnings.innerHTML = "";
+        for (const warning of data.warnings || []) {
+          const item = document.createElement("div");
+          item.className = `warning ${warning.severity === "error" ? "error" : ""}`;
+          item.textContent = warning.message;
+          storageWarnings.append(item);
+        }
+      }
+
+      async function loadStorage() {
+        try {
+          const data = await api("GET", "/api/studio/storage");
+          renderStorage(data);
+        } catch (error) {
+          storageSummary.className = "storage-summary empty";
+          storageSummary.textContent = `Speicherstatus nicht verfügbar: ${error.message}`;
+        }
+      }
+
+      async function saveStorage() {
+        const root = storageRoot.value.trim();
+        if (!root) {
+          showStorageResult("Storage-Root darf nicht leer sein.", true);
+          return;
+        }
+        try {
+          const data = await api("PATCH", "/api/studio/storage", {
+            root,
+            min_free_gb: Number(storageMinFree.value),
+            cache_limit_gb: Number(storageCacheLimit.value),
+            temp_max_age_hours: Number(storageTempAge.value),
+          });
+          renderStorage(data.storage);
+          showStorageResult(
+            data.restart_required
+              ? "Gespeichert. Die neuen Pfade werden beim nächsten Serverstart aktiv."
+              : "Speicherkonfiguration gespeichert.",
+          );
+        } catch (error) {
+          showStorageResult(`Speichern fehlgeschlagen: ${error.message}`, true);
+        }
+      }
+
+      async function cleanupStorage(categories) {
+        try {
+          const data = await api("POST", "/api/studio/storage/cleanup", {
+            categories,
+          });
+          renderStorage(data.storage);
+          showStorageResult(data.message);
+        } catch (error) {
+          showStorageResult(`Bereinigung fehlgeschlagen: ${error.message}`, true);
+        }
+      }
 
       function log(line) {
         const stamp = new Date().toLocaleTimeString("de-DE");
@@ -522,7 +735,7 @@
         if (!state.providers.length) {
           providersList.className = "empty";
           providersList.textContent =
-            "Noch kein Provider verbunden. Nutze das Formular unten, um NVIDIA NIM zu verbinden.";
+            "Noch kein Provider verbunden. Wähle unten einen Provider – Kilo Free funktioniert ohne API-Key.";
           return;
         }
         providersList.className = "";
@@ -542,9 +755,12 @@
           statusBadge.className = provider.has_credential
             ? "badge ok"
             : "badge err";
-          statusBadge.textContent = provider.has_credential
-            ? "verbunden"
-            : "getrennt";
+          statusBadge.textContent =
+            provider.auth_mode === "anonymous"
+              ? "anonym · Free"
+              : provider.has_credential
+                ? "verbunden"
+                : "getrennt";
           badges.append(statusBadge);
 
           if (provider.credential_hint) {
@@ -603,8 +819,10 @@
           const disconnectBtn = document.createElement("button");
           disconnectBtn.type = "button";
           disconnectBtn.className = "danger";
-          disconnectBtn.textContent = "Key entfernen";
-          disconnectBtn.disabled = !provider.has_credential;
+          disconnectBtn.textContent =
+            provider.auth_mode === "anonymous" ? "Anonym" : "Key entfernen";
+          disconnectBtn.disabled =
+            !provider.has_credential || provider.auth_mode === "anonymous";
           disconnectBtn.addEventListener("click", () =>
             disconnectProvider(provider),
           );
@@ -638,6 +856,27 @@
         }
       }
 
+      function updatePresetNote() {
+        const preset = state.presets.find(
+          (item) => item.preset_id === presetSelect.value,
+        );
+        if (!preset) {
+          presetNote.textContent = "";
+          apiKeyInput.placeholder = "API-Key";
+          return;
+        }
+        const parts = [];
+        if (preset.allows_anonymous) {
+          parts.push("Anonymer Free-Zugang möglich — Key leer lassen.");
+        }
+        if (preset.free_tier_note) parts.push(preset.free_tier_note);
+        if (preset.docs_url) parts.push(`Doku: ${preset.docs_url}`);
+        presetNote.textContent = parts.join(" ");
+        apiKeyInput.placeholder = preset.allows_anonymous
+          ? "Leer lassen für anonymes Free-Modell"
+          : "API-Key";
+      }
+
       async function loadPresets() {
         const data = await api("GET", "/api/providers/presets");
         state.presets = data.presets;
@@ -649,16 +888,18 @@
           presetSelect.append(option);
         }
         if (state.presets.length) setStep(1, "done");
+        updatePresetNote();
       }
 
       async function connectProvider() {
         const presetId = presetSelect.value;
         const apiKey = apiKeyInput.value.trim();
+        const preset = state.presets.find((item) => item.preset_id === presetId);
         if (!presetId) {
           showResult("Bitte zuerst einen Provider auswählen.", true);
           return;
         }
-        if (!apiKey) {
+        if (!apiKey && !preset?.allows_anonymous) {
           showResult("Bitte einen API-Key eingeben.", true);
           setStep(2, "error");
           return;
@@ -677,7 +918,9 @@
           state.activeProviderId = data.provider.provider_id;
           setStep(3, "done");
           log(
-            `Verbunden: ${data.provider.display_name} (${data.provider.credential_hint})`,
+            data.provider.auth_mode === "anonymous"
+              ? `Verbunden: ${data.provider.display_name} (anonymes Free-Modell)`
+              : `Verbunden: ${data.provider.display_name} (${data.provider.credential_hint})`,
           );
           await refreshProviders();
           await runHealth();
@@ -852,7 +1095,16 @@
         }
       }
 
+      presetSelect.addEventListener("change", updatePresetNote);
       connectBtn.addEventListener("click", connectProvider);
+      $("storage-save").addEventListener("click", saveStorage);
+      $("storage-refresh").addEventListener("click", loadStorage);
+      $("storage-clean-previews").addEventListener("click", () =>
+        cleanupStorage(["previews", "proxies"]),
+      );
+      $("storage-clean-temp").addEventListener("click", () =>
+        cleanupStorage(["temp"]),
+      );
       healthBtn.addEventListener("click", () => runHealth().catch(() => {}));
       discoverBtn.addEventListener("click", () => {
         runDiscovery()
@@ -867,6 +1119,7 @@
           await loadPresets();
           await refreshProviders();
           await loadRuntime();
+          await loadStorage();
           log("Provider Hub bereit. Konfiguration aus SQLite geladen.");
         } catch (error) {
           showResult(`Initialisierung fehlgeschlagen: ${error.message}`, true);

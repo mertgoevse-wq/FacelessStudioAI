@@ -9,6 +9,7 @@ from typing import Any
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from storage.manager import GIB, StorageError, StorageInsufficient
 from studio.service import StudioConflict, StudioNotFound, StudioService
 
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024 * 1024
@@ -60,6 +61,24 @@ class TransitionRequest(BaseModel):
     duration_frames: int = 12
 
 
+class StorageUpdateRequest(BaseModel):
+    root: str | None = None
+    paths: dict[str, str] | None = None
+    min_free_gb: float | None = Field(default=None, ge=0)
+    cache_limit_gb: float | None = Field(default=None, gt=0)
+    temp_max_age_hours: int | None = Field(default=None, ge=1)
+
+
+class StorageCleanupRequest(BaseModel):
+    categories: list[str] = Field(default_factory=lambda: ["previews", "temp"])
+    max_age_hours: float | None = Field(default=None, ge=0)
+
+
+class StoragePreflightRequest(BaseModel):
+    required_bytes: int = Field(ge=0)
+    reserve_bytes: int | None = Field(default=None, ge=0)
+
+
 def register_studio_routes(
     app: FastAPI,
     service: StudioService,
@@ -73,6 +92,57 @@ def register_studio_routes(
     @app.exception_handler(StudioConflict)
     async def _conflict(request: Request, exc: StudioConflict) -> JSONResponse:
         return JSONResponse({"error": "conflict", "detail": str(exc)}, status_code=409)
+
+    @app.exception_handler(StorageInsufficient)
+    async def _storage_insufficient(request: Request, exc: StorageInsufficient) -> JSONResponse:
+        return JSONResponse(
+            {
+                "error": "insufficient_storage",
+                "detail": str(exc),
+                "storage": exc.report,
+            },
+            status_code=507,
+        )
+
+    @app.exception_handler(StorageError)
+    async def _storage_invalid(request: Request, exc: StorageError) -> JSONResponse:
+        return JSONResponse(
+            {"error": "invalid_storage", "detail": str(exc)}, status_code=422
+        )
+
+    @app.get("/api/studio/storage")
+    def storage() -> dict[str, Any]:
+        return service.storage.summary()
+
+    @app.patch("/api/studio/storage")
+    def update_storage(body: StorageUpdateRequest) -> dict[str, Any]:
+        return service.storage.update(
+            root=body.root,
+            paths=body.paths,
+            min_free_bytes=(
+                round(body.min_free_gb * GIB)
+                if body.min_free_gb is not None
+                else None
+            ),
+            cache_limit_bytes=(
+                round(body.cache_limit_gb * GIB)
+                if body.cache_limit_gb is not None
+                else None
+            ),
+            temp_max_age_hours=body.temp_max_age_hours,
+        )
+
+    @app.post("/api/studio/storage/cleanup")
+    def cleanup_storage(body: StorageCleanupRequest) -> dict[str, Any]:
+        return service.storage.cleanup(
+            body.categories, max_age_hours=body.max_age_hours
+        )
+
+    @app.post("/api/studio/storage/preflight")
+    def storage_preflight(body: StoragePreflightRequest) -> dict[str, Any]:
+        return service.storage.preflight(
+            body.required_bytes, reserve_bytes=body.reserve_bytes
+        )
 
     @app.get("/api/studio/status")
     def status() -> dict[str, Any]:
@@ -90,13 +160,32 @@ def register_studio_routes(
         request: Request, filename: str = Query(min_length=1, max_length=240)
     ) -> dict[str, Any]:
         declared = request.headers.get("content-length")
-        if declared and int(declared) > MAX_UPLOAD_BYTES:
-            return JSONResponse({"error": "file_too_large"}, status_code=413)
+        if declared:
+            try:
+                declared_bytes = int(declared)
+            except ValueError:
+                declared_bytes = 0
+            if declared_bytes > MAX_UPLOAD_BYTES:
+                return JSONResponse({"error": "file_too_large"}, status_code=413)
+            if declared_bytes > 0:
+                report = service.storage.preflight(declared_bytes, category="assets")
+                if not report["ok"]:
+                    return JSONResponse(
+                        {
+                            "error": "insufficient_storage",
+                            "detail": "Upload wegen zu wenig freiem Speicher abgelehnt: "
+                            + report["message"],
+                            "storage": report,
+                        },
+                        status_code=507,
+                    )
         suffix = Path(filename).suffix.lower()
         upload_path: Path | None = None
         try:
+            # Der Temp-Upload liegt im Ziel-Dateisystem, damit der anschließende
+            # Move ein Rename bleibt und nicht den doppelten Platz braucht.
             with tempfile.NamedTemporaryFile(
-                prefix="fs_upload_", suffix=suffix, delete=False
+                prefix="fs_upload_", suffix=suffix, dir=service.media_dir, delete=False
             ) as handle:
                 upload_path = Path(handle.name)
                 written = 0
