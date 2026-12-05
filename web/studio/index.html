@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceless Studio AI — Signal</title>
   <link rel="stylesheet" href="style.css?v=47">
+  <link rel="stylesheet" href="workspaces.css?v=2">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true">
@@ -30,6 +31,7 @@
     <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4M12 17v.5"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
     <symbol id="i-render" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M9 9l6 3-6 3V9z" fill="currentColor" stroke="none"/><path d="M4 9h3M4 15h3M17 9h3M17 15h3"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
   </svg>
 
   <div class="app" id="app">
@@ -54,6 +56,15 @@
         </button>
         <div class="sequence-menu" id="projectMenu" hidden></div>
       </div>
+
+      <label class="workspace-picker">
+        <span class="eyebrow">Workspace</span>
+        <select id="workspaceMode">
+          <option value="professional">Professional</option>
+          <option value="simple">Simple</option>
+          <option value="live">Live Cinema</option>
+        </select>
+      </label>
 
       <div class="chrome-meta">
         <div class="meta-cell"><span>Canvas</span><strong id="canvasMeta">—</strong></div>
@@ -105,6 +116,20 @@
         </div>
       </aside>
 
+      <aside class="panel activity" id="activityPanel" aria-labelledby="activityTitle" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Live Cinema</span>
+            <h2 class="panel-title" id="activityTitle">Project activity</h2>
+          </div>
+        </div>
+        <p class="activity-status" id="activityStatus" role="status">Waiting for a sequence</p>
+        <div class="activity-actions">
+          <button class="btn small" id="activitySync" type="button" disabled>Sync sequence</button>
+        </div>
+        <ol class="activity-list" id="activityList" aria-label="Recent events"></ol>
+      </aside>
+
       <main class="stage">
         <section class="monitor panel">
           <div class="monitor-head">
@@ -115,6 +140,9 @@
             <div class="monitor-badges">
               <span class="badge" id="renderBadge">STANDBY</span>
               <span class="mono dim" id="monitorSize">—</span>
+              <button class="icon-btn" id="btnFullscreen" type="button" aria-label="Fullscreen monitor" title="Fullscreen monitor">
+                <svg class="i" aria-hidden="true"><use href="#i-fullscreen"></use></svg>
+              </button>
             </div>
           </div>
 
@@ -326,6 +354,16 @@
           </div>
         </div>
       </aside>
+
+      <aside class="panel production-guide" id="productionGuide" aria-labelledby="guideTitle" hidden>
+        <div class="panel-head"><h2 class="panel-title" id="guideTitle">Make a video</h2></div>
+        <ol class="guide-steps">
+          <li><div><h3>Set up the sequence</h3><p id="guideSequence">Choose a canvas and frame rate.</p></div><button class="btn small" id="guideNew">New sequence</button></li>
+          <li><div><h3>Bring in media</h3><p>Import your video, images and sound.</p></div><button class="btn small" id="guideImport">Import media</button></li>
+          <li><div><h3>Assemble the timeline</h3><p id="guideTimeline">Select a source and add it at the playhead.</p></div><button class="btn small" id="guideAdd" disabled>Add at playhead</button></li>
+          <li><div><h3>Render and export</h3><p id="guideOutput">Render the sequence to preview your video.</p></div><button class="btn small" id="guideRender" disabled>Render video</button><a class="btn small" id="guideDownload" download hidden>Download video</a></li>
+        </ol>
+      </aside>
     </div>
 
     <footer class="statusbar">
@@ -421,6 +459,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script src="app.js?v=47"></script>
+  <script type="module" src="app.js?v=49"></script>
 </body>
 </html>

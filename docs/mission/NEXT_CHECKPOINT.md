@@ -1,4 +1,47 @@
-# Next Checkpoint — 2.8.0 „Signal“
+# Next Checkpoint
+
+## Cinema Director · Studio-Arbeitsbereiche · 05.12.2026
+
+Ausgangscommit `acbd672` auf `master`. Der Workspace-Schalter verbindet
+Simple, Professional und Live Cinema mit derselben SQLite-Sequenz. Simple
+führt durch den lokalen Medienworkflow. Live Cinema liest gespeicherte
+Projektaktionen und Renderereignisse und kann die Sequenz manuell
+synchronisieren. Professional behält Timeline und Inspector. Die
+Moduspräferenz verwendet ein lokales Cookie, damit sie auch zwischen
+Launcher-Starts mit wechselnden Ports verfügbar bleibt.
+
+**Nächster konkreter Schritt:** den lokal installierten Codex App Server
+über einen gezielt gestarteten stdio-Kindprozess verbinden. Zuerst
+`initialize`/`initialized`, das Protokoll und sauberes Beenden testen.
+Danach den offiziell dokumentierten Sign-in-with-ChatGPT-Flow mit
+PKCE, Loopback-Callback und Windows-geschützter Speicherung anbinden.
+Identität, Freigabe zur Plan-Nutzung und erfolgreiche Inferenz einzeln
+prüfen. Die derzeitige lokale Aktivitätsanzeige liefert keine Evidenz
+für laufende KI-Agenten. [App Server](https://learn.chatgpt.com/docs/app-server)
+· [Sign in with ChatGPT](https://developers.openai.com/siwc/quickstart)
+· [App Server mit ChatGPT-Plan](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server)
+
+**Quotenprotokoll:** Die offizielle Codex-Host-Abfrage meldete während des
+Arbeitsblocks zuletzt 92 % für 300 Minuten und 99 % für 10.080 Minuten.
+Reset-Zeitpunkte stehen in `CURRENT_STATE.json`. Vor dem nächsten
+Arbeitsblock neu abfragen. Die kleinste relevante Reserve bestimmt den
+Arbeitsmodus. Bei höchstens 8 % verbleibender Nutzung nur noch sichern
+und übergeben. Ohne verlässliche Abfrage lautet der Status `UNKNOWN`.
+
+**Tests:** In der Sandbox `TMP` und `TEMP` auf das vorhandene
+Repository-Verzeichnis `.tmp` setzen und den Basistestordner dort
+anlegen. `pytest tests -q --basetemp=.tmp/cinema-director-pytest`
+prüft die Studio-Suite. Die ungezielte Test-Collection erfasst zusätzlich
+einen Capsule-Cinema-Upstream-Test, der `cv2` benötigt.
+
+**Offene Gates:** vollständiger Simple-Produktionsassistent, ChatGPT- und
+Codex-Verbindung, echter Provider- und Agentenbetrieb, generative Medien,
+Human Takeover, native visuelle Windows-/DPI-Prüfung und Windows-Release.
+Google Flow setzt ein verifiziertes Mindestalter von 18 Jahren voraus.
+Der lokale Medienimport bleibt verfügbar.
+[Google Flow Help](https://support.google.com/flow/answer/16353333?hl=en)
+
+## Historischer Release-Checkpoint · 2.8.0 „Signal“
 
 Stand: 05.12.2026. Finaler lokaler Stand; `dist/` ist nicht getrackt und
 wird aus dem jeweiligen Commit neu gebaut. Maßgebliche Artefaktwerte stehen

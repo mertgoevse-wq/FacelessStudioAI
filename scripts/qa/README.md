@@ -71,6 +71,11 @@ the browser or a required argument is unavailable.
 - Per viewport: `ui_<width>x<height>_before.png`,
   `ui_<width>x<height>_after.png`, `ui_<width>x<height>_reload.png`.
 - With `--media`: `ui_drop_<width>x<height>.png`.
+- `ui_<width>x<height>_simple.png` and `ui_<width>x<height>_live.png`
+  capture the project across workspace changes. The test verifies a recorded
+  timeline edit, sequence sync, and persistence of the selected workspace
+  on reload. At 1280×720 it also verifies a real render, a downloaded video,
+  and fullscreen entry and exit.
 
 The JSON records measured panel geometry, clip counts, drag/trim values,
 persisted values, screenshots, drop metadata and collected browser errors.

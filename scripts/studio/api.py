@@ -305,8 +305,8 @@ def register_studio_routes(
         return service.delete_transition(project_id, transition_id)
 
     @app.get("/api/studio/projects/{project_id}/events")
-    def events(project_id: str, since_id: int = 0) -> dict[str, Any]:
-        return {"events": service.events(project_id, since_id)}
+    def events(project_id: str, since_id: int = 0, recent: bool = False) -> dict[str, Any]:
+        return {"events": service.events(project_id, since_id, recent=recent)}
 
     @app.get("/api/studio/projects/{project_id}/revisions")
     def revisions(project_id: str) -> dict[str, Any]:

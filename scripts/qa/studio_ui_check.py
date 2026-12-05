@@ -390,6 +390,54 @@ def drop_media_test(page: Any, base: str, out: Path, media: Path, label: str) ->
     }
 
 
+def check_workspaces(
+    page: Any, base: str, out: Path, label: str, project_id: str, expected_clips: int
+) -> dict[str, Any]:
+    picker = page.locator("#workspaceMode")
+    title = page.locator("#projectTitle").inner_text()
+    picker.select_option("simple")
+    page.locator("#productionGuide").wait_for(state="visible")
+    assert page.locator(".bin").is_visible()
+    assert page.locator(".clip").count() == expected_clips
+    screenshots = {"simple": screenshot(page, out, f"ui_{label}_simple.png")}
+
+    rendered = False
+    if label == "1280x720":
+        page.locator("#guideRender").click()
+        download = page.locator("#guideDownload")
+        download.wait_for(state="visible", timeout=60_000)
+        with page.expect_download() as downloaded:
+            download.click()
+        assert downloaded.value.failure() is None
+        assert downloaded.value.path().stat().st_size > 0
+        page.locator("#btnFullscreen").click()
+        page.wait_for_function("document.fullscreenElement?.classList.contains('monitor')")
+        page.get_by_role("button", name="Exit fullscreen").click()
+        page.wait_for_function("document.fullscreenElement === null")
+        rendered = True
+
+    picker.select_option("live")
+    page.locator("#activityPanel").wait_for(state="visible")
+    page.locator("#activityList .activity-event").first.wait_for()
+    track_name = f"Live activity {label}"
+    api_post(page, base, f"/api/studio/projects/{project_id}/tracks", {
+        "track_type": "audio", "name": track_name,
+    })
+    page.locator("#activityList .activity-event").first.get_by_text(track_name, exact=False).wait_for()
+    page.get_by_role("button", name="Sync sequence").click()
+    page.locator("#trackRows").get_by_text(track_name, exact=True).wait_for()
+    assert page.locator("#projectTitle").inner_text() == title
+    assert page.locator(".clip").count() == expected_clips
+    screenshots["live"] = screenshot(page, out, f"ui_{label}_live.png")
+    page.reload(wait_until="domcontentloaded")
+    page.locator("#activityPanel").wait_for(state="visible")
+    assert picker.input_value() == "live"
+    picker.select_option("professional")
+    page.locator(".inspector").wait_for(state="visible")
+    wait_for_clips(page, expected_clips)
+    return {"render_and_download": rendered, "screenshots": screenshots}
+
+
 def run_viewport(
     browser: Any,
     base: str,
@@ -516,6 +564,10 @@ def run_viewport(
                     "persisted": len(after_reload["clips"]),
                 },
             }
+        )
+
+        result["workspaces"] = check_workspaces(
+            page, base, out, label, fixture["project_id"], len(after_reload["clips"])
         )
 
         if media is not None:

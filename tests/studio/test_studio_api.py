@@ -45,6 +45,25 @@ def test_upload_rejects_unknown_suffix(tmp_path):
     assert response.status_code == 409
 
 
+def test_recent_project_activity_keeps_the_newest_events(tmp_path):
+    client = _client(tmp_path)
+    project = client.post("/api/studio/projects", json={"title": "Activity"}).json()["project"]
+    path = f"/api/studio/projects/{project['id']}"
+    for number in range(101):
+        response = client.patch(path, json={"title": f"Activity {number}"})
+        assert response.status_code == 200
+    client.post("/api/studio/projects", json={"title": "Different sequence"})
+
+    initial = client.get(f"{path}/events").json()["events"]
+    recent = client.get(f"{path}/events", params={"recent": True}).json()["events"]
+    assert len(initial) == len(recent) == 100
+    assert recent[:98] == initial[2:]
+    assert all(event["project_id"] == project["id"] for event in recent)
+    assert client.get(
+        f"{path}/events", params={"since_id": recent[-2]["id"], "recent": True}
+    ).json()["events"] == recent[-1:]
+
+
 def test_asset_is_resolved_in_timeline_and_gain_updates(tmp_path, generated_media):
     client = _client(tmp_path)
     asset = client.post(

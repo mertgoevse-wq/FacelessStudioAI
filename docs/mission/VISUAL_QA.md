@@ -1,5 +1,25 @@
 # Visual QA — Studio 2.8.0
 
+## Cinema Director · Studio-Arbeitsbereiche (05.12.2026)
+
+Der kanonische `desktop_launcher.py` lief mit isoliertem Datenordner.
+Das Edge-App-Fenster wurde gestartet. Die visuelle Prüfung erfolgte im
+separaten Playwright-Browser gegen denselben Launcher im Headless-Modus.
+
+- PASS im Browser bei 1280 × 720, 1366 × 768 und 1920 × 1080 für
+  Timeline-Drag, Trim, Split, Medien-Drop, Moduswechsel, Aktivität,
+  manuelle Synchronisierung und Moduspersistenz nach Reload.
+- PASS bei 1280 × 720 für FFmpeg-Render, MP4-Download und Vollbild.
+- Die Baseline und Screenshots von Simple und Live Cinema wurden
+  betrachtet. In der zweiten Iteration kam eine explizite
+  Synchronisierung hinzu. Der Screenshot nach Synchronisierung zeigt
+  die neue Spur und den Status des älteren Renders.
+- Native Fensteransicht und Windows-DPI mit 125 % und 150 % sind offen.
+
+[Baseline 1280 × 720](cinema-director-baseline.png) ·
+[Simple 1920 × 1080](cinema-director-simple.png) ·
+[Live Cinema 1280 × 720](cinema-director-live.png)
+
 ## Betrachtete Oberfläche
 
 - `docs/mission/studio-signal-ui.png` — 1600×900 Browser-Capture gegen

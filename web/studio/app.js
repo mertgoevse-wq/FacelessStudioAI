@@ -2,6 +2,8 @@
    Every value shown here comes from SQLite, ffprobe or the render receipt.
    No simulated progress, no placeholder clips, no invented measurements. */
 
+import { createWorkspaces } from "./workspaces.js?v=2";
+
 const state = {
   project: null,
   timeline: null,
@@ -24,6 +26,9 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 const GUTTER = 132;
+const workspaces = createWorkspaces({
+  $, el, api, state, isRenderStale, fitProgramFrame, syncSequence: afterEdit, toast,
+});
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -180,6 +185,7 @@ function buildWaveform(peaks, width) {
 
 async function boot() {
   bindUi();
+  workspaces.bind();
   if (window.ResizeObserver) {
     new ResizeObserver(() => fitProgramFrame()).observe(document.querySelector(".monitor-stage"));
   }
@@ -214,10 +220,12 @@ function applyStatus() {
 async function openProject(projectId) {
   const { project } = await api(`/api/studio/projects/${projectId}`);
   state.project = project;
+  state.timeline = null;
   state.selectedClipId = null;
   state.selectedAssetId = null;
   state.playhead = 0;
   state.latestRender = null;
+  workspaces.update();
   $("projectMenu").hidden = true;
   setMonitorEmpty();
   await Promise.all([loadTimeline(true), loadRevisions(), loadLatestRender(), loadAssets()]);
@@ -269,11 +277,15 @@ function updateProjectChrome() {
   $("statusRevision").textContent = `rev ${project.revision || 1}`;
   fitProgramFrame();
   document.title = `${project.title} — Faceless Studio AI`;
+  workspaces.update();
 }
 
 async function loadTimeline(resetZoom = false) {
   if (!state.project) return;
-  state.timeline = await api(`/api/studio/projects/${state.project.id}/timeline`);
+  const projectId = state.project.id;
+  const timeline = await api(`/api/studio/projects/${projectId}/timeline`);
+  if (state.project.id !== projectId) return;
+  state.timeline = timeline;
   if (state.selectedClipId && !clipById(state.selectedClipId)) state.selectedClipId = null;
   if (resetZoom || !state.basePxPerFrame) fitZoom();
   else state.pxPerFrame = state.basePxPerFrame * state.zoom;
@@ -301,14 +313,18 @@ async function loadAssets() {
 
 async function loadRevisions() {
   if (!state.project) return;
-  const { revisions } = await api(`/api/studio/projects/${state.project.id}/revisions`);
+  const projectId = state.project.id;
+  const { revisions } = await api(`/api/studio/projects/${projectId}/revisions`);
+  if (state.project.id !== projectId) return;
   state.revisions = revisions;
   renderRevisions();
 }
 
 async function loadLatestRender() {
   if (!state.project) return;
-  const { render } = await api(`/api/studio/projects/${state.project.id}/renders/latest`);
+  const projectId = state.project.id;
+  const { render } = await api(`/api/studio/projects/${projectId}/renders/latest`);
+  if (state.project.id !== projectId) return;
   state.latestRender = render;
   applyRender(render);
 }
@@ -383,6 +399,7 @@ function renderAssets() {
   const totalSeconds = state.assets.reduce((sum, asset) => sum + (asset.duration_s || 0), 0);
   $("binSummary").textContent = `${state.assets.length} src · ${secondsLabel(totalSeconds)}`;
   $("btnAddToTimeline").disabled = !state.selectedAssetId;
+  workspaces.update();
 }
 
 async function uploadFiles(files) {
@@ -669,6 +686,7 @@ function isRenderStale(render) {
 }
 
 function applyRender(render) {
+  workspaces.update();
   if (!render) { setMonitorEmpty(); return; }
   const video = $("programVideo");
   const stale = isRenderStale(render);
@@ -948,11 +966,17 @@ async function applySequence() {
 /* ---------------------------------------------------------------- edits / render */
 
 async function afterEdit(reloadRender = true) {
+  const projectId = state.project.id;
   await loadTimeline();
-  state.project = (await api(`/api/studio/projects/${state.project.id}`)).project;
+  if (state.project.id !== projectId) return;
+  const { project } = await api(`/api/studio/projects/${projectId}`);
+  if (state.project.id !== projectId) return;
+  state.project = project;
   updateProjectChrome();
   await loadRevisions();
+  if (state.project.id !== projectId) return;
   if (reloadRender) await loadLatestRender();
+  if (state.project.id !== projectId) return;
   updateSequencePane();
 }
 
@@ -1059,21 +1083,24 @@ async function renderSequence() {
     return;
   }
   if (state.rendering) return;
+  const projectId = state.project.id;
   state.rendering = true;
+  workspaces.update();
   const button = $("btnRender");
   button.disabled = true;
   $("renderLabel").textContent = "Rendering";
   $("renderBadge").textContent = "QUEUED";
   $("renderBadge").className = "badge busy";
   try {
-    const { render } = await api(`/api/studio/projects/${state.project.id}/render`, { method: "POST" });
+    const { render } = await api(`/api/studio/projects/${projectId}/render`, { method: "POST" });
     let current = render;
     for (let attempt = 0; attempt < 1200; attempt += 1) {
       current = (await api(`/api/studio/renders/${render.id}`)).render;
-      $("renderBadge").textContent = current.status.toUpperCase();
+      if (state.project.id === projectId) $("renderBadge").textContent = current.status.toUpperCase();
       if (current.status === "done" || current.status === "failed") break;
       await new Promise((resolve) => setTimeout(resolve, 600));
     }
+    if (state.project.id !== projectId) return;
     state.latestRender = current;
     if (current.status === "failed") {
       toast(`Render failed: ${current.error || "unknown error"}`, true);
@@ -1084,6 +1111,7 @@ async function renderSequence() {
     await Promise.all([loadRevisions(), loadLatestRender()]);
     if (current.status === "done") seekToFrame(0);
   } catch (error) {
+    if (state.project.id !== projectId) return;
     toast(`Render could not start: ${error.message}`, true);
     $("renderBadge").textContent = "FAILED";
     $("renderBadge").className = "badge bad";
@@ -1091,6 +1119,7 @@ async function renderSequence() {
     state.rendering = false;
     button.disabled = false;
     $("renderLabel").textContent = "Render";
+    workspaces.update();
   }
 }
 

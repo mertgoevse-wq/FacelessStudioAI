@@ -5,8 +5,14 @@ PARTIAL · MOCK ONLY · BLOCKED · FAILED.
 
 `IMPLEMENTED` bedeutet Code vorhanden, nicht geprüft. `VERIFIED` bedeutet:
 tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
-**271 passed, 7 network-deselected** (`pytest tests -q`, 05.12.2026);
+**272 passed, 7 network-deselected** (`pytest tests -q`, 05.12.2026);
 früherer Stand 193 Tests mit Upstream-Inhalten; Clean-Archiv 188 passed/5 skipped.
+
+| Cinema Director | Status | Nachweis |
+|---|---|---|
+| Gate A · Studio-Arbeitsbereiche | PARTIAL | Drei Modi an derselben Sequenz, Medien- und Renderpfad mit Playwright geprüft. Weitere Editor- und Produktionsfunktionen offen. [Visual QA](VISUAL_QA.md) |
+| Gate B/C · ChatGPT und Codex App Server | NOT TESTED | Implementierungsgrundlagen recherchiert. [Checkpoint](NEXT_CHECKPOINT.md) |
+| Gate D · Beobachtbare Agenten | PARTIAL | Projektereignisse und manuelle Synchronisierung sichtbar. Tatsächliche Agententasks und Cursor offen. |
 
 | ID | Prio | Anforderung | Status | Nachweis / Einschränkung |
 |---|---|---|---|---|

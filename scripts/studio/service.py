@@ -636,12 +636,18 @@ class StudioService:
 
     # -- Events / Revisionen ---------------------------------------------
 
-    def events(self, project_id: str, since_id: int = 0, limit: int = 100) -> list[dict[str, Any]]:
+    def events(
+        self, project_id: str, since_id: int = 0, limit: int = 100, *, recent: bool = False
+    ) -> list[dict[str, Any]]:
         with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT * FROM events WHERE project_id = ? AND id > ? ORDER BY id ASC LIMIT ?",
-                (project_id, since_id, limit),
-            ).fetchall()
+            query = (
+                "SELECT * FROM events WHERE project_id = ? AND id > ? ORDER BY id DESC LIMIT ?"
+                if recent
+                else "SELECT * FROM events WHERE project_id = ? AND id > ? ORDER BY id ASC LIMIT ?"
+            )
+            rows = conn.execute(query, (project_id, since_id, limit)).fetchall()
+        if recent:
+            rows.reverse()
         return [dict(row) for row in rows]
 
     def revisions(self, project_id: str) -> list[dict[str, Any]]:

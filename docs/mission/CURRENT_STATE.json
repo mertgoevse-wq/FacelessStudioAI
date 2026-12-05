@@ -3,9 +3,22 @@
   "version": "2.8.0",
   "checkpoint": "2026-12-05",
   "session": {
-    "engineer": "Freebuff",
+    "engineer": "Codex",
     "git_policy": "local commits only, no push",
-    "external_cost_eur": 0
+    "external_cost_eur": 0,
+    "branch": "master",
+    "baseline_commit": "acbd672",
+    "active_checkpoint": "studio-workspaces",
+    "resume": "docs/mission/NEXT_CHECKPOINT.md",
+    "quota": {
+      "source": "official Codex host usage",
+      "remaining_300m_percent": 92,
+      "remaining_10080m_percent": 99,
+      "reset_300m_europe_berlin": "2026-12-05T21:37:00+01:00",
+      "reset_10080m_europe_berlin": "2026-12-12T16:37:00+01:00",
+      "use_lowest_relevant_remaining_percent": true,
+      "stop_at_remaining_percent": 8
+    }
   },
   "launcher": {
     "canonical": "desktop_launcher.py",
@@ -36,7 +49,15 @@
       "validate"
     ],
     "timeline_render": "real FFmpeg multitrack render: imported video/audio, source-window audio delay, dissolve with ripple, gain, source-in, overlays, stills, poster, plan JSON",
-    "agents": "logical roster with server-generated events; no OS cursor automation",
+    "agents": "Live Cinema shows recorded sequence edits and render events. Existing system events do not attest autonomous agent activity.",
+    "workspaces": {
+      "status": "PARTIAL",
+      "professional": "Existing editable timeline and inspector",
+      "simple": "Local sequence creation, media import, timeline assembly, render and download",
+      "live": "Project-scoped activity from the real Studio API with explicit sequence sync; agent tasks, cursors and takeover pending",
+      "monitor": "Fullscreen via the browser fullscreen API",
+      "visual_evidence": "docs/mission/VISUAL_QA.md"
+    },
     "frontend": "web/studio NLE workspace with media bin, program monitor, source-window audio waveform, inspector, receipt and runtime counts; Playwright check at 1600x900 plus 1280x720/1366x768/1920x1080 with clip-drag/trim/split/reload and media drag-and-drop upload, no console errors; tracked harness scripts/qa/studio_ui_check.py",
     "storage": {
       "manager": "scripts/storage/manager.py",
@@ -183,7 +204,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "271 passed, 7 network-deselected (pytest tests -q, 05.12.2026; strict policy, aggregated actual-cost guard, capability probe)",
+    "full_suite": "272 passed, 7 network-deselected (pytest tests -q, 05.12.2026; workspace activity API and previous provider cases)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
