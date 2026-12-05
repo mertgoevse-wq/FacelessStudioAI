@@ -4,7 +4,7 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
 
 ## Verifiziert
 
-- **Python-Suite:** **220 passed**, 0 failed, 7 network-deselected
+- **Python-Suite:** **229 passed**, 0 failed, 7 network-deselected
   (`pytest tests -q`, 05.12.2026; inkl. Storage, Kilo-Free und QA-Harness).
 - **Frisches `git archive` ohne Submodule:** **188 passed, 5 skipped**,
   0 failed. Die 5 Skips sind ausschließlich fehlende
@@ -33,18 +33,20 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   Split 4 → 5 Clips, Reload mit persistierten Werten; 0 Konsolenfehler
   (05.12.2026).
 - **Media-Drag&Drop:** bei allen drei Größen synthetisches `DataTransfer`
-  mit echten MP4-Bytes; Asset-Zähler 4 → 5 → 6 → 7, ffprobe 4,0 s /
-  960×540 / 30 fps, 0 Konsolenfehler. Ein echter OS-Dateimanager-Drag ist
+  mit echten MP4-Bytes; Asset-Zähler 4 → 5 → 6 → 7, ffprobe 2,0 s /
+  320×180 / 30 fps, 0 Konsolenfehler. Ein echter OS-Dateimanager-Drag ist
   nicht geprüft.
 - **Capsule:** Shim für `art_motion` 0 Fehler; lokale
   `studio_render_receipt.capsule` 0 Fehler/0 Warnungen.
-- **Storage:** 11 Manager- + 5 API-Tests; echte Laufwerkswerte, Preflight,
-  HTTP 507 vor Render/Upload, Cleanup ausschließlich Preview-/Proxy-/Temp.
-  Settings-UI bei 1280×720 im echten Server, 0 Konsolenfehler, kein Überlauf.
+- **Storage:** 15 Manager- + 7 API-Tests; echte Laufwerkswerte, Preflight,
+  HTTP 507 vor Render/Upload, 411 ohne Content-Length, 409 bis Neustart nach
+  Pfadwechsel. Cleanup nur unter dem Root oder in einem markierten, vorher
+  leeren externen Cache. Settings-UI bei 1280×720 im echten Server,
+  0 Konsolenfehler, kein Überlauf.
 - **Kilo Free:** anonym ohne Key live; 468 Modelle, `kilo-auto/free`,
   Alias-Normalisierung, Antwort PONG in 1,21 s (103 Tokens).
-- **QA-Harness:** `scripts/qa/studio_ui_check.py` + 4 Contract-Tests;
-  drei Viewports + Drop, Exit 0.
+- **QA-Harness:** `scripts/qa/studio_ui_check.py` + `make_fixtures.py` +
+  5 Contract-Tests; leerer Datenordner, drei Viewports + Drop, Exit 0.
 
 ## Nicht verifiziert / nicht gezählt
 

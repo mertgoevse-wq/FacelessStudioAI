@@ -47,6 +47,11 @@ CATEGORY_DEFAULTS: dict[str, str] = {
 #: sind ausdrücklich nicht enthalten.
 CLEANABLE_CATEGORIES: tuple[str, ...] = ("previews", "proxies", "temp")
 
+#: Marker, der ein externes Verzeichnis als Studio-eigenen Cache ausweist.
+#: Ohne Marker wird außerhalb des Storage-Roots nichts automatisch gelöscht.
+MANAGED_MARKER = ".faceless-studio-cache"
+MARKER_APP = "faceless-studio"
+
 
 class StorageError(ValueError):
     """Ungültige Speicherkonfiguration oder unsicherer Pfad."""
@@ -139,6 +144,8 @@ def _tree_usage(path: Path) -> dict[str, Any]:
             name for name in dirnames if not (directory / name).is_symlink()
         ]
         for name in filenames:
+            if name == MANAGED_MARKER:
+                continue
             candidate = directory / name
             if candidate.is_symlink():
                 continue
@@ -247,6 +254,78 @@ class StorageManager:
     def paths(self) -> dict[str, str]:
         return {category: str(self.path(category)) for category in CATEGORY_DEFAULTS}
 
+    def _is_managed(self, category: str, target: Path) -> bool:
+        """Nur der Storage-Root oder ein markierter externer Cache ist löschbar."""
+        if _is_within(_resolved(target), self._root):
+            return True
+        marker = target / MANAGED_MARKER
+        try:
+            payload = json.loads(marker.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return False
+        return (
+            isinstance(payload, dict)
+            and payload.get("app") == MARKER_APP
+            and payload.get("category") == category
+        )
+
+    def _claim_managed(self, category: str, target: Path) -> None:
+        """Markiere ein leeres externes Ziel als Studio-Cache.
+
+        Ein nicht leeres Verzeichnis wird bewusst nicht übernommen: der Nutzer
+        könnte dort private Dateien abgelegt haben. Cleanup verweigert solche
+        Ziele, bis sie leer sind oder explizit als Cache markiert wurden.
+        """
+        if category not in CLEANABLE_CATEGORIES:
+            return
+        resolved = _resolved(target)
+        if resolved.parent == resolved:
+            raise StorageError(
+                f"Die Laufwerkswurzel darf nicht als {category}-Cache dienen: {target}"
+            )
+        if _is_within(resolved, self._root):
+            return
+        try:
+            if target.exists():
+                if not target.is_dir():
+                    raise StorageError(f"Cache-Pfad ist kein Verzeichnis: {target}")
+                if any(target.iterdir()):
+                    return
+            target.mkdir(parents=True, exist_ok=True)
+            marker = target / MANAGED_MARKER
+            marker.write_text(
+                json.dumps(
+                    {"app": MARKER_APP, "category": category}, ensure_ascii=False
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+        except OSError as exc:
+            raise StorageError(
+                f"Externer Cache-Pfad ist nicht erreichbar: {target} ({exc})"
+            ) from exc
+
+    def _assert_cleanable_target(self, category: str, target: Path) -> None:
+        """Verhindere Laufwerkswurzeln, Root-Eltern und Kategorie-Überlappung."""
+        if target.parent == target:
+            raise StorageError(
+                f"Die Laufwerkswurzel darf nicht als {category}-Cache dienen: {target}"
+            )
+        root = _resolved(self._root)
+        resolved = _resolved(target)
+        if _is_within(root, resolved):
+            raise StorageError(
+                f"Der {category}-Pfad darf nicht oberhalb des Storage-Roots liegen: {target}"
+            )
+        for other in CATEGORY_DEFAULTS:
+            if other == category:
+                continue
+            other_path = _resolved(self.path(other))
+            if _is_within(resolved, other_path) or _is_within(other_path, resolved):
+                raise StorageError(
+                    f"Der {category}-Pfad überlappt die Kategorie {other}: {target}"
+                )
+
     def ensure(self, categories: Iterable[str] | None = None) -> dict[str, str]:
         created: dict[str, str] = {}
         for category in categories or ("assets", "renders"):
@@ -257,6 +336,7 @@ class StorageManager:
                 raise StorageError(
                     f"Speicherpfad für {category} ist nicht erreichbar: {target} ({exc})"
                 ) from exc
+            self._claim_managed(category, target)
             created[category] = str(target)
         return created
 
@@ -283,8 +363,9 @@ class StorageManager:
         new_paths = dict(self._config.paths)
         if paths is not None:
             for category, value in paths.items():
-                self._validate_category_path(category, str(value), root=new_root)
+                target = self._validate_category_path(category, str(value), root=new_root)
                 new_paths[category] = str(value).strip()
+                self._claim_managed(category, target)
 
         if min_free_bytes is not None:
             if int(min_free_bytes) < 0:
@@ -333,7 +414,18 @@ class StorageManager:
         über ihren nächsten existierenden Elternpfad aufgelöst.
         """
         probe = Path(path).expanduser() if path is not None else self._root
-        usage = self._disk_usage(self._existing_probe(_resolved(probe)))
+        try:
+            usage = self._disk_usage(self._existing_probe(_resolved(probe)))
+        except OSError as exc:
+            return {
+                "total_bytes": 0,
+                "used_bytes": 0,
+                "free_bytes": 0,
+                "used_percent": 0.0,
+                "free_human": "nicht verfügbar",
+                "total_human": "nicht verfügbar",
+                "error": str(exc),
+            }
         total = int(getattr(usage, "total", 0))
         used = int(getattr(usage, "used", 0))
         free = int(getattr(usage, "free", 0))
@@ -371,7 +463,15 @@ class StorageManager:
         warnings: list[dict[str, str]] = []
         free = int(disk["free_bytes"])
         total = int(disk["total_bytes"])
-        if free < self._config.min_free_bytes:
+        if disk.get("error"):
+            warnings.append(
+                {
+                    "code": "disk_unavailable",
+                    "severity": "error",
+                    "message": "Laufwerk nicht erreichbar: " + str(disk["error"]),
+                }
+            )
+        elif free < self._config.min_free_bytes:
             warnings.append(
                 {
                     "code": "free_below_reserve",
@@ -382,7 +482,7 @@ class StorageManager:
                     ),
                 }
             )
-        if total and free / total < 0.05:
+        if not disk.get("error") and total and free / total < 0.05:
             warnings.append(
                 {
                     "code": "disk_critical",
@@ -419,6 +519,21 @@ class StorageManager:
                         "message": "Noch nicht angelegte Pfade: " + ", ".join(missing),
                     }
                 )
+            unmanaged = [
+                name
+                for name in CLEANABLE_CATEGORIES
+                if categories[name].get("exists", False)
+                and not self._is_managed(name, self.path(name))
+            ]
+            if unmanaged:
+                warnings.append(
+                    {
+                        "code": "cache_unmanaged",
+                        "severity": "error",
+                        "message": "Nicht als Studio-Cache markiert (Cleanup gesperrt): "
+                        + ", ".join(unmanaged),
+                    }
+                )
         return warnings
 
     def summary(self, *, include_categories: bool = True) -> dict[str, Any]:
@@ -451,6 +566,21 @@ class StorageManager:
         reserve = max(0, reserve)
         target = self.path(category) if category else self._root
         disk = self.disk(target)
+        if disk.get("error"):
+            return {
+                "ok": False,
+                "required_bytes": required,
+                "reserve_bytes": reserve,
+                "free_bytes": 0,
+                "available_bytes": 0,
+                "shortfall_bytes": required,
+                "category": category,
+                "target": str(target),
+                "error": disk["error"],
+                "message": "Speicherziel nicht erreichbar: " + str(disk["error"]),
+                "suggestion": "Laufwerk verbinden oder unter Settings → Storage "
+                "einen erreichbaren Zielpfad wählen.",
+            }
         free = int(disk["free_bytes"])
         available = max(0, free - reserve)
         shortfall = max(0, required - available)
@@ -517,6 +647,19 @@ class StorageManager:
         if not requested:
             raise StorageError("Mindestens eine Kategorie muss angegeben werden.")
 
+        targets: dict[str, Path] = {}
+        for category in requested:
+            target = self.path(category)
+            if target.exists():
+                self._assert_cleanable_target(category, target)
+                if not self._is_managed(category, target):
+                    raise StorageError(
+                        f"{category} ist nicht als Studio-Cache markiert und wird "
+                        "nicht automatisch gelöscht. Leeres externes Verzeichnis "
+                        "zuerst über die Storage-Konfiguration übernehmen."
+                    )
+            targets[category] = target
+
         now = self._clock()
         result: dict[str, Any] = {
             "categories": {},
@@ -525,7 +668,7 @@ class StorageManager:
             "errors": [],
         }
         for category in requested:
-            target = self.path(category)
+            target = targets[category]
             threshold_hours = (
                 float(max_age_hours)
                 if max_age_hours is not None
@@ -546,6 +689,8 @@ class StorageManager:
                     if not (directory / name).is_symlink()
                 ]
                 for name in filenames:
+                    if name == MANAGED_MARKER:
+                        continue
                     candidate = directory / name
                     if candidate.is_symlink():
                         continue

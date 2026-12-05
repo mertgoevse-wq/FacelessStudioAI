@@ -86,6 +86,43 @@ def test_upload_preflight_rejects_before_writing(tmp_path):
     assert client.get("/api/studio/assets").json()["count"] == 0
 
 
+def test_chunked_upload_without_length_is_rejected_before_streaming(tmp_path):
+    client, _manager = _client(tmp_path)
+
+    response = client.post(
+        "/api/studio/assets?filename=chunked.mp4",
+        content=iter([b"a" * 1024, b"b" * 1024]),
+        headers={"Content-Type": "video/mp4"},
+    )
+
+    assert response.status_code == 411
+    assert response.json()["error"] == "length_required"
+    assert client.get("/api/studio/assets").json()["count"] == 0
+
+
+def test_path_change_blocks_upload_and_render_until_restart(tmp_path):
+    client, _manager = _client(tmp_path)
+    project = client.post("/api/studio/projects", json={"title": "Restart"}).json()[
+        "project"
+    ]
+    new_root = tmp_path / "new-root"
+
+    updated = client.patch("/api/studio/storage", json={"root": str(new_root)})
+    upload = client.post(
+        "/api/studio/assets?filename=late.mp4",
+        content=b"x" * 1024,
+        headers={"Content-Type": "video/mp4"},
+    )
+    render = client.post(f"/api/studio/projects/{project['id']}/render")
+
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["restart_required"] is True
+    assert upload.status_code == 409
+    assert upload.json()["error"] == "storage_restart_required"
+    assert render.status_code == 409
+    assert client.get("/api/studio/assets").json()["count"] == 0
+
+
 def test_render_preflight_blocks_with_507_before_queue(tmp_path):
     client, _manager = _client(tmp_path, free=100 * MIB)
     project = client.post("/api/studio/projects", json={"title": "No space"}).json()[

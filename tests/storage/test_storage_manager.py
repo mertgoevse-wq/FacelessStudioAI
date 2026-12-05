@@ -6,7 +6,7 @@ import os
 from collections import namedtuple
 
 import pytest
-from storage.manager import GIB, MIB, StorageError, StorageManager
+from storage.manager import GIB, MANAGED_MARKER, MIB, StorageError, StorageManager
 
 Disk = namedtuple("Disk", "total used free")
 
@@ -135,6 +135,64 @@ def test_cleanup_only_touches_cleanable_categories(tmp_path):
     assert new_temp.exists()
     assert result["files"] == 2
     assert result["freed_bytes"] == 2048
+
+
+def test_cleanup_refuses_an_unmanaged_external_directory(tmp_path):
+    personal = tmp_path.parent / f"{tmp_path.name}-personal"
+    personal.mkdir()
+    keep = personal / "keep-me.txt"
+    keep.write_text("private", encoding="utf-8")
+    manager = _manager(tmp_path)
+    manager.update(paths={"temp": str(personal)})
+
+    with pytest.raises(StorageError, match="nicht als Studio-Cache markiert"):
+        manager.cleanup(["temp"], max_age_hours=0)
+
+    assert keep.exists()
+    assert not (personal / MANAGED_MARKER).exists()
+
+
+def test_cleanup_claims_a_new_empty_external_cache(tmp_path):
+    external = tmp_path.parent / f"{tmp_path.name}-external-cache"
+    external.mkdir()
+    manager = _manager(tmp_path)
+    manager.update(paths={"temp": str(external)})
+    old = external / "old.tmp"
+    old.write_bytes(b"old")
+
+    assert (external / MANAGED_MARKER).is_file()
+    result = manager.cleanup(["temp"], max_age_hours=0)
+
+    assert result["files"] == 1
+    assert not old.exists()
+    assert (external / MANAGED_MARKER).exists()
+
+
+def test_cleanup_rejects_overlapping_category_paths(tmp_path):
+    manager = _manager(tmp_path)
+    manager.ensure(("previews", "proxies"))
+    manager.update(paths={"previews": "cache"})
+    keep = manager.path("proxies") / "keep.mp4"
+    keep.write_bytes(b"keep")
+
+    with pytest.raises(StorageError, match="überlappt"):
+        manager.cleanup(["previews"], max_age_hours=0)
+
+    assert keep.exists()
+
+
+def test_unreachable_drive_is_a_warning_not_a_500(tmp_path):
+    def unavailable(_path):
+        raise OSError("drive offline")
+
+    manager = StorageManager(root=tmp_path, disk_usage=unavailable)
+    summary = manager.summary()
+    report = manager.preflight(1 * MIB)
+
+    assert summary["disk"]["free_human"] == "nicht verfügbar"
+    assert any(item["code"] == "disk_unavailable" for item in summary["warnings"])
+    assert report["ok"] is False
+    assert report["error"] == "drive offline"
 
 
 def test_cleanup_rejects_unlisted_categories(tmp_path):

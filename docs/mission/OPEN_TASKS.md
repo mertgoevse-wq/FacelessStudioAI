@@ -27,10 +27,12 @@
 ## 3.0-Fundament (05.12.2026)
 
 1. **Storage-Management implementiert:** 10 Kategorien, echte Laufwerkswerte,
-   konfigurierbare Pfade/Limits, Preflight mit HTTP 507 vor Render/Upload,
-   sicherer Cleanup nur für Preview-/Proxy-/Temp-Caches, Settings-UI.
-2. **QA-Harness versioniert:** `scripts/qa/studio_ui_check.py` + README +
-   Contract-Tests; drei Viewports und Drop mit Exit 0 reproduziert.
+   konfigurierbare Pfade/Limits, Preflight mit HTTP 507 vor Render/Upload und
+   411 ohne Content-Length; Cleanup nur unter dem Root oder in markierten,
+   vorher leeren externen Caches; Pfadwechsel bis Neustart gesperrt; Settings-UI.
+2. **QA-Harness versioniert:** `scripts/qa/studio_ui_check.py` +
+   `make_fixtures.py` + README + Contract-Tests; leerer Datenordner, drei
+   Viewports und Drop mit Exit 0 reproduziert.
 3. **Kilo Free integriert:** anonymes `kilo-auto/free`, Alias-Normalisierung,
    200/h-Notiz; live 468 Modelle und PONG in 1,21 s (kein Key).
 4. **NVIDIA auf 40 RPM korrigiert:** lokaler `RateGate`, Tests; Live-403

@@ -116,7 +116,7 @@ def register_studio_routes(
 
     @app.patch("/api/studio/storage")
     def update_storage(body: StorageUpdateRequest) -> dict[str, Any]:
-        return service.storage.update(
+        result = service.storage.update(
             root=body.root,
             paths=body.paths,
             min_free_bytes=(
@@ -131,6 +131,9 @@ def register_studio_routes(
             ),
             temp_max_age_hours=body.temp_max_age_hours,
         )
+        if result["restart_required"]:
+            service.require_storage_restart()
+        return result
 
     @app.post("/api/studio/storage/cleanup")
     def cleanup_storage(body: StorageCleanupRequest) -> dict[str, Any]:
@@ -159,26 +162,46 @@ def register_studio_routes(
     async def upload_asset(
         request: Request, filename: str = Query(min_length=1, max_length=240)
     ) -> dict[str, Any]:
+        if service.storage_restart_required:
+            return JSONResponse(
+                {
+                    "error": "storage_restart_required",
+                    "detail": "Speicherpfade wurden geändert. Server neu starten, "
+                    "bevor Uploads laufen.",
+                },
+                status_code=409,
+            )
         declared = request.headers.get("content-length")
-        if declared:
-            try:
-                declared_bytes = int(declared)
-            except ValueError:
-                declared_bytes = 0
-            if declared_bytes > MAX_UPLOAD_BYTES:
-                return JSONResponse({"error": "file_too_large"}, status_code=413)
-            if declared_bytes > 0:
-                report = service.storage.preflight(declared_bytes, category="assets")
-                if not report["ok"]:
-                    return JSONResponse(
-                        {
-                            "error": "insufficient_storage",
-                            "detail": "Upload wegen zu wenig freiem Speicher abgelehnt: "
-                            + report["message"],
-                            "storage": report,
-                        },
-                        status_code=507,
-                    )
+        if declared is None:
+            # Ohne Länge ist keine Vorabprüfung des Ziels möglich. Ein
+            # ungebremster Chunked-Upload könnte die Platte füllen, bevor die
+            # Größe bekannt ist.
+            return JSONResponse(
+                {
+                    "error": "length_required",
+                    "detail": "Uploads benötigen einen Content-Length-Header, "
+                    "damit der Speicherplatz vor dem Streamen geprüft werden kann.",
+                },
+                status_code=411,
+            )
+        try:
+            declared_bytes = int(declared)
+        except ValueError:
+            declared_bytes = 0
+        if declared_bytes > MAX_UPLOAD_BYTES:
+            return JSONResponse({"error": "file_too_large"}, status_code=413)
+        if declared_bytes > 0:
+            report = service.storage.preflight(declared_bytes, category="assets")
+            if not report["ok"]:
+                return JSONResponse(
+                    {
+                        "error": "insufficient_storage",
+                        "detail": "Upload wegen zu wenig freiem Speicher abgelehnt: "
+                        + report["message"],
+                        "storage": report,
+                    },
+                    status_code=507,
+                )
         suffix = Path(filename).suffix.lower()
         upload_path: Path | None = None
         try:

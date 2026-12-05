@@ -46,12 +46,20 @@ def build_runtime(tmp_path, adapter: FlakyAdapter, champion: dict):
     )
     service.connect("nvidia_nim", "nvapi-test-secret")
     service.discover("nvidia_nim")
+    now = [0.0]
+
+    def clock() -> float:
+        return now[0]
+
+    def sleeper(seconds: float) -> None:
+        now[0] += seconds
+
     runtime = ProviderRuntime(
         service,
         champion,
         adapter_factory=lambda _provider_id: adapter,
-        sleeper=lambda _seconds: None,
-        clock=lambda: 0.0,
+        sleeper=sleeper,
+        clock=clock,
     )
     return service, runtime
 
@@ -106,6 +114,53 @@ def test_runtime_routes_use_champion_and_orchestrator_without_secret(tmp_path):
     assert client.get("/api/runtime/config").json()["orchestrator"]["stats"][
         "nvidia_nim"
     ]["requests"] == 1
+
+
+def test_anonymous_kilo_works_with_explicit_runtime_target(tmp_path):
+    adapter = FlakyAdapter(failures=0)
+    store = SQLiteStore(tmp_path / "studio.db")
+    service = ProviderService(
+        store=store,
+        vault=CredentialVault(store, protector=InMemoryProtector()),
+        adapter_factory=lambda _base, _key: adapter,
+    )
+    service.connect("kilo", "")
+    service.discover("kilo")
+    service.select_model("kilo", "test/model")
+    now = [0.0]
+
+    def clock() -> float:
+        return now[0]
+
+    def sleeper(seconds: float) -> None:
+        now[0] += seconds
+
+    runtime = ProviderRuntime(
+        service,
+        CHAMPION_VERIFIED,
+        adapter_factory=lambda _provider_id: adapter,
+        sleeper=sleeper,
+        clock=clock,
+    )
+
+    result = runtime.chat("ping", provider_ids=["kilo"], max_tokens=8)
+
+    assert result["text"] == "PONG"
+    assert result["routing"]["provider_id"] == "kilo"
+    assert result["routing"]["targets"] == [{"provider_id": "kilo", "model": "test/model"}]
+
+
+def test_runtime_uses_catalog_rate_limits(tmp_path):
+    store = SQLiteStore(tmp_path / "studio.db")
+    service = ProviderService(
+        store=store,
+        vault=CredentialVault(store, protector=InMemoryProtector()),
+    )
+    runtime = ProviderRuntime(service, CHAMPION_DIRECT)
+
+    assert runtime._limit_for("nvidia_nim").requests_per_second == pytest.approx(40 / 60)
+    assert runtime._limit_for("kilo").requests_per_second == pytest.approx(200 / 3600)
+    assert runtime._limit_for("unknown").requests_per_second == 0.5
 
 
 def test_runtime_chat_with_explicit_provider_uses_credential(tmp_path):

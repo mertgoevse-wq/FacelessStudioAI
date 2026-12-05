@@ -33,9 +33,9 @@ keine abgeschnittenen Pflichtfelder im Inspector. Die unterschiedlichen
 Frame-Deltas folgen aus der Pixel-pro-Frame-Skalierung (2,4× / 2,7× / 4,8×).
 
 Media-Drag&Drop wurde zusätzlich bei allen drei Größen geprüft, allerdings
-mit einem synthetischen `DataTransfer` und echten 14.847-B-MP4-Bytes, nicht
+mit einem synthetischen `DataTransfer` und echten 3.268-B-Fixture-MP4-Bytes, nicht
 mit einem Drag aus dem Windows-Dateimanager: Asset-Zähler 4 → 5 → 6 → 7,
-ffprobe 4,0 s / 960×540 / 30 fps, keine Konsolenfehler. Der Drop-Pfad ist
+ffprobe 2,0 s / 320×180 / 30 fps, keine Konsolenfehler. Der Drop-Pfad ist
 damit funktional belegt; ein echter OS-Dateimanager-Drag bleibt ungetestet.
 
 Grenzfälle (1280×720): Clip-Drag −400 px → Start 0; Trim +400 px → 120
@@ -48,19 +48,22 @@ Fehler. Die absichtliche Überlappung nach dem Maximal-Trim wird korrekt als
 
 **Bestätigte UI-Fehler in diesem Lauf: keine.** Der Lauf wurde später mit
 dem versionierten Harness `scripts/qa/studio_ui_check.py` reproduziert
-(Exit 0, dieselben Messwerte). Die danach implementierten Storage- und
-Provider-Funktionen ändern die Timeline-UI nicht.
+(Exit 0, dieselben Messwerte). Der jüngste Lauf nutzte einen leeren
+Datenordner und die getrackten FFmpeg-Fixtures aus
+`scripts/qa/make_fixtures.py`, nicht `.tmp/preview_data`. Die danach
+implementierten Storage- und Provider-Funktionen ändern die Timeline-UI nicht.
 
 ## Storage & Performance (05.12.2026)
 
 Die Provider-Seite (`/providers/`) wurde bei 1280×720 im echten Server
-geöffnet. Der neue Abschnitt zeigt echte Laufwerkswerte, konfigurierbare
-Pfade, Cache-Limit, Temp-Alter, Warnungen und die begrenzten
-Cleanup-Aktionen. Geprüft: kein horizontaler Überlauf, keine
+geöffnet. Der neue Abschnitt zeigt echte Laufwerkswerte, den konfigurierbaren
+Storage-Root, Cache-Limit, Temp-Alter, Warnungen und die begrenzten
+Cleanup-Aktionen; die Kategoriepfade werden aus der API angezeigt und sind
+über die API einzeln setzbar. Geprüft: kein horizontaler Überlauf, keine
 Konsolen-/Seitenfehler, Speicherstatus und Pfade werden aus der API geladen.
 Screenshot: `docs/mission/storage-settings-1280.png`.
 
-Der Screenshot zeigt 1,2 GiB frei von 475,7 GiB (99,7 % belegt); das ist
+Der Screenshot zeigt 1,2 GiB frei von 475,7 GiB (99,8 % belegt); das ist
 der reale Zustand der Systemplatte, keine Beispielzahl. Die Storage-API
 wurde zusätzlich mit virtuellen Laufwerken (10 GiB frei bzw. 100 MiB frei)
 getestet, damit Preflight und HTTP 507 deterministisch belegt sind.
@@ -78,6 +81,10 @@ getestet, damit Preflight und HTTP 507 deterministisch belegt sind.
    Button.
 5. **Falsche Pluralisierung** — „1 clip / 2 clips“, „1 transition /
    2 transitions“.
+6. **Provider Hub: versteckte Modellaktionen sichtbar** — `.actions`
+   überschrieb das `hidden`-Attribut; eine globale `[hidden]`-Regel behebt
+   das. Zahleneingaben erbten außerdem den hellen Browser-Stil und wurden in
+   das Dark-Theme aufgenommen (Screenshot erneuert).
 6. **Stale Render nach Timeline-Änderung** — Receipt markiert den Render als
    veraltet, statt ihn als aktuell auszugeben.
 

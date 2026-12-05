@@ -9,7 +9,8 @@ project's `data/` directory when you follow the isolated-server steps below.
 - A running Studio server at a loopback address.
 - FFmpeg/ffprobe on `PATH`.
 - At least **3 video assets** and **1 audio asset** in that server's data
-  directory (the harness discovers them via `/api/studio/assets`).
+  directory (the harness discovers them via `/api/studio/assets`). The tracked
+  generator below creates them from FFmpeg without private media.
 - Python Playwright and a Chromium build:
 
 ```bash
@@ -19,21 +20,28 @@ project's `data/` directory when you follow the isolated-server steps below.
 
 ## Isolated server
 
-Run these commands from the repository root in Git Bash. The source copy is the
-existing preview data; replace it with any directory that already contains
-imported media if it is not available.
+Run these commands from the repository root in Git Bash. The generator creates
+its own colored clips and tone; no leftover `.tmp/preview_data` is required.
 
 ```bash
-rm -rf .tmp/qa_data
-cp -a .tmp/preview_data .tmp/qa_data
+rm -rf .tmp/qa_data .tmp/qa_fixtures
 FACELESS_DATA_DIR="$(pwd)/.tmp/qa_data" STUDIO_PORT=8137 \
   .venv/Scripts/python.exe -c "import sys; sys.path.insert(0,'scripts'); \
   from providers.entry import build_app; import uvicorn; \
   uvicorn.run(build_app(), host='127.0.0.1', port=8137, log_level='warning')"
 ```
 
-Keep that server running in its own terminal. Do not point the harness at the
-real `data/` directory unless you intend to create QA projects there.
+Keep that server running in its own terminal, then import the generated
+fixtures through the real API:
+
+```bash
+.venv/Scripts/python.exe scripts/qa/make_fixtures.py \
+  --base http://127.0.0.1:8137 \
+  --work .tmp/qa_fixtures
+```
+
+Do not point the harness at the real `data/` directory unless you intend to
+create QA projects there.
 
 ## Run
 
@@ -50,7 +58,7 @@ a browser `DataTransfer`; this is not an OS Explorer drag):
 .venv/Scripts/python.exe scripts/qa/studio_ui_check.py \
   --base http://127.0.0.1:8137 \
   --out .tmp/qa \
-  --media .tmp/qa_data/media/<imported>.mp4
+  --media .tmp/qa_fixtures/fixture_red.mp4
 ```
 
 The command exits `0` only when every viewport passes. It exits `1` on a failed
@@ -70,7 +78,7 @@ persisted values, screenshots, drop metadata and collected browser errors.
 ## Cleanup
 
 ```bash
-rm -rf .tmp/qa_data
+rm -rf .tmp/qa_data .tmp/qa_fixtures
 ```
 
 Stop the server with `Ctrl+C` in its terminal. The harness never stops a server

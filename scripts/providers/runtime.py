@@ -21,6 +21,7 @@ import time
 from typing import Any
 
 from providers.base import ChatResult
+from providers.catalog import PROVIDER_SPECS
 from providers.orchestrator import (
     ProviderUnavailableError,
     RateLimit,
@@ -45,7 +46,13 @@ class _ServiceAdapter:
         self.display_name = provider_id
 
     def chat(self, **kwargs: Any) -> ChatResult:
-        return self.service.adapter_for(self.provider_id).chat(**kwargs)
+        adapter = self.service.adapter_for(self.provider_id)
+        try:
+            return adapter.chat(**kwargs)
+        finally:
+            close = getattr(adapter, "close", None)
+            if callable(close):
+                close()
 
 
 class ProviderRuntime:
@@ -86,10 +93,23 @@ class ProviderRuntime:
             return self._adapter_factory(provider_id)
         return _ServiceAdapter(provider_id, self.service)
 
+    def _limit_for(self, provider_id: str) -> RateLimit:
+        """Bekannte lokale Grenzen aus dem Katalog, sonst der Default."""
+        spec = PROVIDER_SPECS.get(provider_id)
+        if spec is not None and spec.local_rpm is not None:
+            return RateLimit(
+                requests_per_second=max(0.001, spec.local_rpm / 60.0),
+                burst=max(1, spec.local_burst),
+                max_concurrency=1,
+            )
+        return self._default_limit
+
     def _ensure_registered(self, provider_id: str) -> None:
         state = self.orchestrator.stats()
         if provider_id not in state:
-            self.orchestrator.register(provider_id, self._adapter(provider_id), self._default_limit)
+            self.orchestrator.register(
+                provider_id, self._adapter(provider_id), self._limit_for(provider_id)
+            )
 
     def _provider(self, provider_id: str) -> dict[str, Any]:
         provider = self.service.store.get_provider(provider_id)
@@ -99,13 +119,17 @@ class ProviderRuntime:
 
     def _targets(self, provider_ids: list[str] | None = None) -> list[tuple[str, str]]:
         if provider_ids:
-            providers = [
-                {
-                    **self._provider(provider_id),
-                    "has_credential": self.service.vault.has(provider_id),
-                }
-                for provider_id in provider_ids
-            ]
+            providers = []
+            for provider_id in provider_ids:
+                provider = self._provider(provider_id)
+                anonymous = bool((provider.get("extra") or {}).get("anonymous"))
+                providers.append(
+                    {
+                        **provider,
+                        "has_credential": self.service.vault.has(provider_id)
+                        or anonymous,
+                    }
+                )
         else:
             providers = sorted(
                 self.service.list_providers(), key=lambda item: item["provider_id"]

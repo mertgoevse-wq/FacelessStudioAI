@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HARNESS = ROOT / "scripts" / "qa" / "studio_ui_check.py"
+FIXTURES = ROOT / "scripts" / "qa" / "make_fixtures.py"
 
 
 def _load_harness():
@@ -60,6 +61,19 @@ def test_module_imports_without_playwright(monkeypatch):
 
     assert loader is None
     assert "playwright" in (error or "").lower()
+
+
+def test_fixture_generator_is_tracked_and_creates_three_videos():
+    assert FIXTURES.is_file()
+    spec = importlib.util.spec_from_file_location("make_fixtures", FIXTURES)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    assert len(module.VIDEOS) == 3
+    args = module.parse_args([])
+    assert args.base.startswith("http://127.0.0.1:")
+    assert Path(args.work) == Path(".tmp/qa_fixtures")
 
 
 def test_cli_accepts_optional_media_and_custom_base():

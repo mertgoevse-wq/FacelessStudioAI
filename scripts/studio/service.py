@@ -204,6 +204,7 @@ class StudioService:
         self.media_dir.mkdir(parents=True, exist_ok=True)
         self.render_dir = Path(render_dir) if render_dir else storage.path("renders")
         self.render_dir.mkdir(parents=True, exist_ok=True)
+        self._storage_restart_required = False
         self._lock = threading.Lock()
         self._threads: dict[str, threading.Thread] = {}
         with self._connect() as conn:
@@ -263,8 +264,24 @@ class StudioService:
     def get_asset(self, asset_id: str) -> dict[str, Any]:
         return self._asset_public(self._asset_row(asset_id))
 
+    @property
+    def storage_restart_required(self) -> bool:
+        return self._storage_restart_required
+
+    def require_storage_restart(self) -> None:
+        """Pfadwechsel erst nach Neustart aktiv werden lassen."""
+        self._storage_restart_required = True
+
+    def _ensure_storage_ready(self) -> None:
+        if self._storage_restart_required:
+            raise StudioConflict(
+                "Speicherpfade wurden geändert. Server neu starten, bevor "
+                "Uploads oder Renderjobs laufen."
+            )
+
     def import_asset(self, uploaded_path: Path | str, original_name: str) -> dict[str, Any]:
         """Move a verified upload into the media library and probe it."""
+        self._ensure_storage_ready()
         source = Path(uploaded_path)
         suffix = Path(original_name).suffix.lower()
         if suffix not in ASSET_SUFFIXES:
@@ -638,6 +655,7 @@ class StudioService:
     # -- Render -----------------------------------------------------------
 
     def start_render(self, project_id: str) -> dict[str, Any]:
+        self._ensure_storage_ready()
         project = self.get_project(project_id)
         timeline_state = self.timeline(project_id)
         duration_s = float(timeline_state.get("render_duration_s") or 0.0)
