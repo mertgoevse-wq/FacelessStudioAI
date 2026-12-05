@@ -2,7 +2,7 @@
 
 ## Live-8080-Verifikation · 05.12.2026
 
-Der laufende Studio-Prozess auf **127.0.0.1:8080** wurde nach einer Vorprüfung
+Der laufende Studio-Prozess auf **127.0.0.1:8080** (PID 30004) wurde nach einer Vorprüfung
 (keine aktiven Drafts, zwei Projekte, nur abgeschlossene Renders) kontrolliert
 neu gestartet. Er bedient jetzt den aktuellen Quellstand; AURA auf 64474 blieb
 unangetastet. Die Rollenmatrix antwortet dort mit **HTTP 200**, 12 Rollen,
@@ -34,7 +34,7 @@ Ziel. Zwei anschließende getrackte Läufe bestanden alle fünf Rollen; der
 Reproduktionsbefehl ist `scripts/qa/live_crew_draft.py`.
 
 **Aktueller Stand:** vollständige Suite **310 passed, 7 deselected**, Ruff clean,
-`node --check` clean. Feature-Commit `c677c98`; dieser Doku-Checkpoint folgt
+`node --check` clean. Feature-Commit `fc7c6a0`; dieser Doku-Checkpoint folgt
 direkt darauf. Kein Push.
 
 ## Rollen-Ausführung und UI-QA · 05.12.2026
@@ -61,7 +61,7 @@ das ist **kein byte-identischer Original-Render**. Alle fünf Asset-URLs und der
 Render liefern wieder HTTP 200 auf `127.0.0.1:64474`. Das offene AURA-Fenster
 hält noch ein kleines Profil/DB (~17 MB).
 
-Verifikation: vollständige Suite nach den Audit-Fixes **308 passed,
+Verifikation: vollständige Suite nach den Audit-Fixes **310 passed,
 7 deselected**; fokussierte Provider-/Studio-Suite **197 passed**; Ruff clean; `node --check` für Studio- und Draft-JS clean.
 Keine bestätigten UI-Fehler, daher kein Layout-Eingriff. Die Prompt-Galerie
 wurde auf die deklarierten Template-Parameter abgeglichen.
@@ -82,7 +82,7 @@ Der Button wurde im Live-8080-Browserlauf bei 1280×720 angeklickt; Endpoint, Cl
 
 ## Übergabe an Freebuff · Provider und One-Prompt-Produktion
 
-Der aktuelle Feature-Commit ist `c677c98`; der Live-8080-Doku-Checkpoint folgt direkt darauf. Der ältere Rollen-/UI-QA-Block bezog sich auf `2b12621` / `9bd412c`.
+Der aktuelle Feature-Commit ist `fc7c6a0`; der Live-8080-Doku-Checkpoint folgt direkt darauf. Der ältere Rollen-/UI-QA-Block bezog sich auf `2b12621` / `9bd412c`.
 Die Timeline speichert Undo und Redo mit Revisionsprüfung. Die
 Playwright-Suite bestand bei 1280 × 720, 1366 × 768 und 1920 × 1080.
 Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.

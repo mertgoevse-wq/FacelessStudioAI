@@ -5,20 +5,20 @@
     "http": 200,
     "roles": 12,
     "providers": 11,
+    "provider_rows": 91,
     "assignments": 121303
   },
   "casting": {
     "provider_cards": 11,
     "role_chips": 91,
-    "assignment_rows": 25,
-    "assignment_excerpt": "bigcode/starcoder2-15b\nwriter · unknown\npolicy: prüfen\nfastino/gliner2-pii\nwriter · unknown\npolicy: prüfen\ngoogle/gemma-3-12b-it\nwriter · unknown\npolicy: prüfen\ngoogle/gemma-3-4b-it\nwriter · unknown\npolicy: prüfen\nminimaxai/minimax-m3.1-flash\nwriter · unknown\npolicy: prüfen\nmistralai/mistral-large-4-1t-a52b\nwriter · unknown\npolicy: prüfen\nmoonshotai/kimi-k3.1-pro\nwriter · unknown\npolicy: prüfen\nnvidia/ai-synthetic-video-detector\nwriter · unknown\npolicy: prüfen\nnvidia/cosmos-reason2-8b\nwriter · u"
+    "assignment_rows": 0
   },
   "flow": {
     "http": 200,
     "mode": "assisted",
     "status": "manual_handoff",
     "url": "https://labs.google/fx/tools/flow",
-    "popup_url": "https://flow.google.com/about",
+    "popup_url": "https://flow.google.com/",
     "ui_status": "Flow prompt copied. Sign in to Flow and run it manually.",
     "clipboard_contains_brief": true
   },
@@ -26,5 +26,8 @@
     "console": [],
     "page": []
   },
-  "passed": true
+  "passed": true,
+  "server": "http://127.0.0.1:8080",
+  "server_pid": 30004,
+  "source_commit": "fc7c6a0"
 }

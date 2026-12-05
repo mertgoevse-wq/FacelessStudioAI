@@ -8,7 +8,7 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "79385a1",
-    "last_stable_commit": "c677c98",
+    "last_stable_commit": "fc7c6a0",
     "active_checkpoint": "live-8080-crew-verification",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
@@ -20,7 +20,7 @@
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "The code baseline is c677c98. Any later commit in this checkpoint is docs/evidence only; use git log for the exact HEAD."
+    "head_note": "The code baseline is fc7c6a0. Any later commit in this checkpoint is docs/evidence only; use git log for the exact HEAD."
   },
   "codex_app_server": {
     "status": "PARTIAL",
@@ -120,7 +120,7 @@
     "ui_qa_2026_12_05": {
       "status": "PASS",
       "harness": "scripts/qa/studio_ui_check.py",
-      "server": "current source on 127.0.0.1:8080 (PID 952), real data directory; fixture media imported for the run",
+      "server": "current source on 127.0.0.1:8080 (PID 30004), real data directory; fixture media imported for the run",
       "viewports": [
         "1280x720",
         "1366x768",
@@ -144,7 +144,9 @@
       "visual_review": "docs/mission/UI_QA_2026-12-05.md",
       "harness_note": "Fresh rerun after fixture isolation: QA_Drop uploads from earlier viewports are excluded from the fixture selection, so every viewport starts from fixture_red, fixture_blue and fixture_green.",
       "base": "http://127.0.0.1:8080",
-      "live_8080": "Three viewport runs against the live 8080 source: all passed with 0 failures, 0 console errors and 0 page errors. At 1280x720 the harness rendered, downloaded and entered/exited fullscreen."
+      "live_8080": "Three viewport runs against the live 8080 source: all passed with 0 failures, 0 console errors and 0 page errors. At 1280x720 the harness rendered, downloaded and entered/exited fullscreen.",
+      "server_pid": 30004,
+      "source_commit": "fc7c6a0"
     },
     "role_execution": {
       "status": "PASS",
@@ -155,12 +157,12 @@
       "route_order": "selected free model first; crew slots rotate the first two eligible free routes so paired tasks use different providers; NVIDIA NIM then Pollinations in the live run",
       "live_check": "six draft roles (writer, director, researcher, sound, cinematographer, qa) returned PONG via NVIDIA NIM nemotron-3.5-lightning-30b-a3b with role_applied=true and role_fallback=false",
       "evidence": "docs/mission/role-routing-live-2026-12-05.json",
-      "live_parallel_check": "Two consecutive tracked live drafts completed after the incomplete-response fallback: 5/5 roles each, NVIDIA NIM + Pollinations, both crew pairs overlapping, persisted, all cost_status=free, no reported cost.",
+      "live_parallel_check": "Two consecutive final tracked live drafts on PID 30004 completed: 5/5 roles each, NVIDIA NIM + Pollinations, both crew pairs overlapping, persisted, all cost_status=free, no reported cost.",
       "live_parallel_draft_id": "183bd31615ba43a1923141aa8c238cab",
       "live_parallel_project": "proj_5bafdba376e6",
       "live_parallel_evidence": "docs/mission/live-parallel-draft-2026-12-05.json",
       "live_parallel_failure": "The earlier failed attempt and the diagnostic failed attempt are documented separately. The camera task produced an incomplete/empty role answer; the runtime now rejects empty or length-truncated answers and tries the next validated free target. Two subsequent tracked runs passed all five roles.",
-      "route_contract": "ROLE_TARGET_SLOTS lives in scripts/providers/roles.py. service.role_routes filters automatic_allowed (free/local only), runtime rotates the eligible routes by crew slot, revalidates each target, and rejects empty/length responses before trying the next free target.",
+      "route_contract": "ROLE_TARGET_SLOTS lives in scripts/providers/roles.py; service.role_routes filters automatic_allowed (free/local), rotates the eligible routes by crew slot, and returns the ordered contract. runtime revalidates each target through the shared _target path and rejects empty/length responses before trying the next free target.",
       "live_parallel_repro_evidence": "docs/mission/live-parallel-draft-repro-2026-12-05.json",
       "live_parallel_stability_evidence": "docs/mission/live-parallel-draft-stability-2026-12-05.json"
     },
@@ -177,12 +179,12 @@
     },
     "active_server": {
       "url": "http://127.0.0.1:8080",
-      "source_commit": "c677c98",
-      "pid": 14804,
+      "source_commit": "fc7c6a0",
+      "pid": 30004,
       "health": "HTTP 200; version 2.8.0 Signal",
       "role_matrix": "HTTP 200; 12 roles, 11 providers, 121303 assignments",
       "flow_handoff": "HTTP 200; mode=assisted, status=manual_handoff, popup redirects to flow.google.com",
-      "restart": "Old 8080 processes stopped after checking projects for active drafts; current source restarted with uvicorn on 127.0.0.1:8080."
+      "restart": "Old 8080 listener was replaced after checking projects for active drafts; current source runs under uvicorn on 127.0.0.1:8080. The final UI harness, casting/Flow check and two live crew drafts were captured from this process."
     }
   },
   "providers": {
@@ -367,7 +369,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "310 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after crew fallback diagnostics and incomplete-response retry)",
+    "full_suite": "310 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after final role-route contract; 48.12 s)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -377,7 +379,7 @@
     "qa_harness": "studio_ui_check.py against live 8080: 3/3 viewports passed, 0 console/page errors, real-MP4 drops; results docs/mission/ui-qa-2026-12-05-8080/ui_check.json",
     "role_routing_live": "6/6 draft roles resolved through the real ProviderRuntime and NVIDIA NIM; role_applied=true, role_fallback=false; evidence docs/mission/role-routing-live-2026-12-05.json",
     "live_parallel_providers": "2/2 concurrent real free provider calls returned PONG; not a full draft; evidence docs/mission/live-parallel-providers-2026-12-05.json",
-    "live_parallel_draft": "Two consecutive tracked live crew drafts: 5/5 roles each, two providers, overlapping pairs, persisted, all cost_status=free; evidence docs/mission/live-parallel-draft-repro-2026-12-05.json and live-parallel-draft-stability-2026-12-05.json",
+    "live_parallel_draft": "Two consecutive final tracked live crew drafts on PID 30004: 5/5 roles each, two providers, overlapping pairs, persisted, all cost_status=free; evidence docs/mission/live-parallel-draft-repro-2026-12-05.json and live-parallel-draft-stability-2026-12-05.json",
     "tracked_live_qa": "scripts/qa/live_crew_draft.py: HTTP-only, discovers no secrets, creates a project, runs a parallel draft and checks persistence, role application, overlap, two providers and free cost status."
   },
   "open_limitations": [
@@ -388,7 +390,6 @@
     "No OS-level computer use or human takeover",
     "Unsigned builds; interactive installer dialogs not exercised",
     "Build is reproducibly executable, not byte-identical",
-    "Native Edge window and real Windows Explorer drag not tested",
     "Storage paths on external drives and restart remount only tested with mocked disk measurements, not a physical SSD",
     "Capability sample covers 8/16 discovered Kilo models; the other 8 remain unverified until probed",
     "scaledown/toolcall:free is a tools-only endpoint and is honestly marked unsupported for plain chat/JSON",
@@ -396,7 +397,9 @@
     "AURA QA media is a partial reconstruction, not byte-identical to the deleted original; the original d5e13... render was not recovered.",
     "The social reel is an FFmpeg/browser-assembled local test, not generative video; its visual source section is static. The AAC track was measured with FFmpeg silencedetect (-50 dB, 0.5 s) with no silence interval and astats RMS -12.8 dBFS.",
     "Google Flow remains an assisted/manual handoff; no account automation or Flow video is claimed. The AURA original render remains unrecoverable.",
-    "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two subsequent live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable."
+    "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two subsequent live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable.",
+    "Native Microsoft Edge app-window launch was attempted twice with an isolated profile and remote debugging; Edge exited immediately without a window (exit 0, no process). The successful UI/casting evidence is from Chromium, not a native Edge app window.",
+    "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two final live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable."
   ],
   "codename": "Signal"
 }

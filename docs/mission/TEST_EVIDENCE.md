@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests -q` (05.12.2026, final inkl. Storage/Kilo/Policy/QA) | **310 passed**, 7 network-deselected | 52,30 s |
+| `pytest tests -q` (05.12.2026, final inkl. Storage/Kilo/Policy/QA) | **310 passed**, 7 network-deselected | 48,12 s |
 | früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |

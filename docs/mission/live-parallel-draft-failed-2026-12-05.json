@@ -62,5 +62,7 @@
       "reported_cost_usd": null
     }
   ],
-  "note": "First live crew attempt failed during the second group; a retry completed all five tasks. Not counted as success evidence."
+  "note": "First live crew attempt failed during the second group; a retry completed all five tasks. Not counted as success evidence.",
+  "historical": true,
+  "historical_note": "Initial live run from the earlier 8080 process; kept as history. The final reproducible runs are live-parallel-draft-repro-2026-12-05.json and live-parallel-draft-stability-2026-12-05.json."
 }

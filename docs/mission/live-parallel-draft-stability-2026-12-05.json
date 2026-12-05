@@ -1,24 +1,24 @@
 {
-  "checked_at": "2026-12-05T21:39:44.475599+00:00",
+  "checked_at": "2026-12-05T21:51:44.313542+00:00",
   "base_url": "http://127.0.0.1:8080",
   "project": {
-    "id": "proj_cfe6db52c45f",
-    "title": "Provider Crew Stability 2026-12-05"
+    "id": "proj_719801cf0ebb",
+    "title": "Provider Crew Final Stability 2026-12-05"
   },
-  "started_at": "2026-12-05T21:38:50.082406+00:00",
+  "started_at": "2026-12-05T21:50:41.572872+00:00",
   "brief": "A quiet, tactile launch film for a fictional reusable travel bottle called AURA ONE. Show condensation, brushed aluminium and a single hand movement. No invented claims, prices or statistics. Vertical 9:16, natural sound, one restrained title card.",
   "draft": {
-    "id": "0d895b6de663498db8e6b4ef48d70859",
-    "project_id": "proj_cfe6db52c45f",
+    "id": "50f359733e4e4258b193a59b347579d7",
+    "project_id": "proj_719801cf0ebb",
     "brief": "A quiet, tactile launch film for a fictional reusable travel bottle called AURA ONE. Show condensation, brushed aluminium and a single hand movement. No invented claims, prices or statistics. Vertical 9:16, natural sound, one restrained title card.",
     "status": "done",
     "current_role": null,
-    "created_at": "2026-12-05T21:38:50.095801+00:00",
-    "updated_at": "2026-12-05T21:39:42.605119+00:00",
+    "created_at": "2026-12-05T21:50:41.605794+00:00",
+    "updated_at": "2026-12-05T21:51:44.066790+00:00",
     "results": [
       {
         "role": "writer",
-        "text": "Hook: A moment of stillness, held in aluminium and mist.  \n0:00–0:08: Extreme close-up of condensation forming on a brushed aluminium surface. Purely visual, no narration yet—only the faint ambient tone of the environment.  \n0:08–0:14: A single hand enters from the top edge, fingers finding the bottle’s curve. A slow, deliberate grip and lift. The movement is restrained, tactile.  \n0:14–0:18: The bottle pauses in mid-air, then settles into the palm. Silence returns. The moment lingers.  \nTitle card (0:18–0:20, center screen): AURA ONE",
+        "text": "Condensation gathers. A hand. A bottle that simply exists.\n\n0:00–0:05: Close-up of condensation forming on brushed aluminium surface. Natural sound: gentle droplet impact. No dialogue.  \n0:05–0:10: Single hand moves into frame from top, fingers lightly encircling the bottle’s midsection. Natural sound: subtle fabric shift.  \n0:10–0:15: Hand lifts the bottle in one continuous, smooth motion. Natural sound: faint air rustle.  \n0:15–0:18: [Title card] AURA ONE. Restrained typography, centered. Fade to black.",
         "provider_id": "nvidia_nim",
         "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
         "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
@@ -40,9 +40,9 @@
         ],
         "cost_status": "free",
         "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
-        "started_at": "2026-12-05T21:38:50.113186+00:00",
-        "finished_at": "2026-12-05T21:39:04.264622+00:00",
-        "latency_ms": 13785.79620004166,
+        "started_at": "2026-12-05T21:50:41.623549+00:00",
+        "finished_at": "2026-12-05T21:50:54.286540+00:00",
+        "latency_ms": 12304.66499994509,
         "reported_cost_usd": null
       },
       {
@@ -69,14 +69,14 @@
         ],
         "cost_status": "free",
         "cost_evidence": "Dokumentierte Kilo-Auto-Free-ID.",
-        "started_at": "2026-12-05T21:38:50.113566+00:00",
-        "finished_at": "2026-12-05T21:38:50.586378+00:00",
-        "latency_ms": 129.67809999827296,
+        "started_at": "2026-12-05T21:50:41.623901+00:00",
+        "finished_at": "2026-12-05T21:50:42.146579+00:00",
+        "latency_ms": 171.97310004848987,
         "reported_cost_usd": null
       },
       {
         "role": "cinematographer",
-        "text": "**Shot 1** 0:00–0:08 | Duration: 8s at 30 fps. Framing: Extreme close-up, locked-off, centred. Movement: Static. Lighting: Soft natural daylight from above, preserving aluminium texture without gloss. Practical asset: Brushed aluminium surface of AURA ONE bottle. Reference: Apple product macro detail precision + Muji neutral object composition; avoid glossy high-tech spectacle.  \n\n**Shot 2** 0:08–0:14 | Duration: 6s. Framing: Medium close-up, hand entering from top edge, centred vertically. Movement: Slow, deliberate vertical lift; hand guides bottle curve. Lighting: Natural light with subtle shadow shift as aluminium lifts. Practical asset: Hand model lifting AURA ONE. Reference: Muji tactile object handling; restrained, functional hand movement per brief.  \n\n**Shot 3** 0:14–0:18 | Duration: 4s. Framing: Close-up, bottle centred in palm, negative space top/bottom. Movement: Hold; subtle settling as bottle rests in hand. Lighting: Diffuse daylight, muted background per Kinfolk still life. Practical asset: AURA ONE in hand. Reference: Kinfolk editorial atmosphere; bottle and condensation sharply legible.  \n\n**Shot 4** 0:18–0:20 | Duration: 2s. Framing: Center screen, large type. Movement: Clean cut-in from hold. Lighting: Even, minimal. Practical asset: Title card asset. Reference: Brief spec; AURA ONE only, no price/specs/claims.",
+        "text": "Canvas: 1080×1920, 30 fps, vertical 9:16.\n\n1. **0:00–0:05** – Duration: 5s. Framing: Extreme CU, condensation on brushed aluminium, centered. Movement: Static; subtle condensation spread. Lighting: Diffuse natural light, soft highlights on aluminium grain. Practical Asset/Reference: Writer script 0:00–0:05; Ref 1 (Apple material/detail precision) & Ref 2 (Muji tactile restraint).\n\n2. **0:05–0:10** – Duration: 5s. Framing: Mid-CU, hand entering from top frame edge, fingers around bottle midsection. Movement: Slow, deliberate vertical entry along centerline. Lighting: Soft natural light, gentle rim on hand/bottle edge. Practical Asset/Reference: Writer script 0:05–0:10; Ref 2 (Muji neutral composition, useful object without fuss).\n\n3. **0:10–0:15** – Duration: 5s. Framing: Close-up, hand gripping and lifting bottle off surface. Movement: One continuous smooth lift, vertical rise, minimal translation. Lighting: Consistent natural light as hand clears surface. Practical Asset/Reference: Writer script 0:10–0:15; Ref 3 (Kinfolk soft daylight, deliberate negative space).\n\n4. **0:15–0:18** – Duration: 3s. Framing: Centered title card overlay. Movement: Fade in/out static. Lighting: Even fade to black. Practical Asset/Reference: Writer script 0:15–0:18 title card; one restrained AURA ONE card, no price/specs per researcher brief.",
         "provider_id": "nvidia_nim",
         "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
         "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
@@ -98,14 +98,14 @@
         ],
         "cost_status": "free",
         "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
-        "started_at": "2026-12-05T21:39:04.301833+00:00",
-        "finished_at": "2026-12-05T21:39:25.490172+00:00",
-        "latency_ms": 20634.871099959128,
+        "started_at": "2026-12-05T21:50:54.305198+00:00",
+        "finished_at": "2026-12-05T21:51:26.213375+00:00",
+        "latency_ms": 31572.68420001492,
         "reported_cost_usd": null
       },
       {
         "role": "sound",
-        "text": "**Sound & Music Direction — AURA ONE**  \n**Format:** 1080×1920, 30 fps; intimate, restrained, naturalistic.\n\n**Ambience:** Use quiet location room tone throughout: soft air, no distinct traffic or crowd sounds. Let the near-silence feel present, not digitally dead. Avoid added water drips or exaggerated condensation sounds.\n\n**Voice:** No narration. Keep the title card silent of speech; let the name read visually.\n\n**Music energy curve:** Begin with room tone alone. Introduce a sparse, warm sustained musical texture as the hand enters at 0:08—soft, slow, and without a prominent beat. Let it gently open during the lift, then thin back toward room tone as the bottle settles. Keep the title-card moment still and resolved. Use original or properly licensed music.\n\n**Mix notes:**\n1. Capture a close, soft fingertip contact and subtle bottle lift; keep the handling natural, not amplified into foley spectacle.\n2. Preserve headroom and dynamics. Music should sit beneath the tactile sounds, with no sudden swells or hard transient peaks.\n3. Keep the stereo image restrained and mobile-friendly; check the mix in mono and on phone speakers.",
+        "text": "**Sound & music direction — AURA ONE**  \n1080×1920 · 30 fps · 18 seconds\n\n**Ambience:** Keep a low, clean room tone beneath the whole film. Close-mic the condensation and bottle handling; retain natural detail, but avoid exaggerated droplet or metallic effects. No added travel sounds.\n\n**Voice:** No voiceover or dialogue. Let the material and single hand movement speak.\n\n**Music energy curve:** Begin nearly silent. Introduce a soft, sustained tonal bed as the hand enters—warm, minimal, and without a discernible beat. Let it lift gently with the bottle, then taper into the title card. End with a short, quiet tail; avoid a dramatic logo sting.\n\n**Mix notes:**\n1. Keep room tone low and steady; bring the droplet and subtle fabric shift forward without making either sound oversized.\n2. Give the lift a natural, soft handling sound. Keep the music tucked beneath it and avoid bright transients that compete with the aluminium detail.\n3. On the **AURA ONE** title card, leave clear space around the text and let the music resolve gently. Finish cleanly to black.",
         "provider_id": "pollinations",
         "model_id": "openai-fast",
         "resolved_model": "gpt-6-luna-classic",
@@ -127,14 +127,14 @@
         ],
         "cost_status": "free",
         "cost_evidence": "Dokumentierte Kilo-Auto-Free-ID.",
-        "started_at": "2026-12-05T21:39:04.302736+00:00",
-        "finished_at": "2026-12-05T21:39:09.826331+00:00",
-        "latency_ms": 4978.706300025806,
+        "started_at": "2026-12-05T21:50:54.305516+00:00",
+        "finished_at": "2026-12-05T21:50:58.227498+00:00",
+        "latency_ms": 3590.5188000760972,
         "reported_cost_usd": null
       },
       {
         "role": "qa",
-        "text": "**Review & Correction Notes**\n\n- **Timing alignment:** All shots match the writer’s timeline and 30fps canvas (Shot 1: 8s, Shot 2: 6s, Shot 3: 4s, Shot 4: 2s → total 20s). No mismatches detected.\n\n- **Continuity risk:** Cinematographer Shot 2 describes hand entering “from the top edge” while framed “centred vertically.” Adjust blocking so the hand’s entry path remains visually continuous with the centred palm position; consider a top-to-bottom arc that keeps the bottle’s curve aligned with the frame centre throughout.\n\n- **Sound brief compliance:** The sound draft introduces a “sparse, warm sustained musical texture” at 0:08, but the production brief specifies “natural sound” without mention of scored music. Clarify whether the texture is diegetic (e.g., faint ambient resonance) or an added score; if scored, ensure it does not compete with the restrained tactile focus.\n\n- **Asset verification:** All practical assets are listed (brushed aluminium surface, hand model, AURA ONE in hand, title card). Confirm the title card asset is a clean centre‑screen “AURA ONE” in a legible sans‑serif, with no trailing tagline, price, or statistical overlay, per brief.\n\n- **Reference guardrails:** Visual references (Apple/Muji/Kinfolk) are guidance for tone and restraint. During shoot, enforce vertical 9:16 safe zones to keep the bottle, condensation, and title card clear of mobile interface overlays.\n\n- **Claim check:** No invented claims, prices, or statistics appear in any draft. All compliance verified.",
+        "text": "1. **Continuity risk:** Hand enters from top (0:05–0:10) then lifts bottle (0:10–0:15); risk of spatial mismatch. Correction: Block hand path as one uninterrupted motion along centreline; lock camera axis to maintain grip position continuity between shots.  \n\n2. **Condensation consistency:** Condensation forms in 0:00–0:05; hand contact in 0:10–0:15 may drip or alter appearance, breaking tactile credibility. Correction: Frame hand grip on a condensed‑free aluminium band, or pause condensation spread before hand entry; keep surface state static during the lift.  \n\n3. **Title card compliance:** Brief mandates one restrained “AURA ONE” card, no price/specs, clear of interface overlays. Correction: Prepare the card in advance with centered, minimal typography; verify safe‑zone clearance for 1080×1920 mobile overlays per researcher brief.  \n\n4. **Sound natural mandate:** Sound draft permits close‑mic detail but brief requires “natural sound” only. Correction: Use solely on‑set captured ambience and handling; reject designed droplet hits or artificial metallic foley not recorded on location.  \n\n5. **Lighting style drift:** Apple‑referenced precision risks glossy high‑tech spectacle, contradicting brief’s tactile/Muji restraint. Correction: Light with diffuse natural light only; avoid specular highlights on aluminium; test for matte, soft‑edge grain that feels useful, not clinical.",
         "provider_id": "nvidia_nim",
         "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
         "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
@@ -156,9 +156,9 @@
         ],
         "cost_status": "free",
         "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
-        "started_at": "2026-12-05T21:39:25.503790+00:00",
-        "finished_at": "2026-12-05T21:39:42.597720+00:00",
-        "latency_ms": 16803.136600065045,
+        "started_at": "2026-12-05T21:51:26.226165+00:00",
+        "finished_at": "2026-12-05T21:51:44.058880+00:00",
+        "latency_ms": 17536.510700010695,
         "reported_cost_usd": null
       }
     ],
@@ -187,5 +187,8 @@
     "writer_researcher_overlap": true,
     "cinematographer_sound_overlap": true
   },
-  "passed": true
+  "passed": true,
+  "server": "http://127.0.0.1:8080",
+  "server_pid": 30004,
+  "source_commit": "fc7c6a0"
 }

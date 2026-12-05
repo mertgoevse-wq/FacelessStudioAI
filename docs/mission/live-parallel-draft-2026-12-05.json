@@ -189,5 +189,7 @@
   "runtime_commit": "1b21fdf",
   "scope": "Real parallel production draft through the live Studio API. Writer/QA and cinematographer are routed to NVIDIA NIM; researcher/sound to Pollinations. Paired tasks overlap in their persisted start/finish timestamps; all five results persisted.",
   "cost_policy": "All five task results have cost_status=free and reported_cost_usd=null; role routes are filtered by automatic_allowed before the runtime rechecks the same decision. No paid or unknown-price route was selected automatically.",
-  "first_attempt": "The first live attempt failed after two results during the second group; the retry completed all five. The failed attempt is recorded separately and is not used as success evidence."
+  "first_attempt": "The first live attempt failed after two results during the second group; the retry completed all five. The failed attempt is recorded separately and is not used as success evidence.",
+  "historical": true,
+  "historical_note": "Initial live run from the earlier 8080 process; kept as history. The final reproducible runs are live-parallel-draft-repro-2026-12-05.json and live-parallel-draft-stability-2026-12-05.json."
 }
