@@ -93,6 +93,7 @@ cinematographer/sound timestamps, `role_applied=true`, no role fallback, and
 ```bash
 .venv/Scripts/python.exe scripts/qa/live_crew_draft.py \
   --base http://127.0.0.1:8080 \
+  --expect-providers nvidia_nim,pollinations \
   --out docs/mission/live-parallel-draft-repro.json
 ```
 
@@ -100,6 +101,9 @@ It never reads credentials and does not select a model or provider itself;
 the live Studio's zero-cost role routing remains authoritative. It creates a
 project in the target server's data directory, so use it only when that side
 effect is intended.
+
+`--expect-providers` is optional; pass the known free pair when a report is
+meant to assert the exact provider identity rather than only the count.
 
 ## Cleanup
 

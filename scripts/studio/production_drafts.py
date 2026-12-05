@@ -206,31 +206,18 @@ class ProductionDrafts:
                     prompt += f"\n\n{completed['role']} draft:\n{completed['text']}"
                 started = _now()
                 response = self.runtime.chat(prompt, role=role, max_tokens=4096)
-                output = response["text"].strip()
-                routing = response.get("routing") or {}
-                provider_id = routing["provider_id"]
-                if not output or response.get("finish_reason") == "length":
-                    reason = "token limit" if response.get("finish_reason") == "length" else "empty response"
+                try:
+                    result = self._task_result(role, response, started)
+                except ProviderError as error:
                     self._update(
                         draft_id, project_id, status="failed", role=role, kind="draft_failed",
-                        message=f"{role.capitalize()} · {provider_id} / {response['model_id']} · {reason}.",
-                        results=results, error="The provider returned an incomplete draft. Try another free text model.",
+                        message=f"{role.capitalize()} · provider returned an incomplete draft.",
+                        results=results, error=str(error),
                     )
                     return
-                result = {
-                    "role": role, "text": output, "provider_id": provider_id,
-                    "model_id": response["model_id"], "resolved_model": response.get("resolved_model"),
-                    "role_applied": bool(routing.get("role_applied")),
-                    "role_fallback": bool(routing.get("role_fallback")),
-                    "routing_targets": routing.get("targets", []),
-                    "cost_status": response.get("cost_status"),
-                    "cost_evidence": response.get("cost_evidence"),
-                    "started_at": started, "finished_at": _now(), "latency_ms": response.get("latency_ms"),
-                    "reported_cost_usd": reported_cost(response.get("usage")),
-                }
                 if not self._update(
                     draft_id, project_id, status="running", role=role, kind="draft_task_done",
-                    message=f"{role.capitalize()} saved a draft · {provider_id} / {response['model_id']}.",
+                    message=f"{role.capitalize()} saved a draft · {result['provider_id']} / {result['model_id']}.",
                     results=[*results, result],
                 ):
                     return
@@ -267,6 +254,11 @@ class ProductionDrafts:
             prompt += f"\n\n{completed['role']} draft:\n{completed['text']}"
         started = _now()
         response = self.runtime.chat(prompt, role=role, max_tokens=4096)
+        return self._task_result(role, response, started)
+
+    @staticmethod
+    def _task_result(role: str, response: dict[str, Any], started: str) -> dict[str, Any]:
+        """Build one persisted role result from a provider response."""
         output = response["text"].strip()
         if not output or response.get("finish_reason") == "length":
             reason = "token limit" if response.get("finish_reason") == "length" else "empty response"

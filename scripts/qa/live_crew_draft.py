@@ -59,6 +59,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="JSON report path")
     parser.add_argument("--title", default="Provider Crew Verification", help="project title")
     parser.add_argument("--brief", default=BRIEF, help="production brief")
+    parser.add_argument(
+        "--expect-providers",
+        default="",
+        help="comma-separated provider ids that must be the exact result set",
+    )
     parser.add_argument("--wait-seconds", type=int, default=420, help="maximum draft wait")
     args = parser.parse_args(argv)
     base = args.base.rstrip("/")
@@ -92,6 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     results = draft.get("results") or []
     roles = sorted({item["role"] for item in results})
     providers = sorted({item["provider_id"] for item in results})
+    expected_providers = sorted(item.strip() for item in args.expect_providers.split(",") if item.strip())
     reloaded = call(base, f"/api/studio/projects/{project_id}/production-draft")["draft"]
     checks = {
         "completed": draft.get("status") == "done",
@@ -105,6 +111,8 @@ def main(argv: list[str] | None = None) -> int:
         "writer_researcher_overlap": overlap(results, ("writer", "researcher")),
         "cinematographer_sound_overlap": overlap(results, ("cinematographer", "sound")),
     }
+    if expected_providers:
+        checks["expected_free_providers"] = providers == expected_providers
     report = {
         "checked_at": datetime.now(UTC).isoformat(),
         "base_url": base,
@@ -114,6 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         "draft": draft,
         "roles": roles,
         "providers": providers,
+        "expected_providers": expected_providers,
         "checks": checks,
         "passed": all(checks.values()),
     }
