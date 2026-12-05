@@ -8,8 +8,8 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "962d32d",
-    "last_stable_commit": "962d32d",
-    "active_checkpoint": "ui-qa-and-safe-cleanup",
+    "last_stable_commit": "7392147",
+    "active_checkpoint": "role-execution-and-ui-qa-rerun",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
@@ -75,12 +75,12 @@
       "validate"
     ],
     "timeline_render": "real FFmpeg multitrack render: imported video/audio, source-window audio delay, dissolve with ripple, gain, source-in, overlays, stills, poster, plan JSON",
-    "agents": "Live Cinema shows recorded sequence edits, render events and real project-scoped preproduction calls. Writer, cinematographer and editorial review run sequentially and share their visible outputs.",
+    "agents": "Live Cinema shows recorded sequence edits, render events and real project-scoped preproduction calls. Draft tasks are routed through the catalog role matrix: the runtime tries up to four free/local provider targets for the requested role before falling back to the normal free route. Sequential is the server default; the optional parallel crew starts writer and researcher together, then shot plan and sound, then QA.",
     "workspaces": {
       "status": "PARTIAL",
       "professional": "Existing editable timeline and inspector",
       "simple": "Local sequence creation, media import, timeline assembly, render and download",
-      "live": "Project-scoped sequence and production events, explicit sequence sync, persisted draft results and stop after the current request; parallel tasks and agent cursors pending",
+      "live": "Project-scoped sequence and production events, explicit sequence sync, persisted draft results and stop after the current request; optional parallel crew is available, agent cursors remain pending",
       "monitor": "Fullscreen via the browser fullscreen API",
       "visual_evidence": "docs/mission/VISUAL_QA.md"
     },
@@ -111,13 +111,15 @@
           "data",
           ".venv",
           "real studio database"
-        ]
+        ],
+        "incident": "The cleanup also removed five AURA QA assets and the original render from .tmp/cinema-director-qa/production. They were reconstructed from the surviving final by re-cutting source clips; the new render is not byte-identical to the lost original.",
+        "repaired": "Five assets under .tmp/cinema-director-qa/production/media/ and renders/render_3654545b83.mp4; all five AURA asset URLs and the render return HTTP 200 on 127.0.0.1:64474."
       }
     },
     "ui_qa_2026_12_05": {
       "status": "PASS",
       "harness": "scripts/qa/studio_ui_check.py",
-      "server": "isolated 127.0.0.1:8137, FACELESS_DATA_DIR=.tmp/qa_data",
+      "server": "isolated 127.0.0.1:8137, FACELESS_DATA_DIR=.tmp/qa_data_final",
       "viewports": [
         "1280x720",
         "1366x768",
@@ -138,7 +140,8 @@
       "browser_errors": 0,
       "result": "docs/mission/ui-qa-2026-12-05.json",
       "screenshots": "docs/mission/ui-qa-2026-12-05/",
-      "visual_review": "docs/mission/UI_QA_2026-12-05.md"
+      "visual_review": "docs/mission/UI_QA_2026-12-05.md",
+      "harness_note": "Fresh rerun after fixture isolation: QA_Drop uploads from earlier viewports are excluded from the fixture selection, so every viewport starts from fixture_red, fixture_blue and fixture_green."
     }
   },
   "providers": {
@@ -162,18 +165,18 @@
     "credentials_imported": 9,
     "chat_ok_observed": [
       "groq",
-      "llm7",
+      "kilo",
       "literouter",
-      "kilo"
+      "llm7",
+      "nvidia_nim"
     ],
     "blocked_observed": {
-      "nvidia_nim": "403 Authorization failed",
       "openrouter": "402 credits",
       "unorouter": "403 consent required",
       "nara": "402",
       "mistral": "429 rate limit"
     },
-    "nvidia_40_rpm": "local scheduler default; provider limit not live-verified (403)",
+    "nvidia_40_rpm": "local scheduler default; provider limit not live-verified",
     "kilo_free": {
       "base_url": "https://ai-gateway.kilo.ai/api/v1",
       "model": "kilo-auto/free",
@@ -225,14 +228,16 @@
   },
   "media": {
     "aura_one_director_cut": {
-      "status": "PASS",
-      "duration_s": 16,
+      "status": "PARTIAL_REPAIR",
+      "duration_s": 16.708,
       "resolution": "1080x1920",
       "fps": 24,
       "audio": "stereo AAC, -17.8 LUFS integrated, -8.5 dBFS true peak",
       "source": "ImageGen still animated as four shots in FFmpeg with local synthesized audio",
       "evidence": "docs/mission/AURA_ONE.md",
-      "sha256": "d5e13db0da0f17fb6691799d9a26b656cc2bc8656bd7f89a6ec8ace1cd25130b"
+      "sha256": "4a03088bb6bb46e16d81f171fe3e4485c5479c81ea49dd226ade7ec3f6f5f9f4",
+      "repair": "Media and render were reconstructed after the cleanup deleted the QA copies. The surviving final is artifacts/productions/aura_one_commercial.mp4; the reconstructed render is renders/render_3654545b83.mp4. Original render d5e13... (3.5 MB) was not recovered, so this is a partial repair, not byte-identical.",
+      "original_sha256_lost": "d5e13db0da0f17fb6691799d9a26b656cc2bc8656bd7f89a6ec8ace1cd25130b"
     },
     "effects": {
       "count": 21,
@@ -248,7 +253,9 @@
         "file": "aura_one_commercial.mp4",
         "duration_s": 16.708,
         "resolution": "1080x1920",
-        "lufs": -20.0
+        "lufs": -20.0,
+        "sha256": "4a03088bb6bb46e16d81f171fe3e4485c5479c81ea49dd226ade7ec3f6f5f9f4",
+        "repair": "PARTIAL_REPAIR"
       },
       {
         "file": "what_if_slow_earth.mp4",
@@ -316,14 +323,14 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "298 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026)",
+    "full_suite": "301 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after audit fixes)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
     "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
     "storage_suite": "18 manager + 8 API tests",
     "kilo_suite": "Kilo/Policy/Runtime tests in tests/providers; live anonymous PONG, SSE, JSON and 8-model capability sample",
-    "qa_harness": "studio_ui_check.py: 3/3 viewports passed with real-MP4 drop; 1280x720 render/download/fullscreen passed; UI JSON docs/mission/ui-qa-2026-12-05.json"
+    "qa_harness": "studio_ui_check.py fresh rerun: 3/3 viewports passed with fixture-isolated clips and real-MP4 drops; 1280x720 render/download/fullscreen passed; UI JSON docs/mission/ui-qa-2026-12-05.json"
   },
   "open_limitations": [
     "Real generative video, 4K, character continuity, music not implemented",
@@ -338,8 +345,8 @@
     "Capability sample covers 8/16 discovered Kilo models; the other 8 remain unverified until probed",
     "scaledown/toolcall:free is a tools-only endpoint and is honestly marked unsupported for plain chat/JSON",
     "stealth/tinsel-alpha text is supported; only its JSON probe ended in length and is unverified; baidu text got 429 and is unverified",
-    "AURA QA window still holds a small locked .tmp/cinema-director-qa profile; close it before deleting the rest.",
-    "The social reel is an FFmpeg/browser-assembled local test, not generative video; its visual source section is static."
+    "AURA QA media is a partial reconstruction, not byte-identical to the deleted original; the original d5e13... render was not recovered.",
+    "The social reel is an FFmpeg/browser-assembled local test, not generative video; its visual source section is static. The AAC track was measured with FFmpeg silencedetect (-50 dB, 0.5 s) with no silence interval and astats RMS -12.8 dBFS."
   ],
   "codename": "Signal"
 }

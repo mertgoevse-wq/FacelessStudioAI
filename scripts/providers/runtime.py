@@ -221,6 +221,37 @@ class ProviderRuntime:
             decisions[provider_id] = decision
         return targets, decisions
 
+    def _role_targets(
+        self, role: str
+    ) -> tuple[list[tuple[str, str]], dict[str, CostDecision]]:
+        """Löst eine Studio-Rolle in höchstens vier kostenlose Ziele auf.
+
+        Die Rollenmatrix ist nur der Katalog. Jeder Kandidat durchläuft hier
+        dieselbe Kosten-, Auth- und Modellprüfung wie ein normaler Aufruf.
+        """
+        targets: list[tuple[str, str]] = []
+        decisions: dict[str, CostDecision] = {}
+        for route in self.service.role_routes(role, limit=120):
+            provider_id = route["provider_id"]
+            if provider_id in decisions:
+                continue
+            try:
+                provider_id, model, decision = self._target(
+                    provider_id, model_id=route["model_id"], automatic=False
+                )
+            except (
+                ProviderCostPolicyError,
+                ProviderAuthError,
+                ProviderNotFoundError,
+                NoModelSelectedError,
+            ):
+                continue
+            targets.append((provider_id, model))
+            decisions[provider_id] = decision
+            if len(targets) >= 4:
+                break
+        return targets, decisions
+
     def has_free_route(self) -> bool:
         targets, _ = self._targets()
         return bool(targets)
@@ -508,9 +539,22 @@ class ProviderRuntime:
         prompt: str,
         *,
         provider_ids: list[str] | None = None,
+        role: str | None = None,
         max_tokens: int = 64,
     ) -> dict[str, Any]:
-        targets, decisions = self._targets(provider_ids)
+        if provider_ids and role:
+            raise ValueError("provider_ids und role dürfen nicht kombiniert werden.")
+        role_applied = False
+        role_fallback = False
+        if role:
+            targets, decisions = self._role_targets(role)
+            if targets:
+                role_applied = True
+            else:
+                targets, decisions = self._targets()
+                role_fallback = True
+        else:
+            targets, decisions = self._targets(provider_ids)
         if not targets:
             raise ProviderUnavailableError(
                 "Kein verbundener Provider mit kostenlosem Modell verfügbar."
@@ -546,6 +590,9 @@ class ProviderRuntime:
             "routing": {
                 **routing,
                 "elapsed_ms": elapsed_ms,
+                "role": role,
+                "role_applied": role_applied,
+                "role_fallback": role_fallback,
                 "targets": [
                     {"provider_id": pid, "model": model} for pid, model in targets
                 ],

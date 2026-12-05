@@ -183,9 +183,10 @@ class ProductionDrafts:
                 for completed in results:
                     prompt += f"\n\n{completed['role']} draft:\n{completed['text']}"
                 started = _now()
-                response = self.runtime.chat(prompt, max_tokens=4096)
+                response = self.runtime.chat(prompt, role=role, max_tokens=4096)
                 output = response["text"].strip()
-                provider_id = response["routing"]["provider_id"]
+                routing = response.get("routing") or {}
+                provider_id = routing["provider_id"]
                 if not output or response.get("finish_reason") == "length":
                     reason = "token limit" if response.get("finish_reason") == "length" else "empty response"
                     self._update(
@@ -197,6 +198,9 @@ class ProductionDrafts:
                 result = {
                     "role": role, "text": output, "provider_id": provider_id,
                     "model_id": response["model_id"], "resolved_model": response.get("resolved_model"),
+                    "role_applied": bool(routing.get("role_applied")),
+                    "role_fallback": bool(routing.get("role_fallback")),
+                    "routing_targets": routing.get("targets", []),
                     "started_at": started, "finished_at": _now(), "latency_ms": response.get("latency_ms"),
                     "reported_cost_usd": reported_cost(response.get("usage")),
                 }
@@ -237,16 +241,20 @@ class ProductionDrafts:
         for completed in context:
             prompt += f"\n\n{completed['role']} draft:\n{completed['text']}"
         started = _now()
-        response = self.runtime.chat(prompt, max_tokens=4096)
+        response = self.runtime.chat(prompt, role=role, max_tokens=4096)
         output = response["text"].strip()
         if not output or response.get("finish_reason") == "length":
             reason = "token limit" if response.get("finish_reason") == "length" else "empty response"
             raise ProviderError(f"{role} returned an incomplete draft ({reason}).")
+        routing = response.get("routing") or {}
         return {
             "role": role, "text": output,
-            "provider_id": response["routing"]["provider_id"],
+            "provider_id": routing["provider_id"],
             "model_id": response["model_id"],
             "resolved_model": response.get("resolved_model"),
+            "role_applied": bool(routing.get("role_applied")),
+            "role_fallback": bool(routing.get("role_fallback")),
+            "routing_targets": routing.get("targets", []),
             "started_at": started, "finished_at": _now(),
             "latency_ms": response.get("latency_ms"),
             "reported_cost_usd": reported_cost(response.get("usage")),

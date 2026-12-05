@@ -102,7 +102,17 @@ def discover_assets(page: Any, base: str) -> dict[str, list[dict[str, Any]]]:
         for item in assets
         if item.get("kind") == "audio" and float(item.get("duration_s") or 0) > 0
     ]
-    videos = sorted(videos, key=lambda item: (item.get("name") or "", item["asset_id"]))
+    # Drop-test uploads accumulate across viewports. Never let them become the
+    # fixture clips for a later viewport; each viewport must start from the
+    # same imported fixture set.
+    videos = sorted(
+        videos,
+        key=lambda item: (
+            str(item.get("name") or "").startswith("QA_Drop_"),
+            item.get("name") or "",
+            item["asset_id"],
+        ),
+    )
     audio = sorted(audio, key=lambda item: (item.get("name") or "", item["asset_id"]))
     if len(videos) < 3:
         raise RuntimeError(

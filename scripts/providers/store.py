@@ -47,6 +47,8 @@ CREATE TABLE IF NOT EXISTS model_roles (
     PRIMARY KEY (provider_id, model_id, role)
 );
 
+CREATE INDEX IF NOT EXISTS model_roles_role ON model_roles(role, provider_id, model_id);
+
 CREATE TABLE IF NOT EXISTS credentials (
     provider_id TEXT PRIMARY KEY,
     ciphertext  BLOB NOT NULL,
@@ -290,6 +292,21 @@ class SQLiteStore:
                 "ORDER BY role, model_id LIMIT ?",
                 (provider_id, limit),
             ).fetchall()
+        return [dict(row) for row in rows]
+
+    def list_role_candidates(self, role: str, limit: int = 200) -> list[dict[str, Any]]:
+        """Rollenkandidaten über alle aktiven Provider, ausgewähltes Modell zuerst."""
+        rows = self._connection.execute(
+            """SELECT r.provider_id, r.model_id, r.role, r.source, p.display_name,
+                      p.selected_model
+               FROM model_roles r
+               JOIN providers p ON p.provider_id = r.provider_id
+               WHERE r.role = ? AND p.enabled = 1
+               ORDER BY CASE WHEN p.selected_model = r.model_id THEN 0 ELSE 1 END,
+                        p.provider_id, r.model_id
+               LIMIT ?""",
+            (role, max(1, min(limit, 500))),
+        ).fetchall()
         return [dict(row) for row in rows]
 
     def role_counts(self, provider_id: str) -> dict[str, int]:

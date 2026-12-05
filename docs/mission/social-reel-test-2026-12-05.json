@@ -43,5 +43,12 @@
   },
   "prompt_template": "artifacts/templates/prompts.json#product_commercial",
   "visual_review": "Title card legible at 1080x1920; product-template section is a static dark end-card composition repeated across the 6 s source. No clipping or broken frames in the sampled contact sheet.",
-  "audio_review": "Integrated -13.9 LUFS, true peak -4.2 dBFS after loudnorm; no silence or dropouts observed in ebur128 scan."
+  "audio_review": "Integrated -13.9 LUFS, true peak -4.2 dBFS after loudnorm. FFmpeg silencedetect (-50 dB, 0.5 s) found no silence interval; astats measured RMS -12.8 dBFS and peak -4.19 dBFS.",
+  "audio_measurements": {
+    "tool": "ffmpeg",
+    "silencedetect": "-50 dB, minimum 0.5 s, no interval reported",
+    "astats_rms_dbfs": -12.832015,
+    "astats_peak_dbfs": -4.185094,
+    "samples": 768000
+  }
 }

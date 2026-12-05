@@ -5,69 +5,117 @@
   "templates": [
     {
       "template_id": "cinematic_documentary",
-      "use_cases": ["documentary", "brand film", "YouTube long-form"],
+      "use_cases": [
+        "documentary",
+        "brand film",
+        "YouTube long-form"
+      ],
       "format": "16:9",
-      "prompt": "A restrained cinematic documentary opening about {topic}. Begin on a wide environmental establishing shot at blue hour, then cut to a human-scale detail. Use warm practical light, deep shadows, subtle 35mm grain, slow 5% push-in, natural sound bed and one clear title card: {title}. Avoid stock-footage smiles, text overlays and fast cuts.",
+      "prompt": "A restrained cinematic documentary opening titled “{title}”. Begin on a wide environmental establishing shot at blue hour, then cut to a human-scale detail. Use warm practical light, deep shadows, subtle 35mm grain, a slow 5% push-in, natural sound bed and one clear lower-third line: “{subtitle}”. Apply a grade strength of {grade_strength} on a 0–1 scale. Avoid stock-footage smiles, extra text overlays and fast cuts.",
       "negative_prompt": "neon, hyper-saturated colors, whip pans, shaky handheld, embedded subtitles, watermark, logo",
       "result_video": "previews/cinematic_documentary.mp4",
       "reference_image": "previews/cinematic_documentary.png",
       "result_note": "Local template result: 1280×720, 6 s, FFmpeg motion graphics.",
-      "variables": ["topic", "title"]
+      "variables": [
+        "title",
+        "subtitle",
+        "grade_strength"
+      ]
     },
     {
       "template_id": "what_if_science",
-      "use_cases": ["YouTube Shorts", "TikTok", "science explainer"],
+      "use_cases": [
+        "YouTube Shorts",
+        "TikTok",
+        "science explainer"
+      ],
       "format": "9:16",
       "prompt": "A vertical science explainer asking: {question}. Open on a quiet star field, reveal one orbital diagram and one measured value ({metric_label}: {metric_value}), then land on a bold question title. Palette: midnight blue, cyan and soft white. Camera: locked, deliberate parallax only. Sound: low synth pulse, no voice unless supplied.",
       "negative_prompt": "fake equations, unreadable small text, lens flares, rapid zoom, stock presenter, watermark",
       "result_video": "previews/what_if_science.mp4",
       "reference_image": "previews/what_if_science.png",
       "result_note": "Local template result: 720×1280, 6 s, FFmpeg motion graphics.",
-      "variables": ["question", "metric_label", "metric_value"]
+      "variables": [
+        "question",
+        "metric_label",
+        "metric_value"
+      ]
     },
     {
       "template_id": "product_commercial",
-      "use_cases": ["Instagram Reels", "product ad", "YouTube Shorts"],
+      "use_cases": [
+        "Instagram Reels",
+        "product ad",
+        "YouTube Shorts"
+      ],
       "format": "9:16",
-      "prompt": "A premium 6-second product commercial for {product}. One hero object on a dark reflective stage, cool rim light, a single controlled light sweep, slow macro detail, then a clean end card with {product} and {spec}. No people, no invented performance claims, no busy background. Sound: one tactile whoosh and a restrained low-end pulse.",
+      "prompt": "A premium 6-second product commercial for {product}. One hero object on a dark reflective stage, cool rim light, a single controlled light sweep, slow macro detail, then a clean end card with {product}, the verified claim “{claim}” and the spec line “{spec}”. No people, no invented performance claims, no busy background. Sound: one tactile whoosh and a restrained low-end pulse.",
       "negative_prompt": "plastic look, floating fake UI, excessive particles, price claim, before/after, watermark, unreadable type",
       "result_video": "previews/product_commercial.mp4",
       "reference_image": "previews/product_commercial.png",
       "result_note": "Local template result: 720×1280, 6 s, FFmpeg motion graphics.",
-      "variables": ["product", "spec"]
+      "variables": [
+        "product",
+        "claim",
+        "spec"
+      ]
     },
     {
       "template_id": "kinetic_typography",
-      "use_cases": ["YouTube intro", "launch", "social hook"],
+      "use_cases": [
+        "YouTube intro",
+        "launch",
+        "social hook"
+      ],
       "format": "16:9",
-      "prompt": "Bold kinetic typography for the phrase “{headline}”. Build in three beats: one oversized word, a horizontal rule that reveals the second line, then a small supporting line ({subline}). Use a strict grid, high contrast, one accent color and percussive timing. Every word must be legible at mobile size. No extra slogans or visual clutter.",
+      "prompt": "Bold kinetic typography in three beats: “{word_one}”, “{word_two}”, “{word_three}”. Build {word_one} oversized on the first beat, reveal {word_two} with a horizontal rule, then land {word_three} as the small supporting line. Use a strict grid, high contrast, one accent color and percussive timing. Every word must be legible at mobile size. No extra slogans or visual clutter.",
       "negative_prompt": "random fonts, illegible overlap, long paragraphs, meme faces, watermark, low contrast",
       "result_video": "previews/kinetic_typography.mp4",
       "reference_image": "previews/kinetic_typography.png",
       "result_note": "Local template result: 1280×720, 6 s, FFmpeg motion graphics.",
-      "variables": ["headline", "subline"]
+      "variables": [
+        "word_one",
+        "word_two",
+        "word_three"
+      ]
     },
     {
       "template_id": "tech_launch",
-      "use_cases": ["product launch", "SaaS promo", "conference loop"],
+      "use_cases": [
+        "product launch",
+        "SaaS promo",
+        "conference loop"
+      ],
       "format": "16:9",
-      "prompt": "A technology launch title sequence for {product}. Start with a precise grid and a single glowing line, reveal a minimal product silhouette, then resolve into the wordmark and the line “{tagline}”. Use midnight, ice blue and one warm accent. Motion should feel engineered, not flashy: exact easing, no camera shake.",
+      "prompt": "A technology launch title sequence for {product}, version {version}. Start with a precise grid and a single glowing line, reveal a minimal product silhouette, then resolve into the wordmark, the version line “{version}” and the tagline “{tagline}”. Use midnight, ice blue and one warm accent. Motion should feel engineered, not flashy: exact easing, no camera shake.",
       "negative_prompt": "fake dashboard numbers, generic AI brain, lens flare, glitch spam, watermark, unreadable microcopy",
       "result_video": "previews/tech_launch.mp4",
       "reference_image": "previews/tech_launch.png",
       "result_note": "Local template result: 1280×720, 6 s, FFmpeg motion graphics.",
-      "variables": ["product", "tagline"]
+      "variables": [
+        "product",
+        "version",
+        "tagline"
+      ]
     },
     {
       "template_id": "infographic_explainer",
-      "use_cases": ["Instagram Reels", "explainer", "internal update"],
+      "use_cases": [
+        "Instagram Reels",
+        "explainer",
+        "internal update"
+      ],
       "format": "9:16",
-      "prompt": "A vertical animated infographic explaining {topic}. Use exactly three numbered points, one simple diagram per point, and a final takeaway card. Keep each point on screen for at least 1.5 seconds; use large labels and no more than twelve words per card. Palette: paper white, ink black and one signal color. No invented statistics.",
+      "prompt": "A vertical animated infographic with the headline “{headline}”. Lead with the measured value “{metric}” and attribute it on screen to “{source}”. Use exactly three numbered points, one simple diagram per point, and a final takeaway card. Keep each point on screen for at least 1.5 seconds; use large labels and no more than twelve words per card. Palette: paper white, ink black and one signal color. No invented statistics.",
       "negative_prompt": "tiny text, more than three points, fake data, busy charts, stock photos, watermark",
       "result_video": "previews/infographic_explainer.mp4",
       "reference_image": "previews/infographic_explainer.png",
       "result_note": "Local template result: 720×1280, 6 s, FFmpeg motion graphics.",
-      "variables": ["topic"]
+      "variables": [
+        "headline",
+        "metric",
+        "source"
+      ]
     }
   ]
 }

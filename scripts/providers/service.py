@@ -639,6 +639,36 @@ class ProviderService:
     def role_matrix(self) -> list[dict[str, Any]]:
         return self.role_caster.matrix()
 
+    def role_routes(self, role: str, *, limit: int = 80) -> list[dict[str, Any]]:
+        """Kostenlose, ausführbare Rollenrouten über alle aktiven Provider.
+
+        Die Rollenbesetzung bleibt katalogbasiert. Erst die Laufzeit filtert
+        jede Route durch dieselbe 0-EUR-Policy wie jeden anderen Aufruf.
+        """
+        if role not in ROLE_DEFINITIONS:
+            raise ValueError(f"Unbekannte Studio-Rolle: {role}")
+        routes: list[dict[str, Any]] = []
+        for row in self.store.list_role_candidates(role, limit=limit):
+            model = self.store.get_model(row["provider_id"], row["model_id"])
+            if model is None:
+                continue
+            try:
+                decision = self.cost_decision(
+                    row["provider_id"], row["model_id"], automatic=False
+                )
+            except (ProviderNotFoundError, ValueError):
+                continue
+            if not decision.explicit_allowed:
+                continue
+            routes.append(
+                {
+                    **row,
+                    "cost_status": decision.status.value,
+                    "cost_evidence": decision.evidence,
+                }
+            )
+        return routes
+
     @staticmethod
     def _normalize_model_id(provider_id: str, model_id: str) -> str:
         """Map the historical OpenCode prefix ``kc/`` to the gateway model ID."""

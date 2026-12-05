@@ -412,3 +412,29 @@ def test_runtime_chat_with_explicit_provider_uses_credential(tmp_path):
     assert result["routing"]["model"] == "test/model:free"
     assert result["routing"]["fallbacks_used"] == 0
     assert adapter.calls == 1
+
+
+def test_runtime_chat_resolves_a_role_from_the_caster(tmp_path):
+    adapter = FlakyAdapter(failures=0)
+    _service, runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)
+
+    result = runtime.chat("ping", role="writer", max_tokens=8)
+
+    assert result["text"] == "PONG"
+    assert result["routing"]["role"] == "writer"
+    assert result["routing"]["role_applied"] is True
+    assert result["routing"]["role_fallback"] is False
+    assert result["routing"]["targets"][0]["model"] == "test/model:free"
+    assert adapter.calls == 1
+
+
+def test_runtime_chat_reports_role_fallback_without_a_free_role_route(tmp_path):
+    adapter = FlakyAdapter(failures=0)
+    _service, runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)
+
+    result = runtime.chat("ping", role="image", max_tokens=8)
+
+    assert result["text"] == "PONG"
+    assert result["routing"]["role"] == "image"
+    assert result["routing"]["role_applied"] is False
+    assert result["routing"]["role_fallback"] is True

@@ -1,36 +1,43 @@
 # Next Checkpoint
 
-## UI-QA und sichere Temp-Bereinigung · 05.12.2026
+## Rollen-Ausführung und UI-QA · 05.12.2026
 
 Die Studio-Oberfläche wurde mit dem getrackten Harness in einem isolierten
-Server (`127.0.0.1:8137`, `.tmp/qa_data`) bei **1280×720, 1366×768 und
-1920×1080** geprüft. Alle drei Viewports bestanden: kein horizontaler
+Server (`127.0.0.1:8137`, `.tmp/qa_data_final`) bei **1280×720, 1366×768 und
+1920×1080** frisch geprüft. Alle drei Viewports bestanden: kein horizontaler
 Overflow, Drag (Startframe verschoben und persistiert), Trim (Dauer verkürzt
 und persistiert), Split (4→5 Clips), Undo/Redo, Reload-Persistenz und ein
 echter MP4-Drop. Bei 1280×720 zusätzlich Render, Download, Fullscreen-Ein-
 und -Austritt, Simple- und Live-Workspace. Keine Console- oder Page-Errors.
+Die Fixture-Auswahl ignoriert jetzt `QA_Drop_*` aus vorherigen Viewports;
+jeder Viewport startet mit denselben drei Fixture-Clips.
 [Ergebnis](ui-qa-2026-12-05.json) · [Visueller Bericht](UI_QA_2026-12-05.md)
 
-Sichere Build-/Temp-Reste im Repository wurden entfernt, darunter
-`.tmp/cinema-director-qa` (ca. 1,1 GB), QA-Fixtures, Pytest-Basetemp,
-`__pycache__`, `.ruff_cache` und temporäre Provider-Hilfsdateien. `dist/`,
-`artifacts/`, `data/` und `.venv` blieben erhalten. Freier Speicher:
-**18 GB → 19 GB**. Ein bereits geöffnetes AURA-QA-Fenster hält noch ein
-kleines Profil/DB (~17 MB); vor dem vollständigen Löschen schließen.
+Build-/Temp-Reste im Repository wurden entfernt, darunter `.tmp/cinema-director-qa`
+(ca. 1,1 GB), QA-Fixtures, Pytest-Basetemp, `__pycache__`, `.ruff_cache` und
+temporäre Provider-Hilfsdateien. `dist/`, `artifacts/`, `data/` und `.venv`
+blieben erhalten. Freier Speicher: **18 GB → 19 GB**. Die Bereinigung war
+jedoch nicht vollständig sicher: Fünf AURA-QA-Assets und der ursprüngliche
+Render wurden ebenfalls gelöscht. Die Assets wurden aus dem überlebenden Final
+neu geschnitten und der Render als `renders/render_3654545b83.mp4` neu erzeugt;
+das ist **kein byte-identischer Original-Render**. Alle fünf Asset-URLs und der
+Render liefern wieder HTTP 200 auf `127.0.0.1:64474`. Das offene AURA-Fenster
+hält noch ein kleines Profil/DB (~17 MB).
 
-Verifikation: `pytest tests -q -p no:cacheprovider` → **298 passed,
-7 deselected**; Ruff clean; `node --check` für Studio- und Draft-JS clean.
-Keine bestätigten UI-Fehler, daher kein UI-Codeeingriff in diesem Lauf.
+Verifikation: vollständige Suite nach den Audit-Fixes **301 passed,
+7 deselected**; fokussierte Provider-/Studio-Suite **25 passed**; Ruff clean; `node --check` für Studio- und Draft-JS clean.
+Keine bestätigten UI-Fehler, daher kein Layout-Eingriff. Die Prompt-Galerie
+wurde auf die deklarierten Template-Parameter abgeglichen.
 
-**Nächster konkreter Schritt:** Die Rollenmatrix und den parallelen
-Draft-Modus nach dem Neustart des regulären Servers im Browser prüfen und
-die noch offene Google-Flow-Handoff-Ansicht als Assisted-Modus anbinden.
+**Nächster konkreter Schritt:** Die Google-Flow-Handoff-Ansicht als klar
+gekennzeichneten Assisted-Modus anbinden (kein vorgetäuschter API-Zugriff) und
+die Rollenroute im regulären Studio mit zwei freien Providern live beobachten.
 
 **NVIDIA-Nachtest am 05.12.2026:** Neuer DPAPI-Schlüssel gespeichert. Katalog HTTP 200. Ultra, Lightning und Bolt antworteten jeweils HTTP 200 mit PONG. Die Antworten enthielten keine Kostenangabe. Das offizielle Fünf-Stunden-Kontingent meldete anschließend 0 %, das Wochenkontingent 84 %. [Nachweis](nvidia-nemotron-retest-2026-12-05.json)
 
 ## Übergabe an Freebuff · Provider und One-Prompt-Produktion
 
-Der letzte stabile Source-Commit ist `56da75a` auf `master`.
+Der letzte stabile Source-Commit vor diesem Arbeitsblock ist `7392147` auf `master`.
 Die Timeline speichert Undo und Redo mit Revisionsprüfung. Die
 Playwright-Suite bestand bei 1280 × 720, 1366 × 768 und 1920 × 1080.
 Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.
@@ -43,19 +50,18 @@ Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.
   Für 0 EUR ist ein verifizierbarer Schutz der tatsächlich gewählten
   Upstream-Verbindung erforderlich, bevor Studio Inferenz darüber anbietet.
   [Nachweis](omniroute-live-2026-12-05.json)
-- **NVIDIA:** DPAPI-Schlüssel liest den Katalog. Ultra, Lightning, Bolt
-  und Bolt-Staging lieferten bei echten Textanfragen jeweils HTTP 403.
-  Bei einem neu autorisierten NVIDIA-Key zuerst diese drei Modellfamilien
-  erneut testen. Das lokale 40-RPM-Gate beibehalten.
-  [Nachweis](nvidia-nemotron-live-2026-12-05.json)
-- **Nächster unabhängiger Arbeitsblock:** Den Draft-Worker in einen
-  Ablaufgraphen umbauen. Script, visuelle Ideen und Tonkonzept können
-  aus demselben Brief parallel starten. Der Director führt die Ergebnisse
-  anschließend zusammen. Pro Task geplante und tatsächlich verwendete
-  Provider, Modell, Start, Ende und Ergebnis persistieren. Mit mindestens
-  zwei nachweislich kostenlosen oder lokalen Routen testen, sofern
-  verfügbar. Eine Überlappung im Worker und eine Überlappung tatsächlicher
-  Provider-Aufrufe separat messen.
+- **NVIDIA:** Der rotierte DPAPI-Schlüssel liest den Katalog. Ultra,
+  Lightning und Bolt lieferten bei echten Textanfragen HTTP 200 mit PONG;
+  die Antworten enthielten keine Kostenangabe. Das lokale 40-RPM-Gate bleibt.
+  [Nachweis](nvidia-nemotron-retest-2026-12-05.json)
+- **Erledigt:** Der Draft-Worker startet Script und Recherche optional
+  parallel, führt danach Shotplan und Sound zusammen und lässt QA prüfen.
+  Jeder Task bekommt jetzt seine Studio-Rolle an den Runtime-Router; die
+  Runtime löst sie über die Katalogmatrix in höchstens vier kostenlose
+  Provider/Modell-Ziele auf und fällt sonst auf die normale freie Route
+  zurück. Provider, Modell, Rolle, Start, Ende und Ergebnis werden pro Task
+  persistiert. Der Server-Default bleibt sequenziell; die UI-Checkbox ist
+  optional. Ein Live-Lauf mit zwei tatsächlich freien Providern steht noch aus.
 - **Danach:** Einen kurzen Klärungsschritt mit Stil- und Formatvorschlägen,
   Template-Auswahl und visuellen Referenzvorschauen vor die Produktion
   setzen. Verifizierte Medienjobs aus dem Shotplan an die echte Timeline
@@ -69,10 +75,11 @@ Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.
 Letzter für die Übergabe erfasster Stand des offiziellen
 Kontingents: 11 % für fünf Stunden, 86 % für die Woche.
 Reset-Zeitpunkte stehen in `CURRENT_STATE.json`.
-Freier Speicher auf C: rund 18,7 GB. Der Build-Stand 2.8.0
+Freier Speicher auf C: rund 19 GB. Der Build-Stand 2.8.0
 und bestehende Medienartefakte blieben erhalten. Headless-QA-Prozesse
 wurden beendet. Das separat geöffnete AURA-Fenster bleibt zur Ansicht
-verfügbar.
+verfügbar; seine QA-Medien sind nach der versehentlichen Löschung nur
+teilweise rekonstruiert.
 
 ## Cinema Director · Studio-Arbeitsbereiche · 05.12.2026
 

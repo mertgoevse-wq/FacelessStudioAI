@@ -17,18 +17,25 @@ class FixtureRuntime:
     def __init__(self) -> None:
         self.unblock = threading.Event()
         self.prompts: list[str] = []
+        self.roles: list[str | None] = []
         self.available = True
 
     def has_free_route(self):
         return self.available
 
-    def chat(self, prompt, *, max_tokens):
+    def chat(self, prompt, *, role=None, max_tokens):
         self.prompts.append(prompt)
+        self.roles.append(role)
         if not self.unblock.wait(timeout=5):
             raise ProviderUnavailableError("Test did not release the request")
         return {
             "text": f"Result {len(self.prompts)}", "model_id": "test/free",
-            "resolved_model": "test/actual", "routing": {"provider_id": "fixture"},
+            "resolved_model": "test/actual",
+            "routing": {
+                "provider_id": "fixture", "role": role, "role_applied": bool(role),
+                "role_fallback": False,
+                "targets": [{"provider_id": "fixture", "model": "test/free"}],
+            },
             "usage": {"cost": 0}, "latency_ms": 5, "finish_reason": "stop",
         }
 
@@ -67,6 +74,8 @@ def test_draft_runs_sequenced_provider_tasks_and_saves_results(tmp_path):
     assert draft["status"] == "done"
     assert [item["role"] for item in draft["results"]] == ["writer", "cinematographer", "qa"]
     assert all(item["provider_id"] == "fixture" for item in draft["results"])
+    assert all(item["role_applied"] and not item["role_fallback"] for item in draft["results"])
+    assert runtime.roles == ["writer", "cinematographer", "qa"]
     assert [item["resolved_model"] for item in draft["results"]] == ["test/actual"] * 3
     assert "Result 1" in runtime.prompts[1]
     assert "Result 2" in runtime.prompts[2]
@@ -125,6 +134,8 @@ def test_parallel_draft_runs_crew_and_persists_five_results(tmp_path):
     assert [item["role"] for item in draft["results"]] == [
         "writer", "researcher", "cinematographer", "sound", "qa"
     ]
+    assert set(runtime.roles) == {"writer", "researcher", "cinematographer", "sound", "qa"}
+    assert all(item["role_applied"] and not item["role_fallback"] for item in draft["results"])
     events = client.get(f"/api/studio/projects/{project}/events").json()["events"]
     started = [item for item in events if item["kind"] == "draft_task_started"]
     assert any(item["agent"] == "researcher" for item in started)
