@@ -1,0 +1,32 @@
+{
+  "checked_at": "2026-12-05T21:04:21.206758+00:00",
+  "request": "Antworte mit genau einem Wort: PONG",
+  "providers": [
+    "nvidia_nim",
+    "pollinations"
+  ],
+  "wall_ms": 3809.6,
+  "concatenated": true,
+  "results": [
+    {
+      "provider_id": "nvidia_nim",
+      "text": "PONG",
+      "finish_reason": "stop",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "elapsed_ms": 3345.9,
+      "reported_cost_usd": null
+    },
+    {
+      "provider_id": "pollinations",
+      "text": "PONG",
+      "finish_reason": "stop",
+      "model_id": "openai-fast",
+      "resolved_model": "gpt-6-luna-classic",
+      "elapsed_ms": 3807.8,
+      "reported_cost_usd": null
+    }
+  ],
+  "note": "Concurrent real calls through two free providers; this proves network/provider concurrency, not a full production draft.",
+  "scope": "Two separate runtime.chat(provider_ids=[...]) calls in a ThreadPoolExecutor; no shared prompt context and no timeline output."
+}

@@ -34,16 +34,18 @@ wurde auf die deklarierten Template-Parameter abgeglichen.
 geprüft; alle sechs antworteten über NVIDIA NIM mit PONG, `role_applied=true`
 und `role_fallback=false`. [Nachweis](role-routing-live-2026-12-05.json)
 
+**Live-Parallelität:** Zwei echte freie Provider (NVIDIA NIM und Pollinations) antworteten gleichzeitig mit PONG in 3,81 s. Das belegt Netzwerk-/Provider-Parallelität, nicht einen vollständigen Draft über zwei Provider. [Nachweis](live-parallel-providers-2026-12-05.json)
+
 **Google Flow, Assisted:** Der Draft-Button „Open Flow (assisted)“ bereitet den
 Prompt lokal vor, kopiert ihn und öffnet Flow in einem neuen Tab. Anmeldung und
 Generierung bleiben manuell; es gibt keine vorgetäuschte API-Automatisierung.
-Der neue Button wurde noch nicht in einem Browser angeklickt.
+Der Button wurde im finalen Audit bei 1280×720 im Browser angeklickt; Endpoint, Clipboard und Popup-Navigation funktionierten.
 
 **NVIDIA-Nachtest am 05.12.2026:** Neuer DPAPI-Schlüssel gespeichert. Katalog HTTP 200. Ultra, Lightning und Bolt antworteten jeweils HTTP 200 mit PONG. Die Antworten enthielten keine Kostenangabe. Das offizielle Fünf-Stunden-Kontingent meldete anschließend 0 %, das Wochenkontingent 84 %. [Nachweis](nvidia-nemotron-retest-2026-12-05.json)
 
 ## Übergabe an Freebuff · Provider und One-Prompt-Produktion
 
-Der letzte stabile Source-Commit vor diesem Arbeitsblock ist `2b12621` auf `master`.
+Der letzte stabile Source-Commit vor diesem Arbeitsblock ist `2b12621`; der Doku-Checkpoint ist `9bd412c` auf `master`.
 Die Timeline speichert Undo und Redo mit Revisionsprüfung. Die
 Playwright-Suite bestand bei 1280 × 720, 1366 × 768 und 1920 × 1080.
 Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.

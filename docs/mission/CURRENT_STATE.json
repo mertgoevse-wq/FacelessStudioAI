@@ -8,7 +8,7 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "79385a1",
-    "last_stable_commit": "2b12621",
+    "last_stable_commit": "2b12621 (feature; docs checkpoint 9bd412c)",
     "active_checkpoint": "role-execution-and-ui-qa-rerun",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
@@ -151,7 +151,8 @@
       "free_or_local_routes_per_draft_role": 3,
       "route_order": "selected free model first; NVIDIA NIM then Pollinations/Kilo where cost metadata allows",
       "live_check": "six draft roles (writer, director, researcher, sound, cinematographer, qa) returned PONG via NVIDIA NIM nemotron-3.5-lightning-30b-a3b with role_applied=true and role_fallback=false",
-      "evidence": "docs/mission/role-routing-live-2026-12-05.json"
+      "evidence": "docs/mission/role-routing-live-2026-12-05.json",
+      "live_parallel_check": "Two real free providers (nvidia_nim and pollinations) answered PONG concurrently in 3.81 s wall time; evidence docs/mission/live-parallel-providers-2026-12-05.json. This proves provider concurrency, not a full production draft through two providers."
     },
     "google_flow": {
       "status": "ASSISTED_HANDOFF_IMPLEMENTED",
@@ -352,7 +353,8 @@
     "storage_suite": "18 manager + 8 API tests",
     "kilo_suite": "Kilo/Policy/Runtime tests in tests/providers; live anonymous PONG, SSE, JSON and 8-model capability sample",
     "qa_harness": "studio_ui_check.py fresh rerun: 3/3 viewports passed with fixture-isolated clips and real-MP4 drops; 1280x720 render/download/fullscreen passed; UI JSON docs/mission/ui-qa-2026-12-05.json",
-    "role_routing_live": "6/6 draft roles resolved through the real ProviderRuntime and NVIDIA NIM; role_applied=true, role_fallback=false; evidence docs/mission/role-routing-live-2026-12-05.json"
+    "role_routing_live": "6/6 draft roles resolved through the real ProviderRuntime and NVIDIA NIM; role_applied=true, role_fallback=false; evidence docs/mission/role-routing-live-2026-12-05.json",
+    "live_parallel_providers": "2/2 concurrent real free provider calls returned PONG; not a full draft; evidence docs/mission/live-parallel-providers-2026-12-05.json"
   },
   "open_limitations": [
     "Real generative video, 4K, character continuity, music not implemented",
@@ -368,7 +370,8 @@
     "scaledown/toolcall:free is a tools-only endpoint and is honestly marked unsupported for plain chat/JSON",
     "stealth/tinsel-alpha text is supported; only its JSON probe ended in length and is unverified; baidu text got 429 and is unverified",
     "AURA QA media is a partial reconstruction, not byte-identical to the deleted original; the original d5e13... render was not recovered.",
-    "The social reel is an FFmpeg/browser-assembled local test, not generative video; its visual source section is static. The AAC track was measured with FFmpeg silencedetect (-50 dB, 0.5 s) with no silence interval and astats RMS -12.8 dBFS."
+    "The social reel is an FFmpeg/browser-assembled local test, not generative video; its visual source section is static. The AAC track was measured with FFmpeg silencedetect (-50 dB, 0.5 s) with no silence interval and astats RMS -12.8 dBFS.",
+    "The active Studio process on 127.0.0.1:8080 predates the current role API and Flow backend; restart it from the updated source before using the new casting/handoff surface."
   ],
   "codename": "Signal"
 }
