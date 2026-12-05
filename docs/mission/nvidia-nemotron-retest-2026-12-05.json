@@ -1,0 +1,25 @@
+{
+  "observed_at": "2026-12-05T19:45:56.045078+00:00",
+  "credential_saved": true,
+  "results": [
+    {
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "status": 200,
+      "pong": true,
+      "reported_cost_usd": null
+    },
+    {
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "status": 200,
+      "pong": true,
+      "reported_cost_usd": null
+    },
+    {
+      "model_id": "nvidia/nemotron-3.5-bolt-e4b",
+      "status": 200,
+      "pong": true,
+      "reported_cost_usd": null
+    }
+  ],
+  "catalog_http_status": 200
+}

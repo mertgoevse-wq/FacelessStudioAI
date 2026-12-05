@@ -1,5 +1,7 @@
 # Next Checkpoint
 
+**NVIDIA-Nachtest am 05.12.2026:** Neuer DPAPI-Schlüssel gespeichert. Katalog HTTP 200. Ultra, Lightning und Bolt antworteten jeweils HTTP 200 mit PONG. Die Antworten enthielten keine Kostenangabe. Das offizielle Fünf-Stunden-Kontingent meldete anschließend 0 %, das Wochenkontingent 84 %. [Nachweis](nvidia-nemotron-retest-2026-12-05.json)
+
 ## Übergabe an Freebuff · Provider und One-Prompt-Produktion
 
 Der letzte stabile Source-Commit ist `56da75a` auf `master`.

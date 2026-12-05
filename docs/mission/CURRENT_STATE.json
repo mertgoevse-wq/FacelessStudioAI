@@ -13,8 +13,8 @@
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
-      "remaining_300m_percent": 11,
-      "remaining_10080m_percent": 86,
+      "remaining_300m_percent": 0,
+      "remaining_10080m_percent": 84,
       "reset_300m_europe_berlin": "2026-12-05T21:37:00+01:00",
       "reset_10080m_europe_berlin": "2026-12-12T16:37:00+01:00",
       "use_lowest_relevant_remaining_percent": true,
@@ -47,7 +47,11 @@
     "timeline_history": "50 persisted undo snapshots per sequence; redo, stale revision and missing-media guards verified",
     "control_protocol": {
       "version": 1,
-      "tools": ["studio.get_state", "studio.observe", "studio.verify_action"],
+      "tools": [
+        "studio.get_state",
+        "studio.observe",
+        "studio.verify_action"
+      ],
       "transport": "loopback REST, Server-Sent Events with resume cursor",
       "evidence": "docs/mission/STUDIO_CONTROL.md"
     },
@@ -100,11 +104,11 @@
         "evidence": "docs/mission/omniroute-live-2026-12-05.json"
       },
       "nvidia_nemotron": {
-        "status": "PARTIAL",
-        "catalog": "authenticated and returned Ultra, Lightning and Bolt",
-        "inference": "403 for Ultra, Lightning, Bolt and documented Bolt staging alias",
+        "status": "PASS",
+        "catalog": "authenticated HTTP 200 after key rotation",
+        "inference": "HTTP 200 and PONG for Ultra, Lightning and Bolt; responses omit cost data",
         "scheduler_local_rpm": 40,
-        "evidence": "docs/mission/nvidia-nemotron-live-2026-12-05.json"
+        "evidence": "docs/mission/nvidia-nemotron-retest-2026-12-05.json"
       }
     },
     "authorized": 9,
