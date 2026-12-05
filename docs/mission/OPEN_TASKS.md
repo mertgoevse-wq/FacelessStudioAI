@@ -34,8 +34,10 @@
 2. **QA-Harness versioniert:** `scripts/qa/studio_ui_check.py` +
    `make_fixtures.py` + README + Contract-Tests; leerer Datenordner, drei
    Viewports und Drop mit Exit 0 reproduziert.
-3. **Kilo Free integriert:** anonymes `kilo-auto/free`, Alias-Normalisierung,
-   200/h-Notiz; live 468 Modelle und PONG in 1,21 s (kein Key).
+3. **Kilo Free integriert:** anonymes `kilo-auto/free`, Alias-Normalisierung
+   (`kc/...` ist kein Gateway-Modell), Free-Modellfilter, 200/h-Gate, Streaming
+   und Structured Output; live 10 Free-Modelle, PONG, 8–9 SSE-Events und JSON
+   über die laufende Studio-API (kein Key).
 4. **NVIDIA auf 40 RPM korrigiert:** lokaler `RateGate`, Tests; Live-403
    bleibt bestehen und wird nicht als Erfolg gezählt.
 

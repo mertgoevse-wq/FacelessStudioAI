@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import httpx
+import pytest
+from fastapi.testclient import TestClient
+from providers.api import create_app
+from providers.base import ChatResult, ModelInfo, ProviderAuthError, ProviderError
 from providers.credentials import CredentialVault, InMemoryProtector
 from providers.nvidia_adapter import NvidiaAdapter
 from providers.rate_gate import RateGate
@@ -14,8 +18,39 @@ MODELS = {
     "data": [
         {"id": "kilo-auto/free", "object": "model"},
         {"id": "minimax/minimax-m2.1:free", "object": "model"},
+        {"id": "openai/gpt-5", "object": "model"},
     ],
 }
+
+
+def test_empty_length_response_is_an_actionable_error(tmp_path):
+    class ReasoningOnlyAdapter:
+        def list_models(self):
+            return [ModelInfo("test/model:free", display_name="Test Free")]
+
+        def chat(self, **_kwargs):
+            return ChatResult(
+                text="",
+                reasoning="reasoning ohne sichtbare Antwort",
+                finish_reason="length",
+                usage={"completion_tokens": 64},
+                latency_ms=1.0,
+            )
+
+        def close(self):
+            pass
+
+    service = ProviderService(
+        store=SQLiteStore(tmp_path / "studio.db"),
+        vault=CredentialVault(SQLiteStore(tmp_path / "studio.db"), protector=InMemoryProtector()),
+        adapter_factory=lambda _base, _key: ReasoningOnlyAdapter(),
+    )
+    service.connect("kilo", "")
+    service.discover("kilo")
+    service.select_model("kilo", "test/model:free")
+
+    with pytest.raises(ProviderError, match="max_tokens"):
+        service.inference_test("kilo", "PONG")
 
 
 def test_kilo_catalog_is_anonymous_and_prefers_free_model():
@@ -136,11 +171,69 @@ def test_kilo_service_connects_without_key_and_normalizes_alias(tmp_path):
     ]
     assert service.store.get_provider("kilo")["selected_model"] == "kilo-auto/free"
 
+    with pytest.raises(ProviderAuthError, match="nur kostenlose Modelle"):
+        service.select_model("kilo", "openai/gpt-5")
+
     provider = service.select_model("kilo", "kc/kilo-auto/free")
     assert provider["selected_model"] == "kilo-auto/free"
     result = service.inference_test("kilo", "ping")
     assert result["text"] == "PONG"
     assert seen == [None, None, None]
+
+
+def test_kilo_paid_model_http_402_is_reported_honestly(tmp_path):
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/models"):
+            return httpx.Response(200, json=MODELS)
+        return httpx.Response(
+            402,
+            json={"error": {"message": "Insufficient balance", "code": 402}},
+        )
+
+    store = SQLiteStore(tmp_path / "studio.db")
+    service = ProviderService(
+        store=store,
+        vault=CredentialVault(store, protector=InMemoryProtector()),
+        adapter_factory=lambda _base, key: NvidiaAdapter(
+            api_key=key,
+            base_url="https://ai-gateway.kilo.ai/api/v1",
+            transport=httpx.MockTransport(handler),
+        ),
+    )
+    service.connect("kilo", "")
+    service.discover("kilo")
+    client = TestClient(create_app(service))
+
+    response = client.post("/api/providers/kilo/inference-test", json={"prompt": "ping"})
+
+    assert response.status_code == 402
+    payload = response.json()
+    assert payload["error"]["code"] == "payment_required"
+    assert "Insufficient balance" in payload["error"]["message"]
+
+
+def test_alias_is_not_sent_to_gateway_and_auth_error_keeps_code():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            401,
+            json={
+                "error": {
+                    "code": "PAID_MODEL_AUTH_REQUIRED",
+                    "message": "You need to sign in to use this model.",
+                }
+            },
+        )
+
+    adapter = NvidiaAdapter(
+        api_key="",
+        base_url="https://ai-gateway.kilo.ai/api/v1",
+        transport=httpx.MockTransport(handler),
+    )
+
+    with pytest.raises(ProviderAuthError) as excinfo:
+        adapter.chat(model="kc/kilo-auto/free", messages=[])
+
+    assert "PAID_MODEL_AUTH_REQUIRED" in str(excinfo.value)
 
 
 def test_probe_rate_gate_is_shared_per_provider(tmp_path):

@@ -535,6 +535,16 @@ class RequestOrchestrator:
             state.stats["failures"] = int(state.stats.get("failures") or 0) + 1
             state.stats["last_error"] = f"{type(exc).__name__}: {exc}"[:300]
 
+    def check_budget(self, estimated_cost_usd: float = 0.0) -> None:
+        """Öffentlicher Budget-Gate für Streaming und andere Pfade."""
+        self._budget.check(estimated_cost_usd)
+
+    def record_budget(self, cost_usd: float = 0.0) -> None:
+        self._budget.record(cost_usd)
+
+    def budget_snapshot(self) -> dict[str, Any]:
+        return self._budget.snapshot()
+
     def execute_with_fallback(
         self,
         targets: Iterable[tuple[str, str]],

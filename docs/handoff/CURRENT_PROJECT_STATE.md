@@ -14,7 +14,7 @@
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
   dünner Wrapper; `Start-Studio.bat` und `scripts/desktop_shell.py` sind
   entfernt.
-- **234 Tests grün**, 7 Netzwerktests deselektiert (`pytest tests -q`,
+- **243 Tests grün**, 7 Netzwerktests deselektiert (`pytest tests -q`,
   05.12.2026, inkl. Storage/Kilo/QA); im frischen `git archive` ohne
   Submodule 188 passed, 5 skipped (Skips werden nicht als bestanden gezählt).
   Ruff und JavaScript-Syntax clean.
@@ -47,7 +47,8 @@
   Lokale Capsule 0/0 validiert; **keine Provider-Generierung**.
 - **Provider:** Champion v1 `verified`, echte Groq-Requests belegt; übrige
   Provider teilweise durch 402/403/429 blockiert. **Kilo Free** läuft anonym
-  (`kilo-auto/free`), 468 Modelle live, PONG in 1,21 s; **NVIDIA** hat einen
+  (`kilo-auto/free`), 467 Katalogmodelle / 10 Free-Modelle, PONG, SSE und JSON
+  live über die Studio-API; **NVIDIA** hat einen
   lokalen 40-RPM-Scheduler, der Live-403 bleibt offen. Keine Kostenbehauptung.
 - **Storage:** zentrale Verwaltung für 10 Kategorien, konfigurierbare Pfade,
   echte Laufwerkswerte, HTTP-507-Preflight vor Render/Upload und sicherer

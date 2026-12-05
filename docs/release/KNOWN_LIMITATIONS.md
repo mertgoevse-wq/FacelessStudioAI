@@ -57,9 +57,10 @@ was hier als offen steht.
 
 - NVIDIA NIM: Katalog erreichbar, Chat antwortet **403 Authorization failed**.
   Das behauptete Limit von 840 RPM ist **nicht verifiziert**.
-- Kilo, OpenRouter, Nara: **402 Credits**; UnoRouter: **403 Consent**;
-  Mistral: **429 Rate Limit**. Nur Groq, LLM7 und LiteRouter antworteten im
-  Test erfolgreich.
+- OpenRouter, Nara: **402 Credits**; UnoRouter: **403 Consent**;
+  Mistral: **429 Rate Limit**. Groq, LLM7, LiteRouter und **Kilo Free**
+  antworteten im Test erfolgreich; Kilo Free zusätzlich per SSE und JSON.
+  Bezahlte Kilo-Modelle werden anonym lokal vor dem Request gesperrt.
 - Keine automatische Modellrotation bei 402/429; der Fehler wird angezeigt.
 - Keine Kostenmessung über Provider-Abrechnung; nur Request-Zählung.
 - Lokale Modelle: Ollama ohne Modelle, LM Studio nur TTS; keine lokalen

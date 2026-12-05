@@ -10,7 +10,7 @@ und `docs/mission/TEST_EVIDENCE.md`.
 | Groq | api.groq.com/openai/v1 | openai | 11 | OK | — | unbekannt |
 | LLM7 | api.llm7.io/v1 | openai | 90 | OK | — | unbekannt |
 | LiteRouter | api.literouter.com/v1 | openai | 1967 | OK | — | unbekannt |
-| Kilo | ai-gateway.kilo.ai/api/v1 | openai | 468 live | **OK anonym** | 402 nur bei kostenpflichtiger Route; `kilo-auto/free` antwortet PONG | **200 Requests/Stunde/IP** (offiziell) |
+| Kilo | ai-gateway.kilo.ai/api/v1 | openai | 467 live, 10 free | **OK anonym** | `kilo-auto/free` → PONG (aufgelöst `reflection/beam-contributor`), SSE 8 Events, JSON 200; `kc/...` live 401, 402 nur bei bezahlten Modellen | **200 Requests/Stunde/IP** (offiziell) |
 | OpenRouter | openrouter.ai/api/v1 | openai | Katalog | FAIL | 402 Credits | unbekannt |
 | UnoRouter | api.unorouter.com/v1 | openai | Katalog | FAIL | 403 Consent | unbekannt |
 | Nara (Bynara) | api.bynara.ai | anthropic | Katalog | FAIL | 402 | unbekannt |

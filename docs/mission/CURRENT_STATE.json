@@ -53,11 +53,11 @@
     "chat_ok_observed": [
       "groq",
       "llm7",
-      "literouter"
+      "literouter",
+      "kilo"
     ],
     "blocked_observed": {
       "nvidia_nim": "403 Authorization failed",
-      "kilo": "anonymous kilo-auto/free OK (PONG, 1.21s); 402 only on paid routes",
       "openrouter": "402 credits",
       "unorouter": "403 consent required",
       "nara": "402",
@@ -69,9 +69,16 @@
       "model": "kilo-auto/free",
       "alias": "kc/kilo-auto/free -> kilo-auto/free",
       "anonymous": true,
-      "observed_models": 468,
+      "catalog_models": 467,
+      "anonymous_free_models": 10,
       "observed_reply": "PONG",
-      "latency_ms": 1212.65,
+      "resolved_model": "reflection/beam-contributor",
+      "latency_ms": 1032.84,
+      "streaming": "SSE 200, 8 Events, PONG, 88 Tokens, 634.0 ms (früherer Lauf: 9 Events/1250.3 ms)",
+      "structured_output": "json_object 200, {\"status\":\"ok\"}, 98 Tokens, 677.8 ms",
+      "alias_live_check": "kc/kilo-auto/free -> 401 PAID_MODEL_AUTH_REQUIRED; wird vor dem Request normalisiert",
+      "paid_guard": "anonyme Auswahl bezahlter Modelle -> lokale 401, kein Request",
+      "http_402": "offiziell: insufficient balance für bezahlte Modelle; Free-Route antwortet 200",
       "rate_limit": "200 requests/hour/IP (official)"
     },
     "champion_runtime": {
@@ -154,13 +161,13 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "234 passed, 7 network-deselected (pytest tests -q, 05.12.2026; includes storage/Kilo/QA)",
+    "full_suite": "245 passed, 7 network-deselected (pytest tests -q, 05.12.2026; includes storage/Kilo/QA)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
     "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
     "storage_suite": "18 manager + 8 API tests",
-    "kilo_suite": "8 tests + live anonymous PONG",
+    "kilo_suite": "11 tests + live anonymous PONG, SSE and JSON",
     "qa_harness": "5 contract tests + clean-checkout 3-viewport run with make_fixtures.py, exit 0"
   },
   "open_limitations": [

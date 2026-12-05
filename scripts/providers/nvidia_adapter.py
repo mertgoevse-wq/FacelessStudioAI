@@ -24,6 +24,7 @@ from providers.base import (
     ProviderConnectionError,
     ProviderError,
     ProviderHTTPError,
+    ProviderPaymentRequiredError,
     ProviderRateLimitError,
     ProviderTimeoutError,
     SupportStatus,
@@ -100,6 +101,10 @@ class NvidiaAdapter:
                 f"Rate-Limit erreicht: {message}",
                 retry_after=float(retry_after) if retry_after else None,
             )
+        if response.status_code == 402:
+            raise ProviderPaymentRequiredError(
+                f"Guthaben erforderlich (402): {message}"
+            )
         raise ProviderHTTPError(
             f"HTTP {response.status_code}: {message}",
             status_code=response.status_code,
@@ -114,9 +119,14 @@ class NvidiaAdapter:
         if isinstance(payload, dict):
             error = payload.get("error")
             if isinstance(error, dict):
-                return str(error.get("message") or error)
+                message = str(error.get("message") or error)
+                code = error.get("code")
+                return f"{code}: {message}" if code else message
             if error:
                 return str(error)
+            error_type = payload.get("error_type")
+            if error_type:
+                return str(error_type)
         return json.dumps(payload)[:500]
 
     def _throttle(self) -> None:
@@ -220,6 +230,9 @@ class NvidiaAdapter:
             usage=Usage.from_api(payload.get("usage")).__dict__,
             latency_ms=latency,
             raw=payload,
+            reasoning=message.get("reasoning") or "",
+            resolved_model=response.headers.get("x-kilo-resolved-model")
+            or payload.get("model"),
         )
 
     def chat_json(
@@ -239,24 +252,42 @@ class NvidiaAdapter:
         )
         return json.loads(result.text)
 
-    def stream_chat(
+    def stream_chat_events(
         self,
         *,
         model: str,
         messages: list[dict[str, Any]],
         temperature: float | None = None,
         max_tokens: int | None = None,
-    ) -> Iterator[str]:
+        response_format: dict[str, Any] | None = None,
+    ) -> Iterator[dict[str, Any]]:
+        """Echte SSE-Ereignisse inklusive Usage, Finish-Grund und Fehlern.
+
+        Der Gateway sendet bei ``stream: true`` automatisch
+        ``stream_options.include_usage``. Fehler nach dem ersten Token kommen
+        als SSE-Ereignis statt als HTTP-Status; sie werden hier ebenfalls
+        sichtbar, damit die UI keinen abgeschnittenen Erfolg vortäuscht.
+        """
         body: dict[str, Any] = {"model": model, "messages": messages, "stream": True}
         if temperature is not None:
             body["temperature"] = temperature
         if max_tokens is not None:
             body["max_tokens"] = max_tokens
+        if response_format is not None:
+            body["response_format"] = response_format
 
         try:
             self._throttle()
             with self._client.stream("POST", "/chat/completions", json=body) as response:
                 self._raise_for_response(response)
+                yield {
+                    "type": "meta",
+                    "model": model,
+                    "resolved_model": response.headers.get("x-kilo-resolved-model")
+                    or model,
+                }
+                finish_reason: str | None = None
+                usage: dict[str, Any] = {}
                 for line in response.iter_lines():
                     if not line or not line.startswith("data:"):
                         continue
@@ -267,12 +298,68 @@ class NvidiaAdapter:
                         event = json.loads(data)
                     except ValueError:
                         continue
+                    if not isinstance(event, dict):
+                        continue
+                    if event.get("error"):
+                        error = event["error"]
+                        message = (
+                            error.get("message") if isinstance(error, dict) else str(error)
+                        )
+                        code = error.get("code") if isinstance(error, dict) else None
+                        yield {
+                            "type": "error",
+                            "message": f"{code}: {message}" if code else str(message),
+                            "status_code": code if isinstance(code, int) else None,
+                        }
+                        finish_reason = "error"
+                        break
                     for choice in event.get("choices") or []:
                         delta = choice.get("delta") or {}
                         content = delta.get("content")
-                        if content:
-                            yield content
+                        reasoning = delta.get("reasoning")
+                        if content or reasoning:
+                            yield {
+                                "type": "delta",
+                                "text": content or "",
+                                "reasoning": reasoning or "",
+                            }
+                        if choice.get("finish_reason"):
+                            finish_reason = choice["finish_reason"]
+                    if event.get("usage"):
+                        usage = event["usage"] or {}
+                if finish_reason != "error":
+                    yield {
+                        "type": "done",
+                        "finish_reason": finish_reason,
+                        "usage": usage,
+                    }
         except httpx.TimeoutException as exc:
             raise ProviderTimeoutError(f"Timeout beim Streaming: {exc}") from exc
         except httpx.NetworkError as exc:
             raise ProviderConnectionError(f"Verbindungsfehler beim Streaming: {exc}") from exc
+        except ProviderError as exc:
+            yield {
+                "type": "error",
+                "message": str(exc),
+                "status_code": exc.status_code,
+            }
+
+    def stream_chat(
+        self,
+        *,
+        model: str,
+        messages: list[dict[str, Any]],
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+    ) -> Iterator[str]:
+        """Kompatible Text-Chunks; die strukturierte API nutzt events."""
+        for event in self.stream_chat_events(
+            model=model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        ):
+            if event.get("type") == "delta" and event.get("text"):
+                yield str(event["text"])
+            elif event.get("type") == "error":
+                raise ProviderError(str(event.get("message") or "Streaming-Fehler"))

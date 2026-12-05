@@ -7,6 +7,7 @@ Der Adapter wird injiziert, damit Tests vollständig offline laufen.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -214,6 +215,28 @@ class ProviderService:
     def _catalog_empty(adapter: Any) -> bool:
         return getattr(adapter, "catalog_supported", True) is False
 
+    @staticmethod
+    def _is_free_model(model_id: str) -> bool:
+        """Kilo Free ist entweder der Auto-Alias oder eine ``:free``-ID."""
+        return model_id == "kilo-auto/free" or model_id.endswith(":free")
+
+    @staticmethod
+    def _is_anonymous(provider: dict[str, Any]) -> bool:
+        return bool((provider.get("extra") or {}).get("anonymous"))
+
+    def ensure_model_allowed(self, provider_id: str, model_id: str) -> None:
+        """Anonymes Kilo darf niemals versehentlich ein bezahltes Modell aufrufen."""
+        provider = self._require_provider(provider_id)
+        if (
+            provider_id == "kilo"
+            and self._is_anonymous(provider)
+            and not self._is_free_model(model_id)
+        ):
+            raise ProviderAuthError(
+                f"Anonymes Kilo Free erlaubt nur kostenlose Modelle; "
+                f"'{model_id}' benötigt ein bezahltes Konto."
+            )
+
     # -- Aktionen ---------------------------------------------------------
 
     def list_presets(self) -> list[dict[str, Any]]:
@@ -361,6 +384,8 @@ class ProviderService:
             models = adapter.list_models()
         finally:
             self._close_adapter(adapter)
+        if provider_id == "kilo" and self._is_anonymous(provider):
+            models = [model for model in models if self._is_free_model(model.model_id)]
         self.store.replace_models(
             provider_id,
             [
@@ -398,6 +423,7 @@ class ProviderService:
         clean = self._normalize_model_id(provider_id, model_id)
         if not clean:
             raise ValueError("Modell-ID darf nicht leer sein.")
+        self.ensure_model_allowed(provider_id, clean)
         self.store.add_model(provider_id, clean)
         self.store.set_selected_model(provider_id, clean)
         self.store.append_event(provider_id, "model", f"Modell manuell registriert: {clean}")
@@ -406,29 +432,99 @@ class ProviderService:
     def select_model(self, provider_id: str, model_id: str) -> dict[str, Any]:
         self._require_provider(provider_id)
         clean = self._normalize_model_id(provider_id, model_id)
+        self.ensure_model_allowed(provider_id, clean)
         if self.store.get_model(provider_id, clean) is None:
             raise ModelNotFoundError(f"Unbekanntes Modell: {clean}")
         self.store.set_selected_model(provider_id, clean)
         return self._view(self._require_provider(provider_id))
 
-    def inference_test(self, provider_id: str, prompt: str) -> dict[str, Any]:
+    def inference_test(
+        self, provider_id: str, prompt: str, *, max_tokens: int = 64
+    ) -> dict[str, Any]:
         provider = self._require_provider(provider_id)
         model_id = provider.get("selected_model")
         if not model_id:
             raise NoModelSelectedError("Kein Modell ausgewählt — bitte zuerst Discovery ausführen.")
+        self.ensure_model_allowed(provider_id, model_id)
         adapter = self._adapter_for(provider_id)
         try:
             result = adapter.chat(
                 model=model_id,
                 messages=[{"role": "user", "content": prompt}],
-                max_tokens=64,
+                max_tokens=max_tokens,
             )
         finally:
             self._close_adapter(adapter)
+        if not result.text.strip():
+            hint = ""
+            if result.finish_reason == "length":
+                hint = " — max_tokens war zu klein für Reasoning + Antwort"
+            raise ProviderError(
+                "Die Antwort enthielt keinen sichtbaren Text "
+                f"(finish_reason={result.finish_reason or 'unbekannt'}){hint}."
+            )
         self.store.set_model_capability(provider_id, model_id, "text", "supported")
         self.store.append_event(provider_id, "inference", f"Test erfolgreich mit {model_id}")
         return {
             "text": result.text,
+            "reasoning": result.reasoning,
+            "resolved_model": result.resolved_model,
+            "finish_reason": result.finish_reason,
+            "model_id": model_id,
+            "usage": result.usage,
+            "latency_ms": result.latency_ms,
+        }
+
+    def structured_test(
+        self,
+        provider_id: str,
+        prompt: str,
+        *,
+        max_tokens: int = 128,
+        schema: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        provider = self._require_provider(provider_id)
+        model_id = provider.get("selected_model")
+        if not model_id:
+            raise NoModelSelectedError(
+                "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
+            )
+        self.ensure_model_allowed(provider_id, model_id)
+        if schema is not None:
+            response_format = {
+                "type": "json_schema",
+                "json_schema": {"name": "studio_structured", "schema": schema},
+            }
+        else:
+            response_format = {"type": "json_object"}
+        adapter = self._adapter_for(provider_id)
+        try:
+            result = adapter.chat(
+                model=model_id,
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=max_tokens,
+                response_format=response_format,
+            )
+        finally:
+            self._close_adapter(adapter)
+        try:
+            parsed = json.loads(result.text)
+        except ValueError as exc:
+            raise ProviderError(
+                "Structured Output war kein gültiges JSON "
+                f"(finish_reason={result.finish_reason or 'unbekannt'})."
+            ) from exc
+        self.store.set_model_capability(
+            provider_id, model_id, "structured_output", "supported"
+        )
+        self.store.append_event(
+            provider_id, "structured", f"JSON-Test erfolgreich mit {model_id}"
+        )
+        return {
+            "json": parsed,
+            "text": result.text,
+            "response_format": "json_schema" if schema is not None else "json_object",
+            "resolved_model": result.resolved_model,
             "model_id": model_id,
             "usage": result.usage,
             "latency_ms": result.latency_ms,

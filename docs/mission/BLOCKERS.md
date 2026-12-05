@@ -3,8 +3,12 @@
 ## Extern / Provider
 
 - **NVIDIA NIM 403** trotz importiertem Key. 840 RPM bleibt unverifiziert.
-- **Kilo / OpenRouter / Nara: 402 Credits**, **UnoRouter: 403 Consent**,
+- **OpenRouter / Nara: 402 Credits**, **UnoRouter: 403 Consent**,
   **Mistral: 429**. Ohne Kontingent/Consent keine Chat-Tests.
+- **Kilo Free ist kein Blocker:** anonyme Studio-API liefert PONG, SSE und JSON;
+  bezahlte Kilo-Modelle sind lokal gesperrt. Der frühere 402-Befund bezog sich
+  auf bezahlte Modelle (offiziell „Insufficient balance“), nicht auf
+  `kilo-auto/free`.
 - **Google AI Pro / Flow**: keine verifizierte API-Schnittstelle; keine
   Umgehung von Login/CAPTCHA/Kontingenten.
 - **Capsule-Provider-Generierung**: Der lokale Creator läuft, aber es gibt

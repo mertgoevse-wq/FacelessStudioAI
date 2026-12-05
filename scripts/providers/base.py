@@ -61,6 +61,11 @@ class ChatResult:
     usage: dict[str, int] = field(default_factory=dict)
     latency_ms: float = 0.0
     raw: dict[str, Any] = field(default_factory=dict)
+    #: Bei Reasoning-Modellen kann der sichtbare Text leer sein, während die
+    #: Begründung bereits gestreamt wurde. Beides wird getrennt ausgewiesen.
+    reasoning: str = ""
+    #: Vom Gateway aufgelöste Modell-ID, z. B. bei ``kilo-auto/free``.
+    resolved_model: str | None = None
 
 
 @dataclass
@@ -85,6 +90,13 @@ class ProviderRateLimitError(ProviderError):
     def __init__(self, message: str, *, retry_after: float | None = None) -> None:
         super().__init__(message, status_code=429)
         self.retry_after = retry_after
+
+
+class ProviderPaymentRequiredError(ProviderError):
+    """HTTP 402 — bezahltes Modell ohne ausreichendes Guthaben."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, status_code=402)
 
 
 class ProviderTimeoutError(ProviderError):

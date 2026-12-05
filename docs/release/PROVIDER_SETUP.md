@@ -24,7 +24,7 @@ eingegeben werden. Absicht: kein Credential-Material im Release-Build.
 | LLM7 | OK, 90 Modelle | OK | `codestral-latest` |
 | LiteRouter | OK, 1967 Modelle | OK | `deepseek-flash` |
 | NVIDIA NIM | OK, 31 Modelle | **403 Authorization failed** | Key wird vom Endpoint abgelehnt |
-| Kilo | 468 Modelle | **OK anonym** | `kilo-auto/free`, PONG in 1,21 s am 05.12.2026 |
+| Kilo | 467 Katalogmodelle, 10 free | **OK anonym** | `kilo-auto/free`, PONG, SSE und JSON am 05.12.2026 |
 | OpenRouter | Katalog | **402 Credits** | Gratis-Kontingent erschöpft |
 | UnoRouter | Katalog | **403 Consent erforderlich** | Zustimmung im Account nötig |
 | Nara (Bynara) | Katalog | **402** | Kontingent |
@@ -42,7 +42,16 @@ bei 403; der lokale Scheduler begrenzt unabhängig davon konservativ auf
 - Offiziell: 200 Requests/Stunde pro IP; Free-Modelle können Prompts beim
   Upstream-Anbieter protokollieren. Keine vertraulichen Inhalte senden.
 - Der historische Alias `kc/kilo-auto/free` wird auf `kilo-auto/free`
-  normalisiert. Ein Key ist optional, aber nicht erforderlich.
+  normalisiert. Ein Key ist optional, aber nicht erforderlich. Direkt an den
+  Gateway gesendet ist `kc/...` kein gültiger Modellname und liefert HTTP 401
+  `PAID_MODEL_AUTH_REQUIRED`.
+- Anonyme Discovery zeigt nur `kilo-auto/free` und `*:free`; bezahlte Modelle
+  werden lokal vor dem Request mit HTTP 401 abgewiesen. HTTP 402 bedeutet
+  offiziell „Insufficient balance“ für bezahlte Modelle und wird nicht durch
+  einen kostenpflichtigen Fallback umgangen.
+- Streaming (`/api/providers/kilo/chat/stream`) und JSON-Test
+  (`/structured-test`) sind über die Studio-API und die Provider-UI verfügbar;
+  der Live-Lauf ist in `docs/mission/kilo-free-live-2026-12-05.json` belegt.
 
 ## Provider hinzufügen
 

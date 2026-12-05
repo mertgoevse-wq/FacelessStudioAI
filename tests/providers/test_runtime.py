@@ -2,14 +2,26 @@
 
 from __future__ import annotations
 
+import json
+
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from providers.api import create_app
 from providers.base import ChatResult, ModelInfo, ProviderConnectionError
 from providers.credentials import CredentialVault, InMemoryProtector
+from providers.openai_compat import OpenAICompatibleAdapter
+from providers.orchestrator import BudgetExceededError, RequestBudget
 from providers.runtime import ProviderRuntime
 from providers.service import ProviderService
 from providers.store import SQLiteStore
+
+KILO_MODELS = {
+    "data": [
+        {"id": "kilo-auto/free"},
+        {"id": "openai/gpt-5"},
+    ]
+}
 
 CHAMPION_VERIFIED = {
     "version": 7,
@@ -29,7 +41,7 @@ class FlakyAdapter:
         self.calls = 0
 
     def list_models(self):
-        return [ModelInfo("test/model", display_name="Test Model")]
+        return [ModelInfo("test/model:free", display_name="Test Model")]
 
     def chat(self, **_kwargs):
         self.calls += 1
@@ -62,6 +74,22 @@ def build_runtime(tmp_path, adapter: FlakyAdapter, champion: dict):
         clock=clock,
     )
     return service, runtime
+
+
+def test_stream_respects_zero_request_budget(tmp_path):
+    adapter = FlakyAdapter()
+    service, _runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)
+    limited = ProviderRuntime(
+        service,
+        CHAMPION_VERIFIED,
+        adapter_factory=lambda _provider_id: adapter,
+        budget=RequestBudget(max_requests=0),
+    )
+
+    with pytest.raises(BudgetExceededError):
+        limited.open_stream("PONG")
+    assert adapter.calls == 0
+    assert limited.describe()["orchestrator"]["budget"]["max_requests"] == 0
 
 
 def test_verified_champion_allows_second_attempt(tmp_path):
@@ -126,7 +154,7 @@ def test_anonymous_kilo_works_with_explicit_runtime_target(tmp_path):
     )
     service.connect("kilo", "")
     service.discover("kilo")
-    service.select_model("kilo", "test/model")
+    service.select_model("kilo", "test/model:free")
     now = [0.0]
 
     def clock() -> float:
@@ -147,7 +175,143 @@ def test_anonymous_kilo_works_with_explicit_runtime_target(tmp_path):
 
     assert result["text"] == "PONG"
     assert result["routing"]["provider_id"] == "kilo"
-    assert result["routing"]["targets"] == [{"provider_id": "kilo", "model": "test/model"}]
+    assert result["routing"]["targets"] == [{"provider_id": "kilo", "model": "test/model:free"}]
+
+
+def _kilo_app(tmp_path, handler, champion=CHAMPION_DIRECT):
+    store = SQLiteStore(tmp_path / "studio.db")
+    service = ProviderService(
+        store=store,
+        vault=CredentialVault(store, protector=InMemoryProtector()),
+        adapter_factory=lambda base, key: OpenAICompatibleAdapter(
+            provider_id="kilo",
+            display_name="Kilo AI Gateway",
+            base_url=base,
+            api_key=key,
+            transport=httpx.MockTransport(handler),
+        ),
+    )
+    service.connect("kilo", "")
+    service.discover("kilo")
+    service.select_model("kilo", "kilo-auto/free")
+    runtime = ProviderRuntime(service, champion)
+    return TestClient(create_app(service, runtime=runtime)), service, runtime
+
+
+def _kilo_handler(request: httpx.Request) -> httpx.Response:
+    if request.url.path.endswith("/models"):
+        return httpx.Response(200, json=KILO_MODELS)
+    body = json.loads(request.read().decode())
+    if body.get("stream"):
+        return httpx.Response(
+            200,
+            headers={
+                "content-type": "text/event-stream",
+                "x-kilo-resolved-model": "reflection/beam-contributor",
+            },
+            content=(
+                b'data: {"choices":[{"delta":{"reasoning":"kurz "}}]}\n\n'
+                b'data: {"choices":[{"delta":{"content":"PONG"}}]}\n\n'
+                b'data: {"choices":[],"usage":{"total_tokens":9}}\n\n'
+                b'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n'
+                b"data: [DONE]\n\n"
+            ),
+        )
+    if body.get("response_format"):
+        return httpx.Response(
+            200,
+            headers={"x-kilo-resolved-model": "reflection/beam-contributor"},
+            json={
+                "model": "reflection/beam-contributor",
+                "choices": [
+                    {
+                        "message": {
+                            "content": '{"status":"ok","provider":"kilo"}',
+                            "reasoning": "JSON bauen",
+                        },
+                        "finish_reason": "stop",
+                    }
+                ],
+                "usage": {"total_tokens": 12},
+            },
+        )
+    return httpx.Response(
+        200,
+        headers={"x-kilo-resolved-model": "reflection/beam-contributor"},
+        json={
+            "model": "reflection/beam-contributor",
+            "choices": [
+                {
+                    "message": {"content": "PONG", "reasoning": "kurz"},
+                    "finish_reason": "stop",
+                }
+            ],
+            "usage": {"total_tokens": 7},
+        },
+    )
+
+
+def test_kilo_inference_reports_resolved_model_and_reasoning(tmp_path):
+    client, _service, _runtime = _kilo_app(tmp_path, _kilo_handler)
+
+    response = client.post("/api/providers/kilo/inference-test", json={"prompt": "ping"})
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["text"] == "PONG"
+    assert payload["reasoning"] == "kurz"
+    assert payload["resolved_model"] == "reflection/beam-contributor"
+    assert payload["usage"]["total_tokens"] == 7
+
+
+def test_kilo_stream_endpoint_returns_real_sse_events(tmp_path):
+    client, service, _runtime = _kilo_app(tmp_path, _kilo_handler)
+
+    response = client.post(
+        "/api/providers/kilo/chat/stream", json={"prompt": "ping", "max_tokens": 16}
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    events = [
+        json.loads(line[len("data: ") :])
+        for line in response.text.splitlines()
+        if line.startswith("data: ")
+    ]
+    assert events[0]["type"] == "start"
+    assert events[0]["provider_id"] == "kilo"
+    assert any(
+        event.get("type") == "delta"
+        and event.get("text") == "PONG"
+        and event.get("reasoning") == ""
+        for event in events
+    )
+    assert any(
+        event.get("type") == "delta" and event.get("reasoning") == "kurz "
+        for event in events
+    )
+    done = [event for event in events if event.get("type") == "done"][-1]
+    assert done["finish_reason"] == "stop"
+    assert done["usage"]["total_tokens"] == 9
+    assert done["provider_id"] == "kilo"
+    model = service.store.get_model("kilo", "kilo-auto/free")
+    assert model["capabilities"]["streaming"] == "supported"
+
+
+def test_kilo_structured_endpoint_returns_parsed_json(tmp_path):
+    client, service, _runtime = _kilo_app(tmp_path, _kilo_handler)
+
+    response = client.post(
+        "/api/providers/kilo/structured-test", json={"prompt": "status"}
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["json"] == {"status": "ok", "provider": "kilo"}
+    assert payload["response_format"] == "json_object"
+    assert payload["resolved_model"] == "reflection/beam-contributor"
+    model = service.store.get_model("kilo", "kilo-auto/free")
+    assert model["capabilities"]["structured_output"] == "supported"
 
 
 def test_runtime_uses_catalog_rate_limits(tmp_path):
@@ -171,6 +335,6 @@ def test_runtime_chat_with_explicit_provider_uses_credential(tmp_path):
 
     assert result["text"] == "PONG"
     assert result["routing"]["provider_id"] == "nvidia_nim"
-    assert result["routing"]["model"] == "test/model"
+    assert result["routing"]["model"] == "test/model:free"
     assert result["routing"]["fallbacks_used"] == 0
     assert adapter.calls == 1

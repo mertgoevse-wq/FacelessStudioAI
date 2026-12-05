@@ -7,10 +7,11 @@ ausschließlich Provider-Diagnosen, keine Keys.
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from providers.base import (
@@ -18,6 +19,7 @@ from providers.base import (
     ProviderConnectionError,
     ProviderError,
     ProviderHTTPError,
+    ProviderPaymentRequiredError,
     ProviderRateLimitError,
     ProviderTimeoutError,
 )
@@ -74,6 +76,34 @@ class RegisterModelRequest(BaseModel):
 
 class InferenceTestRequest(BaseModel):
     prompt: str = "Antworte mit genau einem Wort: PONG"
+    max_tokens: int = Field(default=64, ge=1, le=512)
+
+    @field_validator("prompt")
+    @classmethod
+    def _non_blank(cls, value: str) -> str:
+        if not value or not value.strip():
+            raise ValueError("Prompt darf nicht leer sein.")
+        return value.strip()
+
+
+class StreamChatRequest(BaseModel):
+    prompt: str = "Schreibe genau drei kurze Wörter."
+    max_tokens: int = Field(default=64, ge=1, le=512)
+
+    @field_validator("prompt")
+    @classmethod
+    def _non_blank(cls, value: str) -> str:
+        if not value or not value.strip():
+            raise ValueError("Prompt darf nicht leer sein.")
+        return value.strip()
+
+
+class StructuredTestRequest(BaseModel):
+    prompt: str = (
+        'Return JSON only with exactly this shape: {"status":"ok","provider":"kilo"}'
+    )
+    max_tokens: int = Field(default=128, ge=1, le=512)
+    json_schema: dict[str, Any] | None = None
 
     @field_validator("prompt")
     @classmethod
@@ -127,6 +157,10 @@ def create_app(service: ProviderService, runtime: ProviderRuntime | None = None)
     @app.exception_handler(ProviderConnectionError)
     async def _connection(_request: Request, exc: ProviderConnectionError):
         return _error(503, "connection_failed", str(exc))
+
+    @app.exception_handler(ProviderPaymentRequiredError)
+    async def _payment(_request: Request, exc: ProviderPaymentRequiredError):
+        return _error(402, "payment_required", str(exc))
 
     @app.exception_handler(ProviderHTTPError)
     async def _http(_request: Request, exc: ProviderHTTPError):
@@ -215,8 +249,49 @@ def create_app(service: ProviderService, runtime: ProviderRuntime | None = None)
     @app.post("/api/providers/{provider_id}/inference-test")
     def inference_test(provider_id: str, body: InferenceTestRequest) -> dict[str, Any]:
         if runtime is not None:
-            return runtime.inference_test(provider_id, body.prompt)
-        return service.inference_test(provider_id, body.prompt)
+            return runtime.inference_test(
+                provider_id, body.prompt, max_tokens=body.max_tokens
+            )
+        return service.inference_test(
+            provider_id, body.prompt, max_tokens=body.max_tokens
+        )
+
+    @app.post("/api/providers/{provider_id}/chat/stream")
+    def stream_chat(provider_id: str, body: StreamChatRequest):
+        if runtime is None:
+            raise ProviderUnavailableError("Provider-Runtime ist nicht verdrahtet.")
+        _meta, events = runtime.open_stream(
+            body.prompt,
+            provider_ids=[provider_id],
+            max_tokens=body.max_tokens,
+        )
+
+        def sse():
+            for event in events:
+                kind = str(event.get("type") or "message")
+                yield f"event: {kind}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+        return StreamingResponse(
+            sse(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    @app.post("/api/providers/{provider_id}/structured-test")
+    def structured_test(provider_id: str, body: StructuredTestRequest) -> dict[str, Any]:
+        if runtime is not None:
+            return runtime.structured_test(
+                provider_id,
+                body.prompt,
+                max_tokens=body.max_tokens,
+                schema=body.json_schema,
+            )
+        return service.structured_test(
+            provider_id,
+            body.prompt,
+            max_tokens=body.max_tokens,
+            schema=body.json_schema,
+        )
 
     @app.get("/api/runtime/config")
     def runtime_config() -> dict[str, Any]:

@@ -426,6 +426,12 @@
           <button id="test-btn" type="button" class="secondary" disabled>
             Inferenztest
           </button>
+          <button id="stream-btn" type="button" class="secondary" disabled>
+            Streaming-Test
+          </button>
+          <button id="structured-btn" type="button" class="secondary" disabled>
+            JSON-Test
+          </button>
         </div>
 
         <div id="models-container">
@@ -498,6 +504,7 @@
         providers: [],
         activeProviderId: null,
         discoveredModels: [],
+        providerHealth: {},
         storage: null,
       };
 
@@ -512,6 +519,8 @@
       const healthBtn = $("health-btn");
       const discoverBtn = $("discover-btn");
       const testBtn = $("test-btn");
+      const streamBtn = $("stream-btn");
+      const structuredBtn = $("structured-btn");
       const modelsList = $("models-list");
       const selectActions = $("select-actions");
       const selectBtn = $("select-btn");
@@ -710,6 +719,7 @@
           const message = data?.error?.message || `HTTP ${response.status}`;
           const error = new Error(message);
           error.code = data?.error?.code;
+          error.status = response.status;
           throw error;
         }
         return data;
@@ -729,6 +739,17 @@
         healthBtn.disabled = !connected;
         discoverBtn.disabled = !connected;
         testBtn.disabled = !connected;
+        streamBtn.disabled = !connected || !provider?.selected_model;
+        structuredBtn.disabled = !connected || !provider?.selected_model;
+      }
+
+      function setProviderHealth(providerId, status, detail = "") {
+        state.providerHealth[providerId] = {
+          status,
+          detail,
+          checkedAt: new Date().toISOString(),
+        };
+        renderProviders();
       }
 
       function renderProviders() {
@@ -751,16 +772,31 @@
           const badges = document.createElement("div");
           badges.className = "badges";
 
+          const health = state.providerHealth[provider.provider_id];
           const statusBadge = document.createElement("span");
-          statusBadge.className = provider.has_credential
-            ? "badge ok"
-            : "badge err";
-          statusBadge.textContent =
-            provider.auth_mode === "anonymous"
-              ? "anonym · Free"
-              : provider.has_credential
-                ? "verbunden"
-                : "getrennt";
+          if (health?.status === "unavailable") {
+            statusBadge.className = "badge err";
+            statusBadge.textContent = "nicht verfügbar";
+          } else if (health?.status === "available") {
+            statusBadge.className = "badge ok";
+            statusBadge.textContent =
+              provider.auth_mode === "anonymous"
+                ? "verfügbar · Free"
+                : "verfügbar";
+          } else if (health?.status === "catalog_ok") {
+            statusBadge.className = "badge";
+            statusBadge.textContent = "Katalog erreichbar";
+          } else {
+            statusBadge.className = provider.has_credential
+              ? "badge ok"
+              : "badge err";
+            statusBadge.textContent =
+              provider.auth_mode === "anonymous"
+                ? "anonym · Free"
+                : provider.has_credential
+                  ? "verbunden"
+                  : "getrennt";
+          }
           badges.append(statusBadge);
 
           if (provider.credential_hint) {
@@ -778,6 +814,12 @@
           const urlLine = document.createElement("span");
           urlLine.textContent = provider.base_url;
           meta.append(modelLine, urlLine);
+          if (health?.detail) {
+            const healthLine = document.createElement("span");
+            healthLine.className = health.status === "unavailable" ? "warning error" : "";
+            healthLine.textContent = health.detail;
+            meta.append(healthLine);
+          }
 
           const actions = document.createElement("div");
           actions.className = "actions";
@@ -947,14 +989,21 @@
           );
           if (data.ok) {
             setStep(4, "done");
+            setProviderHealth(
+              provider.provider_id,
+              "catalog_ok",
+              `Modellkatalog erreichbar (${Math.round(data.latency_ms)} ms)`,
+            );
             log(`Health OK (${Math.round(data.latency_ms)} ms)`);
           } else {
             setStep(4, "error");
+            setProviderHealth(provider.provider_id, "unavailable", data.detail);
             log(`Health-Fehler: ${data.detail}`);
           }
           return data;
         } catch (error) {
           setStep(4, "error");
+          setProviderHealth(provider.provider_id, "unavailable", error.message);
           log(`Health-Fehler: ${error.message}`);
           throw error;
         }
@@ -976,6 +1025,7 @@
           await refreshProviders();
         } catch (error) {
           setStep(5, "error");
+          setProviderHealth(provider.provider_id, "unavailable", error.message);
           log(`Discovery-Fehler: ${error.message}`);
           throw error;
         }
@@ -999,7 +1049,12 @@
             radio.checked = true;
           }
           const name = document.createElement("span");
-          name.textContent = model.model_id;
+          const supported = Object.entries(model.capabilities || {})
+            .filter(([, value]) => value === "supported")
+            .map(([key]) => key);
+          name.textContent = supported.length
+            ? `${model.model_id} · ${supported.join(", ")}`
+            : model.model_id;
           label.append(radio, name);
           modelsList.append(label);
         }
@@ -1048,17 +1103,26 @@
             `/api/providers/${provider.provider_id}/inference-test`,
             {
               prompt: "Antworte mit genau einem Wort: PONG",
+              max_tokens: 256,
             },
           );
+          const usage = data.usage || {};
+          const orchestration = data.orchestration || {};
+          const runtime = data.runtime || {};
+          const resolved = data.resolved_model
+            ? ` · aufgelöst: ${data.resolved_model}`
+            : "";
           setStep(7, "done");
           setStep(8, "done");
           setStep(9, "done");
           setStep(10, "done");
-          const usage = data.usage || {};
-          const orchestration = data.orchestration || {};
-          const runtime = data.runtime || {};
+          setProviderHealth(
+            provider.provider_id,
+            "available",
+            `Inferenz OK · ${data.model_id}${resolved}`,
+          );
           showResult(
-            `Modell: ${data.model_id}\nAntwort: ${data.text}\n` +
+            `Modell: ${data.model_id}${resolved}\nAntwort: ${data.text}\n` +
               `Latenz: ${Math.round(data.latency_ms)} ms · Tokens: ${usage.total_tokens ?? "?"}\n` +
               `Runtime: Champion v${runtime.champion?.version ?? "?"} · ` +
               `${runtime.workflow?.strategy ?? "?"} · ` +
@@ -1070,8 +1134,174 @@
           await loadRuntime();
         } catch (error) {
           setStep(7, "error");
+          setProviderHealth(
+            provider.provider_id,
+            "unavailable",
+            `Inferenz fehlgeschlagen: ${error.message}`,
+          );
           log(`Inferenztest fehlgeschlagen: ${error.message}`);
           showResult(`Inferenztest fehlgeschlagen: ${error.message}`, true);
+        }
+      }
+
+      async function runStreamTest() {
+        const provider = activeProvider();
+        if (!provider || !provider.selected_model) {
+          showResult("Streaming-Test benötigt ein ausgewähltes Modell.", true);
+          return;
+        }
+        setStep(7, "active");
+        streamBtn.disabled = true;
+        resultEl.hidden = false;
+        resultEl.classList.remove("error");
+        resultEl.textContent = "Streaming läuft …\n";
+        try {
+          const response = await fetch(
+            `/api/providers/${provider.provider_id}/chat/stream`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                prompt: "Reply with exactly one word: PONG",
+                max_tokens: 128,
+              }),
+            },
+          );
+          if (!response.ok) {
+            let data = {};
+            try {
+              data = await response.json();
+            } catch {
+              data = {};
+            }
+            const error = new Error(
+              data?.error?.message || `HTTP ${response.status}`,
+            );
+            error.status = response.status;
+            error.code = data?.error?.code;
+            throw error;
+          }
+          if (!response.body) throw new Error("Der Stream hat keinen Body.");
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let text = "";
+          let reasoning = "";
+          let usage = {};
+          let doneEvent = null;
+          let errorEvent = null;
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            let split = buffer.indexOf("\n\n");
+            while (split >= 0) {
+              const block = buffer.slice(0, split);
+              buffer = buffer.slice(split + 2);
+              const dataLine = block
+                .split("\n")
+                .find((line) => line.startsWith("data: "));
+              if (dataLine) {
+                let event;
+                try {
+                  event = JSON.parse(dataLine.slice(6));
+                } catch {
+                  event = null;
+                }
+                if (event?.type === "delta") {
+                  text += event.text || "";
+                  reasoning += event.reasoning || "";
+                  resultEl.textContent =
+                    `Streaming …\n${text}` +
+                    (reasoning ? `\n\nReasoning: ${reasoning}` : "");
+                } else if (event?.type === "done") {
+                  doneEvent = event;
+                  usage = event.usage || {};
+                } else if (event?.type === "error") {
+                  errorEvent = event;
+                }
+              }
+              split = buffer.indexOf("\n\n");
+            }
+          }
+          if (errorEvent) {
+            throw new Error(errorEvent.message || "Streaming-Fehler");
+          }
+          if (!text.trim()) {
+            throw new Error("Der Stream enthielt keinen sichtbaren Text.");
+          }
+          if (!doneEvent) {
+            throw new Error("Der Stream endete ohne done-Ereignis.");
+          }
+          setStep(7, "done");
+          setStep(8, "done");
+          setProviderHealth(
+            provider.provider_id,
+            "available",
+            `Streaming OK · ${provider.selected_model}`,
+          );
+          showResult(
+            `Streaming OK: ${text}\n` +
+              `Tokens: ${usage.total_tokens ?? "?"} · Modell: ${provider.selected_model}`,
+          );
+          log(`Streaming-Test erfolgreich (${text.length} Zeichen).`);
+          await loadRuntime();
+        } catch (error) {
+          setStep(7, "error");
+          setProviderHealth(
+            provider.provider_id,
+            "unavailable",
+            `Streaming fehlgeschlagen: ${error.message}`,
+          );
+          log(`Streaming-Test fehlgeschlagen: ${error.message}`);
+          showResult(`Streaming-Test fehlgeschlagen: ${error.message}`, true);
+        } finally {
+          updateButtons();
+        }
+      }
+
+      async function runStructuredTest() {
+        const provider = activeProvider();
+        if (!provider || !provider.selected_model) {
+          showResult("JSON-Test benötigt ein ausgewähltes Modell.", true);
+          return;
+        }
+        setStep(7, "active");
+        structuredBtn.disabled = true;
+        try {
+          const data = await api(
+            "POST",
+            `/api/providers/${provider.provider_id}/structured-test`,
+            {
+              prompt:
+                'Return JSON only with exactly this shape: {"status":"ok","provider":"kilo"}',
+            },
+          );
+          setStep(7, "done");
+          setStep(8, "done");
+          setProviderHealth(
+            provider.provider_id,
+            "available",
+            `JSON OK · ${provider.selected_model}`,
+          );
+          showResult(
+            `JSON-Test OK (${data.response_format})\n` +
+              `${JSON.stringify(data.json)}\n` +
+              `Tokens: ${data.usage?.total_tokens ?? "?"} · Modell: ${provider.selected_model}`,
+          );
+          log("JSON-Test erfolgreich.");
+          await refreshProviders();
+        } catch (error) {
+          setStep(7, "error");
+          setProviderHealth(
+            provider.provider_id,
+            "unavailable",
+            `JSON-Test fehlgeschlagen: ${error.message}`,
+          );
+          log(`JSON-Test fehlgeschlagen: ${error.message}`);
+          showResult(`JSON-Test fehlgeschlagen: ${error.message}`, true);
+        } finally {
+          updateButtons();
         }
       }
 
@@ -1112,6 +1342,8 @@
           .catch(() => {});
       });
       testBtn.addEventListener("click", runInferenceTest);
+      streamBtn.addEventListener("click", runStreamTest);
+      structuredBtn.addEventListener("click", runStructuredTest);
       selectBtn.addEventListener("click", selectModel);
 
       (async function init() {
