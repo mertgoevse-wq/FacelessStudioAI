@@ -73,9 +73,9 @@
       "anonymous_free_models": 16,
       "observed_reply": "PONG",
       "resolved_model": "reflection/beam-contributor",
-      "latency_ms": 1032.84,
-      "streaming": "SSE 200, 8–12 Events je Reasoning-Lauf, PONG, 88 Tokens, 634.0 ms",
-      "structured_output": "json_object 200, {\"status\":\"ok\"}, 98 Tokens, 677.8 ms",
+      "latency_ms": 1367.69,
+      "streaming": "SSE 200, 8–12 Events je Reasoning-Lauf, PONG, 88 Tokens, 991.3 ms",
+      "structured_output": "json_object 200, {\"status\":\"ok\"}, 97 Tokens, 869.9 ms",
       "alias_live_check": "kc/kilo-auto/free -> 401 PAID_MODEL_AUTH_REQUIRED; wird vor dem Request normalisiert",
       "paid_guard": "anonyme Auswahl bezahlter Modelle -> lokale 401, kein Request",
       "http_402": "offiziell: insufficient balance für bezahlte Modelle; Free-Route antwortet 200",
@@ -162,13 +162,13 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "251 passed, 7 network-deselected (pytest tests -q, 05.12.2026; includes storage/Kilo/QA)",
+    "full_suite": "253 passed, 7 network-deselected (pytest tests -q, 05.12.2026; includes storage/Kilo/QA)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
     "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
     "storage_suite": "18 manager + 8 API tests",
-    "kilo_suite": "14 tests + live anonymous PONG, SSE and JSON",
+    "kilo_suite": "15 tests + live anonymous PONG, SSE and JSON",
     "qa_harness": "5 contract tests + clean-checkout 3-viewport run with make_fixtures.py, exit 0"
   },
   "open_limitations": [

@@ -99,6 +99,16 @@ class UnpricedAdapter(FlakyAdapter):
         return [ModelInfo("llama-3.3-70b-versatile")]
 
 
+class KnownPaidAdapter(FlakyAdapter):
+    def list_models(self):
+        return [
+            ModelInfo(
+                "known/paid",
+                metadata={"pricing": {"prompt": "0.001", "completion": "0.002"}},
+            )
+        ]
+
+
 def test_automatic_fallback_skips_paid_route(tmp_path):
     adapter = PaidAdapter()
     _service, runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)
@@ -108,6 +118,16 @@ def test_automatic_fallback_skips_paid_route(tmp_path):
 
     assert adapter.calls == 0
     assert runtime.describe()["free_only"] is True
+
+
+def test_explicit_known_paid_route_is_still_blocked(tmp_path):
+    adapter = KnownPaidAdapter()
+    _service, runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)
+
+    with pytest.raises(BudgetExceededError, match="bekannte Kosten"):
+        runtime.inference_test("nvidia_nim", "PING")
+
+    assert adapter.calls == 0
 
 
 def test_explicit_unpriced_provider_works_but_is_not_an_auto_fallback(tmp_path):

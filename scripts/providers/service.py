@@ -21,7 +21,11 @@ from providers.credentials import CredentialVault
 from providers.openai_compat import OpenAICompatibleAdapter
 from providers.rate_gate import RateGate
 from providers.store import SQLiteStore
-from providers.structured import SchemaValidationError, validate_json_schema
+from providers.structured import (
+    SchemaValidationError,
+    validate_json_schema,
+    validate_schema_supported,
+)
 
 AdapterFactory = Callable[..., Any]
 
@@ -270,6 +274,23 @@ class ProviderService:
             return False
         metadata = model.get("metadata")
         return self._metadata_is_free(metadata) and self._metadata_is_text_chat(metadata)
+
+    def model_is_known_paid(self, provider_id: str, model_id: str) -> bool:
+        """Wahr, wenn die gespeicherten Preise eindeutig über null liegen."""
+        model = self.store.get_model(provider_id, self._normalize_model_id(provider_id, model_id))
+        if not model:
+            return False
+        metadata = model.get("metadata")
+        pricing = metadata.get("pricing") if isinstance(metadata, dict) else None
+        if not isinstance(pricing, dict):
+            return False
+        for key in ("prompt", "completion"):
+            try:
+                if float(pricing.get(key)) > 0:
+                    return True
+            except (TypeError, ValueError):
+                continue
+        return False
 
     @staticmethod
     def _is_anonymous(provider: dict[str, Any]) -> bool:
@@ -590,6 +611,7 @@ class ProviderService:
             ) from exc
         if schema is not None:
             try:
+                validate_schema_supported(schema)
                 validate_json_schema(parsed, schema)
             except SchemaValidationError as exc:
                 raise ProviderError(

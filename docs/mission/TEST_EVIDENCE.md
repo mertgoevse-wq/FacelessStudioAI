@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/QA) | **251 passed**, 7 network-deselected | 25,44 s |
+| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/QA) | **253 passed**, 7 network-deselected | 25,18 s |
 | früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
@@ -130,19 +130,21 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   direkt an den Gateway gesendet liefert der Alias **HTTP 401
   PAID_MODEL_AUTH_REQUIRED** und ist damit kein gültiger Gateway-Modellname.
 - **Kilo Completion:** HTTP 200, Text `PONG`, aufgelöst auf
-  `reflection/beam-contributor`, 88 Tokens, 1.032,8 ms Provider-Latenz.
+  `reflection/beam-contributor`, 89 Tokens, 1.367,7 ms Provider-Latenz.
 - **Kilo Streaming:** HTTP 200 `text/event-stream`, im finalen Lauf
-  **9 SSE-Ereignisse** (`start`, `meta`, 6× `delta`, `done`), Text `PONG`,
-  `complete=true`, 84 Tokens, 869,7 ms. Die Delta-Anzahl ist variabel:
+  **8 SSE-Ereignisse** (`start`, `meta`, 5× `delta`, `done`), Text `PONG`,
+  `complete=true`, 88 Tokens, 991,3 ms. Die Delta-Anzahl ist variabel:
   beobachtet wurden 8, 9 und 12 Events bei gleichem Prompt; alle mit `done`.
 - **Kilo Structured Output:** HTTP 200, `response_format=json_object`, geparst
-  `{"status":"ok","provider":"kilo"}`, 98 Tokens, 677,8 ms.
+  `{"status":"ok","provider":"kilo"}`, 97 Tokens, 869,9 ms.
 - **Kilo Fehler/Gate:** anonyme Auswahl eines bezahlten Modells wird lokal mit
   HTTP 401 abgewiesen, bevor ein Request entsteht. Offizielles HTTP 402 heißt
   „Insufficient balance“ für bezahlte Modelle; der Free-Pfad liefert 200.
-  Die Runtime läuft mit `free_only=true` und einem 0-EUR-Budget: nur Modelle
-  mit Preis-Metadaten 0 (oder freier ID) kommen in `_targets`; Streaming und
-  Chat fallen nie automatisch auf ein unbekanntes/bezahltes Modell zurück.
+  Die Runtime läuft mit `free_only=true` und einem 0-EUR-Budget: automatische
+  Ziele brauchen Preis-Metadaten 0 oder die dokumentierte ID
+  `kilo-auto/free`; bekannte bezahlte Modelle werden auch bei expliziter
+  Auswahl vor dem Request blockiert. Chat und Streaming fallen nie automatisch
+  auf ein unbekanntes/bezahltes Modell zurück.
   Offizielle Grenze: 200 Requests/Stunde/IP; Prompts können protokolliert
   werden. Belege: `docs/mission/kilo-free-live-2026-12-05.json`,
   `docs/mission/kilo-free-ui-2026-12-05.json`.

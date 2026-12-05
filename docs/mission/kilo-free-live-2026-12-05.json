@@ -32,39 +32,38 @@
   "resolved_model_live": "reflection/beam-contributor",
   "connect": {
     "http": 200,
-    "latency_ms": 440.6,
+    "latency_ms": 412.2,
     "auth_mode": "anonymous",
     "has_credential": true
   },
   "discover": {
     "http": 200,
-    "latency_ms": 519.2,
+    "latency_ms": 359.7,
     "selected_model": "kilo-auto/free"
   },
   "inference": {
     "http": 200,
     "text": "PONG",
-    "reasoning": "The user wants me to reply with exactly one word: PONG. That's straightforward.",
+    "reasoning": "The user wants me to reply with exactly one word: PONG. I should output just that word, nothing else.",
     "resolved_model": "reflection/beam-contributor",
     "finish_reason": "stop",
     "usage": {
       "prompt_tokens": 53,
-      "completion_tokens": 30,
-      "total_tokens": 83
+      "completion_tokens": 36,
+      "total_tokens": 89
     },
-    "latency_ms": 839.8230000166222,
-    "wall_latency_ms": 854.0
+    "latency_ms": 1367.6861999556422,
+    "wall_latency_ms": 1382.0
   },
   "stream": {
     "http": 200,
     "content_type": "text/event-stream; charset=utf-8",
     "text": "PONG",
-    "reasoning": "We need answer exactly one word PONG. Need ensure no extra. Final \"PONG\".",
-    "event_count": 9,
+    "reasoning": "The user wants me to reply with exactly one word: PONG. So I should output just \"PONG\".",
+    "event_count": 8,
     "event_types": [
       "start",
       "meta",
-      "delta",
       "delta",
       "delta",
       "delta",
@@ -74,8 +73,8 @@
     ],
     "usage": {
       "prompt_tokens": 53,
-      "completion_tokens": 31,
-      "total_tokens": 84,
+      "completion_tokens": 35,
+      "total_tokens": 88,
       "cost": 0,
       "is_byok": false,
       "prompt_tokens_details": {
@@ -89,14 +88,14 @@
         "upstream_inference_completions_cost": 0
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 21,
+        "reasoning_tokens": 29,
         "image_tokens": 0
       },
       "cache_creation_input_tokens": 0
     },
     "complete": true,
-    "elapsed_ms": 869.7,
-    "wall_latency_ms": 880.2
+    "elapsed_ms": 991.3,
+    "wall_latency_ms": 1000.8
   },
   "structured": {
     "http": 200,
@@ -111,8 +110,8 @@
       "completion_tokens": 38,
       "total_tokens": 97
     },
-    "latency_ms": 979.473500046879,
-    "wall_latency_ms": 995.0
+    "latency_ms": 869.9024000670761,
+    "wall_latency_ms": 885.0
   },
   "paid_model_guard": {
     "http": 401,

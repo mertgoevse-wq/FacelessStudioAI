@@ -25,6 +25,7 @@ from typing import Any
 from providers.base import ChatResult, ProviderError
 from providers.catalog import PROVIDER_SPECS
 from providers.orchestrator import (
+    BudgetExceededError,
     ProviderUnavailableError,
     RateLimit,
     RequestBudget,
@@ -35,7 +36,11 @@ from providers.service import (
     ProviderNotFoundError,
     ProviderService,
 )
-from providers.structured import SchemaValidationError, validate_json_schema
+from providers.structured import (
+    SchemaValidationError,
+    validate_json_schema,
+    validate_schema_supported,
+)
 
 #: Lokale, konservative Obergrenzen. Keine Aussage über Anbieter-Limits.
 LOCAL_RATE_LIMIT = RateLimit(requests_per_second=0.5, burst=2, max_concurrency=1)
@@ -149,6 +154,15 @@ class ProviderRuntime:
             model = provider.get("selected_model")
             if model:
                 self.service.ensure_model_allowed(provider["provider_id"], model)
+                if self.free_only and self.service.model_is_known_paid(
+                    provider["provider_id"], model
+                ):
+                    if provider_ids:
+                        raise BudgetExceededError(
+                            f"0-EUR-Budget: '{provider['provider_id']}/{model}' "
+                            "hat bekannte Kosten; der Request wird nicht gesendet."
+                        )
+                    continue
                 if (
                     not provider_ids
                     and self.free_only
@@ -171,6 +185,11 @@ class ProviderRuntime:
                 "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
             )
         self.service.ensure_model_allowed(provider_id, model_id)
+        if self.free_only and self.service.model_is_known_paid(provider_id, model_id):
+            raise BudgetExceededError(
+                f"0-EUR-Budget: '{provider_id}/{model_id}' hat bekannte Kosten; "
+                "der Request wird nicht gesendet."
+            )
         self._ensure_registered(provider_id)
         before = copy.deepcopy(
             self.orchestrator.stats().get(provider_id, {})
@@ -222,6 +241,11 @@ class ProviderRuntime:
                 "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
             )
         self.service.ensure_model_allowed(provider_id, model_id)
+        if self.free_only and self.service.model_is_known_paid(provider_id, model_id):
+            raise BudgetExceededError(
+                f"0-EUR-Budget: '{provider_id}/{model_id}' hat bekannte Kosten; "
+                "der Request wird nicht gesendet."
+            )
         self._ensure_registered(provider_id)
         if schema is not None:
             response_format: dict[str, Any] = {
@@ -248,6 +272,7 @@ class ProviderRuntime:
             ) from exc
         if schema is not None:
             try:
+                validate_schema_supported(schema)
                 validate_json_schema(parsed, schema)
             except SchemaValidationError as exc:
                 raise ProviderError(

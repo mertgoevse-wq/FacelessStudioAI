@@ -12,7 +12,11 @@ from providers.nvidia_adapter import NvidiaAdapter
 from providers.rate_gate import RateGate
 from providers.service import ProviderService
 from providers.store import SQLiteStore
-from providers.structured import SchemaValidationError, validate_json_schema
+from providers.structured import (
+    SchemaValidationError,
+    validate_json_schema,
+    validate_schema_supported,
+)
 
 MODELS = {
     "object": "list",
@@ -31,6 +35,11 @@ MODELS = {
 def test_json_schema_enum_mismatch_is_rejected():
     with pytest.raises(SchemaValidationError, match="enum"):
         validate_json_schema("apple", {"type": "string", "enum": ["pear"]})
+
+
+def test_unsupported_json_schema_keyword_is_rejected():
+    with pytest.raises(SchemaValidationError, match="nicht unterstütztes"):
+        validate_schema_supported({"type": "string", "pattern": "^ok$"})
 
 
 def test_empty_length_response_is_an_actionable_error(tmp_path):

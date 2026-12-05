@@ -1,9 +1,9 @@
 """Kleine, abhängigkeitsfreie JSON-Schema-Prüfung für Structured Output.
 
-Unterstützt bewusst nur die Teilmenge, die der Studio-Test verwendet:
-``type``, ``required``, ``properties``, ``items`` und
-``additionalProperties: false``. Komplexe Schemata werden nicht als vollständig
-validiert ausgegeben; der Test prüft die Form, die er selbst sendet.
+Unterstützt bewusst nur ``type``, ``required``, ``properties``, ``items``,
+``additionalProperties: false``, ``enum``, ``const`` sowie die reinen
+Dokumentationsfelder ``title``, ``description``, ``default`` und ``$schema``.
+Andere Schlüssel werden abgewiesen, statt still ignoriert zu werden.
 """
 
 from __future__ import annotations
@@ -13,6 +13,39 @@ from typing import Any
 
 class SchemaValidationError(ValueError):
     """Die Modellantwort verletzt das angeforderte JSON-Schema."""
+
+
+_SUPPORTED_KEYWORDS = {
+    "type",
+    "required",
+    "properties",
+    "items",
+    "additionalProperties",
+    "enum",
+    "const",
+    "title",
+    "description",
+    "default",
+    "$schema",
+}
+
+
+def validate_schema_supported(schema: Any, path: str = "$") -> None:
+    """Lehnt Schema-Schlüssel ab, die diese Prüfung nicht auswertet."""
+    if not isinstance(schema, dict):
+        return
+    for key in schema:
+        if key not in _SUPPORTED_KEYWORDS:
+            raise SchemaValidationError(
+                f"{path}: nicht unterstütztes Schema-Keyword '{key}'"
+            )
+    properties = schema.get("properties")
+    if isinstance(properties, dict):
+        for key, sub_schema in properties.items():
+            validate_schema_supported(sub_schema, f"{path}.properties.{key}")
+    items = schema.get("items")
+    if isinstance(items, dict):
+        validate_schema_supported(items, f"{path}.items")
 
 
 def _matches_type(value: Any, expected: str) -> bool:

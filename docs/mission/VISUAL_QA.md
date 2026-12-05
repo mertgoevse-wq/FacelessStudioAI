@@ -63,6 +63,13 @@ Cleanup-Aktionen; die Kategoriepfade werden aus der API angezeigt und sind
 Konsolen-/Seitenfehler, Speicherstatus und Pfade werden aus der API geladen.
 Screenshot: `docs/mission/storage-settings-1280.png`.
 
+Der Screenshot dokumentiert den realen Füllstand nach der sicheren
+Cache-Bereinigung: **2,9 GiB frei von 475,7 GiB (99,4 % belegt)**. Vor der
+Bereinigung lagen während der Prüfung zeitweise nur rund 0,55–0,8 GiB frei
+(100 % belegt). Das sind keine Beispielwerte. Die Storage-API
+wurde zusätzlich mit virtuellen Laufwerken (10 GiB frei bzw. 100 MiB frei)
+getestet, damit Preflight und HTTP 507 deterministisch belegt sind.
+
 ## Kilo-Free-Provider-UI (05.12.2026)
 
 Der Provider Hub wurde bei 1280×720 gegen die laufende Studio-API geprüft.
@@ -77,13 +84,6 @@ vorgetäuscht. Belege: `docs/mission/kilo-free-ui-2026-12-05.json`,
 `scripts/qa/provider_ui_check.py` versioniert und nutzt einen echten
 1280×720-Viewport; die Screenshots sind Full-Page (1280×1726 bzw. 1280×1731),
 was im Evidence-JSON getrennt ausgewiesen ist.
-
-Der Screenshot dokumentiert den realen Füllstand nach der sicheren
-Cache-Bereinigung: **2,9 GiB frei von 475,7 GiB (99,4 % belegt)**. Vor der
-Bereinigung lagen während der Prüfung zeitweise nur rund 0,55–0,8 GiB frei
-(100 % belegt). Das sind keine Beispielwerte. Die Storage-API
-wurde zusätzlich mit virtuellen Laufwerken (10 GiB frei bzw. 100 MiB frei)
-getestet, damit Preflight und HTTP 507 deterministisch belegt sind.
 
 ## Früher behobene visuelle Fehler (Referenz)
 

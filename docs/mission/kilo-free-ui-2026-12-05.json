@@ -3,7 +3,7 @@
   "initial_badge": "anonym · Free",
   "inference": {
     "badge": "verfügbar · Free",
-    "result": "Modell: kilo-auto/free · aufgelöst: reflection/beam-contributor\nAntwort: PONG\nLatenz: 628 ms · Tokens: 90\nRuntime: Champion v1 · verified · 1 Request(s), 0 Retry(s) · Circuit closed"
+    "result": "Modell: kilo-auto/free · aufgelöst: reflection/beam-contributor\nAntwort: PONG\nLatenz: 914 ms · Tokens: 98\nRuntime: Champion v1 · verified · 1 Request(s), 0 Retry(s) · Circuit closed"
   },
   "screenshot_full_page": true,
   "positive_screenshot_size": [
@@ -12,11 +12,11 @@
   ],
   "stream": {
     "badge": "verfügbar · Free",
-    "result": "Streaming OK: PONG\nTokens: 84 · Modell: kilo-auto/free"
+    "result": "Streaming OK: PONG\nTokens: 83 · Modell: kilo-auto/free"
   },
   "structured": {
     "badge": "verfügbar · Free",
-    "result": "JSON-Test OK (json_object)\n{\"status\":\"ok\",\"provider\":\"kilo\"}\nTokens: 110 · Modell: kilo-auto/free"
+    "result": "JSON-Test OK (json_object)\n{\"status\":\"ok\",\"provider\":\"kilo\"}\nTokens: 118 · Modell: kilo-auto/free"
   },
   "unavailable": {
     "badge": "nicht verfügbar",
