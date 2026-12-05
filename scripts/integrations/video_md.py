@@ -16,6 +16,7 @@ from typing import Any
 
 import yaml
 from integrations.rea_upstream import validate_video_md
+from version import VERSION
 
 MADE_MAP = {
     "programmatic_motion_graphics": "code_render",
@@ -105,7 +106,7 @@ def export_video_md(
         "source": source,
         "shots": len(shots),
         "lang": "de",
-        "generator": {"name": "faceless-studio-ai", "version": "2.7.0"},
+        "generator": {"name": "faceless-studio-ai", "version": VERSION},
     }
     map_lines = [
         "video/timeline.md | 0 | Timeline: measured shot boundaries",

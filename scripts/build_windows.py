@@ -23,14 +23,21 @@ from packaging.utils import canonicalize_name
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from integrations.pins import UPSTREAM_PINS
+from version import CODENAME, VERSION
 
 BUILD = ROOT / "build" / "release"
 PACK = BUILD / "pack"
 DIST = ROOT / "dist"
 RELEASE_DOCS = ROOT / "docs" / "release"
-SEVEN_ZIP = Path("C:/Program Files/7-Zip/7z.exe")
-SEVEN_SFX = Path("C:/Program Files/7-Zip/7z.sfx")
-VERSION = "2.7.0"
+WINDOWS_PACKAGING = ROOT / "packaging" / "windows"
+MEDIA_SUFFIXES = {
+    ".mp4", ".mov", ".mkv", ".webm", ".avi", ".wmv", ".m4v",
+    ".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".opus",
+}
+STAGING_ALLOWED_SUFFIXES = {
+    ".json", ".md", ".txt", ".csv", ".yaml", ".yml",
+    ".png", ".jpg", ".jpeg", ".webp", ".svg", ".vtt", ".srt",
+}
 BUILD_ONLY_DISTS = {
     "pyinstaller",
     "pyinstaller-hooks-contrib",
@@ -61,8 +68,6 @@ def preflight() -> None:
         problems.append("ffmpeg nicht im PATH (für die Galerie-Regeneration erforderlich)")
     if not shutil.which("ffprobe"):
         problems.append("ffprobe nicht im PATH")
-    if not SEVEN_ZIP.is_file() or not SEVEN_SFX.is_file():
-        problems.append("7-Zip inkl. 7z.sfx fehlt (Setup-Build)")
     probe = subprocess.run(
         [sys.executable, "-m", "PyInstaller", "--version"],
         capture_output=True,
@@ -209,14 +214,37 @@ def _tracked_files(relative: str) -> list[Path] | None:
     return [ROOT / name for name in names]
 
 
+def _copy_media_safe_tree(source: Path, target: Path) -> None:
+    """Copy data and previews only when no Git metadata is available.
+
+    A fresh ``git archive`` only contains tracked files, but a copied checkout
+    without ``.git`` can contain ignored source plates and render caches. Never
+    let those leak into a release artifact.
+    """
+    if not source.exists():
+        return
+    for path in source.rglob("*"):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(source)
+        if any(part.startswith(".") for part in relative.parts):
+            continue
+        if path.suffix.lower() in MEDIA_SUFFIXES:
+            continue
+        if path.suffix.lower() not in STAGING_ALLOWED_SUFFIXES:
+            continue
+        destination = target / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, destination)
+
+
 def _copy_tracked_tree(relative: str) -> None:
     """Copy only committed files; a project build must not stage ignored media."""
     source = ROOT / relative
     target = PACK / relative
     tracked = _tracked_files(relative)
     if tracked is None:
-        if source.exists():
-            shutil.copytree(source, target)
+        _copy_media_safe_tree(source, target)
         return
     for path in tracked:
         if not path.is_file():
@@ -328,78 +356,43 @@ def build_portable() -> Path:
 
 
 def build_zip(exe: Path, extras: list[Path] | None = None) -> Path:
+    """Create the portable ZIP with Python only, never an absolute 7-Zip path."""
+    import zipfile
+
     zip_path = DIST / "FacelessStudioAI-Portable.zip"
     if zip_path.exists():
         zip_path.unlink()
     extra_paths = [path for path in (extras or []) if path.exists()]
-    if SEVEN_ZIP.exists():
-        run(
-            [
-                str(SEVEN_ZIP),
-                "a",
-                "-tzip",
-                str(zip_path),
-                str(exe),
-                str(RELEASE_DOCS),
-                *[str(path) for path in extra_paths],
-            ]
-        )
-    else:
-        import zipfile
-
-        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
-            archive.write(exe, exe.name)
-            for doc in RELEASE_DOCS.glob("*"):
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.write(exe, exe.name)
+        for doc in sorted(RELEASE_DOCS.iterdir()):
+            if doc.is_file():
                 archive.write(doc, f"docs/{doc.name}")
-            for path in extra_paths:
-                if path.is_dir():
-                    for child in path.rglob("*"):
-                        if child.is_file():
-                            archive.write(child, f"{path.name}/{child.relative_to(path).as_posix()}")
-                else:
-                    archive.write(path, path.name)
+        for path in extra_paths:
+            if path.is_dir():
+                for child in sorted(path.rglob("*")):
+                    if child.is_file():
+                        archive.write(child, f"{path.name}/{child.relative_to(path).as_posix()}")
+            else:
+                archive.write(path, path.name)
     return zip_path
 
 
 def installer_script() -> str:
-    script = (
-        "@echo off\r\n"
-        "setlocal\r\n"
-        "set TARGET=%LOCALAPPDATA%\\Programs\\FacelessStudioAI\r\n"
-        'if not exist "%TARGET%" mkdir "%TARGET%"\r\n'
-        'copy /Y "%~dp0FacelessStudioAI.exe" "%TARGET%\\FacelessStudioAI.exe" >nul\r\n'
-        "powershell -NoProfile -Command \"$s=(New-Object -ComObject WScript.Shell).CreateShortcut("
-        "[Environment]::GetFolderPath('Programs')+'\\Faceless Studio AI.lnk');"
-        "$s.TargetPath=$env:LOCALAPPDATA+'\\Programs\\FacelessStudioAI\\FacelessStudioAI.exe';"
-        "$s.WorkingDirectory=$env:LOCALAPPDATA+'\\Programs\\FacelessStudioAI';$s.Save()\"\r\n"
-        "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FacelessStudioAI\" "
-        "/v DisplayName /d \"Faceless Studio AI\" /f >nul\r\n"
-        "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FacelessStudioAI\" "
-        "/v DisplayVersion /d \"2.7.0\" /f >nul\r\n"
-        "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FacelessStudioAI\" "
-        "/v Publisher /d \"Faceless Studio AI\" /f >nul\r\n"
-        'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FacelessStudioAI" '
-        '/v UninstallString /d "cmd /c del ""%LOCALAPPDATA%\\Programs\\FacelessStudioAI\\FacelessStudioAI.exe"" '
-        '& del ""%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Faceless Studio AI.lnk"" '
-        '& rmdir ""%LOCALAPPDATA%\\Programs\\FacelessStudioAI""" /f >nul\r\n'
-        "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FacelessStudioAI\" "
-        "/v InstallLocation /d \"%LOCALAPPDATA%\\Programs\\FacelessStudioAI\" /f >nul\r\n"
-        "echo.\r\n"
-        "echo Faceless Studio AI wurde installiert.\r\n"
-        "echo Start ueber das Startmenue: Faceless Studio AI\r\n"
-        "pause\r\n"
-    )
-    return script.replace("DisplayVersion /d \"2.7.0\"", f"DisplayVersion /d \"{VERSION}\"")
+    """Return the reviewed installer entrypoint shipped with the setup."""
+    return (WINDOWS_PACKAGING / "install.cmd").read_text(encoding="utf-8")
 
 
 def build_setup(exe: Path, extras: list[Path] | None = None) -> Path:
-    if not SEVEN_ZIP.exists() or not SEVEN_SFX.exists():
-        raise SystemExit("7-Zip SFX nicht verfügbar – Setup.exe kann nicht gebaut werden.")
     payload = BUILD / "setup"
     if payload.exists():
         shutil.rmtree(payload)
     payload.mkdir(parents=True)
     shutil.copy2(exe, payload / "FacelessStudioAI.exe")
+    for item in WINDOWS_PACKAGING.iterdir():
+        if item.is_file():
+            shutil.copy2(item, payload / item.name)
+    (payload / "version.txt").write_text(f"{VERSION}\n", encoding="utf-8", newline="\n")
     for doc in RELEASE_DOCS.glob("*"):
         shutil.copy2(doc, payload / doc.name)
     for extra in extras or []:
@@ -410,19 +403,33 @@ def build_setup(exe: Path, extras: list[Path] | None = None) -> Path:
 
     install = payload / "install.cmd"
     install.write_text(installer_script(), encoding="utf-8")
-    config = payload / "config.txt"
-    config.write_text(
-        ";!@Install@!UTF-8!\r\n"
-        'Title="Faceless Studio AI Setup"\r\n'
-        f'BeginPrompt="Faceless Studio AI {VERSION} installieren?"\r\n'
-        'RunProgram="install.cmd"\r\n'
-        ";!@InstallEnd@!\r\n",
-        encoding="utf-8",
-    )
     setup = DIST / "FacelessStudioAI-Setup.exe"
     if setup.exists():
         setup.unlink()
-    run([str(SEVEN_ZIP), "a", "-sfx" + str(SEVEN_SFX), str(setup), "."], cwd=payload)
+    run(
+        [
+            sys.executable,
+            "-m",
+            "PyInstaller",
+            "--noconfirm",
+            "--clean",
+            "--onefile",
+            "--console",
+            "--name",
+            "FacelessStudioAI-Setup",
+            "--distpath",
+            str(DIST),
+            "--workpath",
+            str(BUILD / "pyinstaller-setup"),
+            "--specpath",
+            str(BUILD),
+            "--add-data",
+            f"{payload};payload",
+            str(WINDOWS_PACKAGING / "installer_bootstrap.py"),
+        ]
+    )
+    if not setup.is_file():
+        raise SystemExit("Setup-EXE wurde nicht erzeugt.")
     return setup
 
 
@@ -446,6 +453,7 @@ def write_manifest(artifacts: list[Path]) -> None:
     manifest = {
         "product": "Faceless Studio AI",
         "version": VERSION,
+        "codename": CODENAME,
         "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "signing": "unsigned (kein Code-Signing-Zertifikat vorhanden)",
         "python": sys.version.split()[0],
@@ -522,6 +530,7 @@ def write_sbom(license_files: dict[str, list[str]]) -> None:
         "format": "runtime dependency inventory (not a signed attestation)",
         "product": "Faceless Studio AI",
         "version": VERSION,
+        "codename": CODENAME,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "python": sys.version.split()[0],
         "inventory_scope": "runtime dependency closure resolved from requirements.txt",

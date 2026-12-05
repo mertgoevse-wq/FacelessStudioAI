@@ -1,8 +1,8 @@
 {
   "product": "Faceless Studio AI",
-  "version": "2.7.0",
-  "checkpoint": "2026-12-04T21:52:28Z",
-  "source_commit": "c2cc9ef18faf14e75b0d6db390a10a196831b748",
+  "version": "2.8.0",
+  "checkpoint": "2026-12-05",
+  "source_commit": "pending local commit; clean-archive build pending",
   "session": {
     "engineer": "Freebuff",
     "git_policy": "local commits only, no push",
@@ -11,32 +11,44 @@
   "launcher": {
     "canonical": "desktop_launcher.py",
     "wrapper": "Start-Studio.ps1",
-    "removed_duplicates": ["Start-Studio.bat", "scripts/desktop_shell.py"]
+    "removed_duplicates": [
+      "Start-Studio.bat",
+      "scripts/desktop_shell.py"
+    ]
   },
   "studio": {
     "backend": "FastAPI + SQLite (data/studio_state.db)",
     "projects_persisted": true,
     "timeline_ops": [
-      "add_track",
       "add_clip",
+      "add_track",
+      "delete",
+      "delete_asset",
+      "gain",
+      "gain_db",
+      "import_asset",
       "move",
-      "trim",
+      "rename",
+      "source_in",
       "split",
       "transition",
-      "gain",
-      "rename",
-      "delete",
+      "trim",
+      "upload",
       "validate"
     ],
-    "timeline_render": "ffmpeg structural card preview (silent); not real media multitrack",
+    "timeline_render": "real FFmpeg multitrack render: imported video/audio, dissolve with ripple, gain, source-in, overlays, stills, poster, plan JSON",
     "agents": "logical roster with server-generated events; no OS cursor automation",
-    "frontend": "web/studio (real API); professional visual audit pending",
+    "frontend": "web/studio NLE workspace (media bin, program monitor, timeline, inspector, receipt); full-page browser screenshot checked",
     "productions_dropdown": "available productions only; missing media is disabled with a clear message"
   },
   "providers": {
     "authorized": 9,
     "credentials_imported": 9,
-    "chat_ok_observed": ["groq", "llm7", "literouter"],
+    "chat_ok_observed": [
+      "groq",
+      "llm7",
+      "literouter"
+    ],
     "blocked_observed": {
       "nvidia_nim": "403 Authorization failed",
       "kilo": "402 credits",
@@ -83,8 +95,11 @@
     "ai_video_generation": false
   },
   "rea": {
-    "analyses": ["aura_one_commercial", "what_if_slow_earth"],
-    "upstream_integration": "pinned Git submodules rea-video and capsule-cinema; adapters present; capsule validator fails on Windows path bug (PARTIAL)",
+    "analyses": [
+      "aura_one_commercial",
+      "what_if_slow_earth"
+    ],
+    "upstream_integration": "pinned submodules; Windows read_order path bug fixed by in-memory studio shim; art_motion validates 0 errors; 12/18 clean, 5 warnings-only, 1 real upstream error; local studio_render_receipt capsule generated and validated 0/0",
     "pins": {
       "rea-video": "601e82b76234690de3101fcf8d43d01956cea1e3",
       "capsule-cinema": "5cae00e854a6b7940a6f0a172c7e5232dc9285ae",
@@ -106,22 +121,25 @@
     "fine_tuning": "not performed"
   },
   "release": {
-    "status": "clean-archive build verified, checksums OK, portable smoke passed",
+    "status": "local build succeeded; clean-archive build pending; portable real-media smoke passed; isolated setup/uninstall cycle passed",
     "build_method": "git archive from c2cc9ef; fresh CPython 3.14.7 build-only venv; requirements-build.txt",
     "artifacts": {
-      "FacelessStudioAI-Portable.exe": 38851249,
-      "FacelessStudioAI-Portable.zip": 38717451,
-      "FacelessStudioAI-Setup.exe": 37918240
+      "FacelessStudioAI-Portable.exe": 51442989,
+      "FacelessStudioAI-Portable.zip": 51192195,
+      "FacelessStudioAI-Setup.exe": 61115938
     },
     "signed": false,
-    "requires": ["Microsoft Edge", "FFmpeg/FFprobe in PATH"],
+    "requires": [
+      "Microsoft Edge",
+      "FFmpeg/FFprobe in PATH"
+    ],
     "built_at": "2026-12-04T20:46:09Z",
     "sha256": {
       "FacelessStudioAI-Portable.exe": "f06d3b69eb38ecd7df6018dfb5e4604b5a172fa7caa2b9e5f1f77fef6f375f7c",
       "FacelessStudioAI-Portable.zip": "b0a07880b5112e58423053fc4fe03558522c1bb2b67b4849a496e6bade2b7713",
       "FacelessStudioAI-Setup.exe": "aa4a90721d77ee6446a7726c0a6b353bcc2f5e0ca48d6b930c485031c4740b97"
     },
-    "setup_interactive_test": "not performed"
+    "setup_interactive_test": "isolated silent setup/uninstall cycle passed with redirected install dir, Start menu and HKCU test key; no interactive double-click test"
   },
   "tests": {
     "known_green": [
@@ -131,17 +149,20 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "177 passed with upstream contents at the pins (Capture-Suite opt-in, not included)",
-    "clean_archive_suite": "172 passed, 5 skipped without upstream contents",
+    "full_suite": "192 passed (Capture-Suite opt-in, not included)",
+    "clean_archive_suite": "pending clean git-archive build",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed"
   },
   "open_limitations": [
-    "Capsule generation blocked by reproducible upstream Windows path error",
-    "Setup/uninstaller not interactively tested",
-    "Timeline render remains silent structural cards",
+    "Clean-archive build from the local commit still pending",
     "Real generative video, 4K, character continuity, music not implemented",
+    "Only dissolve transition; no keyframes/color grading/audio ducking",
+    "Capsule provider generation not run; local package generation validated",
+    "5 upstream capsules warn; x_lai_animal_fable has a real capability error",
     "No OS-level computer use or human takeover",
+    "Unsigned builds; interactive installer dialogs not exercised",
     "Build is reproducibly executable, not byte-identical"
-  ]
+  ],
+  "codename": "Signal"
 }

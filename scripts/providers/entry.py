@@ -19,6 +19,7 @@ from gym.champion import DEFAULT_CHAMPION, load_champion
 from integrations.api import register_upstream_routes
 from studio.api import register_studio_routes
 from studio.service import RENDER_DIR, StudioService
+from version import CODENAME, VERSION
 
 from providers.api import create_app
 from providers.credentials import CredentialVault, DpapiProtector, SecretProtector
@@ -103,10 +104,21 @@ def build_app(
         app.mount("/production-media", StaticFiles(directory=PRODUCTIONS_DIR), name="production-media")
     RENDER_DIR.mkdir(parents=True, exist_ok=True)
     app.mount("/studio-media", StaticFiles(directory=RENDER_DIR), name="studio-media")
+    app.mount(
+        "/studio-assets",
+        StaticFiles(directory=studio.media_dir),
+        name="studio-assets",
+    )
 
     @app.get("/api/health")
-    def health() -> dict[str, str]:
-        return {"status": "ok"}
+    def health() -> dict[str, object]:
+        return {
+            "status": "ok",
+            "version": VERSION,
+            "codename": CODENAME,
+            "renderer": "ffmpeg-timeline",
+            "media": True,
+        }
 
     @app.get("/api/effects")
     def effects_manifest():

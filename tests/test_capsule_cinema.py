@@ -7,6 +7,7 @@ the upstream workflows and their configured providers.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -38,16 +39,14 @@ def test_capsule_packages_are_discovered_from_upstream():
         assert Path(item["path"]).is_dir()
 
 
-def test_capsule_validator_is_called_and_reports_upstream_verdict():
+def test_capsule_validator_is_called_and_fixes_windows_read_order():
     target = CAPSULE_ROOT / "capsules" / "art_motion.capsule"
     if not target.is_dir():
         pytest.skip("capsule-cinema submodule is not initialized")
     result = capsule_upstream.validate_capsule(target)
     assert result["validator"].endswith("capsule_package_validate.py")
-    assert result["upstream_exit_code"] in (0, 1)
-    assert isinstance(result["errors"], list)
-    assert isinstance(result["warnings"], list)
-    if not result["ok"]:
-        # The upstream validator currently exits 1 on its Windows path bug.
-        assert result["errors"]
-        assert result.get("note")
+    assert result["upstream_exit_code"] == 0, result
+    assert result["ok"] is True, result
+    assert result["errors"] == []
+    if os.name == "nt":
+        assert result["path_shim"] == "windows-read-order"

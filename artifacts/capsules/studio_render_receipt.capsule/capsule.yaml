@@ -1,0 +1,43 @@
+schema_version: capsule.package.v1
+profile: video.okf.capsule.v1
+name: studio_render_receipt
+display_name: Studio Render Receipt
+version: 1
+status: draft
+execution_mode: preset
+category: studio_workflow
+primary_workflow: render_receipt_review
+summary: 'Local evidence workflow for a rendered timeline: measured media, dissolve, gain and receipt artifacts.'
+capabilities:
+- source_media_editing
+- local_script
+tags: &id001
+- studio
+- render-evidence
+when_to_use: *id001
+when_not_to_use: []
+read_order:
+  routing:
+  - index.md
+  - CARD.md
+  - contracts/input_schema.yaml
+  - contracts/content_scope.yaml
+  planning:
+  - contracts/input_schema.yaml
+  - contracts/content_scope.yaml
+  - contracts/production_contract.yaml
+  - recipes/structure.md
+  - recipes/copy.md
+  - recipes/visual.md
+  - recipes/audio.md
+  generation:
+  - contracts/runtime.yaml
+  - recipes/motion.md
+  - assets/index.yaml
+  qa:
+  - quality/rules.yaml
+  - quality/release_gates.yaml
+  learning:
+  - learning/promoted_lessons.yaml
+entrypoints:
+  preset: general_video

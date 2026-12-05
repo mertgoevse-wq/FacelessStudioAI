@@ -1,0 +1,5 @@
+fields:
+  topic:
+    type: string
+    required: true
+    description: Primary topic, subject, product, source, or brief for the video.

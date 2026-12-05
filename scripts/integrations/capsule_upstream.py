@@ -106,8 +106,15 @@ def validate_capsule(capsule: str | Path, timeout: int = 120) -> dict[str, Any]:
         [str(root / "lib"), env.get("PYTHONPATH", "")]
     ).strip(os.pathsep)
     env["PYTHONIOENCODING"] = "utf-8"
+    shim = Path(__file__).with_name("capsule_validate_shim.py")
+    use_shim = os.name == "nt" and shim.is_file()
+    command = (
+        [sys.executable, str(shim), "--root", str(root), "--json", str(target)]
+        if use_shim
+        else [sys.executable, str(script), "--json", str(target)]
+    )
     completed = subprocess.run(
-        [sys.executable, str(script), "--json", str(target)],
+        command,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -130,15 +137,21 @@ def validate_capsule(capsule: str | Path, timeout: int = 120) -> dict[str, Any]:
         "warnings": payload.get("warnings", []),
         "capsule": str(target),
         "validator": "capsule-cinema/scripts/capsule_package_validate.py",
+        "path_shim": "windows-read-order" if use_shim else None,
     }
-    if completed.returncode != 0 and not result["errors"]:
+    if completed.returncode != 0 and not result["errors"] and not payload:
         result["errors"] = [((completed.stderr or "").strip().splitlines() or ["Validator fehlgeschlagen"])[-1]]
     if not result["ok"]:
         note = "Upstream-Validator meldet Fehler; das ist ein Upstream-Befund, kein Studio-PASS."
         if os.name == "nt":
             note += (
-                " Auf Windows kann die Consistency-Lint-Prüfung Pfade mit "
-                "Backslashes falsch vergleichen."
+                " Auf Windows normalisiert der Studio-Shim die read_order-Pfade; "
+                "verbleibende Fehler stammen aus dem Upstream-Paket."
             )
         result["note"] = note
+    elif payload.get("warnings"):
+        result["note"] = (
+            "Upstream-Validator besteht ohne Fehler, meldet aber Warnungen; "
+            "der strikte Lauf ohne --warnings-ok bleibt NOT PASS."
+        )
     return result

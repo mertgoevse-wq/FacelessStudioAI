@@ -1,28 +1,44 @@
-"""Persistenter Studio-Zustand: Projekte, Timeline, Events und Renders.
+"""Persistenter Studio-Zustand: Medien, Projekte, Timeline, Events und Renders.
 
 Alle Mutationen laufen über SQLite und erzeugen echte Revisionen und Events.
 Es gibt keine simulierten Agentenfortschritte: ein Event entsteht nur, wenn
 eine Operation tatsächlich ausgeführt wurde.
+
+Medien werden über die lokale Mediathek importiert, mit ffprobe vermessen und
+über eine relative ID an Clips gebunden. Der Renderer erhält ausschließlich
+aufgelöste lokale Pfade, niemals vom Browser gelieferte Pfade.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import math
+import shutil
 import sqlite3
+import subprocess
 import threading
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from app_paths import data_root, resource_root
-from studio.renderer import render_timeline
+from studio.renderer import MediaAsset, render_timeline
 from timeline.engine import MultitrackTimelineEngine
+from version import VERSION
 
 PROJECT_ROOT = resource_root()
 DEFAULT_DB_PATH = data_root() / "studio_state.db"
 RENDER_DIR = data_root() / "renders"
+MEDIA_DIR = data_root() / "media"
 PRODUCTIONS_DIR = PROJECT_ROOT / "artifacts" / "productions"
+
+VIDEO_SUFFIXES = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"}
+AUDIO_SUFFIXES = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus"}
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+ASSET_SUFFIXES = VIDEO_SUFFIXES | AUDIO_SUFFIXES | IMAGE_SUFFIXES
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
@@ -57,6 +73,20 @@ CREATE TABLE IF NOT EXISTS renders (
     finished_at TEXT,
     meta TEXT
 );
+CREATE TABLE IF NOT EXISTS assets (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    filename TEXT NOT NULL,
+    duration_s REAL NOT NULL DEFAULT 0,
+    width INTEGER,
+    height INTEGER,
+    fps REAL,
+    has_audio INTEGER NOT NULL DEFAULT 0,
+    bytes INTEGER NOT NULL DEFAULT 0,
+    sha256 TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 
@@ -72,10 +102,95 @@ def _now() -> str:
     return datetime.now(UTC).isoformat()
 
 
+def _fraction(value: str | None) -> float | None:
+    if not value or value in {"0/0", "N/A"}:
+        return None
+    try:
+        if "/" in value:
+            numerator, denominator = value.split("/", 1)
+            if float(denominator) == 0:
+                return None
+            return float(numerator) / float(denominator)
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def probe_media(path: Path, original_name: str) -> dict[str, Any]:
+    """Measure a local media file with ffprobe. Never guesses duration."""
+    completed = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-print_format",
+            "json",
+            "-show_format",
+            "-show_streams",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+        check=False,
+    )
+    if completed.returncode != 0:
+        tail = (completed.stderr or "").strip().splitlines()[-1:] or ["unbekannter Fehler"]
+        raise StudioConflict(f"ffprobe konnte „{original_name}“ nicht lesen: {tail[0]}")
+    payload = json.loads(completed.stdout or "{}")
+    streams = payload.get("streams") or []
+    video = next((item for item in streams if item.get("codec_type") == "video"), None)
+    audio = next((item for item in streams if item.get("codec_type") == "audio"), None)
+    suffix = Path(original_name).suffix.lower()
+    kind = "image" if suffix in IMAGE_SUFFIXES else ("video" if video else "audio")
+    duration = 0.0
+    try:
+        duration = float((payload.get("format") or {}).get("duration") or 0.0)
+    except (TypeError, ValueError):
+        duration = 0.0
+    if duration <= 0:
+        durations = [
+            float(item.get("duration") or 0) for item in streams if item.get("duration")
+        ]
+        duration = max(durations, default=0.0)
+    if kind != "image" and duration <= 0:
+        raise StudioConflict(f"„{original_name}“ hat keine messbare Dauer.")
+    if kind == "audio" and audio is None:
+        raise StudioConflict(f"„{original_name}“ enthält keine Audiospur.")
+    return {
+        "kind": kind,
+        "duration_s": round(duration, 4),
+        "width": int(video["width"]) if video and video.get("width") else None,
+        "height": int(video["height"]) if video and video.get("height") else None,
+        "fps": _fraction((video or {}).get("avg_frame_rate") or (video or {}).get("r_frame_rate")),
+        "has_audio": audio is not None,
+    }
+
+
 class StudioService:
-    def __init__(self, db_path: Path | str = DEFAULT_DB_PATH) -> None:
+    def __init__(
+        self,
+        db_path: Path | str = DEFAULT_DB_PATH,
+        *,
+        media_dir: Path | str | None = None,
+        render_dir: Path | str | None = None,
+    ) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.media_dir = Path(media_dir) if media_dir else MEDIA_DIR
+        self.media_dir.mkdir(parents=True, exist_ok=True)
+        self.render_dir = Path(render_dir) if render_dir else RENDER_DIR
+        self.render_dir.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         self._threads: dict[str, threading.Thread] = {}
         with self._connect() as conn:
@@ -86,19 +201,162 @@ class StudioService:
         conn.row_factory = sqlite3.Row
         return conn
 
+    # -- Medien -----------------------------------------------------------
+
+    def _asset_row(self, asset_id: str) -> sqlite3.Row:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM assets WHERE id = ?", (asset_id,)).fetchone()
+        if row is None:
+            raise StudioNotFound(asset_id)
+        return row
+
+    @staticmethod
+    def _asset_public(row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
+        data = dict(row)
+        return {
+            "asset_id": data["id"],
+            "name": data["name"],
+            "kind": data["kind"],
+            "duration_s": data["duration_s"],
+            "width": data["width"],
+            "height": data["height"],
+            "fps": data["fps"],
+            "has_audio": bool(data["has_audio"]),
+            "bytes": data["bytes"],
+            "sha256": data["sha256"],
+            "created_at": data["created_at"],
+            "url": f"/studio-assets/{quote(data['filename'])}" if data.get("filename") else None,
+        }
+
+    def list_assets(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT * FROM assets ORDER BY created_at DESC").fetchall()
+        return [self._asset_public(row) for row in rows]
+
+    def _asset_usage(self, asset_id: str) -> int:
+        usage = 0
+        with self._connect() as conn:
+            rows = conn.execute("SELECT data FROM timelines").fetchall()
+        for row in rows:
+            try:
+                payload = json.loads(row["data"])
+            except (TypeError, json.JSONDecodeError):
+                continue
+            usage += sum(
+                1 for clip in payload.get("clips", []) if clip.get("asset_id") == asset_id
+            )
+        return usage
+
+    def get_asset(self, asset_id: str) -> dict[str, Any]:
+        return self._asset_public(self._asset_row(asset_id))
+
+    def import_asset(self, uploaded_path: Path | str, original_name: str) -> dict[str, Any]:
+        """Move a verified upload into the media library and probe it."""
+        source = Path(uploaded_path)
+        suffix = Path(original_name).suffix.lower()
+        if suffix not in ASSET_SUFFIXES:
+            raise StudioConflict(
+                "Nicht unterstütztes Medienformat. Erlaubt: "
+                + ", ".join(sorted(ASSET_SUFFIXES))
+            )
+        if not source.is_file() or source.stat().st_size == 0:
+            raise StudioConflict("Die hochgeladene Datei ist leer.")
+        metadata = probe_media(source, original_name)
+        asset_id = f"asset_{uuid.uuid4().hex[:12]}"
+        filename = f"{asset_id}{suffix}"
+        target = self.media_dir / filename
+        shutil.move(str(source), target)
+        row = {
+            "id": asset_id,
+            "name": Path(original_name).name[:160] or filename,
+            "kind": metadata["kind"],
+            "filename": filename,
+            "duration_s": metadata["duration_s"],
+            "width": metadata["width"],
+            "height": metadata["height"],
+            "fps": metadata["fps"],
+            "has_audio": int(metadata["has_audio"]),
+            "bytes": target.stat().st_size,
+            "sha256": _sha256(target),
+            "created_at": _now(),
+        }
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                "INSERT INTO assets (id, name, kind, filename, duration_s, width, height, fps,"
+                " has_audio, bytes, sha256, created_at) VALUES"
+                " (:id, :name, :kind, :filename, :duration_s, :width, :height, :fps,"
+                " :has_audio, :bytes, :sha256, :created_at)",
+                row,
+            )
+        return self.get_asset(asset_id)
+
+    def delete_asset(self, asset_id: str) -> None:
+        row = self._asset_row(asset_id)
+        usage = self._asset_usage(asset_id)
+        if usage:
+            raise StudioConflict(
+                f"Asset wird in {usage} Clip(s) verwendet und kann nicht gelöscht werden."
+            )
+        with self._lock, self._connect() as conn:
+            conn.execute("DELETE FROM assets WHERE id = ?", (asset_id,))
+        (self.media_dir / row["filename"]).unlink(missing_ok=True)
+
+    def _media_assets(self) -> dict[str, MediaAsset]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT * FROM assets").fetchall()
+        assets: dict[str, MediaAsset] = {}
+        for row in rows:
+            path = self.media_dir / row["filename"]
+            if not path.is_file():
+                continue
+            assets[row["id"]] = MediaAsset(
+                asset_id=row["id"],
+                name=row["name"],
+                kind=row["kind"],
+                path=path,
+                duration_s=float(row["duration_s"]),
+                width=row["width"],
+                height=row["height"],
+                fps=row["fps"],
+                has_audio=bool(row["has_audio"]),
+            )
+        return assets
+
+    def _validate_clip_media(
+        self, asset_id: str, source_in_frame: int, duration_frames: int, fps: int
+    ) -> None:
+        asset = self._asset_row(asset_id)
+        if source_in_frame < 0:
+            raise StudioConflict("Quell-In-Point darf nicht negativ sein.")
+        if asset["kind"] == "image":
+            return
+        available = math.floor(float(asset["duration_s"]) * fps + 1e-6)
+        if source_in_frame + duration_frames > available + 1:
+            raise StudioConflict(
+                f"Clip überschreitet das Medium: In-Point {source_in_frame} + "
+                f"Dauer {duration_frames} > {available} Frames "
+                f"({asset['duration_s']} s bei {fps} fps)."
+            )
+
     # -- Projekte ---------------------------------------------------------
 
-    def create_project(self, title: str) -> dict[str, Any]:
+    def create_project(
+        self, title: str, width: int = 1920, height: int = 1080, fps: int = 30
+    ) -> dict[str, Any]:
         title = title.strip() or "Neues Projekt"
+        width = max(160, min(int(width), 7680))
+        height = max(90, min(int(height), 4320))
+        fps = max(1, min(int(fps), 120))
         project_id = f"proj_{uuid.uuid4().hex[:12]}"
         now = _now()
         timeline = MultitrackTimelineEngine(project_id)
-        timeline.add_track("video", "V1 — Video")
-        timeline.add_track("audio", "A1 — Voiceover")
+        timeline.add_track("video", "V1 — Bild")
+        timeline.add_track("audio", "A1 — Ton")
         with self._lock, self._connect() as conn:
             conn.execute(
-                "INSERT INTO projects (id, title, created_at, updated_at) VALUES (?,?,?,?)",
-                (project_id, title, now, now),
+                "INSERT INTO projects (id, title, created_at, updated_at, width, height, fps)"
+                " VALUES (?,?,?,?,?,?,?)",
+                (project_id, title, now, now, width, height, fps),
             )
             conn.execute(
                 "INSERT INTO timelines (project_id, data, revision) VALUES (?,?,1)",
@@ -123,6 +381,37 @@ class StudioService:
         with self._connect() as conn:
             rows = conn.execute("SELECT * FROM projects ORDER BY updated_at DESC").fetchall()
         return [dict(row) for row in rows]
+
+    def update_project(self, project_id: str, changes: dict[str, Any]) -> dict[str, Any]:
+        project = self.get_project(project_id)
+        fields: list[str] = []
+        values: list[Any] = []
+        if "title" in changes and str(changes["title"]).strip():
+            fields.append("title = ?")
+            values.append(str(changes["title"]).strip()[:120])
+        for key, minimum, maximum in (("width", 160, 7680), ("height", 90, 4320), ("fps", 1, 120)):
+            if key in changes:
+                value = int(changes[key])
+                if not minimum <= value <= maximum:
+                    raise StudioConflict(f"{key} muss zwischen {minimum} und {maximum} liegen.")
+                if key == "fps" and value != project["fps"]:
+                    existing = self.timeline(project_id)["clips"]
+                    if existing:
+                        raise StudioConflict(
+                            "Die Bildrate kann nicht geändert werden, solange Clips existieren."
+                        )
+                fields.append(f"{key} = ?")
+                values.append(value)
+        if not fields:
+            return project
+        values.append(project_id)
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                f"UPDATE projects SET {', '.join(fields)}, updated_at = ? WHERE id = ?",
+                (*values[:-1], _now(), project_id),
+            )
+            self._event(conn, project_id, "director", "project", "Projektformat aktualisiert.")
+        return self.get_project(project_id)
 
     def _timeline(self, conn: sqlite3.Connection, project_id: str) -> tuple[MultitrackTimelineEngine, int]:
         row = conn.execute("SELECT data, revision FROM timelines WHERE project_id = ?", (project_id,)).fetchone()
@@ -156,24 +445,48 @@ class StudioService:
     # -- Timeline ---------------------------------------------------------
 
     def timeline(self, project_id: str) -> dict[str, Any]:
+        project = self.get_project(project_id)
         with self._connect() as conn:
             timeline, revision = self._timeline(conn, project_id)
+        assets = {item["asset_id"]: item for item in self.list_assets()}
+        clips = []
+        for clip in sorted(timeline.clips.values(), key=lambda item: item["start_frame"]):
+            resolved = assets.get(clip["asset_id"])
+            clips.append(
+                {
+                    **clip,
+                    "asset": resolved,
+                    "asset_missing": resolved is None,
+                }
+            )
+        total = timeline.total_frames()
         return {
             "project_id": project_id,
             "revision": revision,
+            "width": project["width"],
+            "height": project["height"],
+            "fps": project["fps"],
             "tracks": list(timeline.tracks.values()),
-            "clips": sorted(timeline.clips.values(), key=lambda c: c["start_frame"]),
-            "transitions": list(timeline.transitions.values()),
-            "problems": timeline.validate(),
-            "duration_frames": max(
-                (c["start_frame"] + c["duration_frames"] for c in timeline.clips.values()), default=0
+            "clips": clips,
+            "transitions": sorted(
+                timeline.transitions.values(), key=lambda item: item.get("cut_frame", 0)
             ),
+            "problems": timeline.validate(),
+            "duration_frames": total,
+            "render_duration_frames": timeline.render_duration_frames(),
+            "duration_s": round(total / project["fps"], 3) if project["fps"] else 0,
+            "render_duration_s": round(
+                timeline.render_duration_frames() / project["fps"], 3
+            ) if project["fps"] else 0,
         }
 
     def add_track(self, project_id: str, track_type: str, name: str) -> dict[str, Any]:
         with self._lock, self._connect() as conn:
             timeline, revision = self._timeline(conn, project_id)
-            track_id = timeline.add_track(track_type, name)
+            try:
+                track_id = timeline.add_track(track_type, name)
+            except ValueError as exc:
+                raise StudioConflict(str(exc)) from exc
             self._save(conn, project_id, timeline, revision, "editor", f"Spur „{name}“ hinzugefügt.")
         return {"track_id": track_id, "revision": revision + 1}
 
@@ -184,37 +497,55 @@ class StudioService:
         asset_id: str,
         start_frame: int,
         duration_frames: int,
+        source_in_frame: int = 0,
+        gain_db: float = 0.0,
     ) -> dict[str, Any]:
+        project = self.get_project(project_id)
+        self._validate_clip_media(asset_id, source_in_frame, duration_frames, project["fps"])
         with self._lock, self._connect() as conn:
             timeline, revision = self._timeline(conn, project_id)
             try:
-                clip_id = timeline.insert_clip(track_id, asset_id, start_frame, duration_frames)
+                clip_id = timeline.insert_clip(
+                    track_id,
+                    asset_id,
+                    start_frame,
+                    duration_frames,
+                    source_in_frame=source_in_frame,
+                    gain_db=gain_db,
+                )
             except ValueError as exc:
                 raise StudioConflict(str(exc)) from exc
             self._save(
                 conn, project_id, timeline, revision, "editor",
-                f"Clip „{asset_id}“ auf Spur gelegt ({start_frame}–{start_frame + duration_frames}).",
+                f"Clip auf Spur gelegt ({start_frame}–{start_frame + duration_frames} Frames, "
+                f"In-Point {source_in_frame}, {gain_db:+.1f} dB).",
             )
         return {"clip_id": clip_id, "revision": revision + 1}
 
     def update_clip(self, project_id: str, clip_id: str, changes: dict[str, Any]) -> dict[str, Any]:
+        project = self.get_project(project_id)
         with self._lock, self._connect() as conn:
             timeline, revision = self._timeline(conn, project_id)
+            existing = timeline.get_clip(clip_id)
+            source_in = int(changes.get("source_in_frame", existing.get("source_in_frame", 0)))
+            duration = int(changes.get("duration_frames", existing["duration_frames"]))
+            self._validate_clip_media(existing["asset_id"], source_in, duration, project["fps"])
             try:
                 if "start_frame" in changes:
                     timeline.move_clip(clip_id, int(changes["start_frame"]))
                 if "duration_frames" in changes:
                     timeline.trim_clip(clip_id, int(changes["duration_frames"]))
+                if "source_in_frame" in changes:
+                    timeline.set_clip_source_in(clip_id, int(changes["source_in_frame"]))
                 if "gain_db" in changes:
                     timeline.set_clip_gain(clip_id, float(changes["gain_db"]))
-                if "asset_id" in changes:
-                    timeline.rename_clip(clip_id, str(changes["asset_id"]))
             except (ValueError, KeyError) as exc:
                 raise StudioConflict(str(exc)) from exc
             clip = timeline.get_clip(clip_id)
             self._save(
                 conn, project_id, timeline, revision, "editor",
-                f"Clip aktualisiert: Start {clip['start_frame']}, Dauer {clip['duration_frames']} Frames.",
+                f"Clip aktualisiert: Start {clip['start_frame']}, Dauer {clip['duration_frames']} Frames, "
+                f"In-Point {clip.get('source_in_frame', 0)}, {clip.get('gain_db', 0):+.1f} dB.",
             )
         return {"clip": clip, "revision": revision + 1}
 
@@ -255,6 +586,16 @@ class StudioService:
             )
         return {"transition_id": transition_id, "revision": revision + 1}
 
+    def delete_transition(self, project_id: str, transition_id: str) -> dict[str, Any]:
+        with self._lock, self._connect() as conn:
+            timeline, revision = self._timeline(conn, project_id)
+            try:
+                timeline.remove_transition(transition_id)
+            except ValueError as exc:
+                raise StudioConflict(str(exc)) from exc
+            self._save(conn, project_id, timeline, revision, "editor", "Übergang entfernt.")
+        return {"revision": revision + 1}
+
     # -- Events / Revisionen ---------------------------------------------
 
     def events(self, project_id: str, since_id: int = 0, limit: int = 100) -> list[dict[str, Any]]:
@@ -276,7 +617,7 @@ class StudioService:
     # -- Render -----------------------------------------------------------
 
     def start_render(self, project_id: str) -> dict[str, Any]:
-        self.get_project(project_id)
+        project = self.get_project(project_id)
         with self._lock, self._connect() as conn:
             running = conn.execute(
                 "SELECT id FROM renders WHERE project_id = ? AND status IN ('queued','running')",
@@ -290,18 +631,28 @@ class StudioService:
                 (render_id, project_id, "queued", _now()),
             )
             self._event(conn, project_id, "editor", "render", "Timeline-Render in Warteschlange gestellt.")
-            thread = threading.Thread(target=self._render_worker, args=(render_id, project_id), daemon=True)
+            thread = threading.Thread(
+                target=self._render_worker, args=(render_id, project_id, project), daemon=True
+            )
             self._threads[render_id] = thread
             thread.start()
         return self.get_render(render_id)
 
-    def _render_worker(self, render_id: str, project_id: str) -> None:
+    def _render_worker(self, render_id: str, project_id: str, project: dict[str, Any]) -> None:
         try:
             with self._lock, self._connect() as conn:
                 conn.execute("UPDATE renders SET status = 'running' WHERE id = ?", (render_id,))
                 timeline, _ = self._timeline(conn, project_id)
-            out = RENDER_DIR / f"{render_id}.mp4"
-            meta = render_timeline(timeline, out)
+            out = self.render_dir / f"{render_id}.mp4"
+            meta = render_timeline(
+                timeline,
+                self._media_assets(),
+                out,
+                width=int(project["width"]),
+                height=int(project["height"]),
+                fps=int(project["fps"]),
+                project_meta={"id": project_id, "title": project["title"]},
+            )
             with self._lock, self._connect() as conn:
                 conn.execute(
                     "UPDATE renders SET status = 'done', path = ?, finished_at = ?, meta = ? WHERE id = ?",
@@ -309,15 +660,19 @@ class StudioService:
                 )
                 self._event(
                     conn, project_id, "editor", "render",
-                    f"Render abgeschlossen: {meta['duration_s']}s, {meta['clips']} Clips.",
+                    f"Render abgeschlossen: {meta['duration_s']}s, {meta['clips']} Clips, "
+                    f"{meta['transitions']} Dissolve, Audio={meta['audio']}.",
                 )
         except Exception as exc:  # noqa: BLE001 - Fehler wird gespeichert und gezeigt
             with self._lock, self._connect() as conn:
                 conn.execute(
                     "UPDATE renders SET status = 'failed', error = ?, finished_at = ? WHERE id = ?",
-                    (str(exc)[:500], _now(), render_id),
+                    (str(exc)[:1000], _now(), render_id),
                 )
-                self._event(conn, project_id, "editor", "render", f"Render fehlgeschlagen: {type(exc).__name__}")
+                self._event(
+                    conn, project_id, "editor", "render",
+                    f"Render fehlgeschlagen: {type(exc).__name__}",
+                )
 
     def get_render(self, render_id: str) -> dict[str, Any]:
         with self._connect() as conn:
@@ -328,6 +683,8 @@ class StudioService:
         data["meta"] = json.loads(data["meta"]) if data.get("meta") else None
         if data.get("path"):
             data["url"] = f"/studio-media/{Path(data['path']).name}"
+        poster_file = (data.get("meta") or {}).get("poster_file")
+        data["poster_url"] = f"/studio-media/{quote(str(poster_file))}" if poster_file else None
         return data
 
     def latest_render(self, project_id: str) -> dict[str, Any] | None:
@@ -344,21 +701,26 @@ class StudioService:
         manifest = PRODUCTIONS_DIR / "productions.json"
         if not manifest.exists():
             return []
-        items = json.loads(manifest.read_text(encoding="utf-8"))
+        try:
+            payload = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return []
+        items = payload if isinstance(payload, list) else payload.get("productions", [])
         result = []
-        for item in items if isinstance(items, list) else items.get("productions", []):
+        for item in items:
             quality = item.get("quality") or {}
             raw_path = quality.get("path") or item.get("path") or quality.get("file") or ""
-            name = Path(str(raw_path)).name
+            name = Path(str(raw_path).replace("\\", "/")).name
             media_path = PRODUCTIONS_DIR / name if name else None
             available = bool(media_path and media_path.is_file())
             result.append(
                 {
                     **item,
                     "file": name or None,
+                    "declared_path": raw_path or None,
                     "duration_s": quality.get("duration_s"),
                     "available": available,
-                    "url": f"/production-media/{name}" if available else None,
+                    "url": f"/production-media/{quote(name)}" if available and name else None,
                     "missing_reason": None if available else "media_not_packaged",
                 }
             )
@@ -392,14 +754,20 @@ class StudioService:
                 },
                 "workflow": dict(provider_runtime.workflow),
             }
+        assets = self.list_assets()
         return {
             "status": "online",
-            "version": "2.7.0",
+            "version": VERSION,
+            "renderer": "ffmpeg-timeline",
+            "media_engine": True,
             "projects": len(projects),
             "current_project": projects[0]["id"] if projects else None,
             "providers_total": len(providers),
             "providers_connected": len(connected),
             "runtime": runtime,
+            "assets": len(assets),
+            "video_assets": sum(1 for item in assets if item["kind"] == "video"),
+            "audio_assets": sum(1 for item in assets if item["kind"] == "audio"),
             "agents": [
                 {"id": "director", "name": "Director", "role": "Planung & Projektstruktur"},
                 {"id": "writer", "name": "Writer", "role": "Skript & Narration"},
@@ -415,6 +783,13 @@ class StudioService:
         return {
             "project": project,
             "timeline": timeline,
+            "assets": [
+                item
+                for asset_id in {
+                    clip["asset_id"] for clip in timeline["clips"] if clip.get("asset")
+                }
+                for item in [next(a for a in self.list_assets() if a["asset_id"] == asset_id)]
+            ],
             "exported_at": _now(),
             "note": "Projektmanifest; keine Medieninhalte.",
         }

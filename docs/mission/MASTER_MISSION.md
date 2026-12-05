@@ -1,4 +1,4 @@
-# Master Mission — Faceless Studio AI 2.7.0
+# Master Mission — Faceless Studio AI 2.8.0 „Signal“
 
 Stand: 04.12.2026, laufende Freebuff-Session.
 Quelle des Auftrags: Nutzer-Mission „Hybrid Cinema Studio / Autonomous

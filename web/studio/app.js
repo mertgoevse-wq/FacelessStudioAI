@@ -1,19 +1,28 @@
-/* Faceless Studio AI — Studio-Frontend gegen die echte Studio-API.
-   Alle angezeigten Zustände stammen aus SQLite/HTTP; es gibt keine
-   simulierten Agentenfortschritte oder Demo-Clips. */
+/* Faceless Studio AI — Signal workspace.
+   Every value shown here comes from SQLite, ffprobe or the render receipt.
+   No simulated progress, no placeholder clips, no invented measurements. */
 
 const state = {
   project: null,
   timeline: null,
+  assets: [],
+  selectedAssetId: null,
   selectedClipId: null,
-  agents: [],
-  events: [],
-  eventCursor: 0,
-  renderPoll: null,
-  fps: 30,
+  latestRender: null,
+  revisions: [],
+  status: null,
+  productions: null,
+  playhead: 0,
+  pxPerFrame: 2,
+  basePxPerFrame: 2,
+  zoom: 1,
+  rendering: false,
+  pendingDissolve: null,
+  suppressClick: false,
 };
 
 const $ = (id) => document.getElementById(id);
+const GUTTER = 132;
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -22,13 +31,13 @@ function el(tag, cls, text) {
   return node;
 }
 
-function toast(message, isError = false) {
-  const box = $("toast");
-  box.textContent = message;
-  box.className = "toast" + (isError ? " error" : "");
-  box.hidden = false;
-  clearTimeout(toast._timer);
-  toast._timer = setTimeout(() => { box.hidden = true; }, isError ? 6000 : 3200);
+function icon(name, cls = "i") {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", cls);
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
 }
 
 async function api(path, options = {}) {
@@ -45,452 +54,1024 @@ async function api(path, options = {}) {
   return payload;
 }
 
-function timecode(seconds) {
-  const fps = state.fps || 30;
-  const total = Math.max(0, seconds || 0);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = Math.floor(total % 60);
-  const f = Math.floor((total % 1) * fps);
+function toast(message, isError = false) {
+  const box = $("toast");
+  box.textContent = message;
+  box.className = "toast" + (isError ? " error" : "");
+  box.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { box.hidden = true; }, isError ? 7000 : 3600);
+}
+
+function timecode(frames) {
+  const fps = (state.timeline && state.timeline.fps) || (state.project && state.project.fps) || 30;
+  const total = Math.max(0, Math.round(frames || 0));
+  const h = Math.floor(total / (fps * 3600));
+  const m = Math.floor((total % (fps * 3600)) / (fps * 60));
+  const s = Math.floor((total % (fps * 60)) / fps);
+  const f = total % fps;
   return [h, m, s, f].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
-function clock(iso) {
-  const date = new Date(iso);
-  return isNaN(date) ? "--:--:--" : date.toTimeString().slice(0, 8);
+function secondsLabel(value) {
+  const seconds = Number(value);
+  if (!Number.isFinite(seconds)) return "—";
+  if (seconds < 60) return `${seconds.toFixed(seconds < 10 ? 2 : 1)} s`;
+  const m = Math.floor(seconds / 60);
+  const s = Math.round(seconds % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-/* ---------------- Projekt ---------------- */
+function clipById(id) {
+  return (state.timeline && state.timeline.clips.find((clip) => clip.clip_id === id)) || null;
+}
+
+function assetById(id) {
+  return state.assets.find((asset) => asset.asset_id === id) || null;
+}
+
+function assetFrames(asset) {
+  const fps = state.timeline ? state.timeline.fps : 30;
+  if (!asset || asset.kind === "image") return null;
+  return Math.max(1, Math.floor(asset.duration_s * fps));
+}
+
+function trackById(id) {
+  return state.timeline && state.timeline.tracks.find((track) => track.track_id === id);
+}
+
+/* ------------------------------------------------------------- boot / load */
 
 async function boot() {
+  bindUi();
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => fitProgramFrame()).observe(document.querySelector(".monitor-stage"));
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
   try {
-    const status = await api("/api/studio/status");
-    $("connectionStatus").textContent = "Online (Live)";
-    $("connectionStatus").className = "connection-status connected";
-    state.agents = status.agents || [];
-
+    state.status = await api("/api/studio/status");
+    applyStatus();
+    await loadAssets();
     const { projects } = await api("/api/studio/projects");
-    let project = projects[0];
-    if (!project) {
-      const created = await api("/api/studio/projects", {
-        method: "POST",
-        body: JSON.stringify({ title: "Mein erstes Projekt" }),
-      });
-      project = created.project;
+    if (projects.length) {
+      await openProject(projects[0].id);
+    } else {
+      await createProject("Untitled sequence", 1920, 1080, 30, true);
     }
-    await loadProject(project.id);
-    await loadProductions();
-    await loadProviders();
-    setInterval(refreshEvents, 4000);
+    await loadRuntime();
   } catch (error) {
-    $("connectionStatus").textContent = "Offline";
-    $("connectionStatus").className = "connection-status";
-    toast(`Backend nicht erreichbar: ${error.message}`, true);
+    $("statusDot").className = "status-dot bad";
+    $("statusMessage").textContent = `Backend unreachable: ${error.message}`;
+    toast(`Studio backend unreachable: ${error.message}`, true);
   }
 }
 
-async function loadProject(projectId) {
+function applyStatus() {
+  const status = state.status || {};
+  $("statusEngine").textContent = "Engine · FFmpeg timeline";
+  $("statusVersion").textContent = `v${status.version || "—"} / signal`;
+  $("statusDot").className = "status-dot ok";
+  $("statusMessage").textContent = "Local workspace · media and renders stay on this machine";
+}
+
+async function openProject(projectId) {
   const { project } = await api(`/api/studio/projects/${projectId}`);
   state.project = project;
-  state.fps = project.fps || 30;
-  $("projectTitleDisplay").textContent = project.title;
-  $("projectTitleDisplay").title = `${project.id} · Revision ${project.revision}`;
-  await Promise.all([loadTimeline(), loadEvents(), loadRevisions()]);
-  const { render } = await api(`/api/studio/projects/${projectId}/renders/latest`);
-  if (render && render.status === "done" && render.url) {
-    setPreview(render.url, "Timeline-Preview");
-  }
+  state.selectedClipId = null;
+  state.selectedAssetId = null;
+  state.playhead = 0;
+  state.latestRender = null;
+  $("projectMenu").hidden = true;
+  setMonitorEmpty();
+  await Promise.all([loadTimeline(true), loadRevisions(), loadLatestRender(), loadAssets()]);
+  updateProjectChrome();
+  renderProjectMenu();
 }
 
-async function loadTimeline() {
-  state.timeline = await api(`/api/studio/projects/${state.project.id}/timeline`);
-  if (state.selectedClipId && !state.timeline.clips.some((c) => c.clip_id === state.selectedClipId)) {
-    state.selectedClipId = null;
-  }
-  renderTimeline();
-}
-
-function renderTimeline() {
-  const container = $("timelineTracksContainer");
-  container.innerHTML = "";
-  const timeline = state.timeline;
-  if (!timeline) return;
-
-  const totalFrames = Math.max(timeline.duration_frames, 300);
-  for (const track of timeline.tracks) {
-    const row = el("div", "timeline-track");
-    row.dataset.trackId = track.track_id;
-    row.dataset.type = track.track_type;
-    const header = el("div", "track-header");
-    header.append(el("span", "track-label", track.name));
-    const content = el("div", "track-content");
-    content.dataset.trackId = track.track_id;
-
-    for (const clip of timeline.clips.filter((c) => c.track_id === track.track_id)) {
-      const node = el("div", "timeline-clip" + (track.track_type === "audio" ? " audio" : ""));
-      node.dataset.clipId = clip.clip_id;
-      node.style.left = `${(clip.start_frame / totalFrames) * 100}%`;
-      node.style.width = `${Math.max((clip.duration_frames / totalFrames) * 100, 3)}%`;
-      node.title = `${clip.asset_id} · ${clip.start_frame}–${clip.start_frame + clip.duration_frames} Frames`;
-      node.append(el("span", null, clip.asset_id));
-      if (clip.clip_id === state.selectedClipId) node.classList.add("selected");
-      node.addEventListener("click", () => selectClip(clip.clip_id));
-      content.append(node);
-    }
-
-    row.append(header, content);
-    container.append(row);
-  }
-
-  const status = $("timelineStatus");
-  const problems = timeline.problems || [];
-  status.textContent = problems.length
-    ? `⚠ ${problems.length} Strukturproblem(e): ${problems.join(" · ")}`
-    : `${timeline.clips.length} Clips · ${timeline.tracks.length} Spuren · Revision ${timeline.revision} · ${(timeline.duration_frames / state.fps).toFixed(1)} s`;
-  status.style.color = problems.length ? "#f4a261" : "";
-
-  if (state.selectedClipId) {
-    const clip = timeline.clips.find((c) => c.clip_id === state.selectedClipId);
-    if (clip) fillInspector(clip);
-  } else {
-    clearInspector();
-  }
-}
-
-function clearInspector() {
-  $("inspectorTitle").value = "";
-  $("inspectorStart").value = 0;
-  $("inspectorDuration").value = 0;
-}
-
-function selectClip(clipId) {
-  state.selectedClipId = clipId;
-  renderTimeline();
-  const clip = state.timeline.clips.find((c) => c.clip_id === clipId);
-  if (clip) fillInspector(clip);
-}
-
-function fillInspector(clip) {
-  $("inspectorTitle").value = clip.asset_id;
-  $("inspectorStart").value = clip.start_frame;
-  $("inspectorDuration").value = clip.duration_frames;
-}
-
-/* ---------------- Events / Agenten ---------------- */
-
-async function loadEvents() {
-  const { events } = await api(`/api/studio/projects/${state.project.id}/events?since_id=0`);
-  state.events = events;
-  state.eventCursor = events.length ? events[events.length - 1].id : 0;
-  renderFeed();
-  renderAgents();
-}
-
-async function refreshEvents() {
-  if (!state.project) return;
+async function createProject(title, width, height, fps, silent = false) {
   try {
-    const { events } = await api(`/api/studio/projects/${state.project.id}/events?since_id=${state.eventCursor}`);
-    if (events.length) {
-      state.events = state.events.concat(events);
-      state.eventCursor = events[events.length - 1].id;
-      renderFeed();
-      renderAgents();
-      loadRevisions();
-    }
-  } catch (_) { /* stiller Poll-Fehler */ }
-}
-
-function renderFeed() {
-  const feed = $("activityFeed");
-  feed.innerHTML = "";
-  const items = state.events.slice(-40).reverse();
-  if (!items.length) {
-    feed.append(el("div", "agent-empty", "Noch keine Aktivität."));
-    return;
-  }
-  for (const event of items) {
-    const item = el("div", "feed-item");
-    item.append(el("span", "feed-time", clock(event.ts)), el("span", "feed-text", event.message));
-    item.title = `${event.agent} · ${event.kind}`;
-    feed.append(item);
+    const { project } = await api("/api/studio/projects", {
+      method: "POST",
+      body: JSON.stringify({ title, width, height, fps }),
+    });
+    await openProject(project.id);
+    if (!silent) toast(`Sequence “${project.title}” created.`);
+  } catch (error) {
+    toast(`Could not create sequence: ${error.message}`, true);
   }
 }
 
-function renderAgents() {
-  const list = $("agentListContainer");
-  list.innerHTML = "";
-  const lastByAgent = {};
-  for (const event of state.events) lastByAgent[event.agent] = event;
-  let activeCount = 0;
-  for (const agent of state.agents) {
-    const last = lastByAgent[agent.id];
-    const age = last ? Date.now() - new Date(last.ts).getTime() : Infinity;
-    const active = age < 120000;
-    if (active) activeCount += 1;
-    const card = el("div", "agent-card" + (active ? " active" : ""));
-    const info = el("div", "agent-info");
-    const name = el("span", "agent-name", agent.name);
-    const status = el("span", "agent-state " + (active ? "working" : "idle"), active ? "Zuletzt aktiv" : "Bereit");
-    info.append(name, status);
-    card.append(info);
-    card.append(el("span", "agent-last", last ? `${clock(last.ts)} · ${last.message}` : agent.role));
-    list.append(card);
+function fitProgramFrame() {
+  const stage = document.querySelector(".monitor-stage");
+  const frame = $("monitorFrame");
+  if (!stage || !frame || !state.project) return;
+  const style = getComputedStyle(stage);
+  const availableWidth = stage.clientWidth
+    - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const availableHeight = stage.clientHeight
+    - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  if (availableWidth <= 0 || availableHeight <= 0) return;
+  const aspect = (state.project.width || 16) / (state.project.height || 9);
+  let width = availableWidth;
+  let height = width / aspect;
+  if (height > availableHeight) {
+    height = availableHeight;
+    width = height * aspect;
   }
-  $("agentCount").textContent = `${activeCount} aktiv`;
+  frame.style.width = `${Math.floor(width)}px`;
+  frame.style.height = `${Math.floor(height)}px`;
+}
+
+function updateProjectChrome() {
+  const project = state.project;
+  if (!project) return;
+  $("projectTitle").textContent = project.title;
+  $("canvasMeta").textContent = `${project.width}×${project.height}`;
+  $("fpsMeta").textContent = `${project.fps} fps`;
+  $("revisionMeta").textContent = `r${project.revision || 1}`;
+  $("statusRevision").textContent = `rev ${project.revision || 1}`;
+  fitProgramFrame();
+  document.title = `${project.title} — Faceless Studio AI`;
+}
+
+async function loadTimeline(resetZoom = false) {
+  if (!state.project) return;
+  state.timeline = await api(`/api/studio/projects/${state.project.id}/timeline`);
+  if (state.selectedClipId && !clipById(state.selectedClipId)) state.selectedClipId = null;
+  if (resetZoom || !state.basePxPerFrame) fitZoom();
+  else state.pxPerFrame = state.basePxPerFrame * state.zoom;
+  renderTimeline();
+  updateSequencePane();
+  updateProjectChrome();
+}
+
+function fitZoom() {
+  const available = Math.max(360, $("timelineBody").clientWidth - GUTTER - 24);
+  const frames = Math.max(state.timeline ? state.timeline.duration_frames : 0, (state.timeline ? state.timeline.fps : 30) * 6);
+  state.basePxPerFrame = Math.min(7, Math.max(0.9, available / Math.max(frames, 1)));
+  state.pxPerFrame = state.basePxPerFrame * state.zoom;
+  $("zoomLabel").textContent = `${state.pxPerFrame.toFixed(1)}×`;
+}
+
+async function loadAssets() {
+  const { assets } = await api("/api/studio/assets");
+  state.assets = assets;
+  if (state.selectedAssetId && !assetById(state.selectedAssetId)) state.selectedAssetId = null;
+  renderAssets();
+  $("assetCount").textContent = String(assets.length);
+  $("statusAssets").textContent = `${assets.length} source${assets.length === 1 ? "" : "s"}`;
 }
 
 async function loadRevisions() {
   if (!state.project) return;
   const { revisions } = await api(`/api/studio/projects/${state.project.id}/revisions`);
-  const list = $("revisionListContainer");
+  state.revisions = revisions;
+  renderRevisions();
+}
+
+async function loadLatestRender() {
+  if (!state.project) return;
+  const { render } = await api(`/api/studio/projects/${state.project.id}/renders/latest`);
+  state.latestRender = render;
+  applyRender(render);
+}
+
+async function loadRuntime() {
+  const card = $("runtimeCard");
+  card.innerHTML = "";
+  try {
+    const [{ productions }, runtime] = await Promise.all([
+      api("/api/studio/productions"),
+      api("/api/runtime/config").catch(() => null),
+    ]);
+    state.productions = productions;
+    const rows = [];
+    if (runtime && runtime.enabled) {
+      rows.push(["Champion", `v${runtime.champion.version}`]);
+      rows.push(["Strategy", runtime.workflow.strategy]);
+      rows.push(["Max attempts", String(runtime.workflow.max_attempts)]);
+    } else {
+      rows.push(["Runtime", "disabled"]);
+    }
+    rows.push(["Providers", `${state.status.providers_connected}/${state.status.providers_total} connected`]);
+    rows.push(["Productions", `${productions.available_count}/${productions.count} packaged`]);
+    rows.push(["Renderer", state.status.renderer || "ffmpeg-timeline"]);
+    for (const [label, value] of rows) {
+      const row = el("div", "runtime-row");
+      row.append(el("span", null, label), el("strong", null, value));
+      card.append(row);
+    }
+  } catch (error) {
+    card.append(el("span", "mono dim", `Runtime unavailable: ${error.message}`));
+  }
+}
+
+/* ---------------------------------------------------------------- media bin */
+
+function renderAssets() {
+  const list = $("assetList");
+  const filter = $("assetSearch").value.trim().toLowerCase();
   list.innerHTML = "";
-  if (!revisions.length) {
-    list.append(el("div", "revision-empty", "Noch keine Revisionen."));
+  const visible = state.assets.filter((asset) => !filter || asset.name.toLowerCase().includes(filter));
+  if (!visible.length) {
+    list.append(el("div", "bin-empty", state.assets.length ? "No source matches the filter." : "No media imported yet."));
+  }
+  for (const asset of visible) {
+    const row = el("button", "asset-row" + (asset.asset_id === state.selectedAssetId ? " selected" : ""));
+    row.type = "button";
+    const box = el("span", "asset-icon");
+    box.append(icon(asset.kind === "audio" ? "audio" : asset.kind === "image" ? "image" : "film"));
+    const copy = el("span", "asset-copy");
+    copy.append(el("span", "asset-name", asset.name));
+    const details = asset.kind === "audio"
+      ? `${asset.has_audio ? "AUDIO" : "SILENT"} · ${asset.duration_s.toFixed(2)} s`
+      : asset.kind === "image"
+        ? `STILL · ${asset.width || "?"}×${asset.height || "?"}`
+        : `${asset.width || "?"}×${asset.height || "?"} · ${asset.fps ? asset.fps.toFixed(2) : "?"} fps`;
+    copy.append(el("span", "asset-meta", details));
+    row.append(box, copy, el("span", "asset-dur", asset.kind === "image" ? "still" : secondsLabel(asset.duration_s)));
+    row.addEventListener("click", () => {
+      state.selectedAssetId = asset.asset_id;
+      renderAssets();
+      $("btnAddToTimeline").disabled = false;
+    });
+    row.addEventListener("dblclick", () => addAssetToTimeline(asset));
+    list.append(row);
+  }
+  const totalSeconds = state.assets.reduce((sum, asset) => sum + (asset.duration_s || 0), 0);
+  $("binSummary").textContent = `${state.assets.length} src · ${secondsLabel(totalSeconds)}`;
+  $("btnAddToTimeline").disabled = !state.selectedAssetId;
+}
+
+async function uploadFiles(files) {
+  if (!files || !files.length) return;
+  const zone = $("dropZone");
+  zone.classList.add("busy");
+  $("uploadProgress").hidden = false;
+  let imported = 0;
+  for (const file of files) {
+    try {
+      const response = await fetch(`/api/studio/assets?filename=${encodeURIComponent(file.name)}`, {
+        method: "POST",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: file,
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error((payload && payload.detail) || `HTTP ${response.status}`);
+      imported += 1;
+      state.selectedAssetId = payload.asset.asset_id;
+    } catch (error) {
+      toast(`Import failed for ${file.name}: ${error.message}`, true);
+    }
+  }
+  zone.classList.remove("busy");
+  $("uploadProgress").hidden = true;
+  await loadAssets();
+  if (imported) toast(`${imported} source${imported === 1 ? "" : "s"} imported and probed.`);
+}
+
+async function addAssetToTimeline(asset) {
+  if (!state.project || !asset) return;
+  const fps = state.timeline.fps;
+  const duration = asset.kind === "image" ? fps * 5 : assetFrames(asset);
+  if (!duration) { toast("This source has no measurable duration.", true); return; }
+  let track = state.timeline.tracks.find((item) => item.track_type === (asset.kind === "audio" ? "audio" : "video"));
+  try {
+    if (!track) {
+      const created = await api(`/api/studio/projects/${state.project.id}/tracks`, {
+        method: "POST",
+        body: JSON.stringify({
+          track_type: asset.kind === "audio" ? "audio" : "video",
+          name: asset.kind === "audio" ? `A${state.timeline.tracks.filter((t) => t.track_type === "audio").length + 1} — Ton` : "V1 — Bild",
+        }),
+      });
+      await loadTimeline();
+      track = trackById(created.track_id);
+    }
+    const response = await api(`/api/studio/projects/${state.project.id}/clips`, {
+      method: "POST",
+      body: JSON.stringify({
+        track_id: track.track_id,
+        asset_id: asset.asset_id,
+        start_frame: Math.round(state.playhead),
+        duration_frames: duration,
+        source_in_frame: 0,
+        gain_db: 0,
+      }),
+    });
+    state.selectedClipId = response.clip_id;
+    await afterEdit();
+    selectClip(response.clip_id);
+    toast(`“${asset.name}” placed on ${track.name}.`);
+  } catch (error) {
+    toast(`Could not place clip: ${error.message}`, true);
+  }
+}
+
+/* ------------------------------------------------------------------ timeline */
+
+function renderTimeline() {
+  if (!state.timeline) return;
+  const timeline = state.timeline;
+  const fps = timeline.fps;
+  const totalFrames = Math.max(timeline.duration_frames, fps * 6);
+  const laneWidth = Math.max(totalFrames * state.pxPerFrame + 160, $("timelineBody").clientWidth - GUTTER);
+  $("zoomLabel").textContent = `${state.pxPerFrame.toFixed(1)}×`;
+  $("tlSummary").textContent = `${timeline.clips.length} clips · ${timeline.tracks.length} tracks · ${(timeline.duration_frames / fps).toFixed(2)} s`;
+  $("seqDuration").value = `${(timeline.duration_frames / fps).toFixed(2)} s · ${timeline.duration_frames} f`;
+  $("seqRenderDuration").value = `${(timeline.render_duration_frames / fps).toFixed(2)} s · ${timeline.render_duration_frames} f`;
+
+  renderRuler(laneWidth, totalFrames);
+  const rows = $("trackRows");
+  rows.innerHTML = "";
+  for (const track of timeline.tracks) {
+    const row = el("div", "track-row");
+    row.dataset.type = track.track_type;
+    const gutter = el("div", "track-gutter");
+    gutter.append(el("span", "track-name", track.name), el("span", "track-type", track.track_type));
+    const lane = el("div", "track-lane");
+    lane.style.width = `${laneWidth}px`;
+    lane.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".clip")) return;
+      seekToFrame(frameFromPointer(event, lane));
+    });
+
+    for (const clip of timeline.clips.filter((item) => item.track_id === track.track_id)) {
+      lane.append(buildClipNode(clip, laneWidth));
+    }
+    for (const transition of timeline.transitions.filter((item) => item.track_id === track.track_id)) {
+      const cut = transition.cut_frame || 0;
+      const band = el("div", "transition-band");
+      band.style.left = `${Math.max(0, (cut - transition.duration_frames) * state.pxPerFrame)}px`;
+      band.style.width = `${Math.max(6, transition.duration_frames * state.pxPerFrame)}px`;
+      band.title = `${transition.type} · ${transition.duration_frames} frames`;
+      band.append(el("span", null, `${transition.duration_frames}f`));
+      lane.append(band);
+    }
+    row.append(gutter, lane);
+    rows.append(row);
+  }
+
+  $("timelineEmpty").hidden = timeline.clips.length > 0;
+  updatePlayhead();
+  renderIntegrity();
+  renderTransitionList();
+  renderTrackList();
+}
+
+function buildClipNode(clip, laneWidth) {
+  const node = el("div", "clip" + (clip.asset && clip.asset.kind === "audio" ? " audio" : "") + (clip.clip_id === state.selectedClipId ? " selected" : ""));
+  node.dataset.clipId = clip.clip_id;
+  const left = clip.start_frame * state.pxPerFrame;
+  const width = Math.max(5, clip.duration_frames * state.pxPerFrame);
+  node.style.left = `${left}px`;
+  node.style.width = `${width}px`;
+  const asset = clip.asset || assetById(clip.asset_id);
+  const name = asset ? asset.name : `${clip.asset_id} (missing)`;
+  const body = el("div", "clip-body");
+  body.append(el("span", "clip-name", width > 54 ? name : ""));
+  const inPoint = clip.source_in_frame || 0;
+  const gain = Number(clip.gain_db || 0);
+  const meta = width > 86
+    ? `${clip.duration_frames}f · in ${inPoint}${gain ? ` · ${gain > 0 ? "+" : ""}${gain.toFixed(1)} dB` : ""}`
+    : "";
+  body.append(el("span", "clip-meta", meta));
+  const handle = el("span", "clip-handle");
+  node.append(body, handle);
+
+  node.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    event.preventDefault();
+    selectClipVisual(clip.clip_id);
+    const trimming = !!event.target.closest(".clip-handle");
+    startClipDrag(event, clip, node, trimming);
+  });
+  node.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (state.suppressClick) { state.suppressClick = false; return; }
+    selectClip(clip.clip_id);
+  });
+  node.addEventListener("dblclick", (event) => {
+    event.stopPropagation();
+    seekToFrame(clip.start_frame);
+  });
+  return node;
+}
+
+function frameFromPointer(event, lane) {
+  const rect = lane.getBoundingClientRect();
+  return Math.max(0, (event.clientX - rect.left) / state.pxPerFrame);
+}
+
+function startClipDrag(event, clip, node, trimming) {
+  const startX = event.clientX;
+  const originalStart = clip.start_frame;
+  const originalDuration = clip.duration_frames;
+  const asset = clip.asset || assetById(clip.asset_id);
+  const maxDuration = asset && asset.kind !== "image" ? Math.max(1, (assetFrames(asset) || originalDuration) - (clip.source_in_frame || 0)) : null;
+  let moved = false;
+  let nextStart = originalStart;
+  let nextDuration = originalDuration;
+
+  const move = (moveEvent) => {
+    const delta = Math.round((moveEvent.clientX - startX) / state.pxPerFrame);
+    if (Math.abs(delta) > 0) moved = true;
+    if (trimming) {
+      nextDuration = Math.max(1, originalDuration + delta);
+      if (maxDuration) nextDuration = Math.min(nextDuration, maxDuration);
+      node.style.width = `${Math.max(5, nextDuration * state.pxPerFrame)}px`;
+    } else {
+      nextStart = Math.max(0, originalStart + delta);
+      node.style.left = `${nextStart * state.pxPerFrame}px`;
+    }
+    node.classList.add("dragging");
+    if (moved) state.suppressClick = true;
+  };
+  const up = async () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    node.classList.remove("dragging");
+    if (!moved) return;
+    try {
+      const body = trimming ? { duration_frames: nextDuration } : { start_frame: nextStart };
+      await api(`/api/studio/projects/${state.project.id}/clips/${clip.clip_id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      });
+      await afterEdit();
+      selectClip(clip.clip_id);
+    } catch (error) {
+      toast(`Edit rejected: ${error.message}`, true);
+      await loadTimeline();
+    }
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+}
+
+function renderRuler(laneWidth, totalFrames) {
+  const ruler = $("ruler");
+  ruler.innerHTML = "";
+  ruler.style.width = `${laneWidth}px`;
+  const candidates = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
+  const step = candidates.find((value) => value * state.pxPerFrame >= 64) || 3600;
+  for (let frame = 0; frame <= totalFrames + step; frame += step) {
+    const major = frame % (step * 2) === 0;
+    const tick = el("div", "ruler-tick" + (major ? " major" : ""));
+    tick.style.left = `${frame * state.pxPerFrame}px`;
+    ruler.append(tick);
+    if (major) {
+      const label = el("span", "ruler-label", timecode(frame));
+      label.style.left = `${frame * state.pxPerFrame}px`;
+      ruler.append(label);
+    }
+  }
+  ruler.onpointerdown = (event) => {
+    const rect = ruler.getBoundingClientRect();
+    seekToFrame(Math.max(0, (event.clientX - rect.left) / state.pxPerFrame));
+  };
+}
+
+function updatePlayhead() {
+  if (!state.timeline) return;
+  const frame = Math.max(0, Math.min(state.playhead, state.timeline.duration_frames));
+  const left = GUTTER + frame * state.pxPerFrame;
+  $("playhead").style.left = `${left}px`;
+  $("playheadFrame").textContent = String(Math.round(frame));
+  $("timecode").textContent = timecode(frame);
+}
+
+/* ------------------------------------------------------- program / transport */
+
+function setMonitorEmpty() {
+  const video = $("programVideo");
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  $("monitorEmpty").hidden = false;
+  $("monitorSource").textContent = "No render";
+  $("renderBadge").textContent = "STANDBY";
+  $("renderBadge").className = "badge";
+  $("monitorSize").textContent = "—";
+  $("durationLabel").textContent = "—";
+  const poster = $("monitorPoster");
+  poster.hidden = true;
+  poster.removeAttribute("src");
+  $("receiptBadge").textContent = "EMPTY";
+  $("receiptBadge").className = "badge";
+  $("receipt").innerHTML = "";
+  $("receipt").append(el("div", "list-empty", "No render recorded for this sequence."));
+  updatePlayhead();
+}
+
+function isRenderStale(render) {
+  if (!render || !state.project) return false;
+  const finished = render.finished_at || render.started_at;
+  if (!finished) return false;
+  return new Date(state.project.updated_at) > new Date(finished);
+}
+
+function applyRender(render) {
+  if (!render) { setMonitorEmpty(); return; }
+  const video = $("programVideo");
+  const stale = isRenderStale(render);
+  if (render.status === "done" && render.url) {
+    if (video.src !== new URL(render.url, location.href).href) {
+      video.src = `${render.url}?v=${encodeURIComponent(render.started_at || Date.now())}`;
+      video.pause();
+      video.load();
+    }
+    const poster = $("monitorPoster");
+    if (render.poster_url) {
+      poster.src = `${render.poster_url}?v=${encodeURIComponent(render.started_at || Date.now())}`;
+      poster.hidden = false;
+    } else {
+      poster.hidden = true;
+    }
+    $("monitorEmpty").hidden = true;
+    $("monitorSource").textContent = stale ? "Last render · sequence changed" : `Program · ${render.meta?.transitions || 0} transition(s)`;
+    $("renderBadge").textContent = stale ? "STALE" : "MEASURED";
+    $("renderBadge").className = "badge " + (stale ? "warn" : "ok");
+    $("monitorSize").textContent = `${render.meta?.width || "?"}×${render.meta?.height || "?"} · ${secondsLabel(render.meta?.duration_s)}`;
+    $("durationLabel").textContent = secondsLabel(render.meta?.duration_s);
+    $("receiptBadge").textContent = stale ? "STALE" : "MEASURED";
+    $("receiptBadge").className = "badge " + (stale ? "warn" : "ok");
+  } else if (render.status === "failed") {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    $("monitorPoster").hidden = true;
+    $("monitorEmpty").hidden = true;
+    $("monitorSource").textContent = "Render failed";
+    $("renderBadge").textContent = "FAILED";
+    $("renderBadge").className = "badge bad";
+    $("receiptBadge").textContent = "FAILED";
+    $("receiptBadge").className = "badge bad";
+  }
+  renderReceipt(render, stale);
+}
+
+function renderReceipt(render, stale) {
+  const receipt = $("receipt");
+  receipt.innerHTML = "";
+  if (!render) {
+    receipt.append(el("div", "list-empty", "No render recorded for this sequence."));
     return;
   }
-  revisions.forEach((rev, index) => {
+  const meta = render.meta || {};
+  const rows = [
+    ["Render", render.id],
+    ["Status", render.status.toUpperCase(), render.status === "done" ? "ok" : "warn"],
+    ["Duration", meta.duration_s != null ? `${meta.duration_s} s` : "—"],
+    ["Canvas", meta.width ? `${meta.width}×${meta.height}` : "—"],
+    ["Codec", `${meta.video_codec || "—"} / ${meta.audio_codec || "silent"}`],
+    ["Clips", `${meta.clips ?? "—"} (${meta.video_clips ?? 0} visual, ${meta.audio_clips ?? 0} with audio)`],
+    ["Dissolves", `${meta.transitions ?? 0} · ${meta.collapsed_frames ?? 0} f consumed`],
+    ["Gains", (meta.gains_db || []).length ? meta.gains_db.map((g) => `${g > 0 ? "+" : ""}${g} dB`).join(", ") : "0 dB"],
+    ["Size", meta.size_bytes ? `${(meta.size_bytes / 1048576).toFixed(2)} MB` : "—"],
+    ["SHA-256", meta.sha256 ? `${meta.sha256.slice(0, 16)}…` : "—"],
+  ];
+  if (render.error) rows.push(["Error", render.error, "warn"]);
+  for (const [label, value, cls] of rows) {
+    const row = el("div", "receipt-row");
+    row.append(el("span", null, label), el("strong", cls || "", String(value)));
+    receipt.append(row);
+  }
+  if (stale) {
+    receipt.append(el("div", "receipt-note", "Stale: the sequence was edited after this render finished. Render again for a current receipt."));
+  } else if (render.status === "done") {
+    receipt.append(el("div", "receipt-note", "Measured by ffprobe from the actual output file. No estimate, no generated placeholder."));
+  }
+  const actions = el("div", "receipt-actions");
+  if (meta.plan_file) {
+    const plan = el("a", "btn ghost small", "Plan JSON");
+    plan.href = `/studio-media/${meta.plan_file}`;
+    plan.target = "_blank";
+    plan.rel = "noopener";
+    actions.append(plan);
+  }
+  if (render.url) {
+    const download = el("a", "btn ghost small", "Open MP4");
+    download.href = render.url;
+    download.target = "_blank";
+    download.rel = "noopener";
+    actions.append(download);
+  }
+  if (actions.childNodes.length) receipt.append(actions);
+}
+
+function timelineToOutput(frame) {
+  if (!state.timeline) return frame;
+  let shift = 0;
+  for (const transition of state.timeline.transitions) {
+    if (frame >= transition.cut_frame) shift += transition.duration_frames;
+  }
+  return Math.max(0, frame - shift);
+}
+
+function outputToTimeline(frame) {
+  if (!state.timeline) return frame;
+  let shift = 0;
+  for (const transition of state.timeline.transitions) {
+    const compressedCut = transition.cut_frame - shift;
+    if (frame >= compressedCut) shift += transition.duration_frames;
+  }
+  return frame + shift;
+}
+
+function seekToFrame(frame) {
+  if (!state.timeline) return;
+  state.playhead = Math.max(0, Math.min(frame, state.timeline.duration_frames));
+  updatePlayhead();
+  $("monitorPoster").hidden = true;
+  const video = $("programVideo");
+  if (video.src && Number.isFinite(video.duration)) {
+    const outputFrames = timelineToOutput(state.playhead);
+    const target = Math.min(outputFrames / state.timeline.fps, Math.max(0, video.duration - 0.04));
+    try { video.currentTime = target; } catch (_) { /* metadata not ready yet */ }
+  }
+}
+
+function togglePlay() {
+  const video = $("programVideo");
+  if (!video.src) { toast("Render the sequence to play it on the program monitor.", true); return; }
+  if (video.paused) {
+    $("monitorPoster").hidden = true;
+    video.play().catch((error) => toast(`Playback unavailable: ${error.message}`, true));
+  } else {
+    video.pause();
+  }
+}
+
+function syncPlayIcon() {
+  const use = $("btnPlay").querySelector("use");
+  use.setAttribute("href", $("programVideo").paused ? "#i-play" : "#i-pause");
+}
+
+/* ----------------------------------------------------------------- inspector */
+
+function selectClip(clipId, focusTab = true) {
+  state.selectedClipId = clipId;
+  const clip = clipById(clipId);
+  renderTimeline();
+  if (!clip) { clearInspector(); return; }
+  fillInspector(clip);
+  if (focusTab) switchTab("clip");
+}
+
+function selectClipVisual(clipId) {
+  state.selectedClipId = clipId;
+  document.querySelectorAll(".clip").forEach((node) => {
+    node.classList.toggle("selected", node.dataset.clipId === clipId);
+  });
+  const clip = clipById(clipId);
+  if (clip) fillInspector(clip);
+}
+
+function clearInspector() {
+  $("clipForm").hidden = true;
+  $("clipEmpty").hidden = false;
+}
+
+function fillInspector(clip) {
+  const asset = clip.asset || assetById(clip.asset_id);
+  $("clipEmpty").hidden = true;
+  $("clipForm").hidden = false;
+  $("clipKind").textContent = (asset ? asset.kind : "missing").toUpperCase();
+  $("clipKind").className = "kind-chip " + (asset ? asset.kind : "");
+  $("clipName").textContent = asset ? asset.name : `${clip.asset_id} (missing)`;
+  $("clipHash").textContent = asset ? `sha256 ${asset.sha256.slice(0, 12)}…` : "asset not resolvable";
+  $("clipStart").value = clip.start_frame;
+  $("clipSourceIn").value = clip.source_in_frame || 0;
+  $("clipDuration").value = clip.duration_frames;
+  $("clipGain").value = clip.gain_db || 0;
+  $("gainValue").textContent = `${Number(clip.gain_db || 0).toFixed(1)} dB`;
+  const frames = assetFrames(asset);
+  $("clipRange").value = `${clip.source_in_frame || 0} – ${(clip.source_in_frame || 0) + clip.duration_frames} f`;
+  $("clipRangeUnit").textContent = frames ? `of ${frames} f` : asset && asset.kind === "image" ? "still" : "unknown";
+  const note = asset && asset.has_audio
+    ? "Applied to this clip's audio in the final mix."
+    : "This source has no audio. Gain is stored but inaudible.";
+  $("gainNote").textContent = note;
+  $("gainNote").className = "field-note" + (asset && asset.has_audio ? "" : " warn");
+  renderTransitionList();
+}
+
+function renderTransitionList() {
+  const list = $("transitionList");
+  if (!list) return;
+  list.innerHTML = "";
+  const transitions = (state.timeline && state.timeline.transitions) || [];
+  if (!transitions.length) {
+    list.append(el("div", "list-empty", "No transitions in this sequence."));
+    return;
+  }
+  for (const transition of transitions) {
+    const from = clipById(transition.from_clip);
+    const to = clipById(transition.to_clip);
+    const row = el("div", "transition-row");
+    const copy = el("div");
+    copy.append(el("strong", null, `Dissolve · ${transition.duration_frames} f`));
+    copy.append(el("span", "mono", `${from ? (from.asset?.name || from.asset_id) : "?"} → ${to ? (to.asset?.name || to.asset_id) : "?"} @ ${transition.cut_frame}`));
+    const remove = el("button");
+    remove.type = "button";
+    remove.title = "Remove transition";
+    remove.append(icon("trash"));
+    remove.addEventListener("click", async () => {
+      try {
+        await api(`/api/studio/projects/${state.project.id}/transitions/${transition.transition_id}`, { method: "DELETE" });
+        await afterEdit();
+        toast("Transition removed.");
+      } catch (error) { toast(`Could not remove transition: ${error.message}`, true); }
+    });
+    row.append(copy, remove);
+    list.append(row);
+  }
+}
+
+function renderTrackList() {
+  const list = $("trackList");
+  if (!list || !state.timeline) return;
+  list.innerHTML = "";
+  for (const track of state.timeline.tracks) {
+    const clips = state.timeline.clips.filter((clip) => clip.track_id === track.track_id).length;
+    const row = el("div", "track-row-item");
+    row.append(el("strong", null, track.name));
+    row.append(el("span", "mono", `${track.track_type.toUpperCase()} · ${clips} clip${clips === 1 ? "" : "s"}`));
+    list.append(row);
+  }
+}
+
+function renderIntegrity() {
+  const problems = (state.timeline && state.timeline.problems) || [];
+  const box = $("integrity");
+  box.className = "integrity " + (problems.length ? "warn" : "ok");
+  box.innerHTML = "";
+  box.append(icon(problems.length ? "warn" : "check"), el("span", null, problems.length ? `${problems.length} timeline issue${problems.length === 1 ? "" : "s"}` : "Timeline valid"));
+  const list = $("integrityList");
+  list.innerHTML = "";
+  if (!problems.length) {
+    list.append(el("div", "list-empty", "No overlaps or broken transitions detected."));
+  } else {
+    for (const problem of problems) list.append(el("div", "integrity-item", problem));
+  }
+}
+
+/* ------------------------------------------------------------------ sequence */
+
+function updateSequencePane() {
+  if (!state.timeline) return;
+  const project = state.project;
+  if (document.activeElement !== $("seqTitle")) $("seqTitle").value = project.title;
+  if (document.activeElement !== $("seqWidth")) $("seqWidth").value = project.width;
+  if (document.activeElement !== $("seqHeight")) $("seqHeight").value = project.height;
+  if (document.activeElement !== $("seqFps")) $("seqFps").value = project.fps;
+  $("seqDuration").value = `${(state.timeline.duration_frames / state.timeline.fps).toFixed(2)} s`;
+  $("seqRenderDuration").value = `${(state.timeline.render_duration_frames / state.timeline.fps).toFixed(2)} s`;
+}
+
+async function applySequence() {
+  try {
+    const payload = {
+      title: $("seqTitle").value.trim() || "Untitled sequence",
+      width: Number($("seqWidth").value),
+      height: Number($("seqHeight").value),
+      fps: Number($("seqFps").value),
+    };
+    await api(`/api/studio/projects/${state.project.id}`, { method: "PATCH", body: JSON.stringify(payload) });
+    state.project = (await api(`/api/studio/projects/${state.project.id}`)).project;
+    await loadTimeline(true);
+    await afterEdit(false);
+    toast("Sequence settings applied.");
+  } catch (error) {
+    toast(`Sequence update rejected: ${error.message}`, true);
+  }
+}
+
+/* ---------------------------------------------------------------- edits / render */
+
+async function afterEdit(reloadRender = true) {
+  await loadTimeline();
+  state.project = (await api(`/api/studio/projects/${state.project.id}`)).project;
+  updateProjectChrome();
+  await loadRevisions();
+  if (reloadRender) await loadLatestRender();
+  updateSequencePane();
+}
+
+async function applyClipChanges() {
+  const clip = clipById(state.selectedClipId);
+  if (!clip) return;
+  try {
+    await api(`/api/studio/projects/${state.project.id}/clips/${clip.clip_id}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        start_frame: Number($("clipStart").value),
+        source_in_frame: Number($("clipSourceIn").value),
+        duration_frames: Number($("clipDuration").value),
+        gain_db: Number($("clipGain").value),
+      }),
+    });
+    await afterEdit();
+    selectClip(clip.clip_id);
+    toast("Clip updated.");
+  } catch (error) {
+    toast(`Clip rejected: ${error.message}`, true);
+  }
+}
+
+async function splitSelected() {
+  const clip = clipById(state.selectedClipId);
+  if (!clip) { toast("Select a clip first.", true); return; }
+  const at = state.playhead > clip.start_frame && state.playhead < clip.start_frame + clip.duration_frames
+    ? Math.round(state.playhead)
+    : clip.start_frame + Math.floor(clip.duration_frames / 2);
+  try {
+    await api(`/api/studio/projects/${state.project.id}/clips/${clip.clip_id}/split`, {
+      method: "POST",
+      body: JSON.stringify({ at_frame: at }),
+    });
+    await afterEdit();
+    selectClip(clip.clip_id);
+    toast(`Split at frame ${at}.`);
+  } catch (error) {
+    toast(`Split rejected: ${error.message}`, true);
+  }
+}
+
+async function deleteSelected() {
+  const clip = clipById(state.selectedClipId);
+  if (!clip) { toast("Select a clip first.", true); return; }
+  if (!confirm("Delete the selected clip from the timeline?")) return;
+  try {
+    await api(`/api/studio/projects/${state.project.id}/clips/${clip.clip_id}`, { method: "DELETE" });
+    state.selectedClipId = null;
+    clearInspector();
+    await afterEdit();
+    toast("Clip deleted.");
+  } catch (error) {
+    toast(`Delete rejected: ${error.message}`, true);
+  }
+}
+
+function openDissolve() {
+  const clip = clipById(state.selectedClipId);
+  if (!clip) { toast("Select the outgoing clip first.", true); return; }
+  const next = state.timeline.clips
+    .filter((item) => item.track_id === clip.track_id && item.start_frame === clip.start_frame + clip.duration_frames)
+    .sort((a, b) => a.start_frame - b.start_frame)[0];
+  if (!next) {
+    toast("No abutting clip follows this one. Place the next clip directly after it.", true);
+    return;
+  }
+  if (!clip.asset || clip.asset.kind === "audio") {
+    toast("Dissolves are visual; select a video or image clip.", true);
+    return;
+  }
+  state.pendingDissolve = { from: clip.clip_id, to: next.clip_id };
+  $("dissolveFrames").max = String(Math.min(clip.duration_frames, next.duration_frames));
+  $("dissolveFrames").value = String(Math.min(12, Math.min(clip.duration_frames, next.duration_frames)));
+  $("dissolveDialog").showModal();
+}
+
+async function applyDissolve() {
+  if (!state.pendingDissolve) return;
+  const frames = Number($("dissolveFrames").value);
+  try {
+    await api(`/api/studio/projects/${state.project.id}/transitions`, {
+      method: "POST",
+      body: JSON.stringify({
+        from_clip: state.pendingDissolve.from,
+        to_clip: state.pendingDissolve.to,
+        transition_type: "dissolve",
+        duration_frames: frames,
+      }),
+    });
+    state.pendingDissolve = null;
+    await afterEdit();
+    selectClip(state.selectedClipId);
+    toast(`Dissolve rendered across ${frames} frames on the next export.`);
+  } catch (error) {
+    toast(`Dissolve rejected: ${error.message}`, true);
+  }
+}
+
+async function renderSequence() {
+  if (!state.timeline || !state.timeline.clips.length) {
+    toast("Add at least one media clip before rendering.", true);
+    return;
+  }
+  if (state.rendering) return;
+  state.rendering = true;
+  const button = $("btnRender");
+  button.disabled = true;
+  $("renderLabel").textContent = "Rendering";
+  $("renderBadge").textContent = "QUEUED";
+  $("renderBadge").className = "badge busy";
+  try {
+    const { render } = await api(`/api/studio/projects/${state.project.id}/render`, { method: "POST" });
+    let current = render;
+    for (let attempt = 0; attempt < 1200; attempt += 1) {
+      current = (await api(`/api/studio/renders/${render.id}`)).render;
+      $("renderBadge").textContent = current.status.toUpperCase();
+      if (current.status === "done" || current.status === "failed") break;
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
+    state.latestRender = current;
+    if (current.status === "failed") {
+      toast(`Render failed: ${current.error || "unknown error"}`, true);
+    } else {
+      toast(`Render complete · ${current.meta.duration_s} s · ${current.meta.transitions} dissolve · audio ${current.meta.audio ? "on" : "off"}.`);
+    }
+    applyRender(current);
+    await Promise.all([loadRevisions(), loadLatestRender()]);
+    if (current.status === "done") seekToFrame(0);
+  } catch (error) {
+    toast(`Render could not start: ${error.message}`, true);
+    $("renderBadge").textContent = "FAILED";
+    $("renderBadge").className = "badge bad";
+  } finally {
+    state.rendering = false;
+    button.disabled = false;
+    $("renderLabel").textContent = "Render";
+  }
+}
+
+/* -------------------------------------------------------------------- menus */
+
+function renderProjectMenu() {
+  const menu = $("projectMenu");
+  menu.innerHTML = "";
+  api("/api/studio/projects").then(({ projects }) => {
+    for (const project of projects) {
+      const button = el("button");
+      button.type = "button";
+      button.className = project.id === (state.project && state.project.id) ? "active" : "";
+      button.append(el("span", null, project.title));
+      button.append(el("span", "mono", `${project.width}×${project.height}`));
+      button.addEventListener("click", () => openProject(project.id));
+      menu.append(button);
+    }
+    const create = el("button");
+    create.type = "button";
+    create.append(el("span", null, "+ New sequence"));
+    create.addEventListener("click", () => openProjectDialog());
+    menu.append(create);
+  });
+}
+
+function openProjectDialog() {
+  $("projectMenu").hidden = true;
+  $("newTitle").value = "Untitled sequence";
+  $("projectDialog").showModal();
+  $("newTitle").select();
+}
+
+function renderRevisions() {
+  const list = $("revisionList");
+  list.innerHTML = "";
+  if (!state.revisions.length) {
+    list.append(el("div", "list-empty", "No revisions recorded."));
+    return;
+  }
+  state.revisions.slice(0, 12).forEach((revision, index) => {
     const item = el("div", "revision-item");
-    const meta = el("div", "revision-meta");
-    meta.append(el("span", "rev-agent", rev.agent), el("span", "rev-version", `#${revisions.length - index}`));
-    item.append(meta, el("span", "rev-desc", `${clock(rev.ts)} · ${rev.message}`));
+    const top = el("div", "revision-top");
+    top.append(el("span", null, `r${state.revisions.length - index}`));
+    top.append(el("span", null, new Date(revision.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })));
+    item.append(top, el("p", null, revision.message));
     list.append(item);
   });
 }
 
-/* ---------------- Timeline-Aktionen ---------------- */
+/* --------------------------------------------------------------------- wire */
 
-async function saveInspector() {
-  if (!state.selectedClipId) { toast("Kein Clip ausgewählt.", true); return; }
-  const body = {
-    asset_id: $("inspectorTitle").value.trim(),
-    start_frame: Number($("inspectorStart").value),
-    duration_frames: Number($("inspectorDuration").value),
-  };
-  try {
-    await api(`/api/studio/projects/${state.project.id}/clips/${state.selectedClipId}`, {
-      method: "PATCH", body: JSON.stringify(body),
-    });
-    toast("Clip gespeichert.");
-    await loadTimeline(); await loadEvents(); await loadRevisions();
-  } catch (error) { toast(`Speichern fehlgeschlagen: ${error.message}`, true); }
+function switchTab(name) {
+  document.querySelectorAll(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === name));
+  document.querySelectorAll(".tabpane").forEach((pane) => pane.classList.toggle("active", pane.id === `tab-${name}`));
 }
 
-async function addClip() {
-  const videoTrack = state.timeline.tracks.find((t) => t.track_type === "video");
-  if (!videoTrack) { toast("Keine Video-Spur vorhanden.", true); return; }
-  const asset = prompt("Asset-Name (Beschriftung im Preview):", "shot_01");
-  if (!asset) return;
-  const duration = Number(prompt("Dauer in Frames (30 fps):", "120")) || 120;
-  const start = state.timeline.duration_frames;
-  try {
-    await api(`/api/studio/projects/${state.project.id}/clips`, {
-      method: "POST",
-      body: JSON.stringify({ track_id: videoTrack.track_id, asset_id: asset, start_frame: start, duration_frames: duration }),
-    });
-    toast(`Clip „${asset}“ eingefügt.`);
-    await loadTimeline(); await loadEvents(); await loadRevisions();
-  } catch (error) { toast(`Einfügen fehlgeschlagen: ${error.message}`, true); }
+function tickClock() {
+  const now = new Date();
+  $("statusClock").textContent = now.toLocaleTimeString([], { hour12: false });
 }
-
-async function addTrack() {
-  const name = prompt("Spurname:", "V2 — Overlay");
-  if (!name) return;
-  const type = /^(a|audio|voice)/i.test(name) ? "audio" : "video";
-  try {
-    await api(`/api/studio/projects/${state.project.id}/tracks`, {
-      method: "POST", body: JSON.stringify({ track_type: type, name }),
-    });
-    toast("Spur hinzugefügt.");
-    await loadTimeline(); await loadEvents(); await loadRevisions();
-  } catch (error) { toast(`Spur fehlgeschlagen: ${error.message}`, true); }
-}
-
-async function splitClip() {
-  if (!state.selectedClipId) { toast("Kein Clip ausgewählt.", true); return; }
-  const clip = state.timeline.clips.find((c) => c.clip_id === state.selectedClipId);
-  const at = clip.start_frame + Math.floor(clip.duration_frames / 2);
-  try {
-    await api(`/api/studio/projects/${state.project.id}/clips/${clip.clip_id}/split`, {
-      method: "POST", body: JSON.stringify({ at_frame: at }),
-    });
-    toast(`Clip bei Frame ${at} geteilt.`);
-    await loadTimeline(); await loadEvents(); await loadRevisions();
-  } catch (error) { toast(`Teilen fehlgeschlagen: ${error.message}`, true); }
-}
-
-async function addTransition() {
-  if (!state.selectedClipId) { toast("Kein Clip ausgewählt.", true); return; }
-  const clip = state.timeline.clips.find((c) => c.clip_id === state.selectedClipId);
-  const next = state.timeline.clips
-    .filter((c) => c.track_id === clip.track_id && c.start_frame >= clip.start_frame + clip.duration_frames)
-    .sort((a, b) => a.start_frame - b.start_frame)[0];
-  if (!next) { toast("Kein Folgeclip auf derselben Spur.", true); return; }
-  try {
-    await api(`/api/studio/projects/${state.project.id}/transitions`, {
-      method: "POST",
-      body: JSON.stringify({ from_clip: clip.clip_id, to_clip: next.clip_id, transition_type: "dissolve", duration_frames: 12 }),
-    });
-    toast("Übergang hinzugefügt.");
-    await loadTimeline(); await loadEvents(); await loadRevisions();
-  } catch (error) { toast(`Übergang fehlgeschlagen: ${error.message}`, true); }
-}
-
-async function deleteClip() {
-  if (!state.selectedClipId) { toast("Kein Clip ausgewählt.", true); return; }
-  if (!confirm("Ausgewählten Clip entfernen?")) return;
-  try {
-    await api(`/api/studio/projects/${state.project.id}/clips/${state.selectedClipId}`, { method: "DELETE" });
-    state.selectedClipId = null;
-    toast("Clip entfernt.");
-    await loadTimeline(); await loadEvents(); await loadRevisions();
-  } catch (error) { toast(`Löschen fehlgeschlagen: ${error.message}`, true); }
-}
-
-/* ---------------- Render / Produktionen ---------------- */
-
-async function renderTimelineJob() {
-  if (!state.timeline || !state.timeline.clips.length) {
-    toast("Die Timeline ist leer. Füge zuerst einen Clip hinzu.", true);
-    return;
-  }
-  const button = $("btnRunAutonomous");
-  button.disabled = true;
-  button.textContent = "Rendert …";
-  try {
-    const { render } = await api(`/api/studio/projects/${state.project.id}/render`, { method: "POST" });
-    await pollRender(render.id);
-  } catch (error) {
-    toast(`Render fehlgeschlagen: ${error.message}`, true);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Timeline rendern";
-  }
-}
-
-async function pollRender(renderId) {
-  for (let attempt = 0; attempt < 240; attempt += 1) {
-    const { render } = await api(`/api/studio/renders/${renderId}`);
-    if (render.status === "done") {
-      setPreview(render.url, "Timeline-Preview");
-      toast(`Render fertig: ${render.meta.duration_s}s · ${render.meta.clips} Clips.`);
-      await loadEvents();
-      return;
-    }
-    if (render.status === "failed") {
-      toast(`Render fehlgeschlagen: ${render.error || "unbekannt"}`, true);
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  toast("Render dauert ungewöhnlich lange – Status im Feed prüfen.", true);
-}
-
-function setPreview(url, label) {
-  const video = $("previewVideo");
-  const placeholder = $("previewPlaceholder");
-  video.src = url;
-  video.hidden = false;
-  placeholder.hidden = true;
-  $("productionSelect").value = "";
-  video.play().catch(() => {});
-  toast(`${label} geladen.`);
-}
-
-async function loadProductions() {
-  const { productions } = await api("/api/studio/productions");
-  const select = $("productionSelect");
-  select.innerHTML = "";
-  select.append(new Option("Produktionen …", ""));
-  let available = 0;
-  for (const item of productions) {
-    if (!item.available || !item.url) continue;
-    const name = item.file || item.path.split(/[\\/]/).pop();
-    select.append(new Option(`${name} · ${item.duration_s}s`, item.url));
-    available += 1;
-  }
-  if (available === 0) {
-    select.append(new Option("Keine Produktionsmedien im Paket", ""));
-  }
-  select.disabled = available === 0;
-}
-
-/* ---------------- Provider ---------------- */
-
-async function loadProviders() {
-  const panel = $("providerPresetList");
-  try {
-    const [{ providers }, runtime] = await Promise.all([
-      api("/api/providers"),
-      api("/api/runtime/config").catch(() => ({ enabled: false })),
-    ]);
-    panel.innerHTML = "";
-    if (runtime.enabled) {
-      const runtimeRow = el("div", "provider-item");
-      runtimeRow.append(
-        el("span", null, `Champion v${runtime.champion.version} · ${runtime.workflow.strategy}`),
-      );
-      runtimeRow.append(
-        el("span", "badge connected", `max. ${runtime.workflow.max_attempts} Versuche`),
-      );
-      panel.append(runtimeRow);
-    }
-    if (!providers.length) {
-      panel.append(el("div", "agent-empty", "Keine Provider verbunden."));
-      return;
-    }
-    for (const provider of providers) {
-      const row = el("div", "provider-item");
-      row.append(el("span", null, provider.display_name || provider.provider_id));
-      const ok = provider.has_credential;
-      row.append(el("span", "badge" + (ok ? " connected" : ""), ok ? "Credential" : "Kein Key"));
-      panel.append(row);
-    }
-  } catch (error) {
-    panel.innerHTML = "";
-    panel.append(el("div", "agent-empty", `Provider-Status nicht verfügbar: ${error.message}`));
-  }
-}
-
-/* ---------------- Header-Aktionen ---------------- */
 
 function bindUi() {
-  const tabButtons = document.querySelectorAll(".tab-btn");
-  tabButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.getAttribute("data-tab");
-      tabButtons.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
-      const map = { inspector: "tabInspector", revisions: "tabRevisions", providers: "tabProviders" };
-      if (map[target]) $(map[target]).classList.add("active");
-      if (target === "revisions") loadRevisions();
-      if (target === "providers") loadProviders();
-    });
+  $("projectButton").addEventListener("click", () => {
+    const menu = $("projectMenu");
+    if (menu.hidden) renderProjectMenu();
+    menu.hidden = !menu.hidden;
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".sequence-switch")) $("projectMenu").hidden = true;
   });
 
-  $("btnSaveInspector").addEventListener("click", saveInspector);
-  $("btnAddClip").addEventListener("click", addClip);
-  $("btnAddTrack").addEventListener("click", addTrack);
-  $("btnSplitClip").addEventListener("click", splitClip);
-  $("btnTransition").addEventListener("click", addTransition);
-  $("btnDeleteClip").addEventListener("click", deleteClip);
-  $("btnRunAutonomous").addEventListener("click", renderTimelineJob);
+  $("btnNew").addEventListener("click", openProjectDialog);
+  $("btnRender").addEventListener("click", renderSequence);
 
-  $("btnNewProject").addEventListener("click", async () => {
-    const title = prompt("Projektname:", "Neues Projekt");
-    if (!title) return;
-    try {
-      const { project } = await api("/api/studio/projects", {
-        method: "POST", body: JSON.stringify({ title }),
-      });
-      state.selectedClipId = null;
-      setPreviewEmpty();
-      await loadProject(project.id);
-      toast(`Projekt „${project.title}“ erstellt.`);
-    } catch (error) { toast(`Projekt fehlgeschlagen: ${error.message}`, true); }
-  });
-
-  $("btnExportManifest").addEventListener("click", async () => {
+  $("btnManifest").addEventListener("click", async () => {
     try {
       const manifest = await api(`/api/studio/projects/${state.project.id}/manifest`);
       const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
@@ -499,49 +1080,137 @@ function bindUi() {
       link.download = `manifest_${state.project.id}.json`;
       link.click();
       URL.revokeObjectURL(link.href);
-      toast("Projektmanifest heruntergeladen.");
-    } catch (error) { toast(`Manifest fehlgeschlagen: ${error.message}`, true); }
+      toast("Project manifest downloaded.");
+    } catch (error) { toast(`Manifest failed: ${error.message}`, true); }
   });
 
-  $("productionSelect").addEventListener("change", (event) => {
-    const url = event.target.value;
-    if (url) {
-      const label = event.target.options[event.target.selectedIndex].textContent;
-      setPreview(url, label);
-    } else {
-      setPreviewEmpty();
+  $("dropZone").addEventListener("click", () => $("fileInput").click());
+  $("fileInput").addEventListener("change", async (event) => {
+    await uploadFiles(event.target.files);
+    event.target.value = "";
+  });
+  for (const type of ["dragenter", "dragover"]) {
+    $("dropZone").addEventListener(type, (event) => {
+      event.preventDefault();
+      $("dropZone").classList.add("dragging");
+    });
+  }
+  for (const type of ["dragleave", "drop"]) {
+    $("dropZone").addEventListener(type, (event) => {
+      event.preventDefault();
+      $("dropZone").classList.remove("dragging");
+    });
+  }
+  $("dropZone").addEventListener("drop", (event) => uploadFiles(event.dataTransfer.files));
+  $("assetSearch").addEventListener("input", renderAssets);
+  $("btnAddToTimeline").addEventListener("click", () => {
+    const asset = assetById(state.selectedAssetId);
+    if (asset) addAssetToTimeline(asset);
+  });
+
+  $("btnPlay").addEventListener("click", togglePlay);
+  $("btnStart").addEventListener("click", () => seekToFrame(0));
+  $("btnEnd").addEventListener("click", () => seekToFrame(state.timeline ? state.timeline.duration_frames : 0));
+  $("btnPrevFrame").addEventListener("click", () => seekToFrame(Math.round(state.playhead) - 1));
+  $("btnNextFrame").addEventListener("click", () => seekToFrame(Math.round(state.playhead) + 1));
+  $("btnMute").addEventListener("click", () => {
+    const video = $("programVideo");
+    video.muted = !video.muted;
+    $("btnMute").classList.toggle("muted", video.muted);
+    $("btnMute").innerHTML = "";
+    $("btnMute").append(icon(video.muted ? "mute" : "volume"));
+  });
+
+  const video = $("programVideo");
+  video.addEventListener("play", syncPlayIcon);
+  video.addEventListener("pause", syncPlayIcon);
+  video.addEventListener("ended", syncPlayIcon);
+  video.addEventListener("timeupdate", () => {
+    if (!state.timeline) return;
+    state.playhead = Math.min(outputToTimeline(video.currentTime * state.timeline.fps), state.timeline.duration_frames);
+    updatePlayhead();
+  });
+  video.addEventListener("loadedmetadata", () => { $("durationLabel").textContent = secondsLabel(video.duration); });
+
+  $("btnSplit").addEventListener("click", splitSelected);
+  $("btnSplitClip").addEventListener("click", splitSelected);
+  $("btnDissolve").addEventListener("click", openDissolve);
+  $("btnDelete").addEventListener("click", deleteSelected);
+  $("btnDeleteClip").addEventListener("click", deleteSelected);
+  $("btnApplyClip").addEventListener("click", applyClipChanges);
+  $("clipGain").addEventListener("input", () => {
+    $("gainValue").textContent = `${Number($("clipGain").value).toFixed(1)} dB`;
+  });
+
+  $("btnAddTrack").addEventListener("click", () => {
+    $("trackName").value = "V2 — Overlay";
+    $("trackType").value = "video";
+    $("trackDialog").showModal();
+  });
+  $("btnCreateTrack").addEventListener("click", async (event) => {
+    event.preventDefault();
+    try {
+      await api(`/api/studio/projects/${state.project.id}/tracks`, {
+        method: "POST",
+        body: JSON.stringify({ track_type: $("trackType").value, name: $("trackName").value.trim() || "Track" }),
+      });
+      $("trackDialog").close();
+      await afterEdit();
+      toast("Track added.");
+    } catch (error) { toast(`Track rejected: ${error.message}`, true); }
+  });
+
+  $("zoomIn").addEventListener("click", () => {
+    state.zoom = Math.min(4, state.zoom * 1.4);
+    state.pxPerFrame = state.basePxPerFrame * state.zoom;
+    renderTimeline();
+    updatePlayhead();
+  });
+  $("zoomOut").addEventListener("click", () => {
+    state.zoom = Math.max(0.5, state.zoom / 1.4);
+    state.pxPerFrame = state.basePxPerFrame * state.zoom;
+    renderTimeline();
+    updatePlayhead();
+  });
+
+  document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
+  $("btnApplySequence").addEventListener("click", applySequence);
+
+  $("projectForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (event.submitter && event.submitter.value === "cancel") { $("projectDialog").close(); return; }
+    const [width, height] = $("newCanvas").value.split("x").map(Number);
+    $("projectDialog").close();
+    await createProject($("newTitle").value.trim() || "Untitled sequence", width, height, Number($("newFps").value));
+  });
+  $("dissolveForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (event.submitter && event.submitter.value === "cancel") { $("dissolveDialog").close(); state.pendingDissolve = null; return; }
+    $("dissolveDialog").close();
+    await applyDissolve();
+  });
+  $("trackForm").addEventListener("submit", (event) => {
+    if (event.submitter && event.submitter.value === "cancel") {
+      event.preventDefault();
+      $("trackDialog").close();
     }
   });
 
-  const video = $("previewVideo");
-  $("btnPlay").addEventListener("click", () => {
-    if (!video.src) { toast("Kein Render geladen.", true); return; }
-    if (video.paused) video.play().catch(() => {}); else video.pause();
+  document.addEventListener("keydown", (event) => {
+    if (event.target.matches("input, select, textarea")) return;
+    if (event.code === "Space") { event.preventDefault(); togglePlay(); }
+    if (event.key === "ArrowLeft") { event.preventDefault(); seekToFrame(Math.round(state.playhead) - 1); }
+    if (event.key === "ArrowRight") { event.preventDefault(); seekToFrame(Math.round(state.playhead) + 1); }
+    if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); deleteSelected(); }
   });
-  $("btnStop").addEventListener("click", () => { video.pause(); video.currentTime = 0; });
-  $("btnRewind").addEventListener("click", () => { video.currentTime = 0; });
-  $("btnToggleAudio").addEventListener("click", () => {
-    video.muted = !video.muted;
-    $("btnToggleAudio").textContent = video.muted ? "Audio an" : "Audio Mute";
+
+  window.addEventListener("resize", () => {
+    fitProgramFrame();
+    if (!state.timeline) return;
+    fitZoom();
+    renderTimeline();
+    updatePlayhead();
   });
-  $("btnFullscreen").addEventListener("click", () => {
-    if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
-  });
-  video.addEventListener("timeupdate", () => { $("timecodeDisplay").textContent = timecode(video.currentTime); });
-  video.addEventListener("loadedmetadata", () => { $("timecodeDisplay").textContent = timecode(0); });
 }
 
-function setPreviewEmpty() {
-  const video = $("previewVideo");
-  video.pause();
-  video.removeAttribute("src");
-  video.load();
-  video.hidden = true;
-  $("previewPlaceholder").hidden = false;
-  $("timecodeDisplay").textContent = "00:00:00:00";
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  bindUi();
-  boot();
-});
+document.addEventListener("DOMContentLoaded", boot);

@@ -1,44 +1,86 @@
-# Release Notes — 2.7.0 (04.12.2026)
+# Release Notes — 2.8.0 „Signal“ (05.12.2026)
 
-## Neu
+## Neu: echte Medien- und Audio-Timeline
 
-- **Studio ist real angebunden**: Projekte, Spuren, Clips, Übergänge (Marker im Karten-Preview) und
-  Revisionen liegen in SQLite (`studio_state.db`). Die Oberfläche zeigt keine
-  statischen Demo-Clips mehr.
-- **Timeline-Render**: echter FFmpeg-Job aus dem Timeline-Zustand, mit
-  Fortschritt, Fehlerbehandlung und Wiedergabe in der Vorschau.
-- **Agenten-Flotte** zeigt ausschließlich serverseitige Events; keine
-  simulierten Fortschrittsbalken.
-- **Provider-Status** im Studio kommt aus dem Credential Store.
-- **Produktionsauswahl** im Viewport für fertige Filme.
-- **Responsive Layout** für 880–1600 px Fensterbreite.
-- **21 Effekte**, **6 Templates**, **REA-Analyse** mit VIDEO.md und
-  Reconstruction Blueprint.
-- **Studio Gym**: 12 Aufgaben, Demonstrationen, Dataset-Registry,
-  Champion-Challenger mit Audit und Rollback.
-- **Windows-Artefakte**: Portable-EXE, Portable-ZIP, Setup-SFX,
-  Prüfsummen und Build-Manifest.
+- **Medienimport**: MP4/MOV/WebM, WAV/MP3/M4A, PNG/JPG werden als lokale
+  Assets importiert, mit SHA256 und per `ffprobe` gemessener Dauer,
+  Auflösung und Bildrate. Clips referenzieren Asset-IDs, keine Browserpfade.
+- **Video- und Audiospuren**: Clips lassen sich setzen, verschieben,
+  trimmen, teilen, löschen und mit Quelleinstieg (`source_in_frame`)
+  versehen. Audio-Clips haben einen echten Gain in dB.
+- **Visueller Dissolve**: Der Übergang blendet die letzten `T` Frames des
+  Ausgangsclips mit den ersten `T` Frames des Folgeclips. Die Sequenz wird
+  dabei um `T` Frames kürzer (Ripple); alle Spuren werden global
+  mitverschoben. Nicht angrenzende oder doppelte Übergänge werden abgelehnt.
+- **Ein Renderpfad für Vorschau und Export**: Der FFmpeg-Multitrack-Renderer
+  erzeugt Video, Audio, Dissolves, Overlays und Stills. Der Program Monitor
+  spielt genau diese gerenderte MP4; zusätzlich entsteht ein Poster-Frame.
+- **Render Receipt**: Dauer, Übergänge, kollabierte Frames, Gains, SHA256,
+  Plan-JSON und Poster werden als nachvollziehbare Evidenz angezeigt.
 
-## Produktionen
+## Neu: professionelle Studio-Oberfläche
 
-- `aura_one_commercial.mp4` — 16,708 s, 1080×1920, 24 fps, −20,0 LUFS,
-  prozedurale Motion Graphics, kein KI-Video.
-- `what_if_slow_earth.mp4` — 120,208 s, 1080×1920, 24 fps, −16,3 LUFS,
-  6 erkannte Shots, prozedurale Motion Graphics mit SAPI-Narration.
+- Dichte NLE-Oberfläche mit Media Bin, Program Monitor, Timeline,
+  Inspector und Receipt statt einer Landing-Page.
+- Echte gemessene Projektmetadaten (Canvas, Rate, Revision, Dauer), keine
+  erfundenen Kennzahlen.
+- Timeline mit Lineal, Playhead, Clip-Auswahl, Trim-Griffen, Dissolve-Band,
+  Spurverwaltung und Integrity-Hinweisen.
+- Inspector für Quelleinstieg, Dauer, Gain, Sequence-Einstellungen und
+  Übergänge; Receipt-Tab für den letzten Render.
+- Ruhiges Amber-/Teal-System, systemnahe Typografie, keine externen Fonts.
+
+## Windows-Release
+
+- **Setup-Bootstrap** auf PyInstaller-Basis (kein 7-Zip-SFX mehr): startet
+  den geprüften `install.cmd`, installiert pro Benutzer nach
+  `%LOCALAPPDATA%\Programs\FacelessStudioAI`, legt eine Startmenü-Verknüpfung
+  und einen echten HKCU-Uninstall-Eintrag an.
+- **Echter Uninstaller**: entfernt Installationsordner, Verknüpfung,
+  Registry-Eintrag und eigene Temp-Dateien; läuft aus einer Temp-Kopie, damit
+  er seinen eigenen Ordner löschen kann.
+- **Isolierter Zyklus**: Setup → Installation → Registry-/Shortcut-Prüfung →
+  Uninstaller → vollständige Entfernung wurde mit umgeleitetem Installations-,
+  Startmenü- und Test-Registry-Pfad ausgeführt (`scripts/verify_installer.py`).
+- **ZIP ohne 7-Zip-Abhängigkeit**: Python `zipfile`, relative Archivpfade.
+- **Zentrale Version**: `scripts/version.py` ist die einzige Quelle für
+  Build, API, Manifest und VIDEO.md-Generator.
+- **Medien-sicheres Staging**: Ein Checkout ohne `.git` kopiert nur Daten und
+  Vorschaubilder; lokale MP4-/WAV-Platten und Caches bleiben draußen.
+- **SBOM/Lizenzen**: 34 Laufzeitpakete, 65 Paket-Lizenzdateien, 68 Dateien in
+  `licenses/`; der Build erzeugt `SBOM.json` und `THIRD_PARTY_LICENSES.md` aus
+  den installierten Distributionen. Die alte statische Liste wurde durch
+  einen Verweis auf diese Build-Artefakte ersetzt.
+
+## Capsule Cinema
+
+- **Windows-Pfadfehler behoben**: Ein lokaler Shim normalisiert nur die
+  `read_order`-Pfade der Upstream-Consistency-Lint in-memory. Das gepinnte
+  Upstream-Submodule bleibt unverändert; `art_motion` validiert jetzt mit
+  0 Fehlern.
+- **Capsule generiert**: `artifacts/capsules/studio_render_receipt.capsule`
+  wurde mit dem gepinnten Creator erzeugt und mit 0 Fehlern/0 Warnungen
+  validiert.
+- **Restliche Upstream-Befunde**: 12 von 18 mitgelieferten Capsules sind
+  sauber, 5 haben nur Warnungen, 1 (`x_lai_animal_fable`) hat einen echten
+  Capability-Fehler. Diese Pakete wurden nicht verändert.
 
 ## Behobene Fehler
 
-- `drawbox` nutzte `h` statt `ih` für Bildkoordinaten → Layouts waren
-  verschoben.
-- `drawtext`-Ausdruck `iw-260` ist ungültig (drawtext nutzt `w`) →
-  Render-Abbruch.
-- Doppelte Anführungszeichen in einer Template-Filterkette.
-- Audio-Padding der What-if-Kapitel war kürzer als das Video → Drift und
-  `-shortest`-Kürzung; jetzt exakt auf die Kapiteldauer gepolstert.
-- Studio-Vorschau zeigte den Platzhalter über dem Video (`[hidden]` von
-  `display:flex` überschrieben).
+- Video-Intrinsic-Breite drückte den Inspector aus dem Grid; der Monitor wird
+  jetzt explizit auf die Canvas-Proportion dimensioniert.
+- `[hidden]` wurde von `display:flex` überschrieben; Empty-Overlay und Poster
+  haben jetzt explizite Hidden-Regeln.
+- Dissolve- und Gain-Semantik lagen zuvor nur im UI; jetzt rendert FFmpeg
+  beides nachweisbar.
+- `-filter_complex_script` ist in FFmpeg 9 entfernt; der Renderer nutzt
+  `-/filter_complex <datei>`.
+- Setup-SFX wartete auf einen interaktiven 7-Zip-Dialog und führte
+  `install.cmd` nie aus; ersetzt durch den PyInstaller-Bootstrap.
+- Uninstaller löschte die laufende Batchdatei; jetzt detached Temp-Launcher.
 
 ## Grenzen
 
 Siehe `KNOWN_LIMITATIONS.md`. Insbesondere: keine KI-Videogenerierung, keine
-automatische REA-Rekonstruktion, kein Fine-Tuning, unsignierte Builds.
+automatische REA-Rekonstruktion, kein Fine-Tuning, unsignierte Builds,
+FFmpeg/FFprobe weiterhin extern im PATH.

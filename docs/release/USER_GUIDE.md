@@ -1,50 +1,82 @@
-# Benutzerhandbuch
+# Benutzerhandbuch — Faceless Studio AI 2.8.0
 
 ## Oberfläche
 
-- **Kopfzeile** — Projektname, Transportsteuerung, Neu, Manifest,
-  Timeline rendern, Verbindungsstatus.
-- **Agenten-Flotte** — logische Agenten (Director, Writer, Editor, QA) mit
-  ihrem **letzten echten Event** aus der Datenbank. „Zuletzt aktiv“ bedeutet:
-  in den letzten 120 Sekunden wurde eine Aktion dieses Agenten protokolliert.
-  Es gibt keine simulierten Fortschrittsbalken.
-- **Aktivitäts-Feed** — ausschließlich serverseitig erzeugte Ereignisse
-  (Projekt, Revision, Render).
-- **Vorschau** — Timeline-Render oder ausgewählte Produktion.
-- **Timeline** — echte Spuren und Clips aus SQLite; Überlappungen werden
-  als Strukturproblem angezeigt.
-- **Inspektor** — Asset-Name, Startframe, Dauer; Änderungen erzeugen eine
-  neue Revision.
-- **Revisions-Tab** — Historie der Timeline-Änderungen.
-- **Provider-Tab** — verbundene Provider aus dem lokalen Credential Store,
-  Link zum vollständigen Provider Hub.
+- **Kopfzeile** — Sequenzname, Canvas/Rate/Revision, „New sequence“,
+  „Manifest“ und „Render“.
+- **Media Bin** — importierte Video-, Audio- und Bildassets mit gemessener
+  Dauer, Auflösung und Bildrate. „Drop media here“ öffnet den Dateidialog;
+  „Add at playhead“ legt das ausgewählte Asset an der Playhead-Position an.
+- **Program Monitor** — spielt den letzten echten Render. Das Poster-Frame
+  ist sichtbar, bevor Wiedergabe oder Seek startet; die Transportleiste zeigt
+  Timecode, Dauer und Mute.
+- **Timeline** — Video-/Audiospuren, Lineal, Playhead, Clip-Auswahl,
+  Trim-Griffe und Dissolve-Bänder. Der Status unten zeigt Clip-/Spuranzahl,
+  Dauer und Integritätsprobleme.
+- **Inspector** — Clip-Tab (Quelleinstieg, Dauer, Gain, Teilen, Löschen),
+  Sequence-Tab (Titel, Canvas, FPS, Dauer) und Receipt-Tab (letzter Render).
+- **Statusleiste** — Engine, Version, lokale Datenhaltung, Quellen- und
+  Revisionsanzahl.
 
-## Timeline-Operationen
+## Medien importieren
 
-| Aktion | Wirkung | Validierung |
-|---|---|---|
-| + Clip | Clip am Ende der ersten Videospur | Dauer > 0 |
-| + Spur | neue Video-/Audio-Spur | Name erforderlich |
-| Teilen | teilt am Mittelpunkt des Clips | Schnittpunkt im Clip |
-| Übergang markieren | Dissolve-Metadatum zum nächsten Clip | gleiche Spur, Dauer ≤ kürzerer Clip; im Karten-Preview nur Marker |
-| Löschen | entfernt Clip und zugehörige Übergänge | — |
-| Speichern | Start/Dauer/Name | Dauer > 0 |
+1. Datei in den Media Bin ziehen oder „Drop media here“ wählen.
+2. Unterstützt: MP4/MOV/WebM, WAV/MP3/M4A, PNG/JPG.
+3. Der Import misst mit `ffprobe`; Dauer, Auflösung und Bildrate stammen aus
+   der Datei, nicht aus dem Dateinamen.
+4. Asset auswählen, Playhead setzen, „Add at playhead“ klicken. Der Clip
+   referenziert die Asset-ID, nicht einen Browserpfad.
 
-## Render
+## Timeline bearbeiten
 
-„Timeline rendern“ startet einen Hintergrund-Job. Der Job ist echt:
-FFmpeg erzeugt ein **stummes Karten-MP4** aus dem aktuellen Timeline-Zustand,
-das Ergebnis wird in der Vorschau abgespielt und als Event protokolliert.
-Übergänge erscheinen darin als Marker, nicht als Blende; Audio-Clips sind
-nicht hörbar. Fehler werden im Feed und als Toast angezeigt.
+| Aktion | Wirkung |
+|---|---|
+| Clip auswählen | Inspector zeigt Quelleinstieg, Dauer und Gain |
+| Clip ziehen | verschiebt den Clip auf der Spur |
+| Rechten Clip-Rand ziehen | trimmt die Dauer |
+| „Split“ | teilt am Playhead; der Quelleinstieg des rechten Teils wird korrekt fortgeschrieben |
+| „Dissolve“ | blendet zwei angrenzende Clips; Dauer in Frames wählbar |
+| „Delete“ | entfernt Clip und zugehörige Übergänge |
+| Gain-Slider | setzt den Audio-Gain in dB; „Apply changes“ schreibt die Revision |
+| „Track“ | legt eine neue Video-/Audiospur an |
+| Zoom ± | ändert die Timeline-Skalierung |
 
-## Manifest
+Ein Dissolve benötigt zwei **angrenzende** Clips auf derselben Spur. Die
+letzten `T` Frames des Ausgangsclips und die ersten `T` Frames des Folgeclips
+werden geblendet; die Sequenz wird um `T` Frames kürzer. Nicht angrenzende
+oder doppelte Übergänge lehnt die API ab.
 
-„Manifest“ lädt den vollständigen Projektzustand (Projekt, Spuren, Clips,
-Übergänge, Probleme) als JSON herunter.
+## Rendern und prüfen
 
-## Galerien
+„Render“ startet einen echten FFmpeg-Job aus dem gespeicherten
+Timeline-Zustand. Der Job rendert Video, Audio, Dissolves, Overlays und
+Stills und legt eine MP4 plus Poster und Plan-JSON ab. Der Program Monitor
+spielt genau diese MP4. Das Receipt zeigt:
 
-- `/effects/` — 21 Effekte mit echten Vorher/Nachher-Renderings.
-- `/templates/` — 6 Vorlagen mit gerenderten Vorschauen.
-- `/rea/` — Referenzanalyse mit Keyframes, Shot-Timeline und VIDEO.md.
+- Status und Dauer
+- Anzahl Übergänge und kollabierte Frames
+- Gains und Spuren
+- SHA256 und Render-ID
+- Plan-Datei als nachvollziehbare Evidenz
+
+Bei einem Fehler bleibt der vorherige Render sichtbar; die Statusleiste und
+der Toast nennen die Ursache. Ein neuer Render ersetzt den vorherigen.
+
+## Sequenz und Manifest
+
+Im Sequence-Tab lassen sich Titel, Canvas (z. B. 1080×1920) und FPS ändern,
+solange die Timeline leer ist. „Manifest“ lädt den vollständigen
+Projektzustand als JSON herunter.
+
+## Tastatur
+
+- `Space` — Play/Pause
+- `←` / `→` — ein Frame zurück/vor
+- `Delete` / `Backspace` — ausgewählten Clip löschen
+
+## Daten
+
+Medien, Datenbank und Renders liegen unter
+`%LOCALAPPDATA%\FacelessStudioAI\`. Der Uninstaller entfernt die Anwendung,
+aber nicht automatisch deine Projektdaten; sichere den Datenordner vor einer
+Deinstallation, wenn du ihn behalten willst.

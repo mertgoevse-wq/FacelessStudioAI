@@ -1,50 +1,45 @@
-# Next Checkpoint
+# Next Checkpoint — 2.8.0 „Signal“
 
-Stand: 04.12.2026, finaler Release-Checkpoint `c2cc9ef`.
+Stand: 05.12.2026. Arbeitsbaum vor dem lokalen Commit; `dist/` ist nicht
+getrackt und wird aus dem jeweiligen Commit neu gebaut.
 
 ## Verifizierter Zustand
 
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
-  dünner Wrapper. `Start-Studio.bat` und `scripts/desktop_shell.py` wurden
-  entfernt; es gibt keinen zweiten Server-Startpfad.
-- **177 Tests** mit Upstream-Inhalten auf den Pins grün; im frischen Archiv ohne
-  Submodule **172 passed, 5 skipped**; Ruff grün.
-- Clean-Build aus neuer CPython-3.14.7-Build-venv und `git archive`
-  erfolgreich; Portable/ZIP/Setup mit SHA256 3× OK, 21/21 Effekten und
-  6/6 Templates; SBOM 34 Laufzeitpakete, 66 Lizenzdateien.
-- Portable-Smoke: Health, Champion v1 (`verified`), 2 Produktions-Manifeste
-  mit 0 gepackten Medien (keine toten URLs), Projekt + 2 Clips + Dissolve
-  (12 F), Render `done` (18.583 Bytes), Port geschlossen.
-- Champion v1 wird von `ProviderRuntime` geladen; echte Groq-Requests und ein
-  echter Nara→Groq-Fallback sind belegt.
-- `rea-video`/`capsule-cinema` sind gepinnte Submodule; VIDEO.md v1 wird mit
-  `videomd` validiert. Capsule-Validator bleibt auf Windows PARTIAL.
+  dünner Wrapper. Kein zweiter Server-Startpfad.
+- **192 Tests** grün (`pytest tests --ignore=tests/test_capture_github.py`),
+  **40** fokussierte Studio-/Timeline-/Build-/Capsule-Tests grün, Ruff grün.
+- Echte Medien-Timeline: Import per `ffprobe`, Video-/Audioclips, Dissolve
+  mit Ripple, Gain in dB, Source-In, Still-Images, Overlay-Spur.
+- FFmpeg-9-Renderer mit `-/filter_complex <datei>`, Poster, Plan-JSON,
+  SHA256; Program Monitor spielt den echten Render.
+- Portable-Smoke: 3,6-s-Render, 12-Frame-Dissolve, Mittenpixel
+  **126/0/128**, AAC-Tonspur, Poster, −6-dB-Gain.
+- Isolierter Setup-Zyklus: Setup → Installation → Registry/Shortcut →
+  Uninstaller → vollständige Entfernung, alle 14 Checks grün.
+- Capsule-Shim: `art_motion` 0 Fehler; 12/18 Upstream-Capsules sauber,
+  5 Warnungen, 1 echter Fehler; `studio_render_receipt.capsule` erzeugt und
+  mit 0 Fehlern/0 Warnungen validiert.
+- SBOM: 34 Laufzeitpakete, 65 Paket-Lizenzdateien, 68 Dateien in `licenses/`.
 
-## Nächste Schritte (priorisiert)
+## Offen / nächste Schritte (priorisiert)
 
-1. **Capsule-Generierung wirklich ausführen**: Upstream-Pfadfehler
-   (`recipe not listed in read_order`) beheben oder dokumentiert umgehen; mit
-   autorisiertem, kostenlosem Testprojekt und vorhandenen Providern. Bis
-   dahin bleibt R-11 PARTIAL.
-2. **Setup/Uninstaller kontrolliert testen**: in einem isolierten
-   Benutzerprofil oder mit expliziter Freigabe, ohne die produktive
-   Installation zu überschreiben. Danach die Setup-Lücke schließen.
-3. **Timeline/Effects-Ausbau**: echte Video-/Audio-Multitracks, echter
-   Dissolve über zwei Clips, Gain, Keyframes und Inspector. Der aktuelle
-   Render ist weiterhin ein stummer Struktur-Render aus Karten.
-4. **REA semantisch erweitern**: optionale VLM-/Speech-Adapter, getrennt von
-   den gemessenen Feldern; keine erfundenen Kamera-/Objektangaben.
-5. **Frontend-Audit**: Workspace-Modi und visuelle Prüfung bei 1280×720,
-   1366×768 und 1920×1080; keine Behauptung „professionell“ ohne Screenshots.
-6. **Computer Use**: nur echte Browser-/OS-Aktionen mit Ownership,
-   Emergency Stop und Human Takeover; Event-Feed ist keine Automation.
-7. **Provider-Rotation/Kosten**: 402/403/429 getrennt behandeln,
-   Kostenmessung und kontrollierte Fallbacks ergänzen.
+1. **Clean-Build aus `git archive`** des lokalen Commits in neuer
+   Build-only-venv; Portable/ZIP/Setup-Hashes und Smoke erneut prüfen.
+2. **Echte Produktionsmedien** optional paketieren und den
+   `available`-Pfad mit gelieferten MP4s testen; aktuell 0 verfügbar.
+3. **Weitere Übergänge/Effekte**: Wipe, Speed-Ramp, Keyframes, Farbkorrektur,
+   Audio-Ducking; erst nach Bedarf und mit eigenen Pixeltests.
+4. **Capsule-Provider-Lauf** mit autorisiertem Budget und vorhandenen
+   Providern; die lokale Paketgenerierung ist bereits belegt.
+5. **Upstream-Capsule-Befunde** an das Upstream-Projekt melden, nicht lokal
+   stillschweigend ändern.
+6. **Interaktive Installer-Prüfung** auf einem separaten Windows-Benutzer
+   mit echten Dialogdialogen; der Silent-Zyklus ist belegt.
 
 ## Arbeitsbaum
 
-`dist/` ist absichtlich nicht getrackt; die Release-Artefakte werden aus dem
-jeweiligen Commit gebaut. Die Submodule sind lokal initialisiert; ein
-frischer Checkout braucht
-`git submodule update --init rea-video capsule-cinema` für die fünf
-Upstream-Tests und die volle 177er-Suite.
+`dist/` ist absichtlich nicht getrackt. Submodule sind lokal initialisiert;
+ein frischer Checkout braucht
+`git submodule update --init rea-video capsule-cinema` für die
+Upstream-Tests.

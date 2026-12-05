@@ -1,57 +1,103 @@
-# Test Report — Faceless Studio AI 2.7.0
+# Test Report — Faceless Studio AI 2.8.0 „Signal“
 
-Stand: 04.12.2026. Alle Angaben stammen aus tatsächlich ausgeführten
-Kommandos; Artefaktgrößen und SHA256 stehen ausschließlich in
-`dist/BUILD_MANIFEST.json` und `dist/SHA256SUMS.txt`.
+Stand: 05.12.2026. Alle Angaben stammen aus tatsächlich ausgeführten
+Kommandos. Artefaktgrößen und SHA256 stehen in `dist/BUILD_MANIFEST.json`
+und `dist/SHA256SUMS.txt`.
 
 ## Automatisierte Tests
 
 | Kommando | Ergebnis |
 |---|---|
-| `pytest tests --ignore=tests/test_capture_github.py` (mit Upstream-Inhalten auf den Pins) | **177 passed** |
-| `pytest tests --ignore=tests/test_capture_github.py` (Archiv ohne Submodule) | **172 passed, 5 skipped** |
+| `pytest tests --ignore=tests/test_capture_github.py` | **192 passed** (46,42 s) |
+| `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **40 passed** (9,86 s) |
 | `ruff check scripts tests` | All checks passed |
 
-Die fünf Skips im Archiv sind die Upstream-Tests, deren Submodule dort
-bewusst fehlen; sie werden nicht als bestanden gezählt. Neu in dieser Runde:
-Runtime-/Champion-Tests, gepinnte Upstream-Adapter, VIDEO.md-v1-Export/
-Validierung und der Portable-Smoke-Runner.
+Es wurden keine Tests deaktiviert oder übersprungen, um ein PASS zu erhalten.
+`tests/test_capture_github.py` ist opt-in und wurde nicht ausgeführt; es wird
+hier nicht als bestanden gezählt.
 
-## Frischer Checkout / Toolchain
+## Echte Medien- und Render-Evidenz
 
-- Neue CPython-3.14.7-Build-venv; nur `requirements-build.txt`, `pip check`
-  ohne Befund (kein pytest/ruff in der Build-venv).
-- Archiv aus dem Release-Commit ohne `.git` und ohne Upstream-Inhalte.
-- Build erfolgreich; 21/21 Effekt- und 6/6 Template-Vorschauen regeneriert.
-- Finale Größen/Hashes stehen in `dist/BUILD_MANIFEST.json` und
-  `dist/SHA256SUMS.txt`; `sha256sum -c` ist 3× OK.
-- SBOM: 34 Laufzeitpakete, keine Dev-Pakete; Lizenztexte in `licenses/`,
-  ZIP und Setup.
-- Details: `docs/mission/CLEAN_BUILD_REPORT.md`.
+Der Studio-Testlauf erzeugt echte Dateien mit FFmpeg und prüft Pixel und
+Audio:
 
-## Release-Test
+- Dissolve-Pixel vor/mitten/nach dem Übergang: Rot → **RGB 125/0/126** →
+  Blau; Dauer 3,6 s; 12 Frames kollabiert.
+- Gain: Quellton ist FFmpegs `sine` mit ca. −18 dBFS; der Render mit
+  −12 dB ist messbar leiser. Der Test misst relativ, nicht gegen einen
+  erfundenen Absolutwert.
+- `source_in_frame`, Overlay-Spur, Still-Image und Medien-Bounds sind durch
+  eigene Tests abgedeckt.
+- Share-Path: Der gerenderte MP4 wird im Program Monitor abgespielt; ein
+  Poster-Frame wird beim Render erzeugt.
 
-- Portable-EXE mit frischem `FACELESS_DATA_DIR` und `FACELESS_HEADLESS=1`
-  über `scripts/smoke_portable.py` gestartet.
-- Health OK, 21 Effekte, 6 Templates, Champion v1/verified; Projekt + 2 Clips
-  + Dissolve (12 F) + echter Render `done` (18.583 Bytes); Port danach zu.
-- Die Portable-App meldet erwartungsgemäß `rea_available=false` und
-  `capsule_available=false`, weil die gepinnten Upstream-Quellen nicht in die
-  EXE gebündelt werden. `videomd==1.2.0` bleibt für native Exporte verfügbar.
+## Portable-Smoke (gebautes Artefakt)
 
-## Capture-Suite (opt-in)
+`scripts/smoke_portable.py --exe dist/FacelessStudioAI-Portable.exe`:
 
-`tests/test_capture_github.py` führt echte Playwright-Captures gegen GitHub
-aus und ist mit `network` markiert. Zwei Läufe blieben ohne Abschluss und
-werden **nicht** als bestanden gezählt. Bewusster Aufruf:
-`pytest -o addopts="" -m network tests/test_capture_github.py`.
+- Health OK, Version 2.8.0, Renderer `ffmpeg-timeline`, `media=true`
+- 21 Effekte, 6 Templates, Champion v1 `verified`
+- 3 echte Assets (rot, blau, 440-Hz-Ton) über die Roh-Upload-Route importiert
+- Projekt mit 2 Videoclips, 12-Frame-Dissolve, Audio-Clip mit −6,0 dB Gain
+- Render `done`: 3,6 s, 47.231 Bytes, Poster 3.283 Bytes
+- Dissolve-Mittenpixel bei 1,8 s: **RGB 126/0/128**
+- Tonspur: **AAC**
+- Upstream im Portable erwartungsgemäß `rea_available=false`,
+  `capsule_available=false`
+- Produktionen: 2 Manifest-Einträge, 0 mit gepacktem Medium;
+  `available=false`, `url=null`, `missing_reason=media_not_packaged`
+- Port nach dem Shutdown geschlossen.
 
-## Nicht durchgeführt
+## Installer-Zyklus (isoliert)
 
-- Interaktive Installation des Setup-SFX (keine synthetische Eingabe in
-  native Dialoge).
-- Visuelle Prüfung des nativen Edge-App-Fensters (nur HTTP/UI im Browser).
-- Deinstallation über die Registry (Uninstaller-String per Test geprüft,
-  nicht ausgeführt).
-- Capsule-Generierung; der Upstream-Validator scheitert auf Windows an einem
-  reproduzierbaren Pfadfehler. Das ist ein PARTIAL, kein PASS.
+`scripts/verify_installer.py --setup dist/FacelessStudioAI-Setup.exe` lief
+mit umgeleitetem Installationsordner, Startmenü und HKCU-Test-Key. Alle
+Prüfungen waren grün:
+
+- Setup-Exit 0, Portable-EXE kopiert und > 1 MB
+- `uninstall.cmd`, `version.txt` und Startmenü-Verknüpfung vorhanden
+- Registry: DisplayName, DisplayVersion 2.8.0, InstallLocation,
+  UninstallString
+- Uninstaller-Exit 0
+- Installationsordner, Verknüpfung und Registry-Key entfernt
+- Keine `faceless_uninstall_*`-Temp-Reste
+
+Der Test hat keine echte Benutzerinstallation verändert. Zusätzlich wurde
+das echte Artefakt `dist/FacelessStudioAI-Setup.exe --silent` mit denselben
+umgeleiteten Zielen direkt gestartet: Exit 0, keine Elevation, Installation
+und Deinstallation erfolgreich, Installationsordner und Test-Registry-Key
+entfernt. Der isolierte Skript-Test und dieser direkte Lauf bestätigen
+denselben Bootstrap.
+
+## Capsule Cinema
+
+- Pinning und Lizenz: Commit `5cae00e…`, Apache-2.0, Pin stimmt.
+- Windows-Shim normalisiert nur die `read_order`-Pfade in-memory; Upstream
+  bleibt unverändert.
+- `art_motion` validiert mit **0 Fehlern**.
+- 18 mitgelieferte Capsules: **12 sauber**, **5 nur Warnungen**,
+  **1 echter Upstream-Fehler** (`x_lai_animal_fable`: production_capabilities
+  nicht Teil von capabilities).
+- `artifacts/capsules/studio_render_receipt.capsule` wurde mit dem gepinnten
+  Creator erzeugt und mit **0 Fehlern/0 Warnungen** validiert.
+
+## UI-Prüfung
+
+Die neue Studio-Oberfläche wurde im Browser geladen und als vollständige
+Seite geprüft: Media Bin mit 4 Assets, Program Monitor mit Poster,
+Timeline mit 4 Clips/2 Spuren/18-Frame-Dissolve, Inspector und
+Render-Receipt-Metadaten sind sichtbar. Screenshot:
+`docs/mission/studio-signal-ui.png`. Es wurde keine vollständige
+Klick-für-Klick-Regression durchgeführt.
+
+## Nicht durchgeführt / Grenzen
+
+- Keine KI-Videogenerierung, keine 4K-Pipeline, kein Character-Continuity-
+  oder Computer-Use-Pfad.
+- Keine interaktive Doppelklick-Installation mit echten Benutzerdialogen;
+  der direkte Setup-Lauf nutzt dasselbe Artefakt mit Silent-Env und
+  umgeleiteten Zielen.
+- Keine Signatur (kein Zertifikat vorhanden).
+- Capture-Suite (`tests/test_capture_github.py`) nicht ausgeführt.
+- Frischer `git archive`-Build wird nach dem lokalen Commit separat
+  dokumentiert.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import time
 
 import pytest
@@ -11,7 +12,23 @@ from timeline.engine import MultitrackTimelineEngine
 
 @pytest.fixture()
 def service(tmp_path):
-    return StudioService(tmp_path / "studio.db")
+    return StudioService(
+        tmp_path / "studio.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders"
+    )
+
+
+@pytest.fixture()
+def sample_asset(service, generated_media, tmp_path):
+    copy = tmp_path / "upload_red.mp4"
+    shutil.copy2(generated_media["red"], copy)
+    return service.import_asset(copy, "red.mp4")
+
+
+@pytest.fixture()
+def sample_audio(service, generated_media, tmp_path):
+    copy = tmp_path / "upload_tone.m4a"
+    shutil.copy2(generated_media["tone"], copy)
+    return service.import_asset(copy, "tone.m4a")
 
 
 def test_create_project_persists_and_seeds_tracks(service):
@@ -19,7 +36,7 @@ def test_create_project_persists_and_seeds_tracks(service):
     timeline = service.timeline(project["id"])
 
     assert project["title"] == "Testfilm"
-    assert [t["name"] for t in timeline["tracks"]] == ["V1 — Video", "A1 — Voiceover"]
+    assert [t["name"] for t in timeline["tracks"]] == ["V1 — Bild", "A1 — Ton"]
     assert timeline["revision"] == 1
     assert any("angelegt" in event["message"] for event in service.events(project["id"]))
 
@@ -29,56 +46,53 @@ def test_unknown_project_raises(service):
         service.timeline("proj_missing")
 
 
-def test_clip_operations_increment_revision_and_log_events(service):
+def test_clip_operations_increment_revision_and_log_events(service, sample_audio):
     project = service.create_project("Schnitt")
     timeline = service.timeline(project["id"])
-    video_track = next(t["track_id"] for t in timeline["tracks"] if t["track_type"] == "video")
+    audio_track = next(t["track_id"] for t in timeline["tracks"] if t["track_type"] == "audio")
 
-    created = service.add_clip(project["id"], video_track, "hero_shot", 0, 150)
-    updated = service.update_clip(project["id"], created["clip_id"], {"start_frame": 30, "duration_frames": 120})
-    split = service.split_clip(project["id"], created["clip_id"], 60)
+    created = service.add_clip(project["id"], audio_track, sample_audio["asset_id"], 0, 90)
+    updated = service.update_clip(
+        project["id"], created["clip_id"], {"start_frame": 10, "duration_frames": 60}
+    )
+    split = service.split_clip(project["id"], created["clip_id"], 30)
 
-    assert updated["clip"]["start_frame"] == 30
-    assert updated["clip"]["duration_frames"] == 120
+    assert updated["clip"]["start_frame"] == 10
+    assert updated["clip"]["duration_frames"] == 60
     assert split["left"] == created["clip_id"]
     assert service.timeline(project["id"])["revision"] == 4
     assert len(service.revisions(project["id"])) == 3
 
 
-def test_clip_can_be_renamed(service):
-    project = service.create_project("Rename")
-    track = next(t["track_id"] for t in service.timeline(project["id"])["tracks"] if t["track_type"] == "video")
-    clip = service.add_clip(project["id"], track, "alt", 0, 90)
-
-    service.update_clip(project["id"], clip["clip_id"], {"asset_id": "  nouveau  "})
-
-    assert service.timeline(project["id"])["clips"][0]["asset_id"] == "nouveau"
-    with pytest.raises(StudioConflict):
-        service.update_clip(project["id"], clip["clip_id"], {"asset_id": "   "})
-
-
-def test_invalid_edit_is_rejected_with_conflict(service):
+def test_invalid_edit_is_rejected_with_conflict(service, sample_asset):
     project = service.create_project("Fehler")
     timeline = service.timeline(project["id"])
     video_track = next(t["track_id"] for t in timeline["tracks"] if t["track_type"] == "video")
-    clip = service.add_clip(project["id"], video_track, "a", 0, 100)
+    clip = service.add_clip(project["id"], video_track, sample_asset["asset_id"], 0, 30)
 
     with pytest.raises(StudioConflict):
         service.update_clip(project["id"], clip["clip_id"], {"duration_frames": 0})
     with pytest.raises(StudioConflict):
         service.split_clip(project["id"], clip["clip_id"], 500)
+    with pytest.raises(StudioConflict):
+        service.update_clip(project["id"], clip["clip_id"], {"source_in_frame": 55})
 
 
-def test_transition_and_overlap_validation(service):
+def test_transition_requires_abutting_clips_and_overlap_is_reported(service, sample_asset):
     project = service.create_project("Übergang")
     timeline = service.timeline(project["id"])
     track = next(t["track_id"] for t in timeline["tracks"] if t["track_type"] == "video")
-    first = service.add_clip(project["id"], track, "a", 0, 100)
-    second = service.add_clip(project["id"], track, "b", 100, 100)
-    service.add_transition(project["id"], first["clip_id"], second["clip_id"], "dissolve", 10)
+    first = service.add_clip(project["id"], track, sample_asset["asset_id"], 0, 30)
+    second = service.add_clip(project["id"], track, sample_asset["asset_id"], 40, 20)
+    with pytest.raises(StudioConflict, match="aneinanderliegende"):
+        service.add_transition(project["id"], first["clip_id"], second["clip_id"], "dissolve", 10)
 
+    service.update_clip(project["id"], second["clip_id"], {"start_frame": 30})
+    service.add_transition(project["id"], first["clip_id"], second["clip_id"], "dissolve", 10)
     assert service.timeline(project["id"])["transitions"][0]["duration_frames"] == 10
-    service.update_clip(project["id"], second["clip_id"], {"start_frame": 50})
+    assert service.timeline(project["id"])["render_duration_frames"] == 40
+
+    service.update_clip(project["id"], second["clip_id"], {"start_frame": 20})
     assert service.timeline(project["id"])["problems"]
 
 
@@ -87,23 +101,42 @@ def test_render_only_accepts_existing_projects(service):
         service.start_render("proj_missing")
 
 
-def test_render_produces_a_real_file(service):
+def test_render_produces_a_real_file(service, sample_asset):
     project = service.create_project("Render")
     timeline = service.timeline(project["id"])
     track = next(t["track_id"] for t in timeline["tracks"] if t["track_type"] == "video")
-    service.add_clip(project["id"], track, "intro", 0, 60)
+    service.add_clip(project["id"], track, sample_asset["asset_id"], 0, 30)
 
     render = service.start_render(project["id"])
-    for _ in range(120):
+    current = render
+    for _ in range(160):
         current = service.get_render(render["id"])
         if current["status"] in {"done", "failed"}:
             break
         time.sleep(0.25)
 
     assert current["status"] == "done", current.get("error")
-    assert current["meta"]["duration_s"] > 1
+    assert current["meta"]["duration_s"] > 0.8
+    assert current["meta"]["width"] == 1920
+    assert current["meta"]["clips"] == 1
     assert current["url"].startswith("/studio-media/")
     assert any("Render abgeschlossen" in e["message"] for e in service.events(project["id"]))
+
+
+def test_asset_lifecycle_and_usage_guard(service, sample_asset):
+    project = service.create_project("Assets")
+    timeline = service.timeline(project["id"])
+    track = next(t["track_id"] for t in timeline["tracks"] if t["track_type"] == "video")
+    clip = service.add_clip(project["id"], track, sample_asset["asset_id"], 0, 20)
+
+    assert service.list_assets()[0]["sha256"] == sample_asset["sha256"]
+    with pytest.raises(StudioConflict, match="verwendet"):
+        service.delete_asset(sample_asset["asset_id"])
+
+    service.delete_clip(project["id"], clip["clip_id"])
+    service.delete_asset(sample_asset["asset_id"])
+    assert service.list_assets() == []
+    assert not any(service.media_dir.iterdir())
 
 
 def test_manifest_is_real_project_state(service):
@@ -115,14 +148,16 @@ def test_manifest_is_real_project_state(service):
     assert "exported_at" in manifest
 
 
-def test_timeline_roundtrip_preserves_ids():
+def test_timeline_roundtrip_preserves_ids_and_source_in():
     timeline = MultitrackTimelineEngine("p")
     track = timeline.add_track("video", "V1")
-    clip = timeline.insert_clip(track, "a", 10, 90)
+    clip = timeline.insert_clip(track, "a", 10, 90, source_in_frame=15, gain_db=-4)
     restored = MultitrackTimelineEngine.from_dict("p", timeline.to_dict())
 
     assert list(restored.tracks) == [track]
     assert restored.get_clip(clip)["duration_frames"] == 90
+    assert restored.get_clip(clip)["source_in_frame"] == 15
+    assert restored.get_clip(clip)["gain_db"] == -4
     assert restored.clips_on_track(track)[0]["start_frame"] == 10
 
 
@@ -154,6 +189,7 @@ def test_productions_read_quality_path_and_expose_url(service, tmp_path, monkeyp
     items = service.productions()
 
     assert items[0]["file"] == "demo.mp4"
+    assert items[0]["declared_path"] == "artifacts/productions/demo.mp4"
     assert items[0]["available"] is True
     assert items[0]["url"] == "/production-media/demo.mp4"
     assert items[0]["duration_s"] == 12.5
@@ -164,21 +200,3 @@ def test_productions_read_quality_path_and_expose_url(service, tmp_path, monkeyp
     assert missing[0]["available"] is False
     assert missing[0]["url"] is None
     assert missing[0]["missing_reason"] == "media_not_packaged"
-
-
-def test_transition_marker_filter_names_transition_and_time_window(service):
-    from studio.renderer import transition_marker_filters
-
-    project = service.create_project("Marker")
-    track = next(t["track_id"] for t in service.timeline(project["id"])["tracks"] if t["track_type"] == "video")
-    first = service.add_clip(project["id"], track, "a", 0, 120)
-    second = service.add_clip(project["id"], track, "b", 120, 120)
-    service.add_transition(project["id"], first["clip_id"], second["clip_id"], "dissolve", 12)
-
-    engine = MultitrackTimelineEngine.from_dict(
-        project["id"], service._timeline(service._connect(), project["id"])[0].to_dict()
-    )
-    filters = transition_marker_filters(engine)
-
-    assert any("DISSOLVE 12F" in item for item in filters)
-    assert any("between(t,3.800,4.200)" in item for item in filters)

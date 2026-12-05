@@ -1,150 +1,426 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Faceless Studio AI — Live Cinema Workspace</title>
-    <link rel="stylesheet" href="style.css?v=31">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faceless Studio AI — Signal</title>
+  <link rel="stylesheet" href="style.css?v=47">
 </head>
 <body>
-    <div class="app-container">
-        <!-- Header / Navigation Bar -->
-        <header class="app-header">
-            <div class="header-left">
-                <div class="logo-mark">FS</div>
-                <h1>Faceless Studio AI <span class="badge">v2.7</span></h1>
-                <span class="project-title-badge" id="projectTitleDisplay">Lade Projekt …</span>
-            </div>
-            <div class="header-center">
-                <div class="transport-controls">
-                    <button class="btn-icon" id="btnRewind" title="An den Anfang">⏮</button>
-                    <button class="btn-icon primary" id="btnPlay" title="Wiedergabe / Pause">▶</button>
-                    <button class="btn-icon" id="btnStop" title="Stopp">⏹</button>
-                    <span class="timecode" id="timecodeDisplay">00:00:00:00</span>
-                </div>
-            </div>
-            <div class="header-right">
-                <button class="btn secondary" id="btnNewProject">Neu</button>
-                <button class="btn secondary" id="btnExportManifest">Manifest</button>
-                <button class="btn primary" id="btnRunAutonomous">Timeline rendern</button>
-                <div class="connection-status connected" id="connectionStatus">Online</div>
-            </div>
-        </header>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-media" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18M8 4v5M16 4v5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7V5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-start" viewBox="0 0 24 24"><path d="M6 5v14M19 5l-10 7 10 7V5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-end" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7V5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9H5z"/><path d="M17 9a4 4 0 0 1 0 6"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9H5z"/><path d="M17 9l4 6M21 9l-4 6"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M8 9h8M8 15h8"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-transition" viewBox="0 0 24 24"><path d="M3 6v12M21 6v12"/><path d="M7 12h10M14 9l3 3-3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M4 12v-2M8 15V9M12 18V6M16 15V9M20 12v-2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4M12 17v.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-render" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M9 9l6 3-6 3V9z" fill="currentColor" stroke="none"/><path d="M4 9h3M4 15h3M17 9h3M17 15h3"/></symbol>
+  </svg>
 
-        <!-- Main Content Grid -->
-        <div class="workspace-grid">
-            <!-- Left Sidebar: Agent Fleet & Task Scheduler -->
-            <aside class="sidebar left-sidebar">
-                <div class="panel-header">
-                    <h3>Agenten-Flotte</h3>
-                    <span class="count-badge" id="agentCount">–</span>
-                </div>
-                <div class="agent-list" id="agentListContainer">
-                    <div class="agent-empty">Lade Agentenstatus …</div>
-                </div>
-
-                <div class="panel-header mt-2">
-                    <h3>Live Aktivitäts-Feed</h3>
-                </div>
-                <div class="activity-feed" id="activityFeed"></div>
-            </aside>
-
-            <!-- Center Area: Preview Player & Storyboard / Timeline -->
-            <main class="center-content">
-                <!-- Preview / Player Viewport -->
-                <div class="preview-viewport-panel">
-                    <div class="viewport-toolbar">
-                        <span>Timeline-Karten-Vorschau (1280×720, stumm)</span>
-                        <div class="viewport-actions">
-                            <select class="btn-sm select" id="productionSelect" title="Fertige Produktion laden">
-                                <option value="">Produktionen …</option>
-                            </select>
-                            <button class="btn-sm" id="btnToggleAudio">Audio Mute</button>
-                            <button class="btn-sm" id="btnFullscreen">Vollbild</button>
-                        </div>
-                    </div>
-                    <div class="viewport-canvas-container" id="previewContainer">
-                        <div class="placeholder-preview" id="previewPlaceholder">
-                            <div class="play-icon-large">🎬</div>
-                            <p>Noch kein Render geladen. „Timeline rendern“ erzeugt einen stummen Struktur-Preview; fertige Produktionen lassen sich oben auswählen.</p>
-                        </div>
-                        <video id="previewVideo" class="preview-video" controls hidden></video>
-                    </div>
-                </div>
-
-                <!-- Multitrack Timeline Editor -->
-                <div class="timeline-panel">
-                    <div class="timeline-toolbar">
-                        <span>Multitrack Timeline</span>
-                        <div class="timeline-tools">
-                            <button class="btn-sm" id="btnAddClip">+ Clip</button>
-                            <button class="btn-sm" id="btnAddTrack">+ Spur</button>
-                            <button class="btn-sm" id="btnSplitClip">Teilen</button>
-                            <button class="btn-sm" id="btnTransition" title="Setzt einen Übergang; im stummen Karten-Preview erscheint er als Marker, nicht als Blend.">Übergang markieren</button>
-                            <button class="btn-sm danger" id="btnDeleteClip">Löschen</button>
-                        </div>
-                    </div>
-                    <div class="timeline-tracks-container" id="timelineTracksContainer"></div>
-                    <div class="timeline-status" id="timelineStatus"></div>
-                </div>
-            </main>
-
-            <!-- Right Sidebar: Inspector & Revision History -->
-            <aside class="sidebar right-sidebar">
-                <div class="tabs">
-                    <button class="tab-btn active" data-tab="inspector">Inspektor</button>
-                    <button class="tab-btn" data-tab="revisions">Revisions</button>
-                    <button class="tab-btn" data-tab="providers">Provider Hub</button>
-                </div>
-
-                <div class="tab-content active" id="tabInspector">
-                    <div class="panel-header">
-                        <h3>Clip / Szene Eigenschaften</h3>
-                    </div>
-                    <div class="inspector-form" id="inspectorForm">
-                        <div class="form-group">
-                            <label>Titel</label>
-                            <input type="text" id="inspectorTitle" placeholder="Clip auswählen …">
-                        </div>
-                        <div class="form-group">
-                            <label>Startframe</label>
-                            <input type="number" id="inspectorStart" value="0">
-                        </div>
-                        <div class="form-group">
-                            <label>Dauer (Frames)</label>
-                            <input type="number" id="inspectorDuration" value="300">
-                        </div>
-                        <button class="btn primary full-width" id="btnSaveInspector">Änderungen speichern</button>
-                    </div>
-                </div>
-
-                <div class="tab-content" id="tabRevisions">
-                    <div class="panel-header">
-                        <h3>Revisions-Historie</h3>
-                    </div>
-                    <div class="revision-list" id="revisionListContainer"></div>
-                </div>
-
-                <div class="tab-content" id="tabProviders">
-                    <div class="panel-header">
-                        <h3>Provider Hub & API</h3>
-                    </div>
-                    <div class="provider-hub-panel" id="providerHubPanel">
-                        <p class="text-sm">Verbundene Provider (aus dem lokalen Credential Store):</p>
-                        <div class="provider-preset-list" id="providerPresetList">
-                            <div class="provider-item"><span>Lade Provider …</span></div>
-                        </div>
-                        <a class="provider-link" href="/providers/" target="_blank" rel="noopener">Provider Hub öffnen ↗</a>
-                    </div>
-                </div>
-            </aside>
+  <div class="app" id="app">
+    <header class="chrome">
+      <div class="brand" aria-label="Faceless Studio AI">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 3l14.7 8.5v17L20 37 5.3 28.5v-17L20 3z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M20 11l7 4v8l-7 4-7-4v-8l7-4z" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+          <path d="M20 11v18M13 15l14 8M27 15L13 23" stroke="currentColor" stroke-width="1.1" opacity=".8"/>
+        </svg>
+        <div class="brand-type">
+          <span class="brand-name">FACELESS</span>
+          <span class="brand-sub">STUDIO <b>AI</b></span>
         </div>
+      </div>
+
+      <div class="sequence-switch">
+        <span class="eyebrow">Sequence</span>
+        <button class="sequence-button" id="projectButton" aria-haspopup="listbox">
+          <span id="projectTitle">No sequence</span>
+          <svg class="i"><use href="#i-chevron"></use></svg>
+        </button>
+        <div class="sequence-menu" id="projectMenu" hidden></div>
+      </div>
+
+      <div class="chrome-meta">
+        <div class="meta-cell"><span>Canvas</span><strong id="canvasMeta">—</strong></div>
+        <div class="meta-cell"><span>Rate</span><strong id="fpsMeta">—</strong></div>
+        <div class="meta-cell"><span>Revision</span><strong id="revisionMeta">—</strong></div>
+      </div>
+
+      <div class="chrome-actions">
+        <button class="btn ghost" id="btnNew">New sequence</button>
+        <button class="btn ghost" id="btnManifest">Manifest</button>
+        <button class="btn accent" id="btnRender">
+          <svg class="i"><use href="#i-render"></use></svg>
+          <span id="renderLabel">Render</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel bin">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Media bin</span>
+            <span class="panel-title">Sources</span>
+          </div>
+          <span class="counter" id="assetCount">0</span>
+        </div>
+
+        <label class="dropzone" id="dropZone">
+          <input type="file" id="fileInput" accept="video/*,audio/*,image/*" multiple hidden>
+          <svg class="i"><use href="#i-upload"></use></svg>
+          <span class="drop-title">Drop media here</span>
+          <span class="drop-sub">MP4 · MOV · WAV · MP3 · PNG · JPG</span>
+          <span class="drop-progress" id="uploadProgress" hidden></span>
+        </label>
+
+        <div class="bin-filter">
+          <input id="assetSearch" type="search" placeholder="Filter sources" autocomplete="off">
+        </div>
+
+        <div class="asset-list" id="assetList">
+          <div class="bin-empty">No media imported yet.</div>
+        </div>
+
+        <div class="bin-foot">
+          <button class="btn small" id="btnAddToTimeline" disabled>
+            <svg class="i"><use href="#i-plus"></use></svg> Add at playhead
+          </button>
+          <span class="mono" id="binSummary">—</span>
+        </div>
+      </aside>
+
+      <main class="stage">
+        <section class="monitor panel">
+          <div class="monitor-head">
+            <div class="monitor-title">
+              <span class="eyebrow">Program monitor</span>
+              <span class="monitor-source" id="monitorSource">No render</span>
+            </div>
+            <div class="monitor-badges">
+              <span class="badge" id="renderBadge">STANDBY</span>
+              <span class="mono dim" id="monitorSize">—</span>
+            </div>
+          </div>
+
+          <div class="monitor-stage">
+            <div class="monitor-frame" id="monitorFrame">
+              <video id="programVideo" playsinline preload="metadata"></video>
+              <img class="monitor-poster" id="monitorPoster" alt="Rendered program frame" hidden>
+              <div class="monitor-empty" id="monitorEmpty">
+                <div class="empty-glyph">
+                  <span></span><span></span><span></span>
+                </div>
+                <p>No render on the monitor</p>
+                <span>Build the sequence, then render to inspect real frames and sound.</span>
+              </div>
+              <div class="frame-safe" aria-hidden="true"></div>
+              <div class="frame-corner tl"></div><div class="frame-corner tr"></div>
+              <div class="frame-corner bl"></div><div class="frame-corner br"></div>
+            </div>
+          </div>
+
+          <div class="transport">
+            <button class="icon-btn" id="btnStart" title="Go to start"><svg class="i"><use href="#i-start"></use></svg></button>
+            <button class="play-btn" id="btnPlay" title="Play / pause"><svg class="i"><use href="#i-play"></use></svg></button>
+            <button class="icon-btn" id="btnEnd" title="Go to end"><svg class="i"><use href="#i-end"></use></svg></button>
+            <span class="timecode" id="timecode">00:00:00:00</span>
+            <div class="transport-right">
+              <button class="icon-btn" id="btnPrevFrame" title="Previous frame"><svg class="i"><use href="#i-prev"></use></svg></button>
+              <button class="icon-btn" id="btnNextFrame" title="Next frame"><svg class="i"><use href="#i-next"></use></svg></button>
+              <span class="mono dim" id="durationLabel">—</span>
+              <button class="icon-btn" id="btnMute" title="Mute"><svg class="i"><use href="#i-volume"></use></svg></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="timeline panel">
+          <div class="timeline-head">
+            <div class="tl-title">
+              <span class="eyebrow">Timeline</span>
+              <span class="mono" id="tlSummary">—</span>
+            </div>
+            <div class="tl-tools">
+              <button class="tool" id="btnSplit" title="Split selected clip at the playhead"><svg class="i"><use href="#i-split"></use></svg>Split</button>
+              <button class="tool" id="btnDissolve" title="Dissolve into the next abutting clip"><svg class="i"><use href="#i-transition"></use></svg>Dissolve</button>
+              <button class="tool danger" id="btnDelete" title="Delete selected clip"><svg class="i"><use href="#i-trash"></use></svg></button>
+              <span class="tool-divider"></span>
+              <button class="tool" id="btnAddTrack"><svg class="i"><use href="#i-plus"></use></svg>Track</button>
+              <div class="zoom">
+                <button id="zoomOut" title="Zoom out">−</button>
+                <span class="mono" id="zoomLabel">2.0×</span>
+                <button id="zoomIn" title="Zoom in">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-body" id="timelineBody">
+            <div class="ruler-row">
+              <div class="ruler-gutter">
+                <span class="mono" id="playheadFrame">0</span>
+                <span>FRAME</span>
+              </div>
+              <div class="ruler" id="ruler"></div>
+            </div>
+            <div class="track-rows" id="trackRows"></div>
+            <div class="playhead" id="playhead"><span></span></div>
+            <div class="tl-empty" id="timelineEmpty" hidden>
+              <p>Timeline is empty</p>
+              <span>Select a source in the media bin and add it at the playhead.</span>
+            </div>
+          </div>
+
+          <div class="timeline-foot">
+            <div class="integrity ok" id="integrity"><svg class="i"><use href="#i-check"></use></svg><span>Timeline valid</span></div>
+            <div class="tl-hint">Drag clips to move · drag the right edge to trim · click the ruler to park the playhead</div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="panel inspector">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="clip" role="tab">Clip</button>
+          <button class="tab" data-tab="sequence" role="tab">Sequence</button>
+          <button class="tab" data-tab="receipt" role="tab">Receipt</button>
+        </div>
+
+        <div class="tabpane active" id="tab-clip">
+          <div class="pane-empty" id="clipEmpty">
+            <span class="eyebrow">Inspector</span>
+            <p>No clip selected</p>
+            <span>Select a clip on the timeline to set its in-point, duration and gain.</span>
+          </div>
+          <div id="clipForm" hidden>
+            <div class="asset-ident">
+              <span class="kind-chip" id="clipKind">VIDEO</span>
+              <strong id="clipName">—</strong>
+              <span class="mono dim" id="clipHash">—</span>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Timeline start</span>
+                <input id="clipStart" type="number" min="0" step="1">
+                <em>frames</em>
+              </label>
+              <label class="field">
+                <span>Source in</span>
+                <input id="clipSourceIn" type="number" min="0" step="1">
+                <em>frames</em>
+              </label>
+              <label class="field">
+                <span>Duration</span>
+                <input id="clipDuration" type="number" min="1" step="1">
+                <em>frames</em>
+              </label>
+              <label class="field">
+                <span>Source range</span>
+                <input id="clipRange" type="text" readonly>
+                <em id="clipRangeUnit">of —</em>
+              </label>
+            </div>
+
+            <div class="gain-block">
+              <div class="gain-head">
+                <span>Clip gain</span>
+                <output class="mono" id="gainValue">0.0 dB</output>
+              </div>
+              <input id="clipGain" type="range" min="-60" max="12" step="0.5" value="0">
+              <div class="gain-scale"><span>−60</span><span>0</span><span>+12</span></div>
+              <p class="field-note" id="gainNote">Applied to the clip's audio in the final mix.</p>
+            </div>
+
+            <div class="pane-actions">
+              <button class="btn" id="btnApplyClip">Apply changes</button>
+              <button class="btn ghost" id="btnSplitClip">Split at playhead</button>
+              <button class="btn ghost danger" id="btnDeleteClip">Delete</button>
+            </div>
+
+            <div class="section-label">Transitions</div>
+            <div class="transition-list" id="transitionList">
+              <div class="list-empty">No transitions in this sequence.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabpane" id="tab-sequence">
+          <div class="pane-head">
+            <span class="eyebrow">Sequence settings</span>
+            <p>Frames are authoritative. The canvas is rasterized on render.</p>
+          </div>
+          <div class="field-grid">
+            <label class="field wide">
+              <span>Title</span>
+              <input id="seqTitle" type="text" maxlength="120">
+            </label>
+            <label class="field">
+              <span>Width</span>
+              <input id="seqWidth" type="number" min="160" max="7680" step="2">
+              <em>px</em>
+            </label>
+            <label class="field">
+              <span>Height</span>
+              <input id="seqHeight" type="number" min="90" max="4320" step="2">
+              <em>px</em>
+            </label>
+            <label class="field">
+              <span>Frame rate</span>
+              <input id="seqFps" type="number" min="1" max="120">
+              <em>fps</em>
+            </label>
+            <label class="field">
+              <span>Duration</span>
+              <input id="seqDuration" type="text" readonly>
+              <em>timeline</em>
+            </label>
+            <label class="field">
+              <span>Render length</span>
+              <input id="seqRenderDuration" type="text" readonly>
+              <em>after dissolves</em>
+            </label>
+          </div>
+          <div class="pane-actions">
+            <button class="btn" id="btnApplySequence">Apply settings</button>
+          </div>
+
+          <div class="section-label">Tracks</div>
+          <div class="track-list" id="trackList"></div>
+
+          <div class="section-label">Integrity</div>
+          <div class="integrity-list" id="integrityList"></div>
+        </div>
+
+        <div class="tabpane" id="tab-receipt">
+          <div class="receipt-head">
+            <div>
+              <span class="eyebrow">Render receipt</span>
+              <p>Measured output, not a claim.</p>
+            </div>
+            <span class="badge" id="receiptBadge">EMPTY</span>
+          </div>
+          <div class="receipt" id="receipt">
+            <div class="list-empty">No render recorded for this sequence.</div>
+          </div>
+
+          <div class="section-label">Revisions</div>
+          <div class="revision-list" id="revisionList"></div>
+
+          <div class="section-label">Runtime</div>
+          <div class="runtime-card" id="runtimeCard">
+            <span class="mono dim">Loading runtime …</span>
+          </div>
+        </div>
+      </aside>
     </div>
 
-    <div class="toast" id="toast" hidden></div>
-    <script src="app.js?v=32"></script>
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusEngine">Engine —</span>
+        <span class="status-sep"></span>
+        <span class="mono" id="statusVersion">—</span>
+      </div>
+      <div class="status-center" id="statusMessage">Local workspace · media stays on this machine</div>
+      <div class="status-right">
+        <span id="statusAssets">0 sources</span>
+        <span class="status-sep"></span>
+        <span id="statusRevision">rev —</span>
+        <span class="status-sep"></span>
+        <span id="statusClock" class="mono">--:--:--</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="dialog" id="projectDialog">
+    <form method="dialog" id="projectForm">
+      <span class="eyebrow">New sequence</span>
+      <h2>Start a clean timeline</h2>
+      <label class="field wide">
+        <span>Title</span>
+        <input id="newTitle" type="text" value="Untitled sequence" maxlength="120" required>
+      </label>
+      <div class="dialog-row">
+        <label class="field">
+          <span>Canvas</span>
+          <select id="newCanvas">
+            <option value="1920x1080">1920 × 1080 · 16:9</option>
+            <option value="1080x1920">1080 × 1920 · 9:16</option>
+            <option value="1080x1080">1080 × 1080 · 1:1</option>
+            <option value="1280x720">1280 × 720 · 16:9</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Frame rate</span>
+          <select id="newFps">
+            <option value="30">30 fps</option>
+            <option value="24">24 fps</option>
+            <option value="25">25 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel">Cancel</button>
+        <button class="btn accent" id="btnCreateProject" value="create">Create sequence</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog compact" id="dissolveDialog">
+    <form method="dialog" id="dissolveForm">
+      <span class="eyebrow">Transition</span>
+      <h2>Dissolve to next clip</h2>
+      <p class="dialog-copy">The outgoing tail and incoming head are blended. The sequence becomes shorter by this duration.</p>
+      <label class="field">
+        <span>Duration</span>
+        <input id="dissolveFrames" type="number" min="2" max="120" step="2" value="12">
+        <em>frames</em>
+      </label>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel">Cancel</button>
+        <button class="btn accent" id="btnApplyDissolve" value="apply">Add dissolve</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog compact" id="trackDialog">
+    <form method="dialog" id="trackForm">
+      <span class="eyebrow">Track</span>
+      <h2>Add a track</h2>
+      <label class="field wide">
+        <span>Name</span>
+        <input id="trackName" type="text" value="V2 — Overlay" maxlength="60" required>
+      </label>
+      <label class="field">
+        <span>Type</span>
+        <select id="trackType">
+          <option value="video">Video</option>
+          <option value="audio">Audio</option>
+        </select>
+      </label>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel">Cancel</button>
+        <button class="btn accent" id="btnCreateTrack" value="create">Add track</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="app.js?v=47"></script>
 </body>
 </html>

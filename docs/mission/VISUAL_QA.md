@@ -1,46 +1,35 @@
-# Visual QA
+# Visual QA — Studio 2.8.0
 
-## Tatsächlich betrachtete Bilder
+## Betrachtete Oberfläche
 
-- Commercial: `artifacts/evidence/production/comm_1.0.png`, `comm_2.5.png`,
-  `comm_4.2.png`, `comm_7.5.png`, `comm_14.0.png`
-- What-if: `artifacts/evidence/production/wi_5.png`, `wi_45.png`,
-  `wi_85.png`, `wi_115.png`
-- Templates: `artifacts/templates/contact_sheet.png`
-- Effekte: `bloom_compare.png`, `teal_orange_compare.png`,
-  `lower_third_compare.png`, `halation_compare.png`
-- Studio/Templates/REA: `artifacts/evidence/screenshots/final/*.png`
+- `docs/mission/studio-signal-ui.png` — vollständige Seite bei 1920×1080,
+  aufgenommen im Browser gegen `http://127.0.0.1:8123/studio/`.
+- Geprüft: Media Bin (4 Assets), Program Monitor (Poster, 16:9), Timeline
+  (4 Clips, 2 Spuren, 18-Frame-Dissolve-Band), Inspector (Clip/Sequence/
+  Receipt), Statusleiste, keine Überläufe oder leeren Overlays.
+- Der Screenshot zeigt den realen Zustand aus `.tmp/preview_data`; die
+  Zahlen sind gemessene Projekt-/Renderwerte, keine Platzhalter.
 
-## Behobene visuelle Fehler
+## Behobene visuelle Fehler in diesem Lauf
 
-1. **Bloom/Halation violetter Wash** — `blend` lief in YUV. Fix:
-   `format=gbrp` vor Screen-Blend, `format=yuv420p` danach; neu gerendert und
-   erneut betrachtet.
-2. **Layouts in Templates/Commercial verschoben** — `drawbox` nutzte `h`
-   (Box-Höhe) statt `ih` (Bildhöhe). Alle betroffenen Boxen umgestellt.
-3. **What-if Kapitel 4 wirkte wie ein Produkt** — Stage-Visual durch
-   Orbit-Visual mit Ozean-Palette ersetzt (planetare Ringe + Äquatorlinie).
-4. **Templates-Galerie**: vertikale Karten zu groß, rohe Kategorienamen,
-   Vorschauen auf Frame 0. Fix: max-height 320 px, Labels, Seek auf 1,4 s.
-5. **Studio-Header brach um** — nowrap, kompaktere Buttons, responsive
-   Breakpoints bei 1280/1060/880 px.
-6. **Video-Platzhalter lag über dem Player** — `[hidden]` wurde von
-   `display:flex` überschrieben; explizite Regel ergänzt.
-7. **Inspektor zeigte „Intro Cinematic“ ohne Auswahl** — Default-Werte
-   entfernt, leere Auswahl wird geleert.
-8. **Produktions-Dropdown war leer** — falsches Manifestfeld (`path` statt `quality.path`); beide Filme sind jetzt auswählbar und spielbar.
-9. **Übergang war unsichtbar** — der stumme Karten-Render zeichnet jetzt eine orange Markerlinie mit „DISSOLVE 30F“; verifiziert an `transition_marker.png`.
-10. **Gain-Regler ohne Wirkung** — aus dem Inspektor entfernt, statt eine hörbare Funktion vorzutäuschen.
-11. **Agentenzähler statisch „4 aktiv“** — wird aus echten Events berechnet;
-   Label „Zuletzt aktiv“ statt „Aktiv“.
+1. **Monitor wurde durch Video-Intrinsic-Breite gesprengt** — der Player ist
+   jetzt explizit auf die Canvas-Proportion begrenzt (`fitProgramFrame`,
+   `ResizeObserver`), der Inspector bleibt im Grid.
+2. **`[hidden]` wurde von `display:flex` überschrieben** — explizite Regeln
+   für Empty-Overlay und Poster; kein „Drop media“-Text über dem Render.
+3. **Poster erschien erst nach Play/Seek** — Poster wird jetzt als
+   `<img>`-Overlay über dem Video angezeigt und bei Wiedergabe ausgeblendet.
+4. **Transition-Zeile brach um** — kompaktes Grid für Label, Frame-Feld und
+   Button.
+5. **Falsche Pluralisierung** — „1 clip / 2 clips“, „1 transition /
+   2 transitions“.
+6. **Stale Render nach Timeline-Änderung** — Receipt markiert den Render als
+   veraltet, statt ihn als aktuell auszugeben.
 
-## Was die Screenshots nicht beweisen
+## Was der Screenshot nicht beweist
 
-- Sie zeigen keine zeitliche Abfolge; Animationen wurden vom Browser für den
-  Screenshot pausiert.
-- Die native EXE mit Edge-App-Fenster kann mit den vorhandenen Browser-Tools
-  nicht abgelichtet werden; dort wurde der Server per HTTP und das Fenster
-  über den Prozess-Parameter geprüft (siehe `RELEASE_STATUS.md`).
-- Die 931-px-Screenshots des Panels enthalten schwarzen Rand durch die
-  Screenshot-Skalierung; das DOM wurde separat mit 1280×800 bzw. 1600×900
-  vermessen (App-Container exakt viewportgroß).
+- Keine zeitliche Abfolge von Animationen; der Screenshot ist ein Zustand.
+- Keine vollständige Klick-für-Klick-Regression und keine Prüfung bei allen
+  Viewport-Größen.
+- Das native Edge-App-Fenster der EXE wurde nicht abgelichtet; geprüft wurde
+  der Server im Browser.
