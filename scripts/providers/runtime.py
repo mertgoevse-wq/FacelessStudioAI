@@ -571,6 +571,10 @@ class ProviderRuntime:
             targets,
             messages=[{"role": "user", "content": prompt}],
             max_tokens=max_tokens,
+            accept=(
+                lambda candidate: bool(candidate.text.strip())
+                and candidate.finish_reason != "length"
+            ) if role else None,
         )
         elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
         decision = decisions[routing["provider_id"]]

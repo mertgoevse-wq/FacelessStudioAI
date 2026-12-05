@@ -640,9 +640,17 @@ class RequestOrchestrator:
     def execute_with_fallback(
         self,
         targets: Iterable[tuple[str, str]],
+        *,
+        accept: Callable[[ChatResult], bool] | None = None,
         **kwargs: Any,
     ) -> tuple[ChatResult, dict[str, Any]]:
-        """Versucht Ziele in Reihenfolge; dokumentiert jeden Fehlversuch."""
+        """Versucht Ziele in Reihenfolge; dokumentiert jeden Fehlversuch.
+
+        ``accept`` kann eine fachlich unvollständige Antwort (etwa leeren Text
+        oder ``finish_reason=length``) verwerfen, damit ein anderes freies Ziel
+        antworten kann. Ein Providerfehler wird dabei nicht als Kostenzusage
+        umgedeutet.
+        """
         attempted: list[dict[str, str]] = []
         last_exc: Exception | None = None
         for provider_id, model in targets:
@@ -651,6 +659,19 @@ class RequestOrchestrator:
             except (ProviderError, ProviderUnavailableError, BudgetExceededError) as exc:
                 attempted.append({"provider_id": provider_id, "model": model, "error": type(exc).__name__})
                 last_exc = exc
+                continue
+            if accept is not None and not accept(result):
+                attempted.append(
+                    {
+                        "provider_id": provider_id,
+                        "model": model,
+                        "error": "ProviderInconclusiveResponseError",
+                    }
+                )
+                last_exc = ProviderInconclusiveResponseError(
+                    "Die Antwort war leer oder endete im Token-Limit; "
+                    "das nächste freie Ziel wird versucht."
+                )
                 continue
             return result, {
                 "provider_id": provider_id,

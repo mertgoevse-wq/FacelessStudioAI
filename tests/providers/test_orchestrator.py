@@ -224,6 +224,30 @@ def test_fallback_uses_second_provider_and_documents_attempt():
     assert meta["attempted"][0]["error"] == "ProviderAuthError"
 
 
+def test_fallback_rejects_an_empty_or_truncated_answer():
+    empty = FakeAdapter([ChatResult(text="", finish_reason="length")])
+    working = FakeAdapter([_result("backup")])
+    orchestrator = RequestOrchestrator(
+        {"groq": empty, "nvidia_nim": working},
+        limits={"groq": RateLimit(100, 10, 2), "nvidia_nim": RateLimit(100, 10, 2)},
+        sleeper=lambda _s: None,
+        clock=lambda: 0.0,
+        max_attempts=1,
+    )
+
+    result, meta = orchestrator.execute_with_fallback(
+        [("groq", "a"), ("nvidia_nim", "b")],
+        messages=[{"role": "user", "content": "x"}],
+        accept=lambda candidate: bool(candidate.text.strip())
+        and candidate.finish_reason != "length",
+    )
+
+    assert result.text == "backup"
+    assert meta["provider_id"] == "nvidia_nim"
+    assert meta["fallbacks_used"] == 1
+    assert meta["attempted"][0]["error"] == "ProviderInconclusiveResponseError"
+
+
 def test_unknown_provider_raises():
     orchestrator = _orchestrator(FakeAdapter([]))
 
