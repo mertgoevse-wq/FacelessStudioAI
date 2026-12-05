@@ -8,7 +8,7 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "79385a1",
-    "last_stable_commit": "319d88f",
+    "last_stable_commit": "2b12621",
     "active_checkpoint": "role-execution-and-ui-qa-rerun",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {

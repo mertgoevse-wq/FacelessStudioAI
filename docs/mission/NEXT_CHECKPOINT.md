@@ -43,7 +43,7 @@ Der neue Button wurde noch nicht in einem Browser angeklickt.
 
 ## Übergabe an Freebuff · Provider und One-Prompt-Produktion
 
-Der letzte stabile Source-Commit vor diesem Arbeitsblock ist `319d88f` auf `master`.
+Der letzte stabile Source-Commit vor diesem Arbeitsblock ist `2b12621` auf `master`.
 Die Timeline speichert Undo und Redo mit Revisionsprüfung. Die
 Playwright-Suite bestand bei 1280 × 720, 1366 × 768 und 1920 × 1080.
 Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.
