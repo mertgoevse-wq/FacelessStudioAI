@@ -1,14 +1,16 @@
 # Next Checkpoint — 2.8.0 „Signal“
 
-Stand: 05.12.2026. Arbeitsbaum vor dem lokalen Commit; `dist/` ist nicht
-getrackt und wird aus dem jeweiligen Commit neu gebaut.
+Stand: 05.12.2026. Finaler lokaler Stand; `dist/` ist nicht getrackt und
+wird aus dem jeweiligen Commit neu gebaut. Maßgebliche Artefaktwerte stehen
+in `dist/BUILD_MANIFEST.json`.
 
 ## Verifizierter Zustand
 
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
   dünner Wrapper. Kein zweiter Server-Startpfad.
 - **193 Tests** grün (`pytest tests --ignore=tests/test_capture_github.py`),
-  **40** fokussierte Studio-/Timeline-/Build-/Capsule-Tests grün, Ruff grün.
+  **41** fokussierte Studio-/Timeline-/Build-/Capsule-Tests grün, Ruff grün;
+  im Clean-Archiv 188 passed/5 skipped (45,47 s).
 - Echte Medien-Timeline: Import per `ffprobe`, Video-/Audioclips, Dissolve
   mit Ripple, Gain in dB, Source-In, Still-Images, Overlay-Spur.
 - FFmpeg-9-Renderer mit `-/filter_complex <datei>`, Poster, Plan-JSON,
@@ -25,18 +27,18 @@ getrackt und wird aus dem jeweiligen Commit neu gebaut.
 
 ## Offen / nächste Schritte (priorisiert)
 
-1. **Clean-Build aus `git archive`** des lokalen Commits in neuer
-   Build-only-venv; Portable/ZIP/Setup-Hashes und Smoke erneut prüfen.
-2. **Echte Produktionsmedien** optional paketieren und den
+1. **Separates Windows-Benutzerkonto** und interaktive Setup-Dialoge prüfen;
+   der isolierte Pfad-Zyklus und der direkte Silent-Lauf sind belegt.
+2. **Capsule-Provider-Lauf** mit autorisiertem Budget und vorhandenen
+   Providern; die lokale Paketgenerierung ist belegt.
+3. **Timeline v2**: Wipe/Speed-Ramp/Keyframes, Farbkorrektur, Audio-Ducking,
+   Undo/Redo; erst mit echten Pixeltests.
+4. **Frontend-Struktur**: `app.js`/CSS in Panels und ein getyptes API-Modell
+   aufteilen; Multi-Viewport-Regression (1280/1366/1920).
+5. **Echte Produktionsmedien** optional paketieren und den
    `available`-Pfad mit gelieferten MP4s testen; aktuell 0 verfügbar.
-3. **Weitere Übergänge/Effekte**: Wipe, Speed-Ramp, Keyframes, Farbkorrektur,
-   Audio-Ducking; erst nach Bedarf und mit eigenen Pixeltests.
-4. **Capsule-Provider-Lauf** mit autorisiertem Budget und vorhandenen
-   Providern; die lokale Paketgenerierung ist bereits belegt.
-5. **Upstream-Capsule-Befunde** an das Upstream-Projekt melden, nicht lokal
+6. **Upstream-Capsule-Befunde** an das Upstream-Projekt melden, nicht lokal
    stillschweigend ändern.
-6. **Interaktive Installer-Prüfung** auf einem separaten Windows-Benutzer
-   mit echten Dialogdialogen; der Silent-Zyklus ist belegt.
 
 ## Arbeitsbaum
 

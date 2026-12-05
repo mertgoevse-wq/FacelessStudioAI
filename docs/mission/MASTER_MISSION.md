@@ -1,6 +1,6 @@
 # Master Mission — Faceless Studio AI 2.8.0 „Signal“
 
-Stand: 04.12.2026, laufende Freebuff-Session.
+Stand: 05.12.2026, Release-Checkpoint 2.8.0.
 Quelle des Auftrags: Nutzer-Mission „Hybrid Cinema Studio / Autonomous
 Engineering Takeover“, Checkpoint 04.12.2026 18:53.
 
@@ -22,11 +22,15 @@ Ergebnisse, ohne Git-Push, ohne zusätzliche externe Kosten.
 ## Arbeitsstand in einem Satz
 
 Das Studio ist real an eine SQLite-API angebunden und rendert echte
-Timeline-MP4s; Provider-Migration und Live-Messungen liegen vor; Effekte,
+Timeline-MP4s aus importierten Medien inklusive Audio-Delay, Gain und
+Dissolve; Provider-Migration und Live-Messungen liegen vor; Effekte,
 Templates, zwei Filme, REA-Analyse und Gym/Champion-Challenger sind
-implementiert und geprüft; Windows-Build, volle Testsuite und Audits laufen
-bzw. stehen aus. KI-Videogenerierung, Upstream-REA/Capsule, Fine-Tuning und
-OS-Computer-Use sind **nicht** umgesetzt.
+implementiert und geprüft. Der Windows-Build ist aus einem frischen Archiv
+gebaut und mit 193/188 Tests, Portable-Smoke und 16/16-Installer-Checks
+verifiziert; zwei Audits und ein Closeout-Audit wurden durchgeführt.
+KI-Videogenerierung, 4K, Character Continuity, Fine-Tuning und
+OS-Computer-Use sind **nicht** umgesetzt. Capsule ist lokal paketgeneriert,
+aber nicht providergeneriert.
 
 ## Dokumente
 

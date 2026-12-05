@@ -4,8 +4,9 @@
    Startmenü-Verknüpfung nach dem Setup verwenden. Das Studio öffnet sich im
    Edge-App-Fenster.
 2. **Medien importieren** — Dateien in den Media Bin ziehen oder
-   „Drop media here“ wählen. Unterstützt werden MP4/MOV/WebM, WAV/MP3/M4A
-   und PNG/JPG. Dauer, Auflösung und Bildrate werden mit `ffprobe` gemessen.
+   „Drop media here“ wählen. Unterstützt werden MP4/MOV/MKV/WebM/M4V/AVI,
+   MP3/WAV/M4A/AAC/FLAC/OGG/OPUS und PNG/JPG/JPEG/WEBP. Dauer, Auflösung,
+   Bildrate und vorhandene Audiospur werden mit `ffprobe` gemessen.
 3. **An die Timeline legen** — Asset auswählen, Playhead setzen und
    „Add at playhead“ klicken. Der Clip referenziert die Asset-ID, nicht einen
    Browserpfad.
@@ -18,8 +19,9 @@
    Frames des zweiten Clips; die Sequenz wird um `T` Frames kürzer.
 6. **Rendern** — „Render“ startet einen echten FFmpeg-Multitrack-Job aus dem
    gespeicherten Zustand. Video, Audio, Gain, Dissolves, Overlays und Stills
-   werden gerendert; der Program Monitor spielt genau diese MP4. Poster und
-   „Receipt“ zeigen gemessene Dauer, Gains, Übergänge, SHA256 und Plan-JSON.
+   werden gerendert; der Program Monitor spielt genau diese MP4. Das Poster
+   zeigt den gerenderten Frame; der Tab „Receipt“ zeigt gemessene Dauer,
+   Gains, Übergänge, SHA256 und Plan-JSON.
 7. **Sequenz** — Titel und Canvas lassen sich im Sequence-Tab ändern
    (der Renderer skaliert/letterboxt). Die FPS können nur geändert werden,
    solange keine Clips existieren.

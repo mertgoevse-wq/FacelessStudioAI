@@ -64,9 +64,9 @@
   `read_order`-Pfade der Upstream-Consistency-Lint in-memory. Das gepinnte
   Upstream-Submodule bleibt unverändert; `art_motion` validiert jetzt mit
   0 Fehlern.
-- **Capsule generiert**: `artifacts/capsules/studio_render_receipt.capsule`
+- **Capsule lokal generiert**: `artifacts/capsules/studio_render_receipt.capsule`
   wurde mit dem gepinnten Creator erzeugt und mit 0 Fehlern/0 Warnungen
-  validiert.
+  validiert. Das ist **keine** Provider-/Modellgenerierung.
 - **Restliche Upstream-Befunde**: 12 von 18 mitgelieferten Capsules sind
   sauber, 5 haben nur Warnungen, 1 (`x_lai_animal_fable`) hat einen echten
   Capability-Fehler. Diese Pakete wurden nicht verändert.

@@ -1,18 +1,22 @@
 # Release Status — 2.8.0 „Signal“
 
 Stand: 05.12.2026. Der finale Build entstand aus einem frischen
-`git archive` von Commit **`eb5e039`** in
-einer neuen CPython-3.14.7-Build-venv mit ausschließlich
+`git archive` in einer neuen CPython-3.14.7-Build-venv mit ausschließlich
 `requirements-build.txt`. `sha256sum -c` ist für alle drei Artefakte grün.
 
 ## Artefakte
 
-| Datei | Größe | SHA256 |
-|---|---:|---|
-| `FacelessStudioAI-Portable.exe` | 45.303.875 B | `94a08de84a80023c48b0a7e317454a88d19b36e638a3e1dfcd02a7dd73598334` |
-| `FacelessStudioAI-Portable.zip` | 45.185.459 B | `086a27c3f209a765db9f7fa8de02a6cb49e21d5e270dda12d5d811120b1b39b1` |
-| `FacelessStudioAI-Setup.exe` | 55.116.142 B | `a7893a370a77c4bea9050f3f9671ff85084b51f693ad0f36714dbe16b0b413b2` |
-| `SHA256SUMS.txt` / `BUILD_MANIFEST.json` | erzeugt | vollständige Werte in `dist/` |
+Die maßgeblichen Größen und SHA256-Werte stehen ausschließlich in
+`dist/BUILD_MANIFEST.json` und `dist/SHA256SUMS.txt`. Dieses Dokument wird
+mit dem ZIP/Setup ausgeliefert und nennt deshalb keine eingebetteten
+Hashwerte, die nach einem Neubau veralten würden.
+
+| Datei | Status |
+|---|---|
+| `FacelessStudioAI-Portable.exe` | gebaut, SHA in `SHA256SUMS.txt` |
+| `FacelessStudioAI-Portable.zip` | gebaut, SHA in `SHA256SUMS.txt` |
+| `FacelessStudioAI-Setup.exe` | gebaut, SHA in `SHA256SUMS.txt` |
+| `SHA256SUMS.txt` / `BUILD_MANIFEST.json` | erzeugt; autoritative Werte |
 | `SBOM.json` / `THIRD_PARTY_LICENSES.md` | erzeugt | 34 Laufzeitpakete; auch im ZIP/Setup |
 | `licenses/` | 66 Dateien | 65 Paket-Lizenztexte + README; im ZIP/Setup |
 
@@ -66,7 +70,8 @@ Signatur: **unsigniert**. SmartScreen kann warnen.
 
 ## Arbeitsbaum
 
-`dist/` ist absichtlich nicht getrackt. Der Quellcommit `eb5e039` enthält
+`dist/` ist absichtlich nicht getrackt. Der Build-Quellcommit steht in
+`dist/BUILD_MANIFEST.json`; er enthält
 Code und Release-Dokumentation; dieser Statusbericht und die
 Clean-Build-Zahlen werden als nachfolgender Docs-Commit festgehalten. Es
 wurde nicht gepusht.

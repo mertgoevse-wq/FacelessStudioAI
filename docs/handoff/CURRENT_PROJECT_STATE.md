@@ -2,8 +2,8 @@
 
 > **Datum:** 05.12.2026
 >
-> **Git:** `master`, lokale Commits, kein Push. Letzter Release-Quellcommit:
-> `eb5e039`.
+> **Git:** `master`, lokale Commits, kein Push. Build-Quellcommit und
+> Artefaktwerte stehen im erzeugten `dist/BUILD_MANIFEST.json`.
 >
 > **Status:** Verifizierter Windows-Release-Checkpoint; Kernmodule und echte
 > Timeline implementiert, Mission nicht vollständig. Maßgeblich bleiben
@@ -18,9 +18,8 @@
   Submodule **188 passed, 5 skipped** (Skips sind ausschließlich fehlende
   Upstream-Tests und werden nicht als bestanden gezählt). Ruff clean.
 - Clean-Build aus frischem Archiv und Build-only-venv:
-  - Portable **45.303.875 B** `94a08de8…598334`
-  - ZIP **45.185.459 B** `086a27c3…b39b1`
-  - Setup **55.116.142 B** `a7893a37…b413b2`
+  - Portable/ZIP/Setup gebaut; exakte Größen und SHA256 stehen in
+    `dist/BUILD_MANIFEST.json` und `SHA256SUMS.txt`.
   - `sha256sum -c` 3× OK; Build-Manifest `dirty: null`.
 - Portable-Smoke auf dem Clean-Artefakt: 21 Effekte, 6 Templates, drei echte
   Assets, 12-Frame-Dissolve, −6 dB Gain, Render 3,6 s / 72.112 B,

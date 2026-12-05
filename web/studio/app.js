@@ -106,7 +106,8 @@ function trackById(id) {
 }
 
 function ensureWaveform(asset) {
-  if (!asset || asset.kind !== "audio" || !asset.url) return;
+  const canDecode = asset && (asset.kind === "audio" || (asset.kind === "video" && asset.has_audio));
+  if (!canDecode || !asset.url) return;
   if (state.waveforms.has(asset.asset_id) || state.waveformLoading.has(asset.asset_id)) return;
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) {
@@ -149,7 +150,7 @@ function ensureWaveform(asset) {
 }
 
 function waveformWindow(peaks, asset, sourceInFrame, durationFrames, fps) {
-  if (!peaks || !peaks.length || !asset || asset.kind !== "audio") return peaks || [];
+  if (!peaks || !peaks.length || !asset || asset.kind === "image") return peaks || [];
   const totalFrames = Math.max(1, Math.floor((asset.duration_s || 0) * fps));
   const start = Math.max(0, Math.min(1, (sourceInFrame || 0) / totalFrames));
   const end = Math.max(start, Math.min(1, ((sourceInFrame || 0) + durationFrames) / totalFrames));
@@ -510,7 +511,7 @@ function buildClipNode(clip, laneWidth) {
   const asset = clip.asset || assetById(clip.asset_id);
   const name = asset ? asset.name : `${clip.asset_id} (missing)`;
   const body = el("div", "clip-body");
-  if (asset && asset.kind === "audio") {
+  if (asset && (asset.kind === "audio" || (asset.kind === "video" && asset.has_audio))) {
     ensureWaveform(asset);
     const waveform = state.waveforms.get(asset.asset_id);
     if (waveform) {

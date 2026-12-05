@@ -108,12 +108,13 @@ Klick-für-Klick-Regression durchgeführt.
 
 ## Clean-Archive-Build
 
-Commit `eb5e039`, entpackt mit
-`git archive`, Build-only-venv mit `requirements-build.txt`:
+Der finale Stand wurde per `git archive` ohne `.git`/Submodule und mit
+Build-only-venv aus `requirements-build.txt` gebaut. Die exakten
+Artefaktgrößen und SHA256-Werte stehen ausschließlich in
+`dist/BUILD_MANIFEST.json` und `dist/SHA256SUMS.txt`; sie werden bewusst
+nicht in dieses mitgelieferte Dokument kopiert, damit ein Neubau keine
+veralteten Angaben hinterlässt.
 
-- Portable **45.303.875 B**, ZIP **45.185.459 B**, Setup **55.116.142 B**
-- SHA256: Portable `94a08de8…598334`, ZIP `086a27c3…b39b1`,
-  Setup `a7893a37…b413b2`
 - `sha256sum -c`: 3× OK
 - Clean-Portable-Smoke: Health OK, 3 echte Assets, 12-Frame-Dissolve,
   −6 dB Gain, Render 3,6 s / 72.112 B, RGB 126/0/128, AAC, Poster

@@ -13,7 +13,7 @@ VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
 | Feature / Modul | Tatsächlicher Status | Evidenz | Offene Lücke |
 |---|---|---|---|
 | Kanonischer Desktop-Einstieg | **RUNTIME_VERIFIED** | `desktop_launcher.py`; `Start-Studio.ps1` nur Wrapper; Duplikate entfernt | natives Edge-Fenster nicht erneut gescreenshottet |
-| Portable Windows-Release | **RELEASE_VERIFIED** | frisches `git archive` (`eb5e039`), neue venv, 188+5 Tests, SHA256 3× OK, Smoke | unsigniert; Setup nicht interaktiv/separatem OS-Konto getestet |
+| Portable Windows-Release | **RELEASE_VERIFIED** | frisches `git archive`, neue venv, 188+5 Tests, SHA256 3× OK, Smoke | unsigniert; Setup nicht interaktiv/separatem OS-Konto getestet |
 | Provider-Orchestrator + Champion | **LIVE_PROVIDER_VERIFIED** | Champion v1/`verified` in echten Groq-Requests; Nara→Groq-Fallback; Runtime-Evidenz | keine Kostenabrechnung; 402/429-Rotation fehlt |
 | Provider Hub / DPAPI | **INTEGRATION_VERIFIED** | 9/9 Credential-Import, Tests, Secret-freie Reports | 3/9 Provider antworteten live; Rest 402/403/429 |
 | SQLite-Projektzustand | **INTEGRATION_VERIFIED** | Projekt-/Clip-/Render-API + Persistenz-Tests | Undo/Redo, Drag&Drop, volle OCC-UI fehlen |

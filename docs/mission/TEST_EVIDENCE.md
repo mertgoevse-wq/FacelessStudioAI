@@ -67,10 +67,10 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 
 ## Clean-Archive-Build
 
-Commit `eb5e039`, entpackt ohne `.git`/Submodule, Build-only-venv:
-Portable 45.303.875 B (`94a08de8…`), ZIP 45.185.459 B (`086a27c3…`),
-Setup 55.116.142 B (`a7893a37…`); `sha256sum -c` 3× OK. Clean-Portable-
-Smoke und Clean-Setup-Zyklus wie oben, mit denselben Ergebnissen.
+Commit aus dem finalen `git archive`, entpackt ohne `.git`/Submodule,
+Build-only-venv: `sha256sum -c` 3× OK. Exakte Größen/Hashes stehen in
+`dist/BUILD_MANIFEST.json` und `SHA256SUMS.txt`. Clean-Portable-Smoke und
+Clean-Setup-Zyklus wie oben, mit denselben Ergebnissen.
 
 ## Offen
 

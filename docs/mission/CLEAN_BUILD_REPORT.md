@@ -6,12 +6,12 @@ Projekt-venv und ohne ignorierte Vorschauen.
 ## Methode
 
 ```text
-git archive --format=zip HEAD -o .tmp/source.zip   # HEAD = eb5e039
+git archive --format=zip HEAD -o .tmp/source.zip   # finaler Release-Commit
 unzip .tmp/source.zip -d .tmp/clean_src
 python -m venv .tmp/buildvenv
 .tmp/buildvenv/Scripts/python.exe -m pip install -r requirements-build.txt
 cd .tmp/clean_src
-FACELESS_SOURCE_COMMIT=eb5e039 .tmp/buildvenv/Scripts/python.exe scripts/build_windows.py
+FACELESS_SOURCE_COMMIT=<commit> .tmp/buildvenv/Scripts/python.exe scripts/build_windows.py
 ```
 
 Der Archivbaum enthält **kein `.git`** und **keine Upstream-Submodule**.
@@ -27,14 +27,13 @@ pytest/ruff); `pip check` meldet keine Konflikte.
 - Portable, ZIP und Setup erfolgreich gebaut.
 - `sha256sum -c SHA256SUMS.txt`: **3× OK**.
 
-| Artefakt | Größe | SHA256 |
-|---|---:|---|
-| `FacelessStudioAI-Portable.exe` | 45.303.875 B | `94a08de84a80023c48b0a7e317454a88d19b36e638a3e1dfcd02a7dd73598334` |
-| `FacelessStudioAI-Portable.zip` | 45.185.459 B | `086a27c3f209a765db9f7fa8de02a6cb49e21d5e270dda12d5d811120b1b39b1` |
-| `FacelessStudioAI-Setup.exe` | 55.116.142 B | `a7893a370a77c4bea9050f3f9671ff85084b51f693ad0f36714dbe16b0b413b2` |
+Die maßgeblichen Größen und SHA256-Werte stehen ausschließlich in
+`dist/BUILD_MANIFEST.json` und `dist/SHA256SUMS.txt`. Sie werden nicht in
+dieses Dokument kopiert, weil es selbst Bestandteil des ZIP/Setups ist und
+sich sonst bei jedem Neubau selbst widersprechen würde.
 
-`BUILD_MANIFEST.json`: Version 2.8.0, Codename „Signal“, Quellcommit
-`eb5e039`, `dirty: null`, PyInstaller 6.22.3. SBOM: **34 Laufzeitpakete**,
+`BUILD_MANIFEST.json`: Version 2.8.0, Codename „Signal“, Quellcommit und
+`dirty: null` aus dem tatsächlichen Build, PyInstaller 6.22.3. SBOM: **34 Laufzeitpakete**,
 65 Paket-Lizenzdateien, **66 Dateien** unter `dist/licenses/` (65 Texte +
 README; die 2 Upstream-Lizenzen fehlen im Archiv ohne Submodule); ZIP und Setup
 enthalten `licenses/`, `SBOM.json` und `THIRD_PARTY_LICENSES.md`.
