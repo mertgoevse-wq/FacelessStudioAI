@@ -49,8 +49,23 @@ Die Buttons im Panel nutzen echte Endpunkte:
 - `GET /api/upstream/status` zeigt Pin, Commit, Lizenz und Capsule-Discovery.
 
 `rea-video` und `capsule-cinema` liegen als gepinnte Submodule vor
-(`git submodule update --init`). Die Analyse bleibt die native Messpipeline;
-Capsule-Generierung ist nicht ausgeführt (Upstream-Provider nötig).
+(`git submodule update --init`). Die Analyse bleibt die native Messpipeline.
+
+### Capsule-Stand
+
+- Der reproduzierbare Windows-Fehler im Upstream-Consistency-Lint
+  (`recipe not listed in read_order: recipes\audio.md`) wird durch einen
+  **Studio-Shim** nur in-memory normalisiert; der Upstream-Code bleibt
+  unverändert.
+- `art_motion` validiert mit dem Shim **0 Fehler**.
+- Die lokale Capsule `artifacts/capsules/studio_render_receipt.capsule`
+  wurde mit dem gepinnten Creator erzeugt und mit **0 Fehlern/0 Warnungen**
+  validiert.
+- **Keine Provider-/Modell-Generierung** wurde ausgeführt. Eine echte
+  providergestützte Capsule-Produktion bleibt offen.
+- Von den 18 mitgelieferten Upstream-Capsules sind 12 sauber, 5 nur
+  Warnungen und 1 (`x_lai_animal_fable`) hat einen echten
+  Capability-Fehler. Es wurde kein Upstream-Paket verändert.
 
 ## Grenzen
 

@@ -148,6 +148,16 @@ function ensureWaveform(asset) {
   })();
 }
 
+function waveformWindow(peaks, asset, sourceInFrame, durationFrames, fps) {
+  if (!peaks || !peaks.length || !asset || asset.kind !== "audio") return peaks || [];
+  const totalFrames = Math.max(1, Math.floor((asset.duration_s || 0) * fps));
+  const start = Math.max(0, Math.min(1, (sourceInFrame || 0) / totalFrames));
+  const end = Math.max(start, Math.min(1, ((sourceInFrame || 0) + durationFrames) / totalFrames));
+  const from = Math.floor(start * peaks.length);
+  const to = Math.max(from + 1, Math.ceil(end * peaks.length));
+  return peaks.slice(from, to);
+}
+
 function buildWaveform(peaks, width) {
   const canvas = document.createElement("canvas");
   canvas.className = "clip-wave";
@@ -318,7 +328,13 @@ async function loadRuntime() {
     } else {
       rows.push(["Runtime", "disabled"]);
     }
-    rows.push(["Providers", `${state.status.providers_connected}/${state.status.providers_total} connected`]);
+    const providerTotal = Number(state.status.providers_total || 0);
+    rows.push([
+      "Providers",
+      providerTotal
+        ? `${state.status.providers_connected}/${providerTotal} connected`
+        : "not configured",
+    ]);
     rows.push(["Productions", `${productionPayload.available_count ?? 0}/${productionPayload.count ?? 0} packaged`]);
     rows.push(["Renderer", state.status.renderer || "ffmpeg-timeline"]);
     for (const [label, value] of rows) {
@@ -497,7 +513,16 @@ function buildClipNode(clip, laneWidth) {
   if (asset && asset.kind === "audio") {
     ensureWaveform(asset);
     const waveform = state.waveforms.get(asset.asset_id);
-    if (waveform) body.append(buildWaveform(waveform, width));
+    if (waveform) {
+      const visible = waveformWindow(
+        waveform,
+        asset,
+        clip.source_in_frame || 0,
+        clip.duration_frames,
+        state.timeline.fps,
+      );
+      if (visible.length) body.append(buildWaveform(visible, width));
+    }
   }
   body.append(el("span", "clip-name", width > 54 ? name : ""));
   const inPoint = clip.source_in_frame || 0;

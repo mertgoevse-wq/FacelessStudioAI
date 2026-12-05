@@ -7,7 +7,8 @@
 - Geprüft: Media Bin (4 Assets), Program Monitor (Poster, 16:9), Timeline
   (4 Clips, 2 Spuren, 18-Frame-Dissolve-Band, echte Audio-Wellenform),
   Inspector (Clip), Statusleiste, keine Überläufe oder leeren Overlays.
-- Receipt/Runtime separat im DOM geprüft: `Productions 2/2 packaged`, kein
+- Receipt/Runtime separat im DOM geprüft: Quell-Preview `2/2 packaged`,
+  Clean-Portable korrekt `0/2`; kein
   `undefined`, kein `(s)`, Gains und Render-SHA sichtbar.
 - Der Screenshot zeigt den realen Zustand aus `.tmp/preview_data`; die
   Zahlen sind gemessene Projekt-/Renderwerte, keine Platzhalter.

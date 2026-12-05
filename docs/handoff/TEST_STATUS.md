@@ -1,25 +1,40 @@
-# Test Status — Faceless Studio AI
+# Test Status — Faceless Studio AI 2.8.0
 
-Stand: 04.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
+Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
 
 ## Verifiziert
 
-- **Python-Suite mit Upstream-Inhalten auf den Pins:** 177 passed, 0 failed
+- **Python-Suite mit Upstream-Inhalten auf den Pins:** **193 passed**, 0 failed
   (`tests/test_capture_github.py` ausgeschlossen).
-- **Frisches `git archive` ohne Submodule:** 172 passed, 5 skipped, 0 failed.
-  Die Skips sind die Upstream-Tests, nicht als bestanden gezählt.
+- **Frisches `git archive` ohne Submodule:** **188 passed, 5 skipped**,
+  0 failed (43,87 s). Die 5 Skips sind ausschließlich fehlende
+  Upstream-Tests und werden nicht als bestanden gezählt.
+- **Fokussierte Medien-/Timeline-Suite:** 41 passed.
 - **Ruff:** `ruff check scripts tests` → All checks passed.
-- **Clean-Build:** neue CPython-3.14.7-venv, `requirements-build.txt`; 21/21
-  Effekt- und 6/6 Template-Vorschauen, SHA256 3× OK.
+- **JavaScript:** `node --check web/studio/app.js` sauber.
+- **Clean-Build:** neue CPython-3.14.7-venv, `requirements-build.txt`;
+  21/21 Effekt- und 6/6 Template-Vorschauen; Portable/ZIP/Setup SHA256 3× OK.
 - **Portable-Smoke:** Health, 21 Effekte, 6 Templates, Champion v1/verified,
-  Projekt + 2 Clips + Dissolve (12 F), Render `done` (18.583 Bytes), Port zu.
+  drei echte Assets, 12-Frame-Dissolve, −6 dB Gain, Render `done`
+  (72.112 Bytes, 3,6 s), Mittenpixel 126/0/128, AAC, Poster 3.283 Bytes,
+  Port geschlossen.
+- **Setup/Uninstaller:** 16/16 Checks im isolierten Pfad-Zyklus, inklusive
+  66 Lizenzdateien und `SBOM.json`; direkter `--silent`-Lauf ohne Elevation.
+- **Studio-UI:** Screenshot 1600×900 plus Playwright: Receipt-Tab öffnet,
+  Runtime `2/2 packaged` (lokaler Quell-Preview), Render-SHA sichtbar,
+  kein `undefined`/`(s)`, echte Audio-Wellenform vorhanden. Auf dem
+  Clean-Portable korrekt `0/2 packaged`.
+- **Capsule:** Shim für `art_motion` 0 Fehler; lokale
+  `studio_render_receipt.capsule` 0 Fehler/0 Warnungen.
 
 ## Nicht verifiziert / nicht gezählt
 
-- **Playwright-Capture-Suite:** opt-in, zwei Läufe ohne Abschluss; nicht als
-  bestanden gezählt.
-- **Interaktive Setup-/Uninstaller-Prüfung:** nicht ausgeführt.
-- **Visuelle Prüfung des nativen Edge-Fensters:** in diesem Lauf nicht
-  durchgeführt.
-- **Capsule-Generierung:** Upstream-Validator scheitert auf Windows an einem
-  reproduzierbaren Pfadfehler; PARTIAL, kein PASS.
+- **Playwright-Capture-Suite:** opt-in, ohne Abschluss; nicht als bestanden
+  gezählt.
+- **Separater Windows-Benutzeraccount:** nicht getestet. Der Installer-Test
+  isoliert Installations-, Startmenü- und HKCU-Pfade im aktuellen Profil.
+- **Interaktive Setup-/Uninstaller-Dialoge:** nicht getestet; nur direkter
+  Silent-Lauf.
+- **Multi-Viewport-UI:** 1600×900 geprüft, 1280×720/1366×768/1920×1080 nicht.
+- **Capsule-Provider-Generierung:** nicht ausgeführt; nur lokale
+  Paketgenerierung.

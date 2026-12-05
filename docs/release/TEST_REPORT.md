@@ -88,9 +88,11 @@ Die neue Studio-Oberfläche wurde im Browser geladen und geprüft. Der
 Screenshot `docs/mission/studio-signal-ui.png` zeigt Media Bin (4 Assets),
 Program Monitor mit Poster, Timeline (4 Clips/2 Spuren/18-Frame-Dissolve)
 mit echter Audio-Wellenform und den Clip-Inspector. Der Receipt-Tab und die
-Runtime-Karte wurden separat im DOM geöffnet: `Productions 2/2 packaged`,
-Render-SHA/Gains sichtbar, kein `undefined`, kein `(s)`. Es wurde keine
-vollständige Klick-für-Klick-Regression durchgeführt.
+Runtime-Karte wurden separat im DOM geöffnet: Im lokalen Quell-Preview mit
+zwei Demo-Medien `Productions 2/2 packaged`; auf dem Clean-Portable korrekt
+`0/2 packaged`, weil keine Produktionsmedien im Paket liegen. Render-SHA/
+Gains sichtbar, kein `undefined`, kein `(s)`. Es wurde keine vollständige
+Klick-für-Klick-Regression durchgeführt.
 
 ## Nicht durchgeführt / Grenzen
 

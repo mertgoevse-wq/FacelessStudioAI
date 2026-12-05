@@ -1,32 +1,59 @@
-# Current Project State — Faceless Studio AI
+# Current Project State — Faceless Studio AI 2.8.0 „Signal“
 
-> **Datum:** 04.12.2026
+> **Datum:** 05.12.2026
 >
-> **Git Branch:** master
+> **Git:** `master`, lokale Commits, kein Push. Letzter Release-Quellcommit:
+> `d407021`.
 >
-> **Status:** Release-Checkpoint `c2cc9ef`; Kernmodule implementiert, aber nicht die gesamte Mission abgeschlossen. Maßgeblich sind `docs/mission/REQUIREMENTS_MATRIX.md` und `docs/handoff/PRODUCT_REALITY_MATRIX.md`.
+> **Status:** Verifizierter Windows-Release-Checkpoint; Kernmodule und echte
+> Timeline implementiert, Mission nicht vollständig. Maßgeblich bleiben
+> `docs/mission/REQUIREMENTS_MATRIX.md` und `PRODUCT_REALITY_MATRIX.md`.
 
-## Release-Checkpoint 04.12.2026
+## Release-Checkpoint
 
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
   dünner Wrapper; `Start-Studio.bat` und `scripts/desktop_shell.py` sind
   entfernt.
-- **177 Tests** mit Upstream-Inhalten auf den Pins grün; im frischen Archiv **172 passed,
-  5 skipped**; Ruff grün.
-- Clean-Build aus neuer CPython-3.14.7-venv: Portable/ZIP/Setup mit SHA256
-  3× OK; Portable-Smoke mit Render `done`.
-- `rea-video`/`capsule-cinema` sind gepinnte Apache-2.0-Submodule; Adapter
-  und `videomd==1.2.0` vorhanden. Capsule-Validator bleibt auf Windows
-  PARTIAL; keine Generierung behauptet.
-- Champion v1 (`verified`) wird von der Runtime geladen und in echten
-  Groq-Requests verwendet.
+- **193 Tests** mit Upstream-Inhalten grün; im frischen `git archive` ohne
+  Submodule **188 passed, 5 skipped** (Skips sind ausschließlich fehlende
+  Upstream-Tests und werden nicht als bestanden gezählt). Ruff clean.
+- Clean-Build aus frischem Archiv und Build-only-venv:
+  - Portable **42.141.558 B** `a4623ad3…66fb47`
+  - ZIP **42.020.815 B** `d291be90…23f4ea`
+  - Setup **51.952.447 B** `48fbb4c6…97d542`
+  - `sha256sum -c` 3× OK; Build-Manifest `dirty: null`.
+- Portable-Smoke auf dem Clean-Artefakt: 21 Effekte, 6 Templates, drei echte
+  Assets, 12-Frame-Dissolve, −6 dB Gain, Render 3,6 s / 72.112 B,
+  Mittenpixel 126/0/128, AAC, Poster 3.283 B, Port geschlossen.
+- Setup: PyInstaller-Bootstrap (kein 7-Zip-SFX); 16/16 Checks im isolierten
+  Pfad-Zyklus, inklusive `licenses/` (66 Dateien) und `SBOM.json`; direkter
+  `--silent`-Lauf ohne Elevation installiert und deinstalliert.
+- **Nicht getestet:** separater Windows-Benutzeraccount und interaktive
+  Setup-Dialoge; der Test nutzt umgeleitete Pfade im aktuellen Profil.
 
-## Erreichte Meilensteine
-- **Milestone 1:** Remotion 4.x Video-Pipeline, TTS, Manifest Generator, FastAPI Web Server, Playwright GitHub Capture, Word-by-Word Captions.
-- **Milestone 2A-2C:** Repository Audit, Quality Gates, SQLite Memory State, REA-Video & Style DNA Compiler.
-- **Milestone 2D-2F:** Multi-Agent Framework (`BaseAgent`, `Planner`, `Director`, `Editor`, `QA`, `Modes`), Task Scheduler, Multitrack Timeline Engine, Web Workspace SPA, Autonomous Production Runtime, Multi-Provider Hub & DPAPI Credential Store.
+## Technischer Stand
 
-## Aktueller technischer Zustand
-- Alle Kernmodule (Scheduler, State, Timeline, Agents, Runtime, Providers) implementiert und mit Unit-Tests ausgestattet.
-- Web-UI (`web/studio/` & `web/providers/`) einsatzbereit.
-- Kanonischer Runtime-Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein dünner Wrapper. Die Duplikate `Start-Studio.bat` und `scripts/desktop_shell.py` sind entfernt.
+- **Studio:** Media Bin, Program Monitor, Timeline (Drag/Trim/Split),
+  Inspector, Dissolve, Gain, Poster und Render-Receipt. Der Program Monitor
+  spielt die gerenderte MP4; Vorschau und Export nutzen denselben
+  FFmpeg-Pfad.
+- **Timeline:** importierte Assets werden per `ffprobe` vermessen; Clips
+  referenzieren Asset-IDs; Audio wird mit `adelay` an den Clipstart gesetzt;
+  Dissolve blendet echte Frames und kürzt die Sequenz.
+- **Grenzen:** nur Dissolve als visueller Übergang, keine Keyframes, kein
+  4K, keine KI-Videogenerierung. FFmpeg/FFprobe müssen im `PATH` liegen.
+- **REA/Capsule:** echte FFmpeg-Messungen und VIDEO.md-Validierung; der
+  Windows-Pfadfehler wird durch einen Studio-Shim nur in-memory behoben.
+  Lokale Capsule 0/0 validiert; **keine Provider-Generierung**.
+- **Provider:** Champion v1 `verified`, echte Groq-Requests belegt; übrige
+  Provider teilweise durch 402/403/429 blockiert. Keine Kostenbehauptung.
+- **Frontend:** dichte NLE-Oberfläche statt Demo-Karten; Runtime-Karte zeigt
+  echte Produktionszahlen, Audio-Clips eine dekodierte Wellenform.
+
+## Bekannte Einschränkungen
+
+- Unsignierte Builds (kein Zertifikat), SmartScreen-Warnung möglich.
+- Clean-Pakete enthalten keine der zwei Demo-Produktionsmedien; die
+  Studio-Timeline funktioniert mit eigenen Importen.
+- `tests/test_capture_github.py` ist nicht Teil des Standardlaufs.
+- Kein Computer-Use-, 4K- oder Character-Continuity-Pfad.

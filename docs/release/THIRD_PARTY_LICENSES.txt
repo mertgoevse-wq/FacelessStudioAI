@@ -4,8 +4,9 @@ Stand: 05.12.2026
 Die verbindliche Laufzeitliste wird beim Build aus den tatsächlich
 installierten Distributionen erzeugt:
 
-- `dist/SBOM.json` — maschinenlesbare Laufzeitinventur inkl. Version,
-  Lizenzangabe und Lizenzdateien
+- `SBOM.json` — maschinenlesbare Laufzeitinventur inkl. Version,
+  Lizenzangabe und Lizenzdateien; liegt in `dist/` neben dieser Datei und
+  nach der Installation im Installationsordner
 - `THIRD_PARTY_LICENSES.md` — lesbare Notices aus derselben Inventur
 - `licenses/` — vollständige Lizenztexte aus den installierten Wheels
 

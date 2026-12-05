@@ -44,10 +44,13 @@ Es wurden keine Upstream-Dateien kopiert oder umbenannt. Das frühere
 - Native Analyse `what_if_slow_earth`: Export über die laufende API → 6 Shots,
   `videomd` validiert mit 0 Fehlern.
 - `capsule-cinema/capsules`: 18 echte Capsules gefunden.
-- Capsule-Validator auf `art_motion.capsule` aufgerufen → `ok=false` mit
-  Fehlern wie `recipe not listed in read_order: recipes\audio.md`. Das ist
-  ein reproduzierbarer Upstream-Windows-Pfadfehler im Consistency-Lint, kein
-  Studio-Erfolg. Der Adapter gibt ihn unverändert und mit Hinweis zurück.
+- Capsule-Validator auf `art_motion.capsule` ohne Shim → `ok=false` mit
+  `recipe not listed in read_order: recipes\audio.md` (reproduzierbarer
+  Upstream-Windows-Pfadfehler im Consistency-Lint). Der Studio-Shim
+  normalisiert Backslashes nur in-memory; damit validiert `art_motion` mit
+  **0 Fehlern**. Der Upstream-Code bleibt unverändert.
+- Lokale Capsule `artifacts/capsules/studio_render_receipt.capsule` mit dem
+  gepinnten Creator erzeugt und **0 Fehler/0 Warnungen** validiert.
 
 ## Bewusste Grenzen
 
@@ -62,7 +65,8 @@ Es wurden keine Upstream-Dateien kopiert oder umbenannt. Das frühere
 
 ## Nächster Schritt
 
-Capsule-Workflow mit einem explizit autorisierten, kostenlosen Testprojekt
-und vorhandenen Providern ausführen; Ergebnis in `artifacts/evidence/`
-ablegen. Bis dahin bleibt der Status **PARTIAL**, nicht „integriert“ im Sinne
-einer fertigen Generierung.
+Capsule-**Provider**-Workflow mit einem explizit autorisierten, kostenlosen
+Testprojekt und vorhandenen Providern ausführen; Ergebnis in
+`artifacts/evidence/` ablegen. Bis dahin bleibt der Status **PARTIAL**, nicht
+„integriert“ im Sinne einer providergestützten Generierung. Die lokale
+Paketgenerierung ist dagegen belegt.

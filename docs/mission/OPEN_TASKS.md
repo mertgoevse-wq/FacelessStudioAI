@@ -2,39 +2,48 @@
 
 ## In dieser Session abgeschlossen
 
-1. Windows-Build aus frischem `git archive`, neuer CPython-3.14.7-venv und
-   ausschließlich manifestierten Dependencies gebaut.
-2. Portable/ZIP/Setup mit SHA256 3× OK; SBOM und Drittlizenzen eingebettet.
-3. Portable-Smoke mit frischem Datenordner: Health, 21 Effekte, 6 Templates,
-   Champion v1, Projekt + 2 Clips + Dissolve, echter Render, Port zu.
-4. 177 Tests mit Upstream-Inhalten auf den Pins grün; im Archiv ohne diese Inhalte 172 passed,
-   5 ehrliche Skips; Ruff grün.
-5. Reproduzierbarkeitsfehler behoben: Python-3.14-taugliche Requirements,
-   OpenTelemetry-Pin, AV/ctranslate2-Pin für Transcribe-Tests.
-6. Launcher-Duplikate entfernt; `.gitmodules` und gepinnte Upstream-Adapter
-   vorhanden.
-7. Champion/Provider-Orchestrator mit echten Requests belegt.
-8. Audit-Runden mit Behebung der bestätigten Befunde.
+1. Windows-Build aus frischem `git archive` (`d407021`), neuem
+   CPython-3.14.7-venv und manifestierten Dependencies gebaut.
+2. Portable/ZIP/Setup mit SHA256 3× OK; SBOM, `licenses/` und
+   Drittlizenzen in ZIP/Setup eingebettet.
+3. Portable-Smoke: Health, 21 Effekte, 6 Templates, Champion v1, drei echte
+   Assets, 12-Frame-Dissolve, −6 dB Gain, Render 3,6 s / 72.112 B,
+   RGB 126/0/128, AAC, Poster, Port geschlossen.
+4. **193 Tests** mit Upstream-Inhalten grün; **188 passed, 5 skipped** im
+   Archiv ohne Upstream-Inhalte (Skips nicht als bestanden gezählt);
+   Ruff und `node --check` sauber.
+5. Installer: Lizenzen + SBOM werden kopiert; 16/16 Checks im isolierten
+   Pfad-Zyklus, direkter `--silent`-Install/Uninstall ohne Elevation.
+6. Echte Medien-/Audio-Timeline: ffprobe, Clip-Referenzen, Audio-Delay,
+   Gain, Dissolve, Overlays, Still, Poster und gemeinsamer
+   Preview-/Export-Renderpfad.
+7. Capsule: Windows-Pfad-Shim für `art_motion`; lokale
+   `studio_render_receipt.capsule` erzeugt und 0/0 validiert.
+8. Studio-Frontend: Media Bin, Program Monitor, Timeline mit echter
+   Audio-Wellenform, Inspector, Receipt; Runtime-Zahlen und ARIA korrigiert.
+9. Zwei Audits; bestätigte Befunde behoben.
 
-## Nach dieser Session (priorisiert)
+## Offen (priorisiert)
 
-1. **Capsule-Generierung**: Upstream-Windows-Pfadfehler beheben/umgehen und
-   eine autorisierte Generierung ausführen. Bis dahin PARTIAL.
-2. **Setup/Uninstaller**: kontrollierten Installationszyklus in isoliertem
-   Profil durchführen; produktive Installation nicht überschreiben.
-3. **Echte Timeline**: Video-/Audio-Multitracks, echter Dissolve über zwei
-   Clips, Gain, Keyframes, Undo/Redo, Drag&Drop und Inspector.
-4. **Visueller Frontend-Audit**: 1280×720, 1366×768, 1920×1080; Screenshots
-   und konkrete UX-Fixes statt Behauptungen.
-5. **Provider-Härtung**: 402/403/429 unterscheiden, Rotation, Kostenmessung,
+1. **Echter separater Windows-Benutzeraccount**: Installation, Start,
+   Deinstallation und Registry-/Startmenü-Reste dort prüfen. Der aktuelle
+   Test isoliert Pfade im eigenen Profil, nicht das OS-Konto.
+2. **Interaktive Setup-Dialoge**: Doppelklick, UAC-/SmartScreen-Dialog,
+   Abbruch, Reparatur und Deinstallation mit echten Dialogen.
+3. **Capsule-Provider-Lauf**: autorisierte Modell-/Provider-Generierung;
+   bis dahin bleibt nur die lokale Paketgenerierung belegt.
+4. **Timeline v2**: Keyframes, Undo/Redo, Wellenform-Trim im Detail,
+   Audio-Ducking, Farbkorrektur, mehrere Dissolve-Typen.
+5. **Frontend-Struktur**: `app.js` und `style.css` in Module/Panels
+   aufteilen; ein getyptes API-/View-Model statt Ad-hoc-Antworten.
+6. **Multi-Viewport-/Interaktions-Audit**: 1280×720, 1366×768, 1920×1080,
+   Drag/Drop, Trim, Split, Dissolve, Reload/Recovery.
+7. **Provider-Härtung**: 402/403/429 unterscheiden, Rotation, Kostenmessung,
    keine unkontrollierten Retries.
-6. **Computer Use**: echte Browser-/OS-Aktionen mit Ownership, Pause,
+8. **Computer Use**: echte Browser-/OS-Aktionen mit Ownership, Pause,
    Emergency Stop und Human Takeover.
-7. **Echte generative Assets**: nur mit verifizierter, autorisierter API;
-   sonst transparent als nicht verfügbar ausweisen.
-8. **4K/Character Continuity/Musik**: erst nach echtem Renderpfad und
+9. **4K/Character Continuity/Musik**: erst nach echtem Renderpfad und
    lizenzgeprüften Assets behaupten.
-9. **Capture-Suite**: abschließen oder dauerhaft als nicht bestanden führen.
 10. **Release-Härtung**: Code-Signierung, MSI/Inno-Entscheidung,
     FFmpeg-Bündelung nur mit GPL-Compliance.
 

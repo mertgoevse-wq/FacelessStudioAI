@@ -1,24 +1,43 @@
-# Quick Start
+# Quick Start — Faceless Studio AI 2.8.0 „Signal“
 
-1. **Start** — `FacelessStudioAI-Portable.exe` doppelklicken.
-2. **Projekt** — „Neu“ legt ein Projekt mit Video- und Audio-Spur an.
-3. **Clip** — „+ Clip“ fragt Asset-Name und Dauer (Frames bei 30 fps) ab und
-   legt den Clip am Ende der ersten Videospur an.
-4. **Bearbeiten** — Clip anklicken, Start/Dauer im Inspektor ändern,
-   „Änderungen speichern“. „Teilen“ halbiert den Clip, „Übergang markieren“ setzt
-   einen Dissolve zum Folgeclip.
-5. **Rendern** — „Timeline rendern“ erzeugt ein stummes Struktur-MP4 der
-   Timeline (Karten mit Clip-Namen) und spielt es in der Vorschau ab.
-
-Fertige Filme (Commercial, What-if-Doku) stehen oben rechts unter
-„Produktionen …“ nur dann zur Wiedergabe bereit, wenn ihre MP4s im Paket
-enthalten sind. Ein Clean-Release-Paket enthält diese lokalen Medien nicht;
-dann ist der Eintrag deaktiviert und meldet „Keine Produktionsmedien im Paket“.
-Ein privater Build kann sie mit `FACELESS_INCLUDE_PRODUCTION_MEDIA=1` stagen.
+1. **Start** — `FacelessStudioAI-Portable.exe` doppelklicken oder die
+   Startmenü-Verknüpfung nach dem Setup verwenden. Das Studio öffnet sich im
+   Edge-App-Fenster.
+2. **Medien importieren** — Dateien in den Media Bin ziehen oder
+   „Drop media here“ wählen. Unterstützt werden MP4/MOV/WebM, WAV/MP3/M4A
+   und PNG/JPG. Dauer, Auflösung und Bildrate werden mit `ffprobe` gemessen.
+3. **An die Timeline legen** — Asset auswählen, Playhead setzen und
+   „Add at playhead“ klicken. Der Clip referenziert die Asset-ID, nicht einen
+   Browserpfad.
+4. **Bearbeiten** — Clip anklicken; im Inspector Startframe, Quelleinstieg,
+   Dauer und Audio-Gain setzen und „Apply changes“ klicken. Clip ziehen
+   verschiebt ihn, der rechte Griff trimmt. „Split“ teilt am Playhead.
+5. **Dissolve** — den linken Clip auswählen, „Dissolve“ klicken und die
+   Frames wählen. Die beiden Clips müssen direkt aneinanderliegen. Der
+   Übergang blendet die letzten `T` Frames des ersten mit den ersten `T`
+   Frames des zweiten Clips; die Sequenz wird um `T` Frames kürzer.
+6. **Rendern** — „Render“ startet einen echten FFmpeg-Multitrack-Job aus dem
+   gespeicherten Zustand. Video, Audio, Gain, Dissolves, Overlays und Stills
+   werden gerendert; der Program Monitor spielt genau diese MP4. Poster und
+   „Receipt“ zeigen gemessene Dauer, Gains, Übergänge, SHA256 und Plan-JSON.
+7. **Sequenz** — Titel und Canvas lassen sich im Sequence-Tab ändern
+   (der Renderer skaliert/letterboxt). Die FPS können nur geändert werden,
+   solange keine Clips existieren.
 
 ## Wichtig
 
-- Der Timeline-Render ist ein **Struktur-Preview**, kein cineastischer Export
-  und keine KI-Videogenerierung.
-- Die Galerien unter `/effects/`, `/templates/` und `/rea/` zeigen lokal
-  gerenderte Vorschauen und echte Messwerte.
+- Der Render ist ein **deterministischer FFmpeg-Timeline-Render aus deinen
+  importierten Medien** — keine KI-Videogenerierung und kein 4K-Export.
+- Nur Dissolve ist als visueller Übergang implementiert; Keyframes,
+  Farbkorrektur und Audio-Ducking fehlen.
+- FFmpeg/FFprobe müssen im `PATH` liegen; sie sind aus Lizenzgründen nicht
+  gebündelt.
+- Ein Clean-Release-Paket enthält keine der zwei lokalen Demo-Produktionen.
+  Die Studio-Timeline ist davon unabhängig und funktioniert mit eigenen
+  Medien. Private Builds können Produktionsmedien mit
+  `FACELESS_INCLUDE_PRODUCTION_MEDIA=1` stagen.
+- Daten liegen unter `%LOCALAPPDATA%\FacelessStudioAI\` (Datenbank,
+  `media/`, `renders/`). Der Uninstaller entfernt die Anwendung, nicht
+  automatisch deine Projektdaten.
+- Galerien: `/effects/` (21 Effekte), `/templates/` (6 Vorlagen), `/rea/`
+  (gemessene Referenzanalyse), `/providers/` (Provider Hub).

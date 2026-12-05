@@ -59,8 +59,10 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 
 - `docs/mission/studio-signal-ui.png` (1600×900): Media Bin, Monitor mit
   Poster, Timeline mit Dissolve und echter Audio-Wellenform, Clip-Inspector.
-- Receipt/Runtime separat im DOM: `Productions 2/2 packaged`, Gains/Render-SHA
-  sichtbar, kein `undefined`, kein `(s)`.
+- Receipt/Runtime separat im DOM: Quell-Preview mit zwei Demo-Medien
+  `Productions 2/2 packaged`; Clean-Portable korrekt `0/2 packaged`
+  (`media_not_packaged`). Gains/Render-SHA sichtbar, kein `undefined`,
+  kein `(s)`.
 - Keine vollständige Klick-für-Klick- oder Multi-Viewport-Prüfung.
 
 ## Clean-Archive-Build

@@ -88,10 +88,12 @@ was hier als offen steht.
 - Benötigt **Microsoft Edge** (App-Fenster) und **FFmpeg/FFprobe im PATH**.
   FFmpeg ist aus Lizenzgründen (GPLv3-Build) nicht gebündelt.
 - Die zwei Demo-Produktionen sind in einem Clean-Release-Paket nicht
-  enthalten. Die API meldet `available=false`/`url=null`; die UI deaktiviert
-  den Eintrag, statt eine tote URL zu öffnen. Private Builds können die Medien
-  mit `FACELESS_INCLUDE_PRODUCTION_MEDIA=1` explizit stagen.
-- Der Setup-Zyklus wurde isoliert mit umgeleitetem Installationsordner,
-  Startmenü und HKCU-Test-Key ausgeführt. Eine interaktive Doppelklick-
-  Installation mit echten Benutzerdialogen wurde nicht durchgeführt.
-- Kein App-Icon, keine Micro-Animationen.
+  enthalten. Die API meldet `available=false`/`url=null` und
+  `media_not_packaged`; die Runtime-Karte zeigt die ehrlichen Zähler
+  (`0/2` im Clean-Paket, `2/2` nur mit lokalen Demo-Medien). Die
+  Studio-Timeline ist davon unabhängig. Private Builds können die Medien mit
+  `FACELESS_INCLUDE_PRODUCTION_MEDIA=1` explizit stagen.
+- Der Setup-Zyklus wurde mit umgeleitetem Installationsordner, Startmenü
+  und HKCU-Test-Key im **aktuellen** Windows-Profil ausgeführt. Ein separater
+  Windows-Benutzeraccount und eine interaktive Doppelklick-Installation mit
+  echten Dialogen wurden nicht getestet.
