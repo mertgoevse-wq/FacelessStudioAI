@@ -73,9 +73,9 @@
       "anonymous_free_models": 16,
       "observed_reply": "PONG",
       "resolved_model": "reflection/beam-contributor",
-      "latency_ms": 1367.69,
-      "streaming": "SSE 200, 8–12 Events je Reasoning-Lauf, PONG, 88 Tokens, 991.3 ms",
-      "structured_output": "json_object 200, {\"status\":\"ok\"}, 97 Tokens, 869.9 ms",
+      "latency_ms": 1604.8,
+      "streaming": "SSE 200, 9 Events (start/meta/delta/done), PONG, 85 Tokens, 1007.1 ms, cost=0",
+      "structured_output": "json_object 200, {\"status\":\"ok\",\"provider\":\"kilo\"}, 116 Tokens, 1388.9 ms, cost=0",
       "alias_live_check": "kc/kilo-auto/free -> 401 PAID_MODEL_AUTH_REQUIRED; wird vor dem Request normalisiert",
       "paid_guard": "anonyme Auswahl bezahlter Modelle -> lokale 401, kein Request",
       "http_402": "offiziell: insufficient balance für bezahlte Modelle; Free-Route antwortet 200",
@@ -92,16 +92,16 @@
         "text_unsupported": 1,
         "text_unverified": 1,
         "unsupported_model": "scaledown/toolcall:free (HTTP 400: requires non-empty tools array; JSON also tested and failed)",
-        "unverified_model": "stealth/tinsel-alpha (finish_reason=length even at max_tokens=512; not labeled unsupported)",
         "evidence": "docs/mission/kilo-free-capability-sample-2026-12-05.json",
-        "json_unverified": 1,
+        "json_unverified": 2,
         "notes": "Baidu 429 during this run -> unverified; tinsel text supported but JSON ended in length -> unverified; scaledown requires tools -> unsupported",
         "unverified_models": [
-          "baidu/ernie-5.5-flash-preview:free (429 rate limit; not claimed unsupported)",
-          "stealth/tinsel-alpha (text supported; JSON ended in length at max_tokens=256 -> unverified)"
+          "baidu/ernie-5.5-flash-preview:free (text 429; both capabilities unverified)",
+          "stealth/tinsel-alpha (text supported; JSON ended in length at max_tokens=256 -> JSON unverified)"
         ]
       },
-      "capability_ui": "Model cards show Free/Lokal/Preis unbekannt and Text/JSON/Stream status; 1280x720 capture docs/mission/kilo-free-capabilities-1280.png; no console/page errors"
+      "capability_ui": "Model cards show Free/Lokal/Preis unbekannt and Text/JSON/Stream status; summary includes JSON unbestimmt and Kostenpolicy gesperrt; 1280x720 capture docs/mission/kilo-free-capabilities-1280.png; no console/page errors",
+      "actual_cost_guard": "Every non-stream response and stream done usage is checked for gateway-reported cost; any cost > 0 is persisted as observed_cost_usd and the model is blocked as paid for future calls."
     },
     "champion_runtime": {
       "version": 1,
@@ -183,7 +183,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "265 passed, 7 network-deselected (pytest tests -q, 05.12.2026; strict policy + capability probe regression)",
+    "full_suite": "269 passed, 7 network-deselected (pytest tests -q, 05.12.2026; strict policy, actual-cost guard, capability probe)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",

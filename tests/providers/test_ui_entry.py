@@ -106,6 +106,8 @@ def test_ui_uses_real_endpoints_only():
     assert "Fähigkeiten-Stichprobe" in html
     assert "Preis unbekannt" in html
     assert "nicht unterstützt" in html
+    assert "JSON unbestimmt" in html
+    assert "Kostenpolicy gesperrt" in html
 
 
 def test_upstream_status_exposes_pinned_adapters(tmp_path):

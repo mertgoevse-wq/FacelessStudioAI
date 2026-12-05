@@ -72,12 +72,13 @@ geöffnet, nachdem die 8-Modell-Stichprobe persistiert war. Zu sehen sind:
 `scaledown/toolcall:free` sichtbar `nicht unterstützt`,
 `baidu/ernie-5.5-flash-preview:free` und `stealth/tinsel-alpha` `ungetestet`;
 die Zusammenfassung meldet 6 Text geprüft, 5 JSON unterstützt,
-1 JSON nicht unterstützt, 9 ungetestet.
+1 JSON nicht unterstützt, 2 JSON unbestimmt, 0 durch Kostenpolicy gesperrt
+und 9 ungetestet.
 Checkbox für unbekannte Preise und Probe-Button sind vorhanden; keine
 Konsolen- oder Seitenfehler, kein horizontaler Überlauf.
 
 Screenshot: `docs/mission/kilo-free-capabilities-1280.png` (Full Page,
-1280×2026), Messwerte:
+1280×2012), Messwerte:
 `docs/mission/kilo-free-capabilities-ui-2026-12-05.json`.
 
 Der Screenshot dokumentiert den realen Füllstand nach der sicheren

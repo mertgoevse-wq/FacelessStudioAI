@@ -1225,6 +1225,12 @@
         const jsonUnsupported = models.filter(
           (model) => model.capabilities?.structured_output === "unsupported",
         ).length;
+        const jsonUnverified = models.filter(
+          (model) => model.capabilities?.structured_output === "unverified",
+        ).length;
+        const costBlocked = models.filter(
+          (model) => model.cost_allowed === false,
+        ).length;
         const untested = models.filter(
           (model) =>
             !model.capabilities?.text ||
@@ -1234,6 +1240,8 @@
           `${models.length} Modelle · Text geprüft: ${textSupported} · ` +
           `JSON unterstützt: ${jsonSupported} · ` +
           `JSON nicht unterstützt: ${jsonUnsupported} · ` +
+          `JSON unbestimmt: ${jsonUnverified} · ` +
+          `Kostenpolicy gesperrt: ${costBlocked} · ` +
           `ungetestet: ${untested}`;
         const anyChecked = Boolean(modelsList.querySelector("input:checked"));
         if (anyChecked) setStep(6, "done");

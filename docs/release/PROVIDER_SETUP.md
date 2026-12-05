@@ -68,6 +68,11 @@ bei 403; der lokale Scheduler begrenzt unabhängig davon konservativ auf
   5× davon auch JSON OK, 1× Toolcall-only nicht unterstützt, 1× Text (429)
   und 1× JSON (Reasoning-Limit) unbestimmt
   (`docs/mission/kilo-free-capability-sample-2026-12-05.json`).
+- Meldet eine Antwort trotz beworbenem Nullpreis echte `usage.cost` > 0, wird
+  dieser Betrag als `observed_cost_usd` gespeichert und das Modell für weitere
+  Calls als kostenpflichtig blockiert. Der UI-Status zeigt die Kostenlage und
+  die Fähigkeiten getrennt; ein blockierter Probe-Lauf wird nicht als
+  Modellfehler ausgegeben.
 
 ## Provider hinzufügen
 

@@ -42,14 +42,31 @@ class Usage:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     total_tokens: int = 0
+    #: Vom Gateway gemeldete tatsächliche Kosten in USD. ``None`` heißt
+    #: "nicht gemeldet" und ist kein Beleg für 0.
+    cost: float | None = None
+    cost_details: dict[str, Any] = field(default_factory=dict)
+
+    @staticmethod
+    def _number(value: Any) -> float | None:
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
 
     @classmethod
     def from_api(cls, payload: dict[str, Any] | None) -> Usage:
         payload = payload or {}
+        details = payload.get("cost_details")
+        cost = cls._number(payload.get("cost"))
+        if cost is None and isinstance(details, dict):
+            cost = cls._number(details.get("upstream_inference_cost"))
         return cls(
             prompt_tokens=int(payload.get("prompt_tokens") or 0),
             completion_tokens=int(payload.get("completion_tokens") or 0),
             total_tokens=int(payload.get("total_tokens") or 0),
+            cost=cost,
+            cost_details=details if isinstance(details, dict) else {},
         )
 
 
@@ -58,7 +75,7 @@ class ChatResult:
     text: str
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
     finish_reason: str | None = None
-    usage: dict[str, int] = field(default_factory=dict)
+    usage: dict[str, Any] = field(default_factory=dict)
     latency_ms: float = 0.0
     raw: dict[str, Any] = field(default_factory=dict)
     #: Bei Reasoning-Modellen kann der sichtbare Text leer sein, während die

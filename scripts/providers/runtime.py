@@ -38,7 +38,7 @@ from providers.orchestrator import (
     RequestBudget,
     RequestOrchestrator,
 )
-from providers.policy import CostDecision, ProviderCostPolicyError
+from providers.policy import CostDecision, CostStatus, ProviderCostPolicyError
 from providers.service import (
     NoModelSelectedError,
     ProviderNotFoundError,
@@ -209,6 +209,61 @@ class ProviderRuntime:
     # -- Ausführung -------------------------------------------------------
 
     @staticmethod
+    def _reported_cost(usage: dict[str, Any] | None) -> float | None:
+        """Liest die tatsächlich gemeldeten Kosten aus einer Antwort."""
+        if not isinstance(usage, dict):
+            return None
+        try:
+            value = float(usage.get("cost"))
+        except (TypeError, ValueError):
+            value = None
+        if value is not None:
+            return value
+        details = usage.get("cost_details")
+        if isinstance(details, dict):
+            try:
+                return float(details.get("upstream_inference_cost"))
+            except (TypeError, ValueError):
+                return None
+        return None
+
+    def _enforce_actual_cost(
+        self,
+        provider_id: str,
+        model_id: str,
+        decision: CostDecision,
+        usage: dict[str, Any] | None,
+    ) -> None:
+        """Ein Nullpreis-Versprechen wird durch reale Kosten widerlegt."""
+        cost = self._reported_cost(usage)
+        if cost is None or cost <= 0:
+            return
+        try:
+            self.service.store.mark_model_observed_cost(
+                provider_id, model_id, cost
+            )
+        except KeyError:
+            pass
+        self.service.store.append_event(
+            provider_id,
+            "cost_incident",
+            f"Antwort meldete {cost:.6f} USD Kosten für {model_id}; "
+            "Modell wird als kostenpflichtig gesperrt.",
+        )
+        paid = CostDecision(
+            provider_id,
+            model_id,
+            CostStatus.PAID,
+            f"Antwort meldete tatsächliche Kosten von {cost:.6f} USD.",
+            decision.opt_in,
+        )
+        raise ProviderCostPolicyError(
+            f"0-EUR-Policy: {provider_id}/{model_id} meldete tatsächliche "
+            f"Kosten von {cost:.6f} USD; weitere Aufrufe sind gesperrt.",
+            decision=paid,
+        )
+
+    @staticmethod
     def _response_format(schema: dict[str, Any] | None) -> dict[str, Any]:
         if schema is None:
             return {"type": "json_object"}
@@ -252,6 +307,7 @@ class ProviderRuntime:
             response_format=response_format,
         )
         after = self.orchestrator.stats().get(provider_id, {})
+        self._enforce_actual_cost(provider_id, clean, decision, result.usage)
 
         payload: dict[str, Any] = {
             "text": result.text,
@@ -277,6 +333,11 @@ class ProviderRuntime:
                     "Structured Output war kein gültiges JSON "
                     f"(finish_reason={result.finish_reason or 'unbekannt'})."
                 ) from exc
+            if schema is None and not isinstance(parsed, dict):
+                raise ProviderError(
+                    "Structured Output war gültiges JSON, aber kein JSON-Objekt "
+                    f"(Typ: {type(parsed).__name__})."
+                )
             if schema is not None:
                 try:
                     validate_json_schema(parsed, schema)
@@ -397,6 +458,12 @@ class ProviderRuntime:
                     response_format=response_format,
                 ):
                     if event.get("type") == "done":
+                        self._enforce_actual_cost(
+                            provider_id,
+                            model_id,
+                            decision,
+                            event.get("usage"),
+                        )
                         self.service.store.set_model_capability(
                             provider_id, model_id, "streaming", "supported"
                         )
@@ -446,6 +513,9 @@ class ProviderRuntime:
         )
         elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
         decision = decisions[routing["provider_id"]]
+        self._enforce_actual_cost(
+            routing["provider_id"], routing["model"], decision, result.usage
+        )
         self.service.store.append_event(
             routing["provider_id"],
             "runtime",

@@ -78,6 +78,7 @@ class MatrixAdapter:
             ModelInfo("length/free", metadata=free),
             ModelInfo("chat-rejects/free", metadata=free),
             ModelInfo("json-length/free", metadata=free),
+            ModelInfo("scalar-json/free", metadata=free),
         ]
 
     def chat(self, *, model, response_format=None, **_kwargs):
@@ -91,6 +92,8 @@ class MatrixAdapter:
                 finish_reason="length",
                 latency_ms=1.0,
             )
+        if model == "scalar-json/free" and response_format is not None:
+            return ChatResult(text='"hello"', finish_reason="stop", latency_ms=1.0)
         if model == "json-length/free" and response_format is not None:
             return ChatResult(
                 text="",
@@ -154,6 +157,54 @@ class RateLimitedAdapter:
 
     def chat(self, **_kwargs):
         raise ProviderRateLimitError("slow down", retry_after=60)
+
+
+class ReservedIdAdapter:
+    def __init__(self, metadata: dict | None) -> None:
+        self.metadata = metadata or {}
+        self.calls = 0
+
+    def list_models(self):
+        return [ModelInfo("kilo-auto/free", metadata=self.metadata)]
+
+    def chat(self, **_kwargs):
+        self.calls += 1
+        return ChatResult(text="PONG", finish_reason="stop", latency_ms=1.0)
+
+
+class BilledAdapter:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def list_models(self):
+        return [ModelInfo("billed/free", metadata={"pricing": {"prompt": "0", "completion": "0"}})]
+
+    def chat(self, **_kwargs):
+        self.calls += 1
+        return ChatResult(
+            text="PONG",
+            finish_reason="stop",
+            usage={"cost": 0.0004, "total_tokens": 3},
+            latency_ms=1.0,
+        )
+
+
+class BlankStreamAdapter:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def list_models(self):
+        return [ModelInfo("blank-stream/free", metadata={"pricing": {"prompt": "0", "completion": "0"}})]
+
+    def stream_chat_events(self, **_kwargs):
+        self.calls += 1
+        yield {"type": "meta", "model": "blank-stream/free"}
+        yield {
+            "type": "done",
+            "finish_reason": "stop",
+            "complete": True,
+            "usage": {},
+        }
 
 
 def _prepare(service: ProviderService, adapter, model: str) -> None:
@@ -225,6 +276,74 @@ def test_known_paid_model_stays_blocked_even_with_unknown_price_opt_in(tmp_path)
     assert adapter.calls == 0
 
 
+def test_reserved_free_id_is_scoped_to_kilo_and_paid_evidence_wins(tmp_path):
+    paid_adapter = ReservedIdAdapter(
+        {"pricing": {"prompt": "0.001", "completion": "0.002"}}
+    )
+    service = _service(tmp_path, paid_adapter)
+    _prepare(service, paid_adapter, "kilo-auto/free")
+    service.set_cost_policy("nvidia_nim", allow_unknown_price=True)
+    runtime = _runtime(service, paid_adapter)
+
+    decision = service.cost_decision("nvidia_nim", "kilo-auto/free")
+    assert decision.status == "paid"
+    assert decision.explicit_allowed is False
+    with pytest.raises(ProviderCostPolicyError, match="bekannte Kosten"):
+        runtime.inference_test("nvidia_nim", "PING")
+    assert paid_adapter.calls == 0
+    # Auch ein automatischer Fallback darf die reservierte ID nicht nutzen.
+    with pytest.raises(ProviderUnavailableError):
+        runtime.chat("PING")
+    assert paid_adapter.calls == 0
+
+    unknown_adapter = ReservedIdAdapter(None)
+    unknown_service = _service(tmp_path / "unknown", unknown_adapter)
+    _prepare(unknown_service, unknown_adapter, "kilo-auto/free")
+    assert (
+        unknown_service.cost_decision("nvidia_nim", "kilo-auto/free").status
+        == "unknown"
+    )
+    with pytest.raises(ProviderCostPolicyError, match="keinen belegten Preis"):
+        _runtime(unknown_service, unknown_adapter).inference_test(
+            "nvidia_nim", "PING"
+        )
+    assert unknown_adapter.calls == 0
+
+
+def test_actual_reported_cost_blocks_the_model_for_future_calls(tmp_path):
+    adapter = BilledAdapter()
+    service = _service(tmp_path, adapter)
+    _prepare(service, adapter, "billed/free")
+    runtime = _runtime(service, adapter)
+
+    with pytest.raises(ProviderCostPolicyError, match="tatsächliche Kosten"):
+        runtime.inference_test("nvidia_nim", "PING")
+
+    assert adapter.calls == 1
+    model = service.store.get_model("nvidia_nim", "billed/free")
+    assert model["metadata"]["observed_cost_usd"] == pytest.approx(0.0004)
+    assert service.cost_decision("nvidia_nim", "billed/free").status == "paid"
+
+    with pytest.raises(ProviderCostPolicyError, match="bekannte Kosten"):
+        runtime.inference_test("nvidia_nim", "PING")
+    assert adapter.calls == 1
+
+
+def test_blank_stream_is_not_marked_as_streaming_supported(tmp_path):
+    adapter = BlankStreamAdapter()
+    service = _service(tmp_path, adapter)
+    _prepare(service, adapter, "blank-stream/free")
+    runtime = _runtime(service, adapter)
+
+    _meta, events = runtime.open_stream("PING", provider_ids=["nvidia_nim"])
+    received = list(events)
+
+    assert any(event.get("type") == "error" for event in received)
+    model = service.store.get_model("nvidia_nim", "blank-stream/free")
+    assert model["capabilities"].get("streaming") != "supported"
+    assert adapter.calls == 1
+
+
 def test_local_endpoint_is_zero_cost_without_an_opt_in(tmp_path):
     adapter = MatrixAdapter()
     store = _store(tmp_path)
@@ -288,6 +407,7 @@ def test_capability_probe_marks_unsupported_models_and_preserves_them(tmp_path):
             "length/free",
             "chat-rejects/free",
             "json-length/free",
+            "scalar-json/free",
         ],
         limit=8,
     )
@@ -306,6 +426,8 @@ def test_capability_probe_marks_unsupported_models_and_preserves_them(tmp_path):
     assert results["length/free"]["text"]["status"] == "unverified"
     assert results["length/free"]["structured_output"]["status"] == "unverified"
     assert results["json-length/free"]["structured_output"]["status"] == "unverified"
+    # json_object verlangt ein Objekt; ein skalares JSON ist keine Struktur.
+    assert results["scalar-json/free"]["structured_output"]["status"] == "unsupported"
 
     # Discovery must not turn a failed test back into an unverified/available model.
     service.discover("nvidia_nim")
@@ -351,6 +473,27 @@ def test_probe_script_respects_zero_cost_policy(tmp_path):
     assert probe.chat_ok is False
     assert "0-EUR" in (probe.error or "")
     assert adapter.calls == 0
+
+
+def test_probe_script_preserves_pricing_metadata(tmp_path):
+    adapter = ReservedIdAdapter(
+        {"pricing": {"prompt": "0", "completion": "0"}}
+    )
+    service = _service(tmp_path, adapter)
+    service.connect("nvidia_nim", "nvapi-test")
+    runtime = _runtime(service, adapter)
+
+    probe = probe_provider(
+        service,
+        runtime,
+        "nvidia_nim",
+        timeout_note=1.0,
+        json_test=False,
+    )
+
+    assert probe.chat_ok is True
+    model = service.store.get_model("nvidia_nim", "kilo-auto/free")
+    assert model["metadata"]["pricing"] == {"prompt": "0", "completion": "0"}
 
 
 def test_kilo_alias_is_normalized_before_policy_and_adapter(tmp_path):

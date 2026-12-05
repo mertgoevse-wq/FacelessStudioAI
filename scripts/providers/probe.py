@@ -125,7 +125,15 @@ def probe_provider(
         if models:
             store.replace_models(
                 provider_id,
-                [{"model_id": m.model_id, "capabilities": {}} for m in models],
+                [
+                    {
+                        "model_id": m.model_id,
+                        "display_name": m.display_name,
+                        "capabilities": {},
+                        "metadata": m.metadata,
+                    }
+                    for m in models
+                ],
             )
         chosen = _choose_model([m.model_id for m in models])
         if chosen:

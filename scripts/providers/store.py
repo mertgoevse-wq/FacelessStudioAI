@@ -229,6 +229,38 @@ class SQLiteStore:
         ).fetchone()
         return self._model_row_to_dict(row) if row else None
 
+    def mark_model_observed_cost(
+        self, provider_id: str, model_id: str, cost_usd: float
+    ) -> None:
+        """Persistiert eine tatsächlich gemeldete Kostenbeobachtung.
+
+        Ein Nullpreis in Discovery-Metadaten ist eine Anbieterangabe. Meldet
+        die Antwort trotzdem Kosten, gewinnt dieser reale Beleg und das Modell
+        wird für die strikte 0-EUR-Policy kostenpflichtig.
+        """
+        row = self._connection.execute(
+            "SELECT metadata FROM provider_models "
+            "WHERE provider_id = ? AND model_id = ?",
+            (provider_id, model_id),
+        ).fetchone()
+        if row is None:
+            raise KeyError(f"Unbekanntes Modell: {provider_id}/{model_id}")
+        data = json.loads(row["metadata"] or "{}")
+        metadata = dict(data.get("metadata") or {})
+        metadata["observed_cost_usd"] = float(cost_usd)
+        metadata["observed_cost_at"] = _now()
+        data["metadata"] = metadata
+        self._connection.execute(
+            "UPDATE provider_models SET metadata = ? "
+            "WHERE provider_id = ? AND model_id = ?",
+            (
+                json.dumps(data, ensure_ascii=False),
+                provider_id,
+                model_id,
+            ),
+        )
+        self._connection.commit()
+
     def set_model_capability(
         self,
         provider_id: str,

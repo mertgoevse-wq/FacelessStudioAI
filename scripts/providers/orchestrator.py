@@ -25,6 +25,7 @@ from providers.base import (
     ProviderConnectionError,
     ProviderError,
     ProviderHTTPError,
+    ProviderInconclusiveResponseError,
     ProviderRateLimitError,
     ProviderTimeoutError,
 )
@@ -584,6 +585,7 @@ class RequestOrchestrator:
         started = time.perf_counter()
         finished = False
         failed = False
+        visible_text = False
         try:
             for event in stream(
                 model=model,
@@ -593,6 +595,8 @@ class RequestOrchestrator:
                 response_format=response_format,
             ):
                 kind = event.get("type")
+                if kind == "delta" and str(event.get("text") or "").strip():
+                    visible_text = True
                 if kind == "error":
                     failed = True
                     state.breaker.record_failure()
@@ -601,6 +605,12 @@ class RequestOrchestrator:
                         ProviderError(str(event.get("message") or "Streaming-Fehler")),
                     )
                 elif kind == "done":
+                    if not visible_text:
+                        failed = True
+                        raise ProviderInconclusiveResponseError(
+                            "SSE-Stream endete ohne sichtbaren Text; "
+                            "Reasoning allein belegt keine Textfähigkeit."
+                        )
                     finished = True
                     state.breaker.record_success()
                     self._budget.record(estimated_cost_usd)

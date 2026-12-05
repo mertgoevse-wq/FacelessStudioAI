@@ -224,6 +224,11 @@ class ProviderService:
         """Nur die dokumentierte Kilo-Auto-ID ist ohne Preis-Metadaten frei."""
         return model_id == "kilo-auto/free"
 
+    @classmethod
+    def is_documented_free_model(cls, provider_id: str, model_id: str) -> bool:
+        """Der dokumentierte Free-Sonderfall gilt ausschließlich für Kilo."""
+        return provider_id == "kilo" and cls._is_free_id(model_id)
+
     @staticmethod
     def _metadata_is_free(metadata: Any) -> bool:
         """Preis-Metadaten des Gateways: prompt und completion müssen 0 sein."""
@@ -253,10 +258,12 @@ class ProviderService:
         return all(str(item).lower() == "text" for item in outputs)
 
     @classmethod
-    def _is_free_model_info(cls, model: Any) -> bool:
+    def _is_free_model_info(cls, model: Any, provider_id: str = "") -> bool:
         model_id = str(getattr(model, "model_id", "") or "")
         metadata = getattr(model, "metadata", None)
-        free = cls._metadata_is_free(metadata) or cls._is_free_id(model_id)
+        free = cls._metadata_is_free(metadata) or cls.is_documented_free_model(
+            provider_id, model_id
+        )
         return free and cls._metadata_is_text_chat(metadata)
 
     def model_is_free(self, provider_id: str, model_id: str) -> bool:
@@ -266,7 +273,9 @@ class ProviderService:
         irreführendem Namen darf das 0-EUR-Budget nicht umgehen.
         """
         clean = self._normalize_model_id(provider_id, model_id)
-        if self._is_free_id(clean):
+        if self.model_is_known_paid(provider_id, clean):
+            return False
+        if self.is_documented_free_model(provider_id, clean):
             return True
         model = self.store.get_model(provider_id, clean)
         if not model:
@@ -280,7 +289,15 @@ class ProviderService:
         if not model:
             return False
         metadata = model.get("metadata")
-        pricing = metadata.get("pricing") if isinstance(metadata, dict) else None
+        if not isinstance(metadata, dict):
+            return False
+        observed = metadata.get("observed_cost_usd")
+        try:
+            if observed is not None and float(observed) > 0:
+                return True
+        except (TypeError, ValueError):
+            pass
+        pricing = metadata.get("pricing")
         if not isinstance(pricing, dict):
             return False
         for key in ("prompt", "completion"):
@@ -530,7 +547,11 @@ class ProviderService:
         finally:
             self._close_adapter(adapter)
         if provider_id == "kilo" and self._is_anonymous(provider):
-            models = [model for model in models if self._is_free_model_info(model)]
+            models = [
+                model
+                for model in models
+                if self._is_free_model_info(model, provider_id)
+            ]
         self.store.replace_models(
             provider_id,
             [

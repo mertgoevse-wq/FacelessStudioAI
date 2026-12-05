@@ -129,8 +129,16 @@ class CostPolicy:
                 "Base-URL zeigt auf loopback; lokale Inferenz.",
                 opt_in,
             )
+        elif self.service.model_is_known_paid(provider_id, model_id):
+            decision = CostDecision(
+                provider_id,
+                model_id,
+                CostStatus.PAID,
+                "Preis-Metadaten oder gemeldete Antwortkosten belegen Kosten über 0.",
+                opt_in,
+            )
         elif self.service.model_is_free(provider_id, model_id):
-            if self.service._is_free_id(self.service._normalize_model_id(provider_id, model_id)):
+            if self.service.is_documented_free_model(provider_id, model_id):
                 evidence = "Dokumentierte Kilo-Auto-Free-ID."
             else:
                 evidence = "Gateway-Preis-Metadaten: prompt=0 und completion=0."
@@ -139,14 +147,6 @@ class CostPolicy:
                 model_id,
                 CostStatus.FREE,
                 evidence,
-                opt_in,
-            )
-        elif self.service.model_is_known_paid(provider_id, model_id):
-            decision = CostDecision(
-                provider_id,
-                model_id,
-                CostStatus.PAID,
-                "Gateway-Preis-Metadaten enthalten einen Preis über 0.",
                 opt_in,
             )
         else:

@@ -49,6 +49,12 @@ wiederholt. Auch der Diagnose-Lauf `scripts/providers/probe.py` ruft keine
 Modelle mehr direkt auf, sondern geht durch `ProviderRuntime`; unbekannte
 Preise werden dort ohne Opt-in nicht gesendet, bekannte Kosten nie.
 
+Zusätzlich prüft `ProviderRuntime` die tatsächlich gemeldete `usage.cost`
+nach jeder Antwort und nach dem `done`-Ereignis eines Streams. Ein Wert über
+0 wird als `observed_cost_usd` persistiert; das Modell gilt danach als
+kostenpflichtig und wird vor weiteren Calls blockiert. Nullpreis-Metadaten
+allein sind damit kein Freibrief gegen reale Abrechnung.
+
 ## Modell-Fähigkeiten statt Discovery-Annahme
 
 Discovery bedeutet nur, dass ein Modell im Katalog steht. Die
@@ -59,7 +65,8 @@ Katalogabruf überschreibt diese Ergebnisse nicht.
 
 Live-Stichprobe 05.12.2026 (8 von 16 Kilo-Free-Modellen): 6× Text unterstützt,
 5× davon auch JSON; 1× Toolcall-only ehrlich nicht unterstützt; 1× Text wegen
-429 unbestimmt; 1× JSON wegen `finish_reason=length` unbestimmt. Details:
+429 unbestimmt; 2× JSON unbestimmt (eine 429-Folge und ein
+`finish_reason=length`). Details:
 `docs/mission/kilo-free-capability-sample-2026-12-05.json`.
 
 ## Ausblick
