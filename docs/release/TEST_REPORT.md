@@ -10,7 +10,7 @@ und `dist/SHA256SUMS.txt`.
 |---|---|
 | `pytest tests --ignore=tests/test_capture_github.py` (Projektbaum) | **193 passed** (42,58 s) |
 | Dasselbe im frischen `git archive` ohne Submodule | **188 passed, 5 skipped** (42,95 s) |
-| `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **40 passed** (9,86 s) |
+| `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** (11,10 s) |
 | `ruff check scripts tests` | All checks passed |
 
 Es wurden keine Tests deaktiviert oder übersprungen, um ein PASS zu erhalten.
@@ -84,12 +84,13 @@ denselben Bootstrap.
 
 ## UI-Prüfung
 
-Die neue Studio-Oberfläche wurde im Browser geladen und als vollständige
-Seite geprüft: Media Bin mit 4 Assets, Program Monitor mit Poster,
-Timeline mit 4 Clips/2 Spuren/18-Frame-Dissolve, Inspector und
-Render-Receipt-Metadaten sind sichtbar. Screenshot:
-`docs/mission/studio-signal-ui.png`. Es wurde keine vollständige
-Klick-für-Klick-Regression durchgeführt.
+Die neue Studio-Oberfläche wurde im Browser geladen und geprüft. Der
+Screenshot `docs/mission/studio-signal-ui.png` zeigt Media Bin (4 Assets),
+Program Monitor mit Poster, Timeline (4 Clips/2 Spuren/18-Frame-Dissolve)
+mit echter Audio-Wellenform und den Clip-Inspector. Der Receipt-Tab und die
+Runtime-Karte wurden separat im DOM geöffnet: `Productions 2/2 packaged`,
+Render-SHA/Gains sichtbar, kein `undefined`, kein `(s)`. Es wurde keine
+vollständige Klick-für-Klick-Regression durchgeführt.
 
 ## Nicht durchgeführt / Grenzen
 

@@ -772,8 +772,17 @@ button { cursor: pointer; }
   background: var(--video);
   opacity: 0.8;
 }
-.clip.audio { border-color: #2f5456; background: #122022; color: #c6e4e4; }
+.clip.audio { border-color: #2f5456; background: #122022; color: #c6e4e4; overflow: hidden; }
 .clip.audio::before { background: var(--audio); }
+.clip-wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.clip.audio .clip-body { position: relative; z-index: 1; background: linear-gradient(90deg, rgba(18, 32, 34, 0.82), rgba(18, 32, 34, 0.35)); }
 .clip.selected { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(232, 163, 61, 0.25); }
 .clip.dragging { cursor: grabbing; opacity: 0.85; z-index: 4; }
 .clip-body { padding: 7px 8px 0; pointer-events: none; }

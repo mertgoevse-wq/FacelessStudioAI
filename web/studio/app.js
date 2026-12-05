@@ -11,7 +11,6 @@ const state = {
   latestRender: null,
   revisions: [],
   status: null,
-  productions: null,
   playhead: 0,
   pxPerFrame: 2,
   basePxPerFrame: 2,
@@ -19,6 +18,8 @@ const state = {
   rendering: false,
   pendingDissolve: null,
   suppressClick: false,
+  waveforms: new Map(),
+  waveformLoading: new Set(),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -73,6 +74,10 @@ function timecode(frames) {
   return [h, m, s, f].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
+function plural(count, singular, pluralForm = `${singular}s`) {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
 function secondsLabel(value) {
   const seconds = Number(value);
   if (!Number.isFinite(seconds)) return "—";
@@ -98,6 +103,66 @@ function assetFrames(asset) {
 
 function trackById(id) {
   return state.timeline && state.timeline.tracks.find((track) => track.track_id === id);
+}
+
+function ensureWaveform(asset) {
+  if (!asset || asset.kind !== "audio" || !asset.url) return;
+  if (state.waveforms.has(asset.asset_id) || state.waveformLoading.has(asset.asset_id)) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    state.waveforms.set(asset.asset_id, null);
+    return;
+  }
+  state.waveformLoading.add(asset.asset_id);
+  (async () => {
+    let context = null;
+    try {
+      const response = await fetch(asset.url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const bytes = await response.arrayBuffer();
+      context = new AudioContextClass();
+      const buffer = await context.decodeAudioData(bytes);
+      const channel = buffer.getChannelData(0);
+      const buckets = 96;
+      const step = Math.max(1, Math.floor(channel.length / buckets));
+      const peaks = [];
+      for (let bucket = 0; bucket < buckets; bucket += 1) {
+        let peak = 0;
+        const start = bucket * step;
+        const end = Math.min(channel.length, start + step);
+        for (let index = start; index < end; index += 1) {
+          const value = Math.abs(channel[index]);
+          if (value > peak) peak = value;
+        }
+        peaks.push(peak);
+      }
+      const maximum = Math.max(...peaks, 0.0001);
+      state.waveforms.set(asset.asset_id, peaks.map((value) => value / maximum));
+    } catch (_) {
+      state.waveforms.set(asset.asset_id, null);
+    } finally {
+      if (context) context.close().catch(() => {});
+      state.waveformLoading.delete(asset.asset_id);
+      if (state.timeline) renderTimeline();
+    }
+  })();
+}
+
+function buildWaveform(peaks, width) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "clip-wave";
+  canvas.width = Math.max(1, Math.min(Math.round(width), 2000));
+  canvas.height = 44;
+  const context = canvas.getContext("2d");
+  if (!context) return canvas;
+  const middle = canvas.height / 2;
+  const barWidth = canvas.width / peaks.length;
+  context.fillStyle = "rgba(126, 214, 198, 0.55)";
+  peaks.forEach((peak, index) => {
+    const height = Math.max(1, peak * (middle - 3));
+    context.fillRect(index * barWidth, middle - height, Math.max(1, barWidth - 0.6), height * 2);
+  });
+  return canvas;
 }
 
 /* ------------------------------------------------------------- boot / load */
@@ -241,11 +306,10 @@ async function loadRuntime() {
   const card = $("runtimeCard");
   card.innerHTML = "";
   try {
-    const [{ productions }, runtime] = await Promise.all([
+    const [productionPayload, runtime] = await Promise.all([
       api("/api/studio/productions"),
       api("/api/runtime/config").catch(() => null),
     ]);
-    state.productions = productions;
     const rows = [];
     if (runtime && runtime.enabled) {
       rows.push(["Champion", `v${runtime.champion.version}`]);
@@ -255,7 +319,7 @@ async function loadRuntime() {
       rows.push(["Runtime", "disabled"]);
     }
     rows.push(["Providers", `${state.status.providers_connected}/${state.status.providers_total} connected`]);
-    rows.push(["Productions", `${productions.available_count}/${productions.count} packaged`]);
+    rows.push(["Productions", `${productionPayload.available_count ?? 0}/${productionPayload.count ?? 0} packaged`]);
     rows.push(["Renderer", state.status.renderer || "ffmpeg-timeline"]);
     for (const [label, value] of rows) {
       const row = el("div", "runtime-row");
@@ -285,7 +349,7 @@ function renderAssets() {
     const copy = el("span", "asset-copy");
     copy.append(el("span", "asset-name", asset.name));
     const details = asset.kind === "audio"
-      ? `${asset.has_audio ? "AUDIO" : "SILENT"} · ${asset.duration_s.toFixed(2)} s`
+      ? "AUDIO · timeline source"
       : asset.kind === "image"
         ? `STILL · ${asset.width || "?"}×${asset.height || "?"}`
         : `${asset.width || "?"}×${asset.height || "?"} · ${asset.fps ? asset.fps.toFixed(2) : "?"} fps`;
@@ -378,7 +442,7 @@ function renderTimeline() {
   const totalFrames = Math.max(timeline.duration_frames, fps * 6);
   const laneWidth = Math.max(totalFrames * state.pxPerFrame + 160, $("timelineBody").clientWidth - GUTTER);
   $("zoomLabel").textContent = `${state.pxPerFrame.toFixed(1)}×`;
-  $("tlSummary").textContent = `${timeline.clips.length} clips · ${timeline.tracks.length} tracks · ${(timeline.duration_frames / fps).toFixed(2)} s`;
+  $("tlSummary").textContent = `${plural(timeline.clips.length, "clip")} · ${plural(timeline.tracks.length, "track")} · ${(timeline.duration_frames / fps).toFixed(2)} s`;
   $("seqDuration").value = `${(timeline.duration_frames / fps).toFixed(2)} s · ${timeline.duration_frames} f`;
   $("seqRenderDuration").value = `${(timeline.render_duration_frames / fps).toFixed(2)} s · ${timeline.render_duration_frames} f`;
 
@@ -430,6 +494,11 @@ function buildClipNode(clip, laneWidth) {
   const asset = clip.asset || assetById(clip.asset_id);
   const name = asset ? asset.name : `${clip.asset_id} (missing)`;
   const body = el("div", "clip-body");
+  if (asset && asset.kind === "audio") {
+    ensureWaveform(asset);
+    const waveform = state.waveforms.get(asset.asset_id);
+    if (waveform) body.append(buildWaveform(waveform, width));
+  }
   body.append(el("span", "clip-name", width > 54 ? name : ""));
   const inPoint = clip.source_in_frame || 0;
   const gain = Number(clip.gain_db || 0);
@@ -591,7 +660,7 @@ function applyRender(render) {
       poster.hidden = true;
     }
     $("monitorEmpty").hidden = true;
-    $("monitorSource").textContent = stale ? "Last render · sequence changed" : `Program · ${render.meta?.transitions || 0} transition(s)`;
+    $("monitorSource").textContent = stale ? "Last render · sequence changed" : `Program · ${plural(render.meta?.transitions || 0, "transition")}`;
     $("renderBadge").textContent = stale ? "STALE" : "MEASURED";
     $("renderBadge").className = "badge " + (stale ? "warn" : "ok");
     $("monitorSize").textContent = `${render.meta?.width || "?"}×${render.meta?.height || "?"} · ${secondsLabel(render.meta?.duration_s)}`;
@@ -1049,8 +1118,17 @@ function renderRevisions() {
 /* --------------------------------------------------------------------- wire */
 
 function switchTab(name) {
-  document.querySelectorAll(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === name));
-  document.querySelectorAll(".tabpane").forEach((pane) => pane.classList.toggle("active", pane.id === `tab-${name}`));
+  document.querySelectorAll(".tab").forEach((tab) => {
+    const active = tab.dataset.tab === name;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+  });
+  document.querySelectorAll(".tabpane").forEach((pane) => {
+    const active = pane.id === `tab-${name}`;
+    pane.classList.toggle("active", active);
+    pane.hidden = !active;
+  });
 }
 
 function tickClock() {

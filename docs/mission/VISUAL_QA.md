@@ -2,11 +2,13 @@
 
 ## Betrachtete Oberfläche
 
-- `docs/mission/studio-signal-ui.png` — vollständige Seite bei 1920×1080,
-  aufgenommen im Browser gegen `http://127.0.0.1:8123/studio/`.
+- `docs/mission/studio-signal-ui.png` — 1600×900 Browser-Capture gegen
+  `http://127.0.0.1:8123/studio/`; der App-Container füllt die Fläche.
 - Geprüft: Media Bin (4 Assets), Program Monitor (Poster, 16:9), Timeline
-  (4 Clips, 2 Spuren, 18-Frame-Dissolve-Band), Inspector (Clip/Sequence/
-  Receipt), Statusleiste, keine Überläufe oder leeren Overlays.
+  (4 Clips, 2 Spuren, 18-Frame-Dissolve-Band, echte Audio-Wellenform),
+  Inspector (Clip), Statusleiste, keine Überläufe oder leeren Overlays.
+- Receipt/Runtime separat im DOM geprüft: `Productions 2/2 packaged`, kein
+  `undefined`, kein `(s)`, Gains und Render-SHA sichtbar.
 - Der Screenshot zeigt den realen Zustand aus `.tmp/preview_data`; die
   Zahlen sind gemessene Projekt-/Renderwerte, keine Platzhalter.
 

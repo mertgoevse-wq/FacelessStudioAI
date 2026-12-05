@@ -193,13 +193,13 @@
       </main>
 
       <aside class="panel inspector">
-        <div class="tabs" role="tablist">
-          <button class="tab active" data-tab="clip" role="tab">Clip</button>
-          <button class="tab" data-tab="sequence" role="tab">Sequence</button>
-          <button class="tab" data-tab="receipt" role="tab">Receipt</button>
+        <div class="tabs" role="tablist" aria-label="Inspector panels">
+          <button class="tab active" id="tab-btn-clip" data-tab="clip" role="tab" aria-selected="true" aria-controls="tab-clip">Clip</button>
+          <button class="tab" id="tab-btn-sequence" data-tab="sequence" role="tab" aria-selected="false" aria-controls="tab-sequence">Sequence</button>
+          <button class="tab" id="tab-btn-receipt" data-tab="receipt" role="tab" aria-selected="false" aria-controls="tab-receipt">Receipt</button>
         </div>
 
-        <div class="tabpane active" id="tab-clip">
+        <div class="tabpane active" id="tab-clip" role="tabpanel" aria-labelledby="tab-btn-clip">
           <div class="pane-empty" id="clipEmpty">
             <span class="eyebrow">Inspector</span>
             <p>No clip selected</p>
@@ -238,9 +238,9 @@
             <div class="gain-block">
               <div class="gain-head">
                 <span>Clip gain</span>
-                <output class="mono" id="gainValue">0.0 dB</output>
+                <output class="mono" id="gainValue" for="clipGain">0.0 dB</output>
               </div>
-              <input id="clipGain" type="range" min="-60" max="12" step="0.5" value="0">
+              <input id="clipGain" type="range" min="-60" max="12" step="0.5" value="0" aria-label="Clip gain in decibels">
               <div class="gain-scale"><span>−60</span><span>0</span><span>+12</span></div>
               <p class="field-note" id="gainNote">Applied to the clip's audio in the final mix.</p>
             </div>
@@ -258,7 +258,7 @@
           </div>
         </div>
 
-        <div class="tabpane" id="tab-sequence">
+        <div class="tabpane" id="tab-sequence" role="tabpanel" aria-labelledby="tab-btn-sequence">
           <div class="pane-head">
             <span class="eyebrow">Sequence settings</span>
             <p>Frames are authoritative. The canvas is rasterized on render.</p>
@@ -305,7 +305,7 @@
           <div class="integrity-list" id="integrityList"></div>
         </div>
 
-        <div class="tabpane" id="tab-receipt">
+        <div class="tabpane" id="tab-receipt" role="tabpanel" aria-labelledby="tab-btn-receipt">
           <div class="receipt-head">
             <div>
               <span class="eyebrow">Render receipt</span>

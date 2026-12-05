@@ -64,9 +64,10 @@ der Toast nennen die Ursache. Ein neuer Render ersetzt den vorherigen.
 
 ## Sequenz und Manifest
 
-Im Sequence-Tab lassen sich Titel, Canvas (z. B. 1080×1920) und FPS ändern,
-solange die Timeline leer ist. „Manifest“ lädt den vollständigen
-Projektzustand als JSON herunter.
+Im Sequence-Tab lassen sich Titel und Canvas (z. B. 1080×1920) ändern; der
+Renderer skaliert und letterboxt die Clips auf das neue Format. Die FPS
+lassen sich nur ändern, solange keine Clips existieren. „Manifest“ lädt den
+vollständigen Projektzustand als JSON herunter.
 
 ## Tastatur
 

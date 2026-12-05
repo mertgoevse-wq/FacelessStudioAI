@@ -9,9 +9,8 @@ ausgeführten Läufen.
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
 | `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
-| `pytest tests/studio tests/test_build_windows.py tests/test_capsule_cinema.py` | **31 passed** | 9,98 s |
+| `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
-| `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **40 passed** (früherer Lauf) | 9,86 s |
 | `ruff check scripts tests` | All checks passed | — |
 
 Die volle Suite enthält die 5 Upstream-Tests, weil die Submodule lokal
@@ -58,8 +57,10 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 
 ## UI
 
-- `docs/mission/studio-signal-ui.png`: vollständige Seite, Media Bin,
-  Monitor mit Poster, Timeline mit Dissolve, Inspector und Receipt sichtbar.
+- `docs/mission/studio-signal-ui.png` (1600×900): Media Bin, Monitor mit
+  Poster, Timeline mit Dissolve und echter Audio-Wellenform, Clip-Inspector.
+- Receipt/Runtime separat im DOM: `Productions 2/2 packaged`, Gains/Render-SHA
+  sichtbar, kein `undefined`, kein `(s)`.
 - Keine vollständige Klick-für-Klick- oder Multi-Viewport-Prüfung.
 
 ## Clean-Archive-Build

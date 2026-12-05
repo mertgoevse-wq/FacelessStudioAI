@@ -26,6 +26,10 @@
   erfundenen Kennzahlen.
 - Timeline mit Lineal, Playhead, Clip-Auswahl, Trim-Griffen, Dissolve-Band,
   Spurverwaltung und Integrity-Hinweisen.
+- Audio-Clips zeigen eine aus dem importierten Medium dekodierte Wellenform
+  (Web-Audio-Peaks), keine dekorativen Fake-Balken.
+- Runtime-Karte liest `available_count/count` korrekt; sichtbare Labels sind
+  pluralisiert und die Inspector-Tabs haben ARIA-Verknüpfungen.
 - Inspector für Quelleinstieg, Dauer, Gain, Sequence-Einstellungen und
   Übergänge; Receipt-Tab für den letzten Render.
 - Ruhiges Amber-/Teal-System, systemnahe Typografie, keine externen Fonts.
