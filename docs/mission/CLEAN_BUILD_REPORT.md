@@ -6,12 +6,12 @@ Projekt-venv und ohne ignorierte Vorschauen.
 ## Methode
 
 ```text
-git archive --format=zip HEAD -o .tmp/source.zip   # HEAD = 7b0b97d6ca93…
+git archive --format=zip HEAD -o .tmp/source.zip   # HEAD = 75d6b45
 unzip .tmp/source.zip -d .tmp/clean_src
 python -m venv .tmp/buildvenv
 .tmp/buildvenv/Scripts/python.exe -m pip install -r requirements-build.txt
 cd .tmp/clean_src
-FACELESS_SOURCE_COMMIT=7b0b97d .tmp/buildvenv/Scripts/python.exe scripts/build_windows.py
+FACELESS_SOURCE_COMMIT=75d6b45 .tmp/buildvenv/Scripts/python.exe scripts/build_windows.py
 ```
 
 Der Archivbaum enthält **kein `.git`** und **keine Upstream-Submodule**.
@@ -29,12 +29,12 @@ pytest/ruff); `pip check` meldet keine Konflikte.
 
 | Artefakt | Größe | SHA256 |
 |---|---:|---|
-| `FacelessStudioAI-Portable.exe` | 46.386.913 B | `e2b3fc497a0e5f442a1b5d6e12791faed56181ae4351eba5fc46d02453a55e5d` |
-| `FacelessStudioAI-Portable.zip` | 46.266.556 B | `0a3cbf79a01c73f7afb1e29d9865b05715dd8eea76ddb594aa5c985111ea8e4f` |
-| `FacelessStudioAI-Setup.exe` | 56.197.257 B | `316eea04b3a7cfc8664b8f819986fcb9bff850f22a671e4c5d28b07edfa7c69e` |
+| `FacelessStudioAI-Portable.exe` | 45.435.776 B | `e7feef24cebc25d3a8bec665dd0acab31de56c992cbc41aa19eaf65cd4cfc9eb` |
+| `FacelessStudioAI-Portable.zip` | 45.315.495 B | `3a237fbf20bcc8e8bb7925a5eb90ecd9f199a0eddbb22ae2512f6fd0047c2da0` |
+| `FacelessStudioAI-Setup.exe` | 55.246.368 B | `14a52c68220baa714c02b26588453e55f9e58ab4f49dfc9f59c7f26a65f0fae6` |
 
 `BUILD_MANIFEST.json`: Version 2.8.0, Codename „Signal“, Quellcommit
-`7b0b97d`, `dirty: null`, PyInstaller 6.22.3. SBOM: **34 Laufzeitpakete**,
+`75d6b45`, `dirty: null`, PyInstaller 6.22.3. SBOM: **34 Laufzeitpakete**,
 65 Paket-Lizenzdateien, **66 Dateien** unter `dist/licenses/` (65 Texte +
 README; die 2 Upstream-Lizenzen fehlen im Archiv ohne Submodule); ZIP und Setup
 enthalten `licenses/`, `SBOM.json` und `THIRD_PARTY_LICENSES.md`.
@@ -43,7 +43,7 @@ enthalten `licenses/`, `SBOM.json` und `THIRD_PARTY_LICENSES.md`.
 
 Im Archivbaum mit der Projekt-Testumgebung ausgeführt:
 
-- **187 passed, 5 skipped** (43,26 s). Die 5 Skips sind ausschließlich die
+- **188 passed, 5 skipped** (42,95 s). Die 5 Skips sind ausschließlich die
   Upstream-Tests, weil die Submodule im `git archive` fehlen. Sie werden
   nicht als bestanden gezählt.
 - Der volle Lauf im Projektbaum mit initialisierten Submodulen ist
@@ -56,7 +56,7 @@ Im Archivbaum mit der Projekt-Testumgebung ausgeführt:
 - Health `ok`, 21 Effekte, 6 Templates, Champion v1 `verified`.
 - 3 echte Assets (2 Video, 1 Audio) importiert.
 - Projekt mit 12-Frame-Dissolve und Audio-Gain **−6,0 dB**.
-- Render `done`: **3,6 s**, **47.231 Bytes**, Poster **3.283 Bytes**.
+- Render `done`: **3,6 s**, **72.112 Bytes**, Poster **3.283 Bytes**.
 - Dissolve-Mittenpixel bei 1,8 s: **RGB 126/0/128**.
 - Tonspur: **AAC**.
 - 2 Produktionen im Manifest, **0 mit gepacktem Medium**:

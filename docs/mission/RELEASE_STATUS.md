@@ -1,7 +1,7 @@
 # Release Status — 2.8.0 „Signal“
 
 Stand: 05.12.2026. Der finale Build entstand aus einem frischen
-`git archive` von Commit **`7b0b97d6ca9314ae1d3d15d2e221a844ea8ea87a`** in
+`git archive` von Commit **`75d6b45`** in
 einer neuen CPython-3.14.7-Build-venv mit ausschließlich
 `requirements-build.txt`. `sha256sum -c` ist für alle drei Artefakte grün.
 
@@ -9,9 +9,9 @@ einer neuen CPython-3.14.7-Build-venv mit ausschließlich
 
 | Datei | Größe | SHA256 |
 |---|---:|---|
-| `FacelessStudioAI-Portable.exe` | 46.386.913 B | `e2b3fc497a0e5f442a1b5d6e12791faed56181ae4351eba5fc46d02453a55e5d` |
-| `FacelessStudioAI-Portable.zip` | 46.266.556 B | `0a3cbf79a01c73f7afb1e29d9865b05715dd8eea76ddb594aa5c985111ea8e4f` |
-| `FacelessStudioAI-Setup.exe` | 56.197.257 B | `316eea04b3a7cfc8664b8f819986fcb9bff850f22a671e4c5d28b07edfa7c69e` |
+| `FacelessStudioAI-Portable.exe` | 45.435.776 B | `e7feef24cebc25d3a8bec665dd0acab31de56c992cbc41aa19eaf65cd4cfc9eb` |
+| `FacelessStudioAI-Portable.zip` | 45.315.495 B | `3a237fbf20bcc8e8bb7925a5eb90ecd9f199a0eddbb22ae2512f6fd0047c2da0` |
+| `FacelessStudioAI-Setup.exe` | 55.246.368 B | `14a52c68220baa714c02b26588453e55f9e58ab4f49dfc9f59c7f26a65f0fae6` |
 | `SHA256SUMS.txt` / `BUILD_MANIFEST.json` | erzeugt | vollständige Werte in `dist/` |
 | `SBOM.json` / `THIRD_PARTY_LICENSES.md` | erzeugt | 34 Laufzeitpakete; auch im ZIP/Setup |
 | `licenses/` | 66 Dateien | 65 Paket-Lizenztexte + README; im ZIP/Setup |
@@ -22,12 +22,12 @@ Signatur: **unsigniert**. SmartScreen kann warnen.
 
 - **Clean-Archive-Build** ohne `.git`/Upstream-Inhalte, build-only venv:
   erfolgreich; Portable/ZIP/Setup-Hashes 3× OK.
-- **Clean-Archive-Tests**: 187 passed, 5 skipped (nur fehlende
+- **Clean-Archive-Tests**: 188 passed, 5 skipped (nur fehlende
   Upstream-Submodule, nicht als bestanden gezählt).
 - **Projekt-Tests mit Upstream**: 193 passed; Ruff clean.
 - **Portable-Smoke** auf dem Clean-Artefakt: Health OK, 21 Effekte,
   6 Templates, Champion v1 `verified`; 3 echte Assets; 12-Frame-Dissolve;
-  Audio-Gain −6 dB; Render `done` 3,6 s / 47.231 B; Mittenpixel
+  Audio-Gain −6 dB; Render `done` 3,6 s / 72.112 B; Mittenpixel
   **126/0/128**; **AAC**; Poster 3.283 B; Port geschlossen.
 - **Produktionen**: 2 Manifest-Einträge, 0 mit gepacktem Medium;
   `available=false`/`url=null`/`missing_reason=media_not_packaged`.
@@ -58,13 +58,15 @@ Signatur: **unsigniert**. SmartScreen kann warnen.
   Paketgenerierung und Validierung sind belegt.
 - 5 Upstream-Capsules haben Warnungen; `x_lai_animal_fable` hat einen echten
   Capability-Fehler. Upstream wurde nicht mutiert.
+- Das Setup installiert `licenses/` und `SBOM.json` jetzt mit; der isolierte
+  Zyklus prüft beide und entfernt sie beim Uninstall.
 - Nur Dissolve als Übergang; keine KI-Videogenerierung, kein 4K, keine
   Character-Continuity, keine Musikproduktion, kein Computer Use.
 - Builds sind **reproduzierbar ausführbar**, nicht byte-identisch.
 
 ## Arbeitsbaum
 
-`dist/` ist absichtlich nicht getrackt. Der Quellcommit `7b0b97d` enthält
+`dist/` ist absichtlich nicht getrackt. Der Quellcommit `75d6b45` enthält
 Code und Release-Dokumentation; dieser Statusbericht und die
 Clean-Build-Zahlen werden als nachfolgender Docs-Commit festgehalten. Es
 wurde nicht gepusht.

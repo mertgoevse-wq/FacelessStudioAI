@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,53 s |
+| `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/test_build_windows.py tests/test_capsule_cinema.py` | **31 passed** | 9,98 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **40 passed** (früherer Lauf) | 9,86 s |
@@ -16,7 +16,7 @@ ausgeführten Läufen.
 
 Die volle Suite enthält die 5 Upstream-Tests, weil die Submodule lokal
 initialisiert sind. Im frischen `git archive` ohne Submodule:
-**187 passed, 5 skipped** (43,26 s); die Skips werden nicht als bestanden
+**188 passed, 5 skipped** (42,95 s); die Skips werden nicht als bestanden
 gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 
 ## Echte Medien-/Render-Evidenz
@@ -30,7 +30,7 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 - Program Monitor spielt den gerenderten MP4; Poster wird erzeugt.
 - Portable-Smoke auf `dist/FacelessStudioAI-Portable.exe`: Health OK,
   21 Effekte, 6 Templates, 3 echte Assets, 12-Frame-Dissolve, −6 dB Gain,
-  Render **done** 3,6 s / **47.231 B**, Mittenpixel **126/0/128**, **AAC**,
+  Render **done** 3,6 s / **72.112 B**, Mittenpixel **126/0/128**, **AAC**,
   Poster **3.283 B**, Port geschlossen.
 - Clean-Release: 2 Produktions-Manifeste, 0 gepackte Medien,
   `available=false`/`url=null`/`missing_reason=media_not_packaged`.
@@ -64,9 +64,9 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 
 ## Clean-Archive-Build
 
-Commit `7b0b97d`, entpackt ohne `.git`/Submodule, Build-only-venv:
-Portable 46.386.913 B (`e2b3fc49…`), ZIP 46.266.556 B (`0a3cbf79…`),
-Setup 56.197.257 B (`316eea04…`); `sha256sum -c` 3× OK. Clean-Portable-
+Commit `75d6b45`, entpackt ohne `.git`/Submodule, Build-only-venv:
+Portable 45.435.776 B (`e7feef24…`), ZIP 45.315.495 B (`3a237fbf…`),
+Setup 55.246.368 B (`14a52c68…`); `sha256sum -c` 3× OK. Clean-Portable-
 Smoke und Clean-Setup-Zyklus wie oben, mit denselben Ergebnissen.
 
 ## Offen

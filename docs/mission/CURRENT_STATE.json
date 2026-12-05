@@ -2,7 +2,7 @@
   "product": "Faceless Studio AI",
   "version": "2.8.0",
   "checkpoint": "2026-12-05",
-  "source_commit": "7b0b97d6ca9314ae1d3d15d2e221a844ea8ea87a",
+  "source_commit": "75d6b45",
   "session": {
     "engineer": "Freebuff",
     "git_policy": "local commits only, no push",
@@ -121,12 +121,12 @@
     "fine_tuning": "not performed"
   },
   "release": {
-    "status": "clean git-archive build verified; checksums OK; portable real-media smoke passed; isolated and direct silent setup/uninstall passed",
-    "build_method": "git archive from 7b0b97d; fresh CPython 3.14.7 build-only venv; requirements-build.txt",
+    "status": "clean git-archive build verified; checksums OK; portable real-media smoke passed; isolated 16/16 setup/uninstall and direct silent run passed, licenses/SBOM installed",
+    "build_method": "git archive from 75d6b45; fresh CPython 3.14.7 build-only venv; requirements-build.txt",
     "artifacts": {
-      "FacelessStudioAI-Portable.exe": 46386913,
-      "FacelessStudioAI-Portable.zip": 46266556,
-      "FacelessStudioAI-Setup.exe": 56197257
+      "FacelessStudioAI-Portable.exe": 45435776,
+      "FacelessStudioAI-Portable.zip": 45315495,
+      "FacelessStudioAI-Setup.exe": 55246368
     },
     "signed": false,
     "requires": [
@@ -135,9 +135,9 @@
     ],
     "built_at": "2026-12-05T04:51:14Z",
     "sha256": {
-      "FacelessStudioAI-Portable.exe": "e2b3fc497a0e5f442a1b5d6e12791faed56181ae4351eba5fc46d02453a55e5d",
-      "FacelessStudioAI-Portable.zip": "0a3cbf79a01c73f7afb1e29d9865b05715dd8eea76ddb594aa5c985111ea8e4f",
-      "FacelessStudioAI-Setup.exe": "316eea04b3a7cfc8664b8f819986fcb9bff850f22a671e4c5d28b07edfa7c69e"
+      "FacelessStudioAI-Portable.exe": "e7feef24cebc25d3a8bec665dd0acab31de56c992cbc41aa19eaf65cd4cfc9eb",
+      "FacelessStudioAI-Portable.zip": "3a237fbf20bcc8e8bb7925a5eb90ecd9f199a0eddbb22ae2512f6fd0047c2da0",
+      "FacelessStudioAI-Setup.exe": "14a52c68220baa714c02b26588453e55f9e58ab4f49dfc9f59c7f26a65f0fae6"
     },
     "setup_interactive_test": "isolated script cycle 16/16 and direct silent run without elevation; interactive double-click dialogs not performed"
   },
@@ -150,7 +150,7 @@
       "tests/test_rea_shot_analysis.py"
     ],
     "full_suite": "193 passed with upstream contents at the pins (Capture-Suite opt-in, not included)",
-    "clean_archive_suite": "pending final clean rebuild after audio-delay and installer-license fixes",
+    "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed"
   },

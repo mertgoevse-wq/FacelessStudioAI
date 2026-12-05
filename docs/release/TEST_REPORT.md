@@ -8,8 +8,8 @@ und `dist/SHA256SUMS.txt`.
 
 | Kommando | Ergebnis |
 |---|---|
-| `pytest tests --ignore=tests/test_capture_github.py` (Projektbaum) | **193 passed** (42,53 s) |
-| Dasselbe im frischen `git archive` ohne Submodule | **187 passed, 5 skipped** (43,26 s) |
+| `pytest tests --ignore=tests/test_capture_github.py` (Projektbaum) | **193 passed** (42,58 s) |
+| Dasselbe im frischen `git archive` ohne Submodule | **188 passed, 5 skipped** (42,95 s) |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **40 passed** (9,86 s) |
 | `ruff check scripts tests` | All checks passed |
 
@@ -40,7 +40,7 @@ Audio:
 - 21 Effekte, 6 Templates, Champion v1 `verified`
 - 3 echte Assets (rot, blau, 440-Hz-Ton) über die Roh-Upload-Route importiert
 - Projekt mit 2 Videoclips, 12-Frame-Dissolve, Audio-Clip mit −6,0 dB Gain
-- Render `done`: 3,6 s, 47.231 Bytes, Poster 3.283 Bytes
+- Render `done`: 3,6 s, 72.112 Bytes, Poster 3.283 Bytes
 - Dissolve-Mittenpixel bei 1,8 s: **RGB 126/0/128**
 - Tonspur: **AAC**
 - Upstream im Portable erwartungsgemäß `rea_available=false`,
@@ -105,15 +105,15 @@ Klick-für-Klick-Regression durchgeführt.
 
 ## Clean-Archive-Build
 
-Commit `7b0b97d6ca9314ae1d3d15d2e221a844ea8ea87a`, entpackt mit
+Commit `75d6b45`, entpackt mit
 `git archive`, Build-only-venv mit `requirements-build.txt`:
 
-- Portable **46.386.913 B**, ZIP **46.266.556 B**, Setup **56.197.257 B**
-- SHA256: Portable `e2b3fc49…a55e5d`, ZIP `0a3cbf79…ea8e4f`,
-  Setup `316eea04…a7c69e`
+- Portable **45.435.776 B**, ZIP **45.315.495 B**, Setup **55.246.368 B**
+- SHA256: Portable `e7feef24…f4cfc9eb`, ZIP `3a237fbf…7c2da0`,
+  Setup `14a52c68…0fae6`
 - `sha256sum -c`: 3× OK
 - Clean-Portable-Smoke: Health OK, 3 echte Assets, 12-Frame-Dissolve,
-  −6 dB Gain, Render 3,6 s / 47.231 B, RGB 126/0/128, AAC, Poster
+  −6 dB Gain, Render 3,6 s / 72.112 B, RGB 126/0/128, AAC, Poster
   3.283 B, Port geschlossen
 - Clean-Setup: 16/16 Checks (inkl. `licenses_installed`/`sbom_installed`);
   direkter Silent-Lauf ohne Elevation,
