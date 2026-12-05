@@ -1,5 +1,51 @@
 # Next Checkpoint
 
+## Übergabe an Freebuff · Provider und One-Prompt-Produktion
+
+Der letzte stabile Source-Commit ist `56da75a` auf `master`.
+Die Timeline speichert Undo und Redo mit Revisionsprüfung. Die
+Playwright-Suite bestand bei 1280 × 720, 1366 × 768 und 1920 × 1080.
+Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.
+[Visuelle Nachweise](VISUAL_QA.md)
+
+- **OmniRoute:** Authentifizierter Import von 16.971 sichtbaren
+  Katalogeinträgen aus dem laufenden Laptop-Gateway. Der Studio-Adapter
+  benutzt die Alias-Ansicht und einen begrenzten Wiederholungsversuch
+  bei HTTP 503. Text-, Bild-, Audio- und Video-Einträge sind katalogisiert.
+  Für 0 EUR ist ein verifizierbarer Schutz der tatsächlich gewählten
+  Upstream-Verbindung erforderlich, bevor Studio Inferenz darüber anbietet.
+  [Nachweis](omniroute-live-2026-12-05.json)
+- **NVIDIA:** DPAPI-Schlüssel liest den Katalog. Ultra, Lightning, Bolt
+  und Bolt-Staging lieferten bei echten Textanfragen jeweils HTTP 403.
+  Bei einem neu autorisierten NVIDIA-Key zuerst diese drei Modellfamilien
+  erneut testen. Das lokale 40-RPM-Gate beibehalten.
+  [Nachweis](nvidia-nemotron-live-2026-12-05.json)
+- **Nächster unabhängiger Arbeitsblock:** Den Draft-Worker in einen
+  Ablaufgraphen umbauen. Script, visuelle Ideen und Tonkonzept können
+  aus demselben Brief parallel starten. Der Director führt die Ergebnisse
+  anschließend zusammen. Pro Task geplante und tatsächlich verwendete
+  Provider, Modell, Start, Ende und Ergebnis persistieren. Mit mindestens
+  zwei nachweislich kostenlosen oder lokalen Routen testen, sofern
+  verfügbar. Eine Überlappung im Worker und eine Überlappung tatsächlicher
+  Provider-Aufrufe separat messen.
+- **Danach:** Einen kurzen Klärungsschritt mit Stil- und Formatvorschlägen,
+  Template-Auswahl und visuellen Referenzvorschauen vor die Produktion
+  setzen. Verifizierte Medienjobs aus dem Shotplan an die echte Timeline
+  hängen. Bild-, Audio- und Videofähigkeiten pro Route prüfen, bevor das
+  Studio sie als verfügbar meldet.
+- **Google und Referenzen:** Google Flow erfordert ein verifiziertes
+  Mindestalter von 18 Jahren. Charakterreferenzen, Medienimport und
+  REA-Analysen sind unabhängige Entwicklungswege.
+  [Google Flow Help](https://support.google.com/flow/answer/16353333?hl=en)
+
+Letzter für die Übergabe erfasster Stand des offiziellen
+Kontingents: 11 % für fünf Stunden, 86 % für die Woche.
+Reset-Zeitpunkte stehen in `CURRENT_STATE.json`.
+Freier Speicher auf C: rund 18,7 GB. Der Build-Stand 2.8.0
+und bestehende Medienartefakte blieben erhalten. Headless-QA-Prozesse
+wurden beendet. Das separat geöffnete AURA-Fenster bleibt zur Ansicht
+verfügbar.
+
 ## Cinema Director · Studio-Arbeitsbereiche · 05.12.2026
 
 Ausgangscommit `acbd672` auf `master`. Der Workspace-Schalter verbindet

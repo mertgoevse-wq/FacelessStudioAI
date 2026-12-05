@@ -5,7 +5,7 @@ PARTIAL · MOCK ONLY · BLOCKED · FAILED.
 
 `IMPLEMENTED` bedeutet Code vorhanden, nicht geprüft. `VERIFIED` bedeutet:
 tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
-**285 passed, 7 network-deselected** (`pytest tests -q`, 05.12.2026);
+**290 passed, 7 network-deselected** (`pytest tests -q`, 05.12.2026);
 früherer Stand 193 Tests mit Upstream-Inhalten; Clean-Archiv 188 passed/5 skipped.
 
 | Cinema Director | Status | Nachweis |
@@ -16,6 +16,9 @@ früherer Stand 193 Tests mit Upstream-Inhalten; Clean-Archiv 188 passed/5 skipp
 | Studio Control Protocol | PARTIAL | Drei lokale typisierte Lesewerkzeuge. Ereignisstream und Cursor-Wiederaufnahme echt ausgeführt. [Protokoll](STUDIO_CONTROL.md) |
 | Gate D · Beobachtbare Agenten | PARTIAL | Drei echte aufeinanderfolgende Rollen mit einem Kilo-Free-Provider am selben Projekt. Parallele Agententasks, mehrere Provider und Cursor offen. [Nachweis](aura-one-evidence.json) |
 | Produktion A · AURA | PASS | Eigenständige 16-s-Schnittfassung mit 4 animierten Einstellungen, Stereo-Score und überprüftem Export. [Nachweis](AURA_ONE.md) |
+| OmniRoute | PARTIAL | 16.971 reale Katalogeinträge im Provider Hub, Inferenz erst nach abgesicherter Free-Weiterleitung. [Nachweis](omniroute-live-2026-12-05.json) |
+| NVIDIA Nemotron | PARTIAL | Authentifizierter Katalog, HTTP 403 bei Ultra, Lightning und Bolt. [Nachweis](nvidia-nemotron-live-2026-12-05.json) |
+| Timeline Undo/Redo | PASS | Persistiert und mit Neustart, konkurrierender Revision, fehlenden Medien und Browser-Interaktion geprüft. [Visual QA](VISUAL_QA.md) |
 
 | ID | Prio | Anforderung | Status | Nachweis / Einschränkung |
 |---|---|---|---|---|

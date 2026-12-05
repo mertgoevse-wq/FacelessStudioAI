@@ -8,13 +8,13 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "acbd672",
-    "last_stable_commit": "9c18370",
-    "active_checkpoint": "studio-control-and-codex-session",
+    "last_stable_commit": "56da75a",
+    "active_checkpoint": "omniroute-and-nemotron",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
-      "remaining_300m_percent": 48,
-      "remaining_10080m_percent": 92,
+      "remaining_300m_percent": 11,
+      "remaining_10080m_percent": 86,
       "reset_300m_europe_berlin": "2026-12-05T21:37:00+01:00",
       "reset_10080m_europe_berlin": "2026-12-12T16:37:00+01:00",
       "use_lowest_relevant_remaining_percent": true,
@@ -44,6 +44,7 @@
     ]
   },
   "studio": {
+    "timeline_history": "50 persisted undo snapshots per sequence; redo, stale revision and missing-media guards verified",
     "control_protocol": {
       "version": 1,
       "tools": ["studio.get_state", "studio.observe", "studio.verify_action"],
@@ -90,6 +91,22 @@
     }
   },
   "providers": {
+    "latest_live_2026_12_05": {
+      "omniroute": {
+        "status": "PARTIAL",
+        "base_url": "http://localhost:20128/v1",
+        "catalog_entries": 16971,
+        "inference": "catalog-only until free upstream routing can be verified",
+        "evidence": "docs/mission/omniroute-live-2026-12-05.json"
+      },
+      "nvidia_nemotron": {
+        "status": "PARTIAL",
+        "catalog": "authenticated and returned Ultra, Lightning and Bolt",
+        "inference": "403 for Ultra, Lightning, Bolt and documented Bolt staging alias",
+        "scheduler_local_rpm": 40,
+        "evidence": "docs/mission/nvidia-nemotron-live-2026-12-05.json"
+      }
+    },
     "authorized": 9,
     "credentials_imported": 9,
     "chat_ok_observed": [
@@ -235,7 +252,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "285 passed, 7 network-deselected (pytest tests -q, 05.12.2026; Studio control, production draft, ChatGPT contract tests, Codex probe and workspaces)",
+    "full_suite": "290 passed, 7 network-deselected (pytest tests -q, 05.12.2026; OmniRoute, Nemotron, timeline history, Studio control, production draft, account and Codex)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",

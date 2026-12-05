@@ -22,6 +22,12 @@ separaten Playwright-Browser gegen denselben Launcher im Headless-Modus.
 - Native Windows-DPI mit 125 % und 150 % sowie echter Explorer-Drop
   bleiben offen. Die drei Browser-Viewports bestanden anschließend
   dieselbe Interaktionsmatrix mit dem Server-Sent-Event-Stream.
+- Die Browserprüfung des kompakten Layouts nutzte DPR 1,25 und 1,5.
+  Beim kleinsten CSS-Viewport 911 × 512 waren Medienleiste, Monitor,
+  Render-Steuerung, erster Clip und Statusleiste gleichzeitig sichtbar.
+  Undo und Redo wurden in allen drei Standard-Viewports bedient.
+  [Kompaktansicht](studio-compact-browser.png) ·
+  [Messdaten](browser-scale-evidence.json)
 
 [Baseline 1280 × 720](cinema-director-baseline.png) ·
 [Simple 1920 × 1080](cinema-director-simple.png) ·
