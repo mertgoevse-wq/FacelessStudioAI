@@ -9,7 +9,7 @@ und `dist/SHA256SUMS.txt`.
 | Kommando | Ergebnis |
 |---|---|
 | `pytest tests --ignore=tests/test_capture_github.py` (Projektbaum) | **193 passed** (42,58 s) |
-| Dasselbe im frischen `git archive` ohne Submodule | **188 passed, 5 skipped** (42,95 s) |
+| Dasselbe im frischen `git archive` ohne Submodule | **188 passed, 5 skipped** (43,87 s) |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** (11,10 s) |
 | `ruff check scripts tests` | All checks passed |
 
@@ -106,12 +106,12 @@ vollständige Klick-für-Klick-Regression durchgeführt.
 
 ## Clean-Archive-Build
 
-Commit `75d6b45`, entpackt mit
+Commit `d407021`, entpackt mit
 `git archive`, Build-only-venv mit `requirements-build.txt`:
 
-- Portable **45.435.776 B**, ZIP **45.315.495 B**, Setup **55.246.368 B**
-- SHA256: Portable `e7feef24…f4cfc9eb`, ZIP `3a237fbf…7c2da0`,
-  Setup `14a52c68…0fae6`
+- Portable **42.141.558 B**, ZIP **42.020.815 B**, Setup **51.952.447 B**
+- SHA256: Portable `a4623ad3…66fb47`, ZIP `d291be90…23f4ea`,
+  Setup `48fbb4c6…97d542`
 - `sha256sum -c`: 3× OK
 - Clean-Portable-Smoke: Health OK, 3 echte Assets, 12-Frame-Dissolve,
   −6 dB Gain, Render 3,6 s / 72.112 B, RGB 126/0/128, AAC, Poster

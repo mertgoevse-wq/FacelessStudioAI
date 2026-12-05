@@ -2,7 +2,7 @@
   "product": "Faceless Studio AI",
   "version": "2.8.0",
   "checkpoint": "2026-12-05",
-  "source_commit": "75d6b45",
+  "source_commit": "d407021",
   "session": {
     "engineer": "Freebuff",
     "git_policy": "local commits only, no push",
@@ -38,7 +38,7 @@
     ],
     "timeline_render": "real FFmpeg multitrack render: imported video/audio, dissolve with ripple, gain, source-in, overlays, stills, poster, plan JSON",
     "agents": "logical roster with server-generated events; no OS cursor automation",
-    "frontend": "web/studio NLE workspace (media bin, program monitor, timeline, inspector, receipt); full-page browser screenshot checked",
+    "frontend": "web/studio NLE workspace with media bin, program monitor, timeline waveform, inspector, receipt and runtime counts; Playwright browser check passed",
     "productions_dropdown": "available productions only; missing media is disabled with a clear message"
   },
   "providers": {
@@ -122,22 +122,22 @@
   },
   "release": {
     "status": "clean git-archive build verified; checksums OK; portable real-media smoke passed; isolated 16/16 setup/uninstall and direct silent run passed, licenses/SBOM installed",
-    "build_method": "git archive from 75d6b45; fresh CPython 3.14.7 build-only venv; requirements-build.txt",
+    "build_method": "git archive from d407021; fresh CPython 3.14.7 build-only venv; requirements-build.txt",
     "artifacts": {
-      "FacelessStudioAI-Portable.exe": 45435776,
-      "FacelessStudioAI-Portable.zip": 45315495,
-      "FacelessStudioAI-Setup.exe": 55246368
+      "FacelessStudioAI-Portable.exe": 42141558,
+      "FacelessStudioAI-Portable.zip": 42020815,
+      "FacelessStudioAI-Setup.exe": 51952447
     },
     "signed": false,
     "requires": [
       "Microsoft Edge",
       "FFmpeg/FFprobe in PATH"
     ],
-    "built_at": "2026-12-05T05:02:01Z",
+    "built_at": "2026-12-05T05:19:05Z",
     "sha256": {
-      "FacelessStudioAI-Portable.exe": "e7feef24cebc25d3a8bec665dd0acab31de56c992cbc41aa19eaf65cd4cfc9eb",
-      "FacelessStudioAI-Portable.zip": "3a237fbf20bcc8e8bb7925a5eb90ecd9f199a0eddbb22ae2512f6fd0047c2da0",
-      "FacelessStudioAI-Setup.exe": "14a52c68220baa714c02b26588453e55f9e58ab4f49dfc9f59c7f26a65f0fae6"
+      "FacelessStudioAI-Portable.exe": "a4623ad38be81eb9ab3ac2bd85e473f0895a3785408edc7dfff21112ec66fb47",
+      "FacelessStudioAI-Portable.zip": "d291be903ff6b9b11b1966a7bce243498178974541603bce1a192c385b23f4ea",
+      "FacelessStudioAI-Setup.exe": "48fbb4c6f0ba69f32653a7e3cf0ab0fd46b90df4ae14eb44fa96962b6997d542"
     },
     "setup_interactive_test": "isolated script cycle 16/16 and direct silent run without elevation; interactive double-click dialogs not performed"
   },
