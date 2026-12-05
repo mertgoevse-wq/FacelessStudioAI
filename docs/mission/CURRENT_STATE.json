@@ -8,8 +8,8 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "79385a1",
-    "last_stable_commit": "2b12621 (feature; docs checkpoint 9bd412c)",
-    "active_checkpoint": "role-execution-and-ui-qa-rerun",
+    "last_stable_commit": "1b21fdf",
+    "active_checkpoint": "live-8080-crew-verification",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
@@ -55,7 +55,7 @@
       "transport": "loopback REST, Server-Sent Events with resume cursor",
       "evidence": "docs/mission/STUDIO_CONTROL.md"
     },
-    "backend": "FastAPI + SQLite (data/studio_state.db)",
+    "backend": "FastAPI + SQLite (data/studio.db)",
     "projects_persisted": true,
     "timeline_ops": [
       "add_clip",
@@ -119,7 +119,7 @@
     "ui_qa_2026_12_05": {
       "status": "PASS",
       "harness": "scripts/qa/studio_ui_check.py",
-      "server": "isolated 127.0.0.1:8137, FACELESS_DATA_DIR=.tmp/qa_data_final",
+      "server": "current source on 127.0.0.1:8080 (PID 952), real data directory; fixture media imported for the run",
       "viewports": [
         "1280x720",
         "1366x768",
@@ -138,10 +138,12 @@
         "render/download/fullscreen at 1280x720"
       ],
       "browser_errors": 0,
-      "result": "docs/mission/ui-qa-2026-12-05.json",
-      "screenshots": "docs/mission/ui-qa-2026-12-05/",
+      "result": "docs/mission/ui-qa-2026-12-05-8080/ui_check.json",
+      "screenshots": "docs/mission/ui-qa-2026-12-05-8080/",
       "visual_review": "docs/mission/UI_QA_2026-12-05.md",
-      "harness_note": "Fresh rerun after fixture isolation: QA_Drop uploads from earlier viewports are excluded from the fixture selection, so every viewport starts from fixture_red, fixture_blue and fixture_green."
+      "harness_note": "Fresh rerun after fixture isolation: QA_Drop uploads from earlier viewports are excluded from the fixture selection, so every viewport starts from fixture_red, fixture_blue and fixture_green.",
+      "base": "http://127.0.0.1:8080",
+      "live_8080": "Three viewport runs against the live 8080 source: all passed with 0 failures, 0 console errors and 0 page errors. At 1280x720 the harness rendered, downloaded and entered/exited fullscreen."
     },
     "role_execution": {
       "status": "PASS",
@@ -149,10 +151,14 @@
       "providers_with_roles": 11,
       "catalog_assignments": 121303,
       "free_or_local_routes_per_draft_role": 3,
-      "route_order": "selected free model first; NVIDIA NIM then Pollinations/Kilo where cost metadata allows",
+      "route_order": "selected free model first; crew slots rotate the first two eligible free routes so paired tasks use different providers; NVIDIA NIM then Pollinations in the live run",
       "live_check": "six draft roles (writer, director, researcher, sound, cinematographer, qa) returned PONG via NVIDIA NIM nemotron-3.5-lightning-30b-a3b with role_applied=true and role_fallback=false",
       "evidence": "docs/mission/role-routing-live-2026-12-05.json",
-      "live_parallel_check": "Two real free providers (nvidia_nim and pollinations) answered PONG concurrently in 3.81 s wall time; evidence docs/mission/live-parallel-providers-2026-12-05.json. This proves provider concurrency, not a full production draft through two providers."
+      "live_parallel_check": "A real parallel production draft completed on 8080 with five persisted results. Writer, cinematographer and QA used NVIDIA NIM; researcher and sound used Pollinations. Both crew pairs overlap in start/finish timestamps; all results report cost_status=free and no reported cost.",
+      "live_parallel_draft_id": "183bd31615ba43a1923141aa8c238cab",
+      "live_parallel_project": "proj_5bafdba376e6",
+      "live_parallel_evidence": "docs/mission/live-parallel-draft-2026-12-05.json",
+      "live_parallel_failure": "The first attempt (proj_91851f7bee9b) failed after writer and researcher; the retry completed all five. The failed attempt is documented separately and is not counted as success."
     },
     "google_flow": {
       "status": "ASSISTED_HANDOFF_IMPLEMENTED",
@@ -160,7 +166,19 @@
       "ui": "web/studio production draft panel, button \"Open Flow (assisted)\"",
       "behavior": "validates the brief locally, prepares a prompt, copies it and opens https://labs.google/fx/tools/flow in a new tab; sign-in and generation remain manual",
       "not_claimed": "no Google Flow agent API, no account automation, no generated Flow video",
-      "test": "tests/studio/test_production_drafts.py::test_google_flow_handoff_is_explicitly_assisted"
+      "test": "tests/studio/test_production_drafts.py::test_google_flow_handoff_is_explicitly_assisted",
+      "browser_check": "Live 8080 Playwright run: casting panel loaded 11 provider cards / 91 role chips / 25 writer rows; Flow button returned HTTP 200, copied a prompt containing the brief to the clipboard, and opened a popup that redirected to https://flow.google.com/about. No console or page errors.",
+      "browser_evidence": "docs/mission/casting-flow-8080-2026-12-05.json",
+      "screenshot": "docs/mission/casting-flow-8080-2026-12-05.png"
+    },
+    "active_server": {
+      "url": "http://127.0.0.1:8080",
+      "source_commit": "1b21fdf",
+      "pid": 952,
+      "health": "HTTP 200; version 2.8.0 Signal",
+      "role_matrix": "HTTP 200; 12 roles, 11 providers, 121303 assignments",
+      "flow_handoff": "HTTP 200; mode=assisted, status=manual_handoff, popup redirects to flow.google.com",
+      "restart": "Old 8080 processes stopped after checking two projects, no active draft and only completed renders; restarted from the current source with uvicorn on 127.0.0.1:8080."
     }
   },
   "providers": {
@@ -345,16 +363,17 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "307 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after flow handoff and role/store audit fixes)",
+    "full_suite": "308 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after live 8080 and crew routing changes)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
     "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
     "storage_suite": "18 manager + 8 API tests",
     "kilo_suite": "Kilo/Policy/Runtime tests in tests/providers; live anonymous PONG, SSE, JSON and 8-model capability sample",
-    "qa_harness": "studio_ui_check.py fresh rerun: 3/3 viewports passed with fixture-isolated clips and real-MP4 drops; 1280x720 render/download/fullscreen passed; UI JSON docs/mission/ui-qa-2026-12-05.json",
+    "qa_harness": "studio_ui_check.py against live 8080: 3/3 viewports passed, 0 console/page errors, real-MP4 drops; results docs/mission/ui-qa-2026-12-05-8080/ui_check.json",
     "role_routing_live": "6/6 draft roles resolved through the real ProviderRuntime and NVIDIA NIM; role_applied=true, role_fallback=false; evidence docs/mission/role-routing-live-2026-12-05.json",
-    "live_parallel_providers": "2/2 concurrent real free provider calls returned PONG; not a full draft; evidence docs/mission/live-parallel-providers-2026-12-05.json"
+    "live_parallel_providers": "2/2 concurrent real free provider calls returned PONG; not a full draft; evidence docs/mission/live-parallel-providers-2026-12-05.json",
+    "live_parallel_draft": "5/5 roles completed in a real parallel ProductionDraft through NVIDIA NIM and Pollinations; paired tasks overlap; persisted; all cost_status=free; evidence docs/mission/live-parallel-draft-2026-12-05.json"
   },
   "open_limitations": [
     "Real generative video, 4K, character continuity, music not implemented",
@@ -371,7 +390,8 @@
     "stealth/tinsel-alpha text is supported; only its JSON probe ended in length and is unverified; baidu text got 429 and is unverified",
     "AURA QA media is a partial reconstruction, not byte-identical to the deleted original; the original d5e13... render was not recovered.",
     "The social reel is an FFmpeg/browser-assembled local test, not generative video; its visual source section is static. The AAC track was measured with FFmpeg silencedetect (-50 dB, 0.5 s) with no silence interval and astats RMS -12.8 dBFS.",
-    "The active Studio process on 127.0.0.1:8080 predates the current role API and Flow backend; restart it from the updated source before using the new casting/handoff surface."
+    "The first live crew attempt failed after two results during the second group; the immediate retry completed all five. The cause was not captured as a provider status in the persisted draft, so this remains an observed transient failure rather than a fully diagnosed provider bug.",
+    "Google Flow remains an assisted/manual handoff; no account automation or Flow video is claimed. The AURA original render remains unrecoverable."
   ],
   "codename": "Signal"
 }

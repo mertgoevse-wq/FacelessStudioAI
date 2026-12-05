@@ -1,5 +1,40 @@
 # Next Checkpoint
 
+## Live-8080-Verifikation · 05.12.2026
+
+Der laufende Studio-Prozess auf **127.0.0.1:8080** wurde nach einer Vorprüfung
+(keine aktiven Drafts, zwei Projekte, nur abgeschlossene Renders) kontrolliert
+neu gestartet. Er bedient jetzt den aktuellen Quellstand; AURA auf 64474 blieb
+unangetastet. Die Rollenmatrix antwortet dort mit **HTTP 200**, 12 Rollen,
+11 Providern und **121.303** Katalogzuordnungen. Das Casting-Panel lud im
+Browser 11 Provider-Karten, 91 Rollen-Chips und 25 Writer-Zeilen.
+
+Der **„Open Flow (assisted)“**-Button funktionierte im laufenden App-Fenster:
+Der Handoff antwortete HTTP 200, der Prompt mit dem Brief landete im Clipboard,
+das Popup navigierte nach `https://flow.google.com/about`; Console und Page
+blieben fehlerfrei. Es bleibt ein manueller Assisted-Handoff, keine
+Account-Automatisierung.
+
+Der UI-Harness lief gegen denselben 8080-Server bei **1280×720, 1366×768 und
+1920×1080**. Alle drei Viewports bestanden ohne Console-/Page-Fehler:
+Drag, Trim, Split, Undo/Redo, Reload-Persistenz und echter MP4-Drop; bei
+1280×720 zusätzlich Render, Download und Fullscreen.
+[Nachweis](ui-qa-2026-12-05-8080/ui_check.json)
+
+**Echter paralleler Production-Draft:** Fünf Rollen wurden über die laufende
+API ausgeführt; Writer/Kamera/QA über NVIDIA NIM, Researcher/Sound über
+Pollinations. Beide Paare überlappen zeitlich, alle fünf Ergebnisse sind
+persistiert, `role_applied=true`, `role_fallback=false`, jeweils
+`cost_status=free` und kein gemeldeter Preis. [Erfolgsnachweis](live-parallel-draft-2026-12-05.json)
+· [erster fehlgeschlagener Versuch](live-parallel-draft-failed-2026-12-05.json).
+Der erste Versuch brach nach zwei Ergebnissen ab; der unmittelbare Retry
+bestand alle fünf. Die Ursache wurde nicht als Providerstatus persistiert und
+bleibt als transienter Fehler offen.
+
+**Aktueller Stand:** vollständige Suite **308 passed, 7 deselected**, Ruff clean,
+`node --check` clean. Feature-Commit `1b21fdf`; dieser Doku-Checkpoint folgt
+direkt darauf. Kein Push.
+
 ## Rollen-Ausführung und UI-QA · 05.12.2026
 
 Die Studio-Oberfläche wurde mit dem getrackten Harness in einem isolierten
@@ -24,7 +59,7 @@ das ist **kein byte-identischer Original-Render**. Alle fünf Asset-URLs und der
 Render liefern wieder HTTP 200 auf `127.0.0.1:64474`. Das offene AURA-Fenster
 hält noch ein kleines Profil/DB (~17 MB).
 
-Verifikation: vollständige Suite nach den Audit-Fixes **307 passed,
+Verifikation: vollständige Suite nach den Audit-Fixes **308 passed,
 7 deselected**; fokussierte Provider-/Studio-Suite **197 passed**; Ruff clean; `node --check` für Studio- und Draft-JS clean.
 Keine bestätigten UI-Fehler, daher kein Layout-Eingriff. Die Prompt-Galerie
 wurde auf die deklarierten Template-Parameter abgeglichen.
@@ -39,13 +74,13 @@ und `role_fallback=false`. [Nachweis](role-routing-live-2026-12-05.json)
 **Google Flow, Assisted:** Der Draft-Button „Open Flow (assisted)“ bereitet den
 Prompt lokal vor, kopiert ihn und öffnet Flow in einem neuen Tab. Anmeldung und
 Generierung bleiben manuell; es gibt keine vorgetäuschte API-Automatisierung.
-Der Button wurde im finalen Audit bei 1280×720 im Browser angeklickt; Endpoint, Clipboard und Popup-Navigation funktionierten.
+Der Button wurde im Live-8080-Browserlauf bei 1280×720 angeklickt; Endpoint, Clipboard und Popup-Navigation funktionierten.
 
 **NVIDIA-Nachtest am 05.12.2026:** Neuer DPAPI-Schlüssel gespeichert. Katalog HTTP 200. Ultra, Lightning und Bolt antworteten jeweils HTTP 200 mit PONG. Die Antworten enthielten keine Kostenangabe. Das offizielle Fünf-Stunden-Kontingent meldete anschließend 0 %, das Wochenkontingent 84 %. [Nachweis](nvidia-nemotron-retest-2026-12-05.json)
 
 ## Übergabe an Freebuff · Provider und One-Prompt-Produktion
 
-Der letzte stabile Source-Commit vor diesem Arbeitsblock ist `2b12621`; der Doku-Checkpoint ist `9bd412c` auf `master`.
+Der aktuelle Feature-Commit ist `1b21fdf`; der Live-8080-Doku-Checkpoint folgt direkt darauf. Der ältere Rollen-/UI-QA-Block bezog sich auf `2b12621` / `9bd412c`.
 Die Timeline speichert Undo und Redo mit Revisionsprüfung. Die
 Playwright-Suite bestand bei 1280 × 720, 1366 × 768 und 1920 × 1080.
 Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.
@@ -69,7 +104,7 @@ Browser-Emulation mit DPR 1,25 und 1,5 wurde zusätzlich geprüft.
   Provider/Modell-Ziele auf und fällt sonst auf die normale freie Route
   zurück. Provider, Modell, Rolle, Start, Ende und Ergebnis werden pro Task
   persistiert. Der Server-Default bleibt sequenziell; die UI-Checkbox ist
-  optional. Ein Live-Lauf mit zwei tatsächlich freien Providern steht noch aus.
+  optional. Der Live-Lauf mit NVIDIA NIM und Pollinations ist oben belegt und bestanden.
 - **Danach:** Einen kurzen Klärungsschritt mit Stil- und Formatvorschlägen,
   Template-Auswahl und visuellen Referenzvorschauen vor die Produktion
   setzen. Verifizierte Medienjobs aus dem Shotplan an die echte Timeline
@@ -84,10 +119,7 @@ Letzter für die Übergabe erfasster Stand des offiziellen
 Kontingents: 11 % für fünf Stunden, 86 % für die Woche.
 Reset-Zeitpunkte stehen in `CURRENT_STATE.json`.
 Freier Speicher auf C: rund 19 GB. Der Build-Stand 2.8.0
-und bestehende Medienartefakte blieben erhalten. Headless-QA-Prozesse
-wurden beendet. Das separat geöffnete AURA-Fenster bleibt zur Ansicht
-verfügbar; seine QA-Medien sind nach der versehentlichen Löschung nur
-teilweise rekonstruiert.
+und bestehende Medienartefakte blieben erhalten. Der aktuelle Studio-Server auf 8080 läuft weiter. Das separat geöffnete AURA-Fenster bleibt zur Ansicht verfügbar; seine QA-Medien sind nach der versehentlichen Löschung nur teilweise rekonstruiert.
 
 ## Cinema Director · Studio-Arbeitsbereiche · 05.12.2026
 

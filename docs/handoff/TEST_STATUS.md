@@ -4,7 +4,7 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
 
 ## Verifiziert
 
-- **Python-Suite:** **271 passed**, 0 failed, 7 network-deselected
+- **Python-Suite:** **308 passed**, 0 failed, 7 network-deselected
   (`pytest tests -q`, 05.12.2026; inkl. strikter 0-EUR-Policy,
   Fähigkeiten-Probe, Storage, Kilo-Free und QA-Harness).
 - **Frisches `git archive` ohne Submodule:** **188 passed, 5 skipped**,
@@ -33,6 +33,12 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   Seitenüberlauf; Clip-Drag 0 → 13/11/6 Frames, Trim 60 → 51/53/56 Frames,
   Split 4 → 5 Clips, Reload mit persistierten Werten; 0 Konsolenfehler
   (05.12.2026).
+- **Live-8080:** Rollenmatrix HTTP 200 mit 12 Rollen, 11 Providern und
+  121.303 Zuordnungen; Casting-Panel und Assisted-Flow-Handoff im laufenden
+  App-Fenster bedient. Echter paralleler Draft mit fünf Rollen über NVIDIA NIM
+  und Pollinations, persistiert, alle `cost_status=free`; beide Paare zeitlich
+  überlappend. Der erste Versuch brach nach zwei Ergebnissen ab, der Retry
+  bestand alle fünf.
 - **Media-Drag&Drop:** bei allen drei Größen synthetisches `DataTransfer`
   mit echten MP4-Bytes; Asset-Zähler 4 → 5 → 6 → 7, ffprobe 2,0 s /
   320×180 / 30 fps, 0 Konsolenfehler. Ein echter OS-Dateimanager-Drag ist

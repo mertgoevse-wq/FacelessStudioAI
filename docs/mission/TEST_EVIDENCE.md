@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/Policy/QA) | **271 passed**, 7 network-deselected | 41,44 s |
+| `pytest tests -q` (05.12.2026, final inkl. Storage/Kilo/Policy/QA) | **308 passed**, 7 network-deselected | 46,25 s |
 | früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
@@ -34,6 +34,26 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   Poster **3.283 B**, Port geschlossen.
 - Clean-Release: 2 Produktions-Manifeste, 0 gepackte Medien,
   `available=false`/`url=null`/`missing_reason=media_not_packaged`.
+
+## Live-8080 und echter Crew-Draft (05.12.2026)
+
+- Der alte 8080-Server wurde nach Prüfung von zwei Projekten ohne aktiven
+  Draft und mit ausschließlich abgeschlossenen Renders beendet und aus dem
+  aktuellen Quellstand neu gestartet; AURA auf 64474 blieb unangetastet.
+- Rollenmatrix: HTTP 200, 12 Rollen, 11 Provider, 121.303 Zuordnungen.
+- UI-Harness auf 8080: 3/3 Viewports bestanden, 0 Console-/Page-Fehler;
+  Drag/Trim/Split/Reload und Drop wie in der Tabelle oben, bei 1280 zusätzlich
+  Render/Download/Fullscreen. Rohwerte:
+  `docs/mission/ui-qa-2026-12-05-8080/ui_check.json`.
+- Casting-Panel: 11 Provider-Karten, 91 Rollen-Chips, 25 Writer-Zeilen;
+  Flow-Handoff HTTP 200, Clipboard enthält den Brief, Popup endet auf
+  `flow.google.com/about`. `docs/mission/casting-flow-8080-2026-12-05.json`.
+- Echter paralleler Draft: 5/5 Rollen, NVIDIA NIM + Pollinations, beide Paare
+  zeitlich überlappend, persistiert, alle `cost_status=free`, kein gemeldeter
+  Preis. `docs/mission/live-parallel-draft-2026-12-05.json`.
+- Der erste Crew-Versuch brach nach zwei Ergebnissen ab; der unmittelbare
+  Retry bestand alle fünf. Der Fehlversuch ist separat dokumentiert:
+  `docs/mission/live-parallel-draft-failed-2026-12-05.json`.
 
 ## Installer
 
@@ -99,7 +119,7 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   (`df -Pm`: 2.936 MiB); die Systemplatte ist mit 99,4 % (UI; `df` rundet auf
   100 %) weiterhin fast voll. Ein größerer Projekt-Build-/Temp-Rest war lokal
   nicht vorhanden.
-- Der QA-Server auf Port 8137 wurde beendet; `.tmp/qa_*` existiert nicht mehr.
+- Der historische QA-Server auf Port 8137 wurde beendet. Der aktuelle Live-Lauf nutzt 8080; seine Fixtures liegen unter `.tmp/qa_fixtures-8080` und wurden nicht erneut gelöscht.
 
 ## Storage & Provider (05.12.2026)
 
