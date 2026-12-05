@@ -56,12 +56,12 @@ tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
 | R-03 | R-02 | Provider Hub | Live-Probes 3/9 OK | aaf19c1 | NVIDIA 403, 402/429 bei vier Anbietern |
 | R-04 | R-02 | Runtime | Unit-Tests + echte Requests | f73ec60 | 840 RPM/provider limits weiter unverifiziert |
 | R-05 | — | — | keine | — | Ollama ohne Modelle, LM Studio nur TTS |
-| R-06 | R-26 | Desktop-Launcher | Portable-Smoke aus Clean-Build d407021 | d407021 | natives Edge-Fenster nicht gescreenshottet |
-| R-07 | — | API/UI/Runtime | Studio-/Medien-Suite + Browser | d407021 | kein Undo/Redo |
-| R-08 | R-07 | API/Renderer | Render 3,6 s, Dissolve/Gain/AAC, Poster | d407021 | kein 4K, nur Dissolve als visueller Übergang |
+| R-06 | R-26 | Desktop-Launcher | Portable-Smoke aus Clean-Build eb5e039 | eb5e039 | natives Edge-Fenster nicht gescreenshottet |
+| R-07 | — | API/UI/Runtime | Studio-/Medien-Suite + Browser | eb5e039 | kein Undo/Redo |
+| R-08 | R-07 | API/Renderer | Render 3,6 s, Dissolve/Gain/AAC, Poster | eb5e039 | kein 4K, nur Dissolve als visueller Übergang |
 | R-09 | R-07 | Studio-UI/Events | Event-Feed geprüft | 6e77b3d | keine OS-Cursor, keine UI-Automation |
 | R-10 | — | API/UI | 6 REA-Tests + 2 Filme | ff23f6c | Shot-Erkennung nur FFmpeg-Szenen |
-| R-11 | R-10 | API/Adapter | Pin/Lizenz/Validator, Shim, lokale Capsule 0/0 | d407021 | kein Provider-Lauf; Release-Bundling fehlt bewusst |
+| R-11 | R-10 | API/Adapter | Pin/Lizenz/Validator, Shim, lokale Capsule 0/0 | eb5e039 | kein Provider-Lauf; Release-Bundling fehlt bewusst |
 | R-12 | R-10 | REA-UI/API | videomd-Export + Validierung | dab8559 | native Ansicht bleibt separates Markdown |
 | R-13 | — | UI/Galerie | 21 Previews visuell | 79a31be | keine Keyframes |
 | R-14 | — | UI/Galerie | 6 Previews + Kontaktbogen | 79a31be | FFmpeg-Templates, kein Remotion |
@@ -75,9 +75,9 @@ tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
 | R-22 | R-21 | Gym/Champion/Runtime | Champion v1 + Rollback + echte Groq-Requests | 969342b | Produktion übernimmt Champion v1; kein Modelltraining |
 | R-23 | R-21 | — | nicht getestet | — | keine Modellgewichte trainiert |
 | R-24 | R-07 | UI-Test | Browser-Klicks | a797527 | keine nativen OS-Eingaben |
-| R-25 | — | UI | Screenshot 1600×900 + Playwright | d407021 | Multi-Viewport/Drag-Regression offen |
-| R-26 | R-06, R-28 | dist | Clean-Build + Smoke + 16/16 Installer + Silent-Zyklus | d407021 | unsigniert; kein separates OS-Konto/interaktive Dialoge |
+| R-25 | — | UI | Screenshot 1600×900 + Playwright | eb5e039 | Multi-Viewport/Drag-Regression offen |
+| R-26 | R-06, R-28 | dist | Clean-Build + Smoke + 16/16 Installer + Silent-Zyklus | eb5e039 | unsigniert; kein separates OS-Konto/interaktive Dialoge |
 | R-27 | R-02 | DPAPI | Scan + Diff-Review | aaf19c1 | DPAPI nutzergebunden |
-| R-28 | — | pytest | 193 passed mit Upstream-Inhalten; 188+5 im Clean-Archiv; Ruff | d407021 | Capture-Suite opt-in, weiterhin ohne Abschluss |
+| R-28 | — | pytest | 193 passed mit Upstream-Inhalten; 188+5 im Clean-Archiv; Ruff | eb5e039 | Capture-Suite opt-in, weiterhin ohne Abschluss |
 | R-29 | — | docs | Review | 71f1b7f | laufend gepflegt |
 | R-30 | — | — | keine | — | keine verifizierte API |

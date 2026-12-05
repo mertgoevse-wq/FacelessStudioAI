@@ -2,7 +2,7 @@
   "product": "Faceless Studio AI",
   "version": "2.8.0",
   "checkpoint": "2026-12-05",
-  "source_commit": "d407021",
+  "source_commit": "eb5e039",
   "session": {
     "engineer": "Freebuff",
     "git_policy": "local commits only, no push",
@@ -122,22 +122,22 @@
   },
   "release": {
     "status": "clean git-archive build verified; checksums OK; portable real-media smoke passed; isolated 16/16 setup/uninstall and direct silent run passed, licenses/SBOM installed",
-    "build_method": "git archive from d407021; fresh CPython 3.14.7 build-only venv; requirements-build.txt",
+    "build_method": "git archive from eb5e039; fresh CPython 3.14.7 build-only venv; requirements-build.txt",
     "artifacts": {
-      "FacelessStudioAI-Portable.exe": 42141558,
-      "FacelessStudioAI-Portable.zip": 42020815,
-      "FacelessStudioAI-Setup.exe": 51952447
+      "FacelessStudioAI-Portable.exe": 45303875,
+      "FacelessStudioAI-Portable.zip": 45185459,
+      "FacelessStudioAI-Setup.exe": 55116142
     },
     "signed": false,
     "requires": [
       "Microsoft Edge",
       "FFmpeg/FFprobe in PATH"
     ],
-    "built_at": "2026-12-05T05:19:05Z",
+    "built_at": "2026-12-05T05:32:43Z",
     "sha256": {
-      "FacelessStudioAI-Portable.exe": "a4623ad38be81eb9ab3ac2bd85e473f0895a3785408edc7dfff21112ec66fb47",
-      "FacelessStudioAI-Portable.zip": "d291be903ff6b9b11b1966a7bce243498178974541603bce1a192c385b23f4ea",
-      "FacelessStudioAI-Setup.exe": "48fbb4c6f0ba69f32653a7e3cf0ab0fd46b90df4ae14eb44fa96962b6997d542"
+      "FacelessStudioAI-Portable.exe": "94a08de84a80023c48b0a7e317454a88d19b36e638a3e1dfcd02a7dd73598334",
+      "FacelessStudioAI-Portable.zip": "086a27c3f209a765db9f7fa8de02a6cb49e21d5e270dda12d5d811120b1b39b1",
+      "FacelessStudioAI-Setup.exe": "a7893a370a77c4bea9050f3f9671ff85084b51f693ad0f36714dbe16b0b413b2"
     },
     "setup_interactive_test": "isolated script cycle 16/16 and direct silent run without elevation; interactive double-click dialogs not performed"
   },
@@ -150,7 +150,7 @@
       "tests/test_rea_shot_analysis.py"
     ],
     "full_suite": "193 passed with upstream contents at the pins (Capture-Suite opt-in, not included)",
-    "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
+    "clean_archive_suite": "188 passed, 5 skipped without upstream contents (45.47 s; skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed"
   },

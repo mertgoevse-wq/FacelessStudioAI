@@ -2,7 +2,7 @@
 
 ## In dieser Session abgeschlossen
 
-1. Windows-Build aus frischem `git archive` (`d407021`), neuem
+1. Windows-Build aus frischem `git archive` (`eb5e039`), neuem
    CPython-3.14.7-venv und manifestierten Dependencies gebaut.
 2. Portable/ZIP/Setup mit SHA256 3× OK; SBOM, `licenses/` und
    Drittlizenzen in ZIP/Setup eingebettet.

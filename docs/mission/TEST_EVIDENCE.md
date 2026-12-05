@@ -15,7 +15,7 @@ ausgeführten Läufen.
 
 Die volle Suite enthält die 5 Upstream-Tests, weil die Submodule lokal
 initialisiert sind. Im frischen `git archive` ohne Submodule:
-**188 passed, 5 skipped** (43,87 s); die Skips werden nicht als bestanden
+**188 passed, 5 skipped** (45,47 s); die Skips werden nicht als bestanden
 gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 
 ## Echte Medien-/Render-Evidenz
@@ -67,9 +67,9 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 
 ## Clean-Archive-Build
 
-Commit `d407021`, entpackt ohne `.git`/Submodule, Build-only-venv:
-Portable 42.141.558 B (`a4623ad3…`), ZIP 42.020.815 B (`d291be90…`),
-Setup 51.952.447 B (`48fbb4c6…`); `sha256sum -c` 3× OK. Clean-Portable-
+Commit `eb5e039`, entpackt ohne `.git`/Submodule, Build-only-venv:
+Portable 45.303.875 B (`94a08de8…`), ZIP 45.185.459 B (`086a27c3…`),
+Setup 55.116.142 B (`a7893a37…`); `sha256sum -c` 3× OK. Clean-Portable-
 Smoke und Clean-Setup-Zyklus wie oben, mit denselben Ergebnissen.
 
 ## Offen

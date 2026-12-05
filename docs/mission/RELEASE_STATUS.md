@@ -1,7 +1,7 @@
 # Release Status — 2.8.0 „Signal“
 
 Stand: 05.12.2026. Der finale Build entstand aus einem frischen
-`git archive` von Commit **`d407021`** in
+`git archive` von Commit **`eb5e039`** in
 einer neuen CPython-3.14.7-Build-venv mit ausschließlich
 `requirements-build.txt`. `sha256sum -c` ist für alle drei Artefakte grün.
 
@@ -9,9 +9,9 @@ einer neuen CPython-3.14.7-Build-venv mit ausschließlich
 
 | Datei | Größe | SHA256 |
 |---|---:|---|
-| `FacelessStudioAI-Portable.exe` | 42.141.558 B | `a4623ad38be81eb9ab3ac2bd85e473f0895a3785408edc7dfff21112ec66fb47` |
-| `FacelessStudioAI-Portable.zip` | 42.020.815 B | `d291be903ff6b9b11b1966a7bce243498178974541603bce1a192c385b23f4ea` |
-| `FacelessStudioAI-Setup.exe` | 51.952.447 B | `48fbb4c6f0ba69f32653a7e3cf0ab0fd46b90df4ae14eb44fa96962b6997d542` |
+| `FacelessStudioAI-Portable.exe` | 45.303.875 B | `94a08de84a80023c48b0a7e317454a88d19b36e638a3e1dfcd02a7dd73598334` |
+| `FacelessStudioAI-Portable.zip` | 45.185.459 B | `086a27c3f209a765db9f7fa8de02a6cb49e21d5e270dda12d5d811120b1b39b1` |
+| `FacelessStudioAI-Setup.exe` | 55.116.142 B | `a7893a370a77c4bea9050f3f9671ff85084b51f693ad0f36714dbe16b0b413b2` |
 | `SHA256SUMS.txt` / `BUILD_MANIFEST.json` | erzeugt | vollständige Werte in `dist/` |
 | `SBOM.json` / `THIRD_PARTY_LICENSES.md` | erzeugt | 34 Laufzeitpakete; auch im ZIP/Setup |
 | `licenses/` | 66 Dateien | 65 Paket-Lizenztexte + README; im ZIP/Setup |
@@ -22,7 +22,7 @@ Signatur: **unsigniert**. SmartScreen kann warnen.
 
 - **Clean-Archive-Build** ohne `.git`/Upstream-Inhalte, build-only venv:
   erfolgreich; Portable/ZIP/Setup-Hashes 3× OK.
-- **Clean-Archive-Tests**: 188 passed, 5 skipped (43,87 s; nur fehlende
+- **Clean-Archive-Tests**: 188 passed, 5 skipped (45,47 s; nur fehlende
   Upstream-Submodule, nicht als bestanden gezählt).
 - **Projekt-Tests mit Upstream**: 193 passed; Ruff clean.
 - **Portable-Smoke** auf dem Clean-Artefakt: Health OK, 21 Effekte,
@@ -66,7 +66,7 @@ Signatur: **unsigniert**. SmartScreen kann warnen.
 
 ## Arbeitsbaum
 
-`dist/` ist absichtlich nicht getrackt. Der Quellcommit `d407021` enthält
+`dist/` ist absichtlich nicht getrackt. Der Quellcommit `eb5e039` enthält
 Code und Release-Dokumentation; dieser Statusbericht und die
 Clean-Build-Zahlen werden als nachfolgender Docs-Commit festgehalten. Es
 wurde nicht gepusht.
