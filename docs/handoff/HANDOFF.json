@@ -1,5 +1,8 @@
 {
   "project": "Faceless Studio AI",
+  "historical": true,
+  "historical_note": "Stand 04.12.2026 (Milestone 2F); keine aktuelle Statusquelle. Maßgeblich sind docs/mission/CURRENT_STATE.json und docs/mission/RELEASE_STATUS.md.",
+  "superseded_by": "docs/mission/CURRENT_STATE.json",
   "milestone": "Milestone 2F Completed",
   "git_branch": "master",
   "status": "Ready for model switch and checkpoint",
