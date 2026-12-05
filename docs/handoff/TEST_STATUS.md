@@ -19,7 +19,10 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   (72.112 Bytes, 3,6 s), Mittenpixel 126/0/128, AAC, Poster 3.283 Bytes,
   Port geschlossen.
 - **Setup/Uninstaller:** 16/16 Checks im isolierten Pfad-Zyklus, inklusive
-  66 Lizenzdateien und `SBOM.json`; direkter `--silent`-Lauf ohne Elevation.
+  installierter Lizenzdatei(en) und `SBOM.json`; der Check verlangt mindestens
+  eine `LICENSE*`-Datei, nicht die Anzahl. Die 66 Lizenzdateien sind separat
+  in `dist/licenses/` und im ZIP belegt. Direkter `--silent`-Lauf ohne
+  Elevation.
 - **Studio-UI:** Screenshot 1600×900 plus Playwright: Receipt-Tab öffnet,
   Runtime `2/2 packaged` (lokaler Quell-Preview), Render-SHA sichtbar,
   kein `undefined`/`(s)`, echte Audio-Wellenform vorhanden. Auf dem

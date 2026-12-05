@@ -1,7 +1,11 @@
 # Master Mission: Faceless Studio AI — Hybrid Cinema Studio & Autonomous Production
 
 > **Datum:** 2026-12-04  
-> **Status:** Modellwechsel-Checkpoint (Milestone 2F abgeschlossen, Fortsetzung mit neuem Modell vorbereitet)
+> **Status:** Modellwechsel-Checkpoint (Milestone 2F abgeschlossen, Fortsetzung mit neuem Modell vorbereitet)  
+> **Historisch:** Dieses Strategiepapier beschreibt den Stand vor dem
+> 2.8.0-Release. Aktuelle Status- und Evidenzquellen sind
+> `docs/mission/CURRENT_STATE.json`, `docs/mission/RELEASE_STATUS.md` und
+> `docs/mission/MASTER_MISSION.md`.
 
 ## Mission Statement
 Entwicklung und vollständige Etablierung des **Faceless Studio AI — Hybrid Cinema Studio** als vollautonome, professionelle und eigenständige KI-Videoproduktionsanwendung. Das System kombiniert deterministisches Task-Scheduling, versionierte SQLite-Prozesszustände (Optimistic Concurrency Control), Multitrack Timeline Editing, Real-Time Web Workspace SPAs, Multi-Agent Collaboration, Multi-Provider LLM-Orchestrierung sowie strenge Anti-AI-Slop-Qualitätsprüfungen.

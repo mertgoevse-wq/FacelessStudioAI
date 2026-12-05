@@ -9,13 +9,15 @@ im Portable-ZIP.
 
 | Kommando | Ergebnis |
 |---|---|
-| `pytest tests --ignore=tests/test_capture_github.py` (Projektbaum) | **193 passed** (42,58 s) |
+| `pytest tests --ignore=tests/test_capture_github.py` (Projektbaum) | **193 passed** |
 | Dasselbe im frischen `git archive` ohne Submodule | **188 passed, 5 skipped** |
-| `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** (11,10 s) |
+| `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** |
 | `ruff check scripts tests` | All checks passed |
 
-Es wurden keine Tests deaktiviert oder übersprungen, um ein PASS zu erhalten.
-`tests/test_capture_github.py` ist opt-in und wurde nicht ausgeführt; es wird
+Im Standardlauf wurden keine Tests deaktiviert oder übersprungen, um ein
+PASS zu erhalten. Die 5 Skips im Clean-Archive-Lauf sind ausschließlich die
+fehlenden Upstream-Submodule und werden nicht als bestanden gezählt.
+`tests/test_capture_github.py` ist opt-in, wurde nicht ausgeführt und wird
 hier nicht als bestanden gezählt.
 
 ## Echte Medien- und Render-Evidenz
