@@ -206,6 +206,8 @@ class ProductionDrafts:
                     "role_applied": bool(routing.get("role_applied")),
                     "role_fallback": bool(routing.get("role_fallback")),
                     "routing_targets": routing.get("targets", []),
+                    "cost_status": response.get("cost_status"),
+                    "cost_evidence": response.get("cost_evidence"),
                     "started_at": started, "finished_at": _now(), "latency_ms": response.get("latency_ms"),
                     "reported_cost_usd": reported_cost(response.get("usage")),
                 }
@@ -260,6 +262,8 @@ class ProductionDrafts:
             "role_applied": bool(routing.get("role_applied")),
             "role_fallback": bool(routing.get("role_fallback")),
             "routing_targets": routing.get("targets", []),
+            "cost_status": response.get("cost_status"),
+            "cost_evidence": response.get("cost_evidence"),
             "started_at": started, "finished_at": _now(),
             "latency_ms": response.get("latency_ms"),
             "reported_cost_usd": reported_cost(response.get("usage")),

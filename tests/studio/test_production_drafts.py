@@ -178,6 +178,8 @@ def test_parallel_draft_runs_through_a_real_provider_runtime(tmp_path):
     )
     service.connect("nvidia_nim", "nvapi-test-secret")
     service.discover("nvidia_nim")
+    service.connect("pollinations", "")
+    service.discover("pollinations")
     runtime = ProviderRuntime(service, {"strategy": "direct"})
     client, project, _ = build(tmp_path, runtime)
     path = f"/api/studio/projects/{project}/production-draft"
@@ -191,7 +193,13 @@ def test_parallel_draft_runs_through_a_real_provider_runtime(tmp_path):
     assert [item["role"] for item in draft["results"]] == [
         "writer", "researcher", "cinematographer", "sound", "qa"
     ]
-    assert all(item["provider_id"] == "nvidia_nim" for item in draft["results"])
+    by_role = {item["role"]: item for item in draft["results"]}
+    assert by_role["writer"]["provider_id"] == "nvidia_nim"
+    assert by_role["researcher"]["provider_id"] == "pollinations"
+    assert by_role["cinematographer"]["provider_id"] == "nvidia_nim"
+    assert by_role["sound"]["provider_id"] == "pollinations"
+    assert by_role["qa"]["provider_id"] == "nvidia_nim"
+    assert all(item["cost_status"] == "free" for item in draft["results"])
     assert all(item["role_applied"] for item in draft["results"])
 
 

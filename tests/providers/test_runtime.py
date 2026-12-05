@@ -438,3 +438,35 @@ def test_runtime_chat_reports_role_fallback_without_a_free_role_route(tmp_path):
     assert result["routing"]["role"] == "image"
     assert result["routing"]["role_applied"] is False
     assert result["routing"]["role_fallback"] is True
+
+
+def test_crew_role_slots_distribute_free_routes_without_paid_targets(tmp_path):
+    adapter = FlakyAdapter(failures=0)
+    store = SQLiteStore(tmp_path / "studio.db")
+    service = ProviderService(
+        store=store,
+        vault=CredentialVault(store, protector=InMemoryProtector()),
+        adapter_factory=lambda _base, _key: adapter,
+    )
+    service.connect("nvidia_nim", "nvapi-test-secret")
+    service.discover("nvidia_nim")
+    service.connect("pollinations", "")
+    service.discover("pollinations")
+    runtime = ProviderRuntime(
+        service, CHAMPION_VERIFIED, adapter_factory=lambda _provider_id: adapter
+    )
+
+    routes = {role: runtime._role_targets(role)[0] for role in (
+        "writer", "researcher", "cinematographer", "sound", "qa"
+    )}
+
+    assert routes["writer"][0][0] == "nvidia_nim"
+    assert routes["researcher"][0][0] == "pollinations"
+    assert routes["cinematographer"][0][0] == "nvidia_nim"
+    assert routes["sound"][0][0] == "pollinations"
+    assert routes["qa"][0][0] == "nvidia_nim"
+    assert all(
+        decision.status.value == "free"
+        for _role, targets in routes.items()
+        for _provider, _model, decision in [runtime._target(targets[0][0])]
+    )

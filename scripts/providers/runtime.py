@@ -57,6 +57,20 @@ LOCAL_RATE_LIMIT = RateLimit(requests_per_second=0.5, burst=2, max_concurrency=1
 CHAT_PROMPT = "Antworte mit genau einem Wort: PONG"
 JSON_PROMPT = 'Return only this JSON object: {"status":"ok"}'
 
+#: Crew-Rollen werden auf die ersten zwei freien Rollenrouten verteilt.
+#: Die Paare in ``PARALLEL_GROUPS`` (writer/researcher und
+#: cinematographer/sound) landen dadurch auf unterschiedlichen Zielen; QA
+#: nutzt wie Writer die erste Route. Nur kostenlose/lokale Routen kommen in
+#: ``_role_targets`` überhaupt an. Fällt ein Ziel aus, enthält die Liste die
+#: übrigen freien Routen als Fallback.
+ROLE_TARGET_SLOTS = {
+    "writer": 0,
+    "researcher": 1,
+    "cinematographer": 0,
+    "sound": 1,
+    "qa": 0,
+}
+
 
 class _ServiceAdapter:
     """Proxy, der den Adapter (und damit den DPAPI-Key) pro Aufruf frisch lädt."""
@@ -231,7 +245,12 @@ class ProviderRuntime:
         """
         targets: list[tuple[str, str]] = []
         decisions: dict[str, CostDecision] = {}
-        for route in self.service.role_routes(role):
+        routes = self.service.role_routes(role)
+        slot = ROLE_TARGET_SLOTS.get(role, 0)
+        if len(routes) > 1:
+            slot %= len(routes)
+            routes = routes[slot:] + routes[:slot]
+        for route in routes:
             provider_id = route["provider_id"]
             if provider_id in decisions:
                 continue
