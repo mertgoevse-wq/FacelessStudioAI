@@ -1,0 +1,69 @@
+{
+  "observed_at": "2026-12-05T19:56:40Z",
+  "results": [
+    {
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "status": 200,
+      "latency_ms": 1219.5,
+      "text": "PONG",
+      "usage": {
+        "prompt_tokens": 24,
+        "completion_tokens": 19,
+        "total_tokens": 43,
+        "cost": null,
+        "cost_details": {}
+      },
+      "resolved_model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "error": null
+    },
+    {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "status": 200,
+      "latency_ms": 1141.8,
+      "text": "PONG",
+      "usage": {
+        "prompt_tokens": 24,
+        "completion_tokens": 159,
+        "total_tokens": 183,
+        "cost": null,
+        "cost_details": {}
+      },
+      "resolved_model": null,
+      "error": null,
+      "max_tokens": 512
+    },
+    {
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "status": 200,
+      "latency_ms": 1155.2,
+      "text": "PONG",
+      "usage": {
+        "prompt_tokens": 17,
+        "completion_tokens": 3,
+        "total_tokens": 20,
+        "cost": null,
+        "cost_details": {}
+      },
+      "resolved_model": "nvidia/nemotron-3.5-bolt-e4b",
+      "error": null
+    },
+    {
+      "model": "google/gemma-3-12b-it",
+      "status": 402,
+      "latency_ms": 6.7,
+      "text": null,
+      "usage": null,
+      "resolved_model": null,
+      "error": "0-EUR-Policy: 'nvidia_nim/google/gemma-3-12b-it' hat keinen belegten Preis und ist ohne ausdrückliche Freigabe gesperrt. Dokumentierten Free-Tarif nachweisen oder die unbekannten Preise für diesen Provider bewusst freigeben."
+    },
+    {
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "status": 402,
+      "latency_ms": 6.2,
+      "text": null,
+      "usage": null,
+      "resolved_model": null,
+      "error": "0-EUR-Policy: 'nvidia_nim/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning' hat keinen belegten Preis und ist ohne ausdrückliche Freigabe gesperrt. Dokumentierten Free-Tarif nachweisen oder die unbekannten Preise für diesen Provider bewusst freigeben."
+    }
+  ]
+}

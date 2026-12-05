@@ -1,5 +1,31 @@
 # Next Checkpoint
 
+## UI-QA und sichere Temp-Bereinigung · 05.12.2026
+
+Die Studio-Oberfläche wurde mit dem getrackten Harness in einem isolierten
+Server (`127.0.0.1:8137`, `.tmp/qa_data`) bei **1280×720, 1366×768 und
+1920×1080** geprüft. Alle drei Viewports bestanden: kein horizontaler
+Overflow, Drag (Startframe verschoben und persistiert), Trim (Dauer verkürzt
+und persistiert), Split (4→5 Clips), Undo/Redo, Reload-Persistenz und ein
+echter MP4-Drop. Bei 1280×720 zusätzlich Render, Download, Fullscreen-Ein-
+und -Austritt, Simple- und Live-Workspace. Keine Console- oder Page-Errors.
+[Ergebnis](ui-qa-2026-12-05.json) · [Visueller Bericht](UI_QA_2026-12-05.md)
+
+Sichere Build-/Temp-Reste im Repository wurden entfernt, darunter
+`.tmp/cinema-director-qa` (ca. 1,1 GB), QA-Fixtures, Pytest-Basetemp,
+`__pycache__`, `.ruff_cache` und temporäre Provider-Hilfsdateien. `dist/`,
+`artifacts/`, `data/` und `.venv` blieben erhalten. Freier Speicher:
+**18 GB → 19 GB**. Ein bereits geöffnetes AURA-QA-Fenster hält noch ein
+kleines Profil/DB (~17 MB); vor dem vollständigen Löschen schließen.
+
+Verifikation: `pytest tests -q -p no:cacheprovider` → **298 passed,
+7 deselected**; Ruff clean; `node --check` für Studio- und Draft-JS clean.
+Keine bestätigten UI-Fehler, daher kein UI-Codeeingriff in diesem Lauf.
+
+**Nächster konkreter Schritt:** Die Rollenmatrix und den parallelen
+Draft-Modus nach dem Neustart des regulären Servers im Browser prüfen und
+die noch offene Google-Flow-Handoff-Ansicht als Assisted-Modus anbinden.
+
 **NVIDIA-Nachtest am 05.12.2026:** Neuer DPAPI-Schlüssel gespeichert. Katalog HTTP 200. Ultra, Lightning und Bolt antworteten jeweils HTTP 200 mit PONG. Die Antworten enthielten keine Kostenangabe. Das offizielle Fünf-Stunden-Kontingent meldete anschließend 0 %, das Wochenkontingent 84 %. [Nachweis](nvidia-nemotron-retest-2026-12-05.json)
 
 ## Übergabe an Freebuff · Provider und One-Prompt-Produktion

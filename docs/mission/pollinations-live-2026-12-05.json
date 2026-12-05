@@ -1,0 +1,33 @@
+{
+  "provider": {
+    "provider_id": "pollinations",
+    "auth_mode": "anonymous",
+    "has_credential": true,
+    "selected_model": null
+  },
+  "models": [
+    {
+      "model_id": "openai-fast",
+      "cost_status": "free",
+      "capabilities": {
+        "text": "unverified"
+      }
+    }
+  ],
+  "inference": {
+    "text": "PONG",
+    "model_id": "openai-fast",
+    "resolved_model": "gpt-6-luna-classic",
+    "latency_ms": 862.1831999626011,
+    "usage": {
+      "prompt_tokens": 255,
+      "completion_tokens": 6,
+      "total_tokens": 261,
+      "cost": null,
+      "cost_details": {}
+    },
+    "cost_status": "free",
+    "routing": null
+  },
+  "observed_at": "2026-12-05T19:59:18Z"
+}

@@ -1,0 +1,425 @@
+{
+  "observed_at": "2026-12-05T19:59:26Z",
+  "summary": {
+    "provider_id": "omniroute",
+    "roles": [
+      {
+        "role": "writer",
+        "label": "Script & Hook",
+        "count": 16615
+      },
+      {
+        "role": "director",
+        "label": "Regie & Shotplan",
+        "count": 16615
+      },
+      {
+        "role": "cinematographer",
+        "label": "Kamera & visuelle Sprache",
+        "count": 10609
+      },
+      {
+        "role": "image",
+        "label": "Bildgenerierung",
+        "count": 541
+      },
+      {
+        "role": "video",
+        "label": "Bewegtbild",
+        "count": 264
+      },
+      {
+        "role": "audio",
+        "label": "Voice & Musik",
+        "count": 222
+      },
+      {
+        "role": "qa",
+        "label": "Kontinuität & QA",
+        "count": 16615
+      },
+      {
+        "role": "embedding",
+        "label": "Retrieval",
+        "count": 157
+      },
+      {
+        "role": "ocr",
+        "label": "Texterkennung",
+        "count": 12
+      },
+      {
+        "role": "rerank",
+        "label": "Ranking",
+        "count": 8
+      }
+    ],
+    "total_assignments": 61658
+  },
+  "samples": {
+    "video": [
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/grok-1.5-video",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/grok-imagine-video",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/grok-imagine-video-1.5-preview",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/happyhorse-1.0-video-edit",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/inkling",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-3.0-turbo",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-advanced-custom-elements",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-advanced-lip-sync",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-audio",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-custom-elements",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-custom-voices",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-effects",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-motion-control",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-multi-elements",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-omni-video",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-video",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/kling-video-extend",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/pixverse-video",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/sora_video2",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/sora_video2-pro",
+        "role": "video",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      }
+    ],
+    "writer": [
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/Doubao-1.5-pro-32k",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/Doubao-1.5-vision-pro-32k",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/Doubao-vision-lite-32k",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/Doubao-vision-pro-32k",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/ERNIE-3.5-8K",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/ERNIE-4.0-8K",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/ERNIE-Functions-8K",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/ERNIE-Lite-8K",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/ERNIE-Speed-128K",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/ERNIE-Speed-8K",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/MiniMax-M2.1-lightning",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/MiniMax-M2.5-lightning",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/MiniMax-M2.7-highspeed",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/MiniMax-Voice-Design",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/SparkDesk-v1.1",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/SparkDesk-v2.1",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/SparkDesk-v3.1",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/SparkDesk-v3.5",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/[次]gemini-3.8-flash",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      },
+      {
+        "provider_id": "omniroute",
+        "model_id": "af/abab5.5-chat",
+        "role": "writer",
+        "source": "metadata",
+        "updated_at": "2026-12-05T19:59:25.741811+00:00",
+        "cost_status": "unknown",
+        "cost_allowed": false
+      }
+    ]
+  }
+}

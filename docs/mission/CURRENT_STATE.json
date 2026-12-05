@@ -7,9 +7,9 @@
     "git_policy": "local commits only, no push",
     "external_cost_eur": 0,
     "branch": "master",
-    "baseline_commit": "acbd672",
-    "last_stable_commit": "56da75a",
-    "active_checkpoint": "omniroute-and-nemotron",
+    "baseline_commit": "962d32d",
+    "last_stable_commit": "962d32d",
+    "active_checkpoint": "ui-qa-and-safe-cleanup",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
@@ -84,14 +84,61 @@
       "monitor": "Fullscreen via the browser fullscreen API",
       "visual_evidence": "docs/mission/VISUAL_QA.md"
     },
-    "frontend": "web/studio NLE workspace with media bin, program monitor, source-window audio waveform, inspector, receipt and runtime counts; Playwright check at 1600x900 plus 1280x720/1366x768/1920x1080 with clip-drag/trim/split/reload and media drag-and-drop upload, no console errors; tracked harness scripts/qa/studio_ui_check.py",
+    "frontend": "web/studio NLE workspace; Playwright harness passed at 1280x720, 1366x768 and 1920x1080 with clip drag/trim/split/undo/redo/reload, workspaces, real render/download/fullscreen at 1280 and synthetic real-media drop; no console/page errors; tracked harness scripts/qa/studio_ui_check.py",
     "storage": {
       "manager": "scripts/storage/manager.py",
       "categories": 10,
       "config": "data/storage.json (created on first save)",
       "preflight": "HTTP 507 before render/declared upload when free space minus reserve is insufficient; 411 without Content-Length; 409 for a body exceeding the declared length and until restart after path changes",
       "cleanup": "previews/proxies/temp only below <root>/.faceless-studio/cache or in a marked empty external cache; markers are invalid under the root and root changes that would place a marked cache under the root are rejected; assets/renders/exports/models/training untouched",
-      "ui": "Provider Hub -> Storage & Performance, 1280x720 runtime check"
+      "ui": "Provider Hub -> Storage & Performance, 1280x720 runtime check",
+      "last_safe_cleanup": {
+        "date": "2026-12-05",
+        "free_before_gb": 18,
+        "free_after_gb": 19,
+        "removed": [
+          ".tmp/cinema-director-qa QA media/profile (partial; running AURA QA window locks ~17 MB)",
+          ".tmp QA data/fixtures/screenshots staging",
+          ".tmp pytest basetemp",
+          "__pycache__",
+          ".pytest_cache where removable",
+          ".ruff_cache",
+          "root temporary OmniRoute/NVIDIA helper files"
+        ],
+        "kept": [
+          "dist release artifacts",
+          "artifacts",
+          "data",
+          ".venv",
+          "real studio database"
+        ]
+      }
+    },
+    "ui_qa_2026_12_05": {
+      "status": "PASS",
+      "harness": "scripts/qa/studio_ui_check.py",
+      "server": "isolated 127.0.0.1:8137, FACELESS_DATA_DIR=.tmp/qa_data",
+      "viewports": [
+        "1280x720",
+        "1366x768",
+        "1920x1080"
+      ],
+      "checks": [
+        "layout",
+        "drag",
+        "trim",
+        "split",
+        "undo/redo",
+        "reload persistence",
+        "synthetic real-MP4 drop",
+        "Simple workspace",
+        "Live workspace",
+        "render/download/fullscreen at 1280x720"
+      ],
+      "browser_errors": 0,
+      "result": "docs/mission/ui-qa-2026-12-05.json",
+      "screenshots": "docs/mission/ui-qa-2026-12-05/",
+      "visual_review": "docs/mission/UI_QA_2026-12-05.md"
     }
   },
   "providers": {
@@ -193,7 +240,8 @@
     },
     "templates": {
       "count": 6,
-      "contact_sheet": "artifacts/templates/contact_sheet.png"
+      "contact_sheet": "artifacts/templates/contact_sheet.png",
+      "prompt_gallery": "6 prompt templates in artifacts/templates/prompts.json, merged into /api/templates and shown with copy support in web/templates; clipboard copy verified at 1280x720"
     },
     "productions": [
       {
@@ -210,7 +258,19 @@
         "rea_shots": 6
       }
     ],
-    "ai_video_generation": false
+    "ai_video_generation": false,
+    "social_reel_test_2026_12_05": {
+      "file": "docs/mission/social-reel-test-2026-12-05.mp4",
+      "sha256": "d52f7b7d6896e670dd2a5437f23a8be55360bdc8eb114c3383e74028431d1ecf",
+      "duration_s": 8.0,
+      "resolution": "1080x1920",
+      "fps": 30,
+      "audio_integrated_lufs": -13.9,
+      "audio_true_peak_dbfs": -4.2,
+      "contact_sheet": "docs/mission/social-reel-contact.png",
+      "evidence": "docs/mission/social-reel-test-2026-12-05.json",
+      "note": "Title card rendered in headless Chromium and assembled with FFmpeg; audio from local AURA commercial, loudness-normalized. Static product-template section, not a generative AI video."
+    }
   },
   "rea": {
     "analyses": [
@@ -256,14 +316,14 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "290 passed, 7 network-deselected (pytest tests -q, 05.12.2026; OmniRoute, Nemotron, timeline history, Studio control, production draft, account and Codex)",
+    "full_suite": "298 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
-    "ruff": "All checks passed",
+    "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
     "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
     "storage_suite": "18 manager + 8 API tests",
     "kilo_suite": "Kilo/Policy/Runtime tests in tests/providers; live anonymous PONG, SSE, JSON and 8-model capability sample",
-    "qa_harness": "provider_ui_check.py + 3-viewport studio_ui_check.py; current 1280x720 run exit 0"
+    "qa_harness": "studio_ui_check.py: 3/3 viewports passed with real-MP4 drop; 1280x720 render/download/fullscreen passed; UI JSON docs/mission/ui-qa-2026-12-05.json"
   },
   "open_limitations": [
     "Real generative video, 4K, character continuity, music not implemented",
@@ -274,11 +334,12 @@
     "Unsigned builds; interactive installer dialogs not exercised",
     "Build is reproducibly executable, not byte-identical",
     "Native Edge window and real Windows Explorer drag not tested",
-    "NVIDIA live 403; 40 RPM is a local gate, not a provider measurement",
     "Storage paths on external drives and restart remount only tested with mocked disk measurements, not a physical SSD",
     "Capability sample covers 8/16 discovered Kilo models; the other 8 remain unverified until probed",
     "scaledown/toolcall:free is a tools-only endpoint and is honestly marked unsupported for plain chat/JSON",
-    "stealth/tinsel-alpha text is supported; only its JSON probe ended in length and is unverified; baidu text got 429 and is unverified"
+    "stealth/tinsel-alpha text is supported; only its JSON probe ended in length and is unverified; baidu text got 429 and is unverified",
+    "AURA QA window still holds a small locked .tmp/cinema-director-qa profile; close it before deleting the rest.",
+    "The social reel is an FFmpeg/browser-assembled local test, not generative video; its visual source section is static."
   ],
   "codename": "Signal"
 }
