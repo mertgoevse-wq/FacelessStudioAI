@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS events (
     kind TEXT NOT NULL,
     message TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS events_project_cursor ON events(project_id, id);
 CREATE TABLE IF NOT EXISTS production_drafts (
     id TEXT PRIMARY KEY,
     project_id TEXT NOT NULL,

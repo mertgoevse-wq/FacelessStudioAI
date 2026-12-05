@@ -2,7 +2,7 @@
    Every value shown here comes from SQLite, ffprobe or the render receipt.
    No simulated progress, no placeholder clips, no invented measurements. */
 
-import { createWorkspaces } from "./workspaces.js?v=3";
+import { createWorkspaces } from "./workspaces.js?v=4";
 import { createProductionDraft } from "./production-draft.js";
 
 const state = {
@@ -28,7 +28,7 @@ const state = {
 const $ = (id) => document.getElementById(id);
 const GUTTER = 132;
 const workspaces = createWorkspaces({
-  $, el, api, state, isRenderStale, fitProgramFrame, syncSequence: afterEdit, toast,
+  $, el, state, isRenderStale, fitProgramFrame, syncSequence: afterEdit, toast,
 });
 const productionDraft = createProductionDraft({ $, api, el });
 

@@ -416,7 +416,9 @@ def check_workspaces(
         page.wait_for_function("document.fullscreenElement === null")
         rendered = True
 
-    picker.select_option("live")
+    with page.expect_response(lambda response: response.url.endswith("/event-stream")) as connected:
+        picker.select_option("live")
+    assert connected.value.headers["content-type"].startswith("text/event-stream")
     page.locator("#activityPanel").wait_for(state="visible")
     page.locator("#activityList .activity-event").first.wait_for()
     track_name = f"Live activity {label}"

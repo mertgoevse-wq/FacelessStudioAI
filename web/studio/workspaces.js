@@ -1,6 +1,6 @@
 const MODES = new Set(["professional", "simple", "live"]);
 const MODE_COOKIE = "faceless-studio-workspace";
-const POLL_INTERVAL = 2000;
+const MAX_EVENTS = 100;
 const eventLabels = {
   project: "Sequence", revision: "Timeline", render: "Render",
   draft_queued: "Draft", draft_done: "Draft", draft_failed: "Draft",
@@ -9,13 +9,12 @@ const eventLabels = {
 };
 const eventTime = new Intl.DateTimeFormat([], { timeStyle: "medium" });
 
-export function createWorkspaces({ $, el, api, state, isRenderStale, fitProgramFrame, syncSequence, toast }) {
+export function createWorkspaces({ $, el, state, isRenderStale, fitProgramFrame, syncSequence, toast }) {
   const picker = $("workspaceMode");
   const activityList = $("activityList");
   const syncButton = $("activitySync");
   let projectId = null;
-  let newestEvent = null;
-  let request = null;
+  let stream = null;
   let syncing = false;
 
   function setStatus(message) {
@@ -34,26 +33,33 @@ export function createWorkspaces({ $, el, api, state, isRenderStale, fitProgramF
     return row;
   }
 
-  async function poll() {
-    if (picker.value !== "live" || !projectId || request) return;
-    const controller = new AbortController();
-    request = controller;
-    try {
-      const { events } = await api(`/api/studio/projects/${encodeURIComponent(projectId)}/events?recent=true`, {
-        signal: controller.signal,
-      });
-      if (controller.signal.aborted) return;
-      const latest = events.at(-1)?.id ?? null;
-      if (latest !== newestEvent) {
-        activityList.replaceChildren(...events.reverse().map(renderEvent));
-        newestEvent = latest;
-      }
-      setStatus(events.length ? "Sequence edits, renders and agent tasks" : "No recorded activity yet");
-    } catch (error) {
-      if (!controller.signal.aborted) setStatus(`Activity unavailable · ${error.message}`);
-    } finally {
-      if (request === controller) request = null;
-    }
+  function disconnect() {
+    stream?.close();
+    stream = null;
+  }
+
+  function connect() {
+    if (picker.value !== "live" || !projectId || stream) return;
+    activityList.replaceChildren();
+    setStatus("Connecting to project activity…");
+    const source = new EventSource(`/api/studio/projects/${encodeURIComponent(projectId)}/event-stream`);
+    stream = source;
+    let newestEvent = 0;
+    source.onopen = () => {
+      if (stream === source) setStatus("Sequence edits, renders and agent tasks");
+    };
+    source.onerror = () => {
+      if (stream !== source) return;
+      setStatus(source.readyState === EventSource.CLOSED ? "Project activity unavailable" : "Reconnecting to project activity…");
+    };
+    source.addEventListener("project-event", (message) => {
+      if (stream !== source) return;
+      const event = JSON.parse(message.data);
+      if (event.id <= newestEvent) return;
+      newestEvent = event.id;
+      activityList.prepend(renderEvent(event));
+      if (activityList.childElementCount > MAX_EVENTS) activityList.lastElementChild.remove();
+    });
   }
 
   function update() {
@@ -84,12 +90,10 @@ export function createWorkspaces({ $, el, api, state, isRenderStale, fitProgramF
 
     if (projectId !== (project?.id ?? null)) {
       projectId = project?.id ?? null;
-      request?.abort();
-      request = null;
-      newestEvent = null;
+      disconnect();
       activityList.replaceChildren();
       setStatus(projectId ? "Loading recent activity…" : "Waiting for a sequence");
-      void poll();
+      connect();
     }
   }
 
@@ -100,8 +104,8 @@ export function createWorkspaces({ $, el, api, state, isRenderStale, fitProgramF
     document.querySelector(".inspector").hidden = picker.value === "simple";
     $("activityPanel").hidden = picker.value !== "live";
     $("productionGuide").hidden = picker.value !== "simple";
-    if (picker.value === "live") void poll();
-    else request?.abort();
+    if (picker.value === "live") connect();
+    else disconnect();
     fitProgramFrame();
   }
 
@@ -150,7 +154,6 @@ export function createWorkspaces({ $, el, api, state, isRenderStale, fitProgramF
       fullscreenButton.setAttribute("aria-label", label);
       fullscreenButton.title = label;
     });
-    window.setInterval(poll, POLL_INTERVAL);
   }
 
   return { bind, update };

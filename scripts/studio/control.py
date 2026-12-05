@@ -1,0 +1,204 @@
+"""Loopback-only tool discovery, execution and project event streams."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+import uuid
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import StreamingResponse
+from integrations.local_request import local_origin
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from studio.service import StudioService
+
+CALL_TIMEOUT = 10
+STREAM_POLL_INTERVAL = 0.75
+STREAM_HEARTBEAT = 15
+
+
+class NoArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class Cursor(NoArguments):
+    since_id: int = Field(default=0, ge=0, le=2**63 - 1)
+
+
+class FindEvent(NoArguments):
+    event_id: int = Field(ge=1, le=2**63 - 1)
+
+
+class ProjectEvent(BaseModel):
+    id: int
+    project_id: str
+    ts: str
+    agent: str
+    kind: str
+    message: str
+
+
+class Track(BaseModel):
+    track_id: str
+    name: str
+    track_type: str
+
+
+class Clip(BaseModel):
+    clip_id: str
+    track_id: str
+    asset_id: str
+    start_frame: int
+    duration_frames: int
+    asset_missing: bool
+
+
+class ProjectState(BaseModel):
+    project_id: str
+    title: str
+    width: int
+    height: int
+    fps: int
+    revision: int
+    duration_frames: int
+    render_duration_frames: int
+    clip_count: int
+    tracks: list[Track]
+    clips: list[Clip]
+    problems: list[str]
+
+
+class Observation(BaseModel):
+    events: list[ProjectEvent]
+    next_cursor: int
+
+
+class ActionEvidence(BaseModel):
+    event: ProjectEvent | None
+
+
+class ToolCall(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=80)
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Tool:
+    description: str
+    input: type[BaseModel]
+    output: type[BaseModel]
+
+
+TOOLS = {
+    "studio.get_state": Tool("Read the current sequence and media timeline.", NoArguments, ProjectState),
+    "studio.observe": Tool("Read up to 100 recorded project events after an event cursor.", Cursor, Observation),
+    "studio.verify_action": Tool("Verify that an immutable event ID belongs to this project.", FindEvent, ActionEvidence),
+}
+
+
+def _call(
+    studio: StudioService, project_id: str, arguments: BaseModel,
+) -> BaseModel:
+    project = studio.get_project(project_id)
+    if isinstance(arguments, Cursor):
+        events = studio.events(project_id, arguments.since_id)
+        next_cursor = events[-1]["id"] if events else arguments.since_id
+        return Observation.model_validate({"events": events, "next_cursor": next_cursor})
+    if isinstance(arguments, FindEvent):
+        events = studio.events(project_id, arguments.event_id - 1, limit=1)
+        event = events[0] if events and events[0]["id"] == arguments.event_id else None
+        return ActionEvidence.model_validate({"event": event})
+    timeline = studio.timeline(project_id)
+    return ProjectState.model_validate({
+        **timeline, "title": project["title"], "clip_count": len(timeline["clips"]),
+    })
+
+
+async def event_stream(
+    studio: StudioService, request: Request, project_id: str, cursor: int | None,
+) -> AsyncIterator[str]:
+    records = await asyncio.to_thread(studio.events, project_id, cursor or 0, recent=cursor is None)
+    watermark = cursor or 0
+    next_heartbeat = time.monotonic() + STREAM_HEARTBEAT
+    while not await request.is_disconnected():
+        for event in records:
+            watermark = event["id"]
+            payload = ProjectEvent.model_validate(event).model_dump_json()
+            yield f"id: {watermark}\nevent: project-event\ndata: {payload}\n\n"
+            next_heartbeat = time.monotonic() + STREAM_HEARTBEAT
+        if time.monotonic() >= next_heartbeat:
+            yield ": heartbeat\n\n"
+            next_heartbeat = time.monotonic() + STREAM_HEARTBEAT
+        if len(records) < 100:
+            await asyncio.sleep(STREAM_POLL_INTERVAL)
+        records = await asyncio.to_thread(studio.events, project_id, watermark)
+
+
+def register_control_routes(app: FastAPI, studio: StudioService) -> None:
+    @app.get("/api/studio/control/tools")
+    def list_tools(request: Request) -> dict[str, Any]:
+        local_origin(request)
+        return {
+            "version": 1,
+            "tools": [{
+                "name": name, "description": tool.description,
+                "permission": "project:read", "preconditions": ["existing project"],
+                "timeout_seconds": CALL_TIMEOUT, "mutates": False,
+                "input_schema": tool.input.model_json_schema(),
+                "output_schema": tool.output.model_json_schema(),
+            } for name, tool in TOOLS.items()],
+        }
+
+    @app.post("/api/studio/projects/{project_id}/control/call")
+    async def call(project_id: str, body: ToolCall, request: Request) -> dict[str, Any]:
+        local_origin(request, json_post=True)
+        tool = TOOLS.get(body.name)
+        if tool is None:
+            raise HTTPException(404, "Unknown Studio tool.")
+        try:
+            arguments = tool.input.model_validate(body.arguments)
+        except ValidationError as error:
+            raise HTTPException(422, error.errors(
+                include_url=False, include_context=False, include_input=False,
+            )) from error
+        started = time.monotonic()
+        try:
+            result = await asyncio.wait_for(
+                asyncio.to_thread(_call, studio, project_id, arguments), CALL_TIMEOUT,
+            )
+        except TimeoutError as error:
+            raise HTTPException(504, "Studio read exceeded its deadline.") from error
+        return {
+            "tool": body.name,
+            "receipt": {
+                "request_id": uuid.uuid4().hex,
+                "project_id": project_id,
+                "elapsed_ms": round((time.monotonic() - started) * 1000, 3),
+            },
+            "result": result.model_dump(),
+        }
+
+    @app.get("/api/studio/projects/{project_id}/event-stream")
+    async def stream(
+        project_id: str, request: Request,
+        since_id: int | None = Query(default=None, ge=0, le=2**63 - 1),
+    ) -> StreamingResponse:
+        local_origin(request)
+        await asyncio.to_thread(studio.get_project, project_id)
+        last_id = request.headers.get("last-event-id")
+        if last_id is not None:
+            try:
+                since_id = int(last_id)
+            except ValueError as error:
+                raise HTTPException(400, "Invalid project event cursor.") from error
+            if not 0 <= since_id <= 2**63 - 1:
+                raise HTTPException(400, "Invalid project event cursor.")
+        return StreamingResponse(
+            event_stream(studio, request, project_id, since_id),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        )
