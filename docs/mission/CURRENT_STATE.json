@@ -2,7 +2,7 @@
   "product": "Faceless Studio AI",
   "version": "2.8.0",
   "checkpoint": "2026-12-05",
-  "source_commit": "pending local commit; clean-archive build pending",
+  "source_commit": "7b0b97d6ca9314ae1d3d15d2e221a844ea8ea87a",
   "session": {
     "engineer": "Freebuff",
     "git_policy": "local commits only, no push",
@@ -121,25 +121,25 @@
     "fine_tuning": "not performed"
   },
   "release": {
-    "status": "local build succeeded; clean-archive build pending; portable real-media smoke passed; isolated setup/uninstall cycle passed",
-    "build_method": "git archive from c2cc9ef; fresh CPython 3.14.7 build-only venv; requirements-build.txt",
+    "status": "clean git-archive build verified; checksums OK; portable real-media smoke passed; isolated and direct silent setup/uninstall passed",
+    "build_method": "git archive from 7b0b97d; fresh CPython 3.14.7 build-only venv; requirements-build.txt",
     "artifacts": {
-      "FacelessStudioAI-Portable.exe": 51442989,
-      "FacelessStudioAI-Portable.zip": 51192195,
-      "FacelessStudioAI-Setup.exe": 61115938
+      "FacelessStudioAI-Portable.exe": 46386913,
+      "FacelessStudioAI-Portable.zip": 46266556,
+      "FacelessStudioAI-Setup.exe": 56197257
     },
     "signed": false,
     "requires": [
       "Microsoft Edge",
       "FFmpeg/FFprobe in PATH"
     ],
-    "built_at": "2026-12-04T20:46:09Z",
+    "built_at": "2026-12-05T04:51:14Z",
     "sha256": {
-      "FacelessStudioAI-Portable.exe": "f06d3b69eb38ecd7df6018dfb5e4604b5a172fa7caa2b9e5f1f77fef6f375f7c",
-      "FacelessStudioAI-Portable.zip": "b0a07880b5112e58423053fc4fe03558522c1bb2b67b4849a496e6bade2b7713",
-      "FacelessStudioAI-Setup.exe": "aa4a90721d77ee6446a7726c0a6b353bcc2f5e0ca48d6b930c485031c4740b97"
+      "FacelessStudioAI-Portable.exe": "e2b3fc497a0e5f442a1b5d6e12791faed56181ae4351eba5fc46d02453a55e5d",
+      "FacelessStudioAI-Portable.zip": "0a3cbf79a01c73f7afb1e29d9865b05715dd8eea76ddb594aa5c985111ea8e4f",
+      "FacelessStudioAI-Setup.exe": "316eea04b3a7cfc8664b8f819986fcb9bff850f22a671e4c5d28b07edfa7c69e"
     },
-    "setup_interactive_test": "isolated silent setup/uninstall cycle passed with redirected install dir, Start menu and HKCU test key; no interactive double-click test"
+    "setup_interactive_test": "isolated script cycle 16/16 and direct silent run without elevation; interactive double-click dialogs not performed"
   },
   "tests": {
     "known_green": [
@@ -149,13 +149,12 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "192 passed (Capture-Suite opt-in, not included)",
-    "clean_archive_suite": "pending clean git-archive build",
+    "full_suite": "193 passed with upstream contents at the pins (Capture-Suite opt-in, not included)",
+    "clean_archive_suite": "pending final clean rebuild after audio-delay and installer-license fixes",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed"
   },
   "open_limitations": [
-    "Clean-archive build from the local commit still pending",
     "Real generative video, 4K, character continuity, music not implemented",
     "Only dissolve transition; no keyframes/color grading/audio ducking",
     "Capsule provider generation not run; local package generation validated",

@@ -139,6 +139,11 @@ def verify(setup: Path, work_root: Path | None = None, keep: bool = False) -> di
         exe = install_dir / "FacelessStudioAI.exe"
         checks["exe_nonempty"] = exe.is_file() and exe.stat().st_size > 1_000_000
         checks["uninstaller_installed"] = (install_dir / "uninstall.cmd").is_file()
+        checks["licenses_installed"] = (
+            (install_dir / "licenses").is_dir()
+            and any((install_dir / "licenses").rglob("LICENSE*"))
+        )
+        checks["sbom_installed"] = (install_dir / "SBOM.json").is_file()
         checks["version_file"] = (
             (install_dir / "version.txt").is_file()
             and (install_dir / "version.txt").read_text(encoding="utf-8").strip() == VERSION

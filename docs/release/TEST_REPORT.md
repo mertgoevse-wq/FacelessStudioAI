@@ -8,7 +8,8 @@ und `dist/SHA256SUMS.txt`.
 
 | Kommando | Ergebnis |
 |---|---|
-| `pytest tests --ignore=tests/test_capture_github.py` | **192 passed** (46,42 s) |
+| `pytest tests --ignore=tests/test_capture_github.py` (Projektbaum) | **193 passed** (42,53 s) |
+| Dasselbe im frischen `git archive` ohne Submodule | **187 passed, 5 skipped** (43,26 s) |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **40 passed** (9,86 s) |
 | `ruff check scripts tests` | All checks passed |
 
@@ -63,7 +64,7 @@ Prüfungen waren grün:
 - Keine `faceless_uninstall_*`-Temp-Reste
 
 Der Test hat keine echte Benutzerinstallation verändert. Zusätzlich wurde
-das echte Artefakt `dist/FacelessStudioAI-Setup.exe --silent` mit denselben
+das echte Clean-Artefakt `FacelessStudioAI-Setup.exe --silent` mit denselben
 umgeleiteten Zielen direkt gestartet: Exit 0, keine Elevation, Installation
 und Deinstallation erfolgreich, Installationsordner und Test-Registry-Key
 entfernt. Der isolierte Skript-Test und dieser direkte Lauf bestätigen
@@ -99,5 +100,21 @@ Klick-für-Klick-Regression durchgeführt.
   umgeleiteten Zielen.
 - Keine Signatur (kein Zertifikat vorhanden).
 - Capture-Suite (`tests/test_capture_github.py`) nicht ausgeführt.
-- Frischer `git archive`-Build wird nach dem lokalen Commit separat
-  dokumentiert.
+- Die 5 Skips im Clean-Archive-Lauf sind die fehlenden Upstream-Submodule
+  und werden nicht als bestanden gezählt.
+
+## Clean-Archive-Build
+
+Commit `7b0b97d6ca9314ae1d3d15d2e221a844ea8ea87a`, entpackt mit
+`git archive`, Build-only-venv mit `requirements-build.txt`:
+
+- Portable **46.386.913 B**, ZIP **46.266.556 B**, Setup **56.197.257 B**
+- SHA256: Portable `e2b3fc49…a55e5d`, ZIP `0a3cbf79…ea8e4f`,
+  Setup `316eea04…a7c69e`
+- `sha256sum -c`: 3× OK
+- Clean-Portable-Smoke: Health OK, 3 echte Assets, 12-Frame-Dissolve,
+  −6 dB Gain, Render 3,6 s / 47.231 B, RGB 126/0/128, AAC, Poster
+  3.283 B, Port geschlossen
+- Clean-Setup: 16/16 Checks (inkl. `licenses_installed`/`sbom_installed`);
+  direkter Silent-Lauf ohne Elevation,
+  Installation und vollständige Deinstallation erfolgreich

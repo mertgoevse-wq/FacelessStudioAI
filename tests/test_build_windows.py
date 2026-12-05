@@ -37,6 +37,8 @@ def test_installer_writes_an_honest_uninstall_entry():
     assert "$version" in script
     assert "NoModify" in script
     assert "NoRepair" in script
+    assert "licenses" in script
+    assert "SBOM.json" in script
 
 
 def test_uninstaller_removes_key_shortcut_and_directory():

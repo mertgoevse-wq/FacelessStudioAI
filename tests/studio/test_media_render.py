@@ -61,13 +61,14 @@ def _rgb_at(video: Path, seconds: float) -> tuple[float, float, float]:
     )
 
 
-def _mean_volume(video: Path) -> float:
-    completed = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-i", str(video), "-af", "volumedetect", "-f", "null", "-"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+def _mean_volume(video: Path, start: float | None = None, duration: float | None = None) -> float:
+    command = ["ffmpeg", "-hide_banner"]
+    if start is not None:
+        command += ["-ss", str(start)]
+    if duration is not None:
+        command += ["-t", str(duration)]
+    command += ["-i", str(video), "-af", "volumedetect", "-f", "null", "-"]
+    completed = subprocess.run(command, capture_output=True, text=True, check=False)
     match = re.search(r"mean_volume:\s*(-?[\d.]+) dB", completed.stderr)
     assert match, completed.stderr[-800:]
     return float(match.group(1))
@@ -129,6 +130,29 @@ def test_audio_gain_changes_measured_loudness(tmp_path, generated_media):
     assert set(quiet["meta"]["gains_db"]) == {-20.0}
     difference = _mean_volume(Path(loud["meta"]["path"])) - _mean_volume(Path(quiet["meta"]["path"]))
     assert 15.0 <= difference <= 25.0, difference
+
+
+def test_audio_clip_start_delays_sound_on_the_timeline(tmp_path, generated_media):
+    service = StudioService(
+        tmp_path / "studio.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders"
+    )
+    red = _import(service, generated_media["red"], tmp_path)
+    tone = _import(service, generated_media["tone"], tmp_path)
+    project, tracks = _project(service, "Delayed audio")
+    service.add_clip(project["id"], tracks["video"], red["asset_id"], 0, 60)
+    service.add_clip(
+        project["id"], tracks["audio"], tone["asset_id"], 30, 30, gain_db=-6
+    )
+
+    current = _render(service, project["id"])
+    meta = current["meta"]
+    assert meta["plan"]["audio_segments"][0]["output_start"] == 30
+    video = Path(meta["path"])
+
+    before = _mean_volume(video, 0.1, 0.6)
+    after = _mean_volume(video, 1.2, 0.6)
+    assert before < -55.0, before
+    assert after > -40.0, after
 
 
 def test_source_in_point_selects_later_media_frames(tmp_path, generated_media):

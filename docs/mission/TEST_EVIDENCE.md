@@ -8,20 +8,24 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests --ignore=tests/test_capture_github.py` | **192 passed**, 0 skipped | 46,42 s |
+| `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,53 s |
 | `pytest tests/studio tests/test_build_windows.py tests/test_capsule_cinema.py` | **31 passed** | 9,98 s |
+| `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **40 passed** (früherer Lauf) | 9,86 s |
 | `ruff check scripts tests` | All checks passed | — |
 
 Die volle Suite enthält die 5 Upstream-Tests, weil die Submodule lokal
-initialisiert sind. Die Capture-Suite ist opt-in und wurde nicht ausgeführt;
-sie wird nicht als bestanden gezählt.
+initialisiert sind. Im frischen `git archive` ohne Submodule:
+**187 passed, 5 skipped** (43,26 s); die Skips werden nicht als bestanden
+gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 
 ## Echte Medien-/Render-Evidenz
 
 - Dissolve: Rot → **RGB 125/0/126** → Blau; Dauer 3,6 s; 12 Frames
   kollabiert.
 - Gain: `sine`-Quelle ca. −18 dBFS; −12-dB-Render messbar leiser.
+- Audio-Clip an Frame 30: erste 0,6 s **< −55 dB**, ab 1,2 s **> −40 dB**
+  (echter `adelay`-Test, nicht nur ein Planfeld).
 - Source-In, Overlay-Spur, Still-Image und Bounds: eigene Tests.
 - Program Monitor spielt den gerenderten MP4; Poster wird erzeugt.
 - Portable-Smoke auf `dist/FacelessStudioAI-Portable.exe`: Health OK,
@@ -34,8 +38,9 @@ sie wird nicht als bestanden gezählt.
 ## Installer
 
 - `scripts/verify_installer.py --setup dist/FacelessStudioAI-Setup.exe`:
-  alle Checks grün, inkl. Uninstaller-Exit 0, Installationsordner,
-  Verknüpfung und Registry-Key entfernt, keine Temp-Reste.
+  **16/16 Checks** grün, inkl. `licenses_installed`, `sbom_installed`,
+  Uninstaller-Exit 0, Installationsordner, Verknüpfung und Registry-Key
+  entfernt, keine Temp-Reste.
 - Zusätzlich echtes `dist/FacelessStudioAI-Setup.exe --silent` mit
   umgeleitetem Installationsordner, Startmenü und HKCU-Test-Key:
   Exit 0 ohne Elevation, Installation erfolgreich, Uninstaller Exit 0,
@@ -57,9 +62,15 @@ sie wird nicht als bestanden gezählt.
   Monitor mit Poster, Timeline mit Dissolve, Inspector und Receipt sichtbar.
 - Keine vollständige Klick-für-Klick- oder Multi-Viewport-Prüfung.
 
+## Clean-Archive-Build
+
+Commit `7b0b97d`, entpackt ohne `.git`/Submodule, Build-only-venv:
+Portable 46.386.913 B (`e2b3fc49…`), ZIP 46.266.556 B (`0a3cbf79…`),
+Setup 56.197.257 B (`316eea04…`); `sha256sum -c` 3× OK. Clean-Portable-
+Smoke und Clean-Setup-Zyklus wie oben, mit denselben Ergebnissen.
+
 ## Offen
 
-- Clean-`git archive`-Build aus dem lokalen Commit.
 - Interaktive Installer-Dialoge.
 - Capture-Suite.
 - Capsule-Provider-Generierung (nur lokale Paketgenerierung belegt).

@@ -7,7 +7,7 @@ getrackt und wird aus dem jeweiligen Commit neu gebaut.
 
 - Kanonischer Einstieg: `desktop_launcher.py`; `Start-Studio.ps1` ist ein
   dünner Wrapper. Kein zweiter Server-Startpfad.
-- **192 Tests** grün (`pytest tests --ignore=tests/test_capture_github.py`),
+- **193 Tests** grün (`pytest tests --ignore=tests/test_capture_github.py`),
   **40** fokussierte Studio-/Timeline-/Build-/Capsule-Tests grün, Ruff grün.
 - Echte Medien-Timeline: Import per `ffprobe`, Video-/Audioclips, Dissolve
   mit Ripple, Gain in dB, Source-In, Still-Images, Overlay-Spur.
@@ -16,11 +16,12 @@ getrackt und wird aus dem jeweiligen Commit neu gebaut.
 - Portable-Smoke: 3,6-s-Render, 12-Frame-Dissolve, Mittenpixel
   **126/0/128**, AAC-Tonspur, Poster, −6-dB-Gain.
 - Isolierter Setup-Zyklus: Setup → Installation → Registry/Shortcut →
-  Uninstaller → vollständige Entfernung, alle 14 Checks grün.
+  Uninstaller → vollständige Entfernung, alle 16 Checks grün.
 - Capsule-Shim: `art_motion` 0 Fehler; 12/18 Upstream-Capsules sauber,
   5 Warnungen, 1 echter Fehler; `studio_render_receipt.capsule` erzeugt und
   mit 0 Fehlern/0 Warnungen validiert.
-- SBOM: 34 Laufzeitpakete, 65 Paket-Lizenzdateien, 68 Dateien in `licenses/`.
+- SBOM: 34 Laufzeitpakete, 65 Paket-Lizenzdateien, 66 Dateien in `licenses/`
+  im Clean-Archive-Build (65 Texte + README).
 
 ## Offen / nächste Schritte (priorisiert)
 

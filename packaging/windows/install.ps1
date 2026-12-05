@@ -44,6 +44,20 @@ Get-ChildItem -LiteralPath $sourceDir -File |
     Where-Object { $_.Extension -in @('.md', '.txt') -and $_.Name -notin @('version.txt', 'config.txt') } |
     ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $installDir $_.Name) -Force }
 
+$licenseSource = Join-Path $sourceDir 'licenses'
+if (Test-Path -LiteralPath $licenseSource) {
+    $licenseTarget = Join-Path $installDir 'licenses'
+    if (Test-Path -LiteralPath $licenseTarget) {
+        Remove-Item -LiteralPath $licenseTarget -Recurse -Force
+    }
+    New-Item -ItemType Directory -Force -Path $licenseTarget | Out-Null
+    Copy-Item -Path (Join-Path $licenseSource '*') -Destination $licenseTarget -Recurse -Force
+}
+$sbomSource = Join-Path $sourceDir 'SBOM.json'
+if (Test-Path -LiteralPath $sbomSource) {
+    Copy-Item -LiteralPath $sbomSource -Destination (Join-Path $installDir 'SBOM.json') -Force
+}
+
 if (-not $skipShortcut) {
     New-Item -ItemType Directory -Force -Path $startMenuDir | Out-Null
     $linkPath = Join-Path $startMenuDir 'Faceless Studio AI.lnk'

@@ -1,103 +1,98 @@
-# Clean-Build-Report
+# Clean-Build-Report — 2.8.0 „Signal“
 
-Stand: 04.12.2026. Belegt einen Build aus einem **frischen Checkout** ohne
-ignorierte Vorschauen und **ohne Projekt-venv**. Der Build lief aus einem
-`git archive` von Commit `c2cc9ef` in einer neuen CPython-3.14.7-Umgebung, in
-der ausschließlich `requirements-build.txt` installiert wurde. Die
-Test-Suite wurde separat in einer Entwicklungs-Umgebung ausgeführt; die
-Build-venv enthält bewusst kein pytest/ruff.
+Stand: 05.12.2026. Der Build entstand aus einem **frischen Checkout** ohne
+Projekt-venv und ohne ignorierte Vorschauen.
 
 ## Methode
 
 ```text
-git archive HEAD | tar -x -C %TEMP%/<leerer-ordner>
-cd %TEMP%/<leerer-ordner>
-<neue-venv>/Scripts/python.exe -m pip install -r requirements-build.txt
-FACELESS_SOURCE_COMMIT=<sha> <neue-venv>/Scripts/python.exe scripts/build_windows.py
+git archive --format=zip HEAD -o .tmp/source.zip   # HEAD = 7b0b97d6ca93…
+unzip .tmp/source.zip -d .tmp/clean_src
+python -m venv .tmp/buildvenv
+.tmp/buildvenv/Scripts/python.exe -m pip install -r requirements-build.txt
+cd .tmp/clean_src
+FACELESS_SOURCE_COMMIT=7b0b97d .tmp/buildvenv/Scripts/python.exe scripts/build_windows.py
 ```
 
-Der Archivbaum enthält kein `.git` und keine Upstream-Inhalte. Die ignorierten
-`artifacts/effects/previews/` und `artifacts/templates/previews/` fehlen
-absichtlich. Die Build-venv enthielt weder das Projekt-venv noch dessen
-Site-Packages.
+Der Archivbaum enthält **kein `.git`** und **keine Upstream-Submodule**.
+`artifacts/effects/previews/` und `artifacts/templates/previews/` fehlten
+absichtlich. Die Build-venv enthält nur `requirements-build.txt` (kein
+pytest/ruff); `pip check` meldet keine Konflikte.
 
-## Ergebnis (Archiv aus Commit `c2cc9ef`)
+## Ergebnis
 
-- Preflight erkannte Python/PyInstaller, FFmpeg 9.0.2, FFprobe und 7-Zip 26.05.
-- Der Build erzeugte fehlende Galerie-Assets neu:
-  - 21/21 Effekt-Vorschauen,
-  - 6/6 Template-Vorschauen plus Kontaktbogen,
-  - jeweils mit neuem Manifest.
-- PyInstaller baute die Portable-EXE erfolgreich (build-only venv).
-- Portable: 38.851.249 Bytes; ZIP: 38.717.451 Bytes; Setup: 37.918.240 Bytes.
-- `cd dist && sha256sum -c SHA256SUMS.txt`: Portable, ZIP und Setup jeweils **OK**.
-- `BUILD_MANIFEST.json` nennt Quellcommit
-  `c2cc9ef18faf14e75b0d6db390a10a196831b748` und `dirty: null`; der Commit
-  wurde über `FACELESS_SOURCE_COMMIT` gesetzt, weil ein `git archive` keine
-  Git-Metadaten enthält.
-- SBOM: **34 Laufzeitpakete**, keine pytest/ruff/faster-whisper/av/ctranslate2/
-  PyInstaller-Einträge. `pypiwin32` ist explizit als pywin32-Wrapper gelabelt.
-- Lizenzbeilage: 65 Lizenzdatei-Referenzen, 66 Dateien unter `dist/licenses/`;
-  ZIP und Setup enthalten `licenses/` sowie `SBOM.json` und
-  `THIRD_PARTY_LICENSES.md`.
+- Python 3.14.7, PyInstaller 6.22.3, FFmpeg 9.0.2.
+- 21/21 Effekt-Vorschauen und 6/6 Template-Vorschauen plus Kontaktbogen
+  wurden im Clean-Baum neu erzeugt.
+- Portable, ZIP und Setup erfolgreich gebaut.
+- `sha256sum -c SHA256SUMS.txt`: **3× OK**.
 
-### SHA256
+| Artefakt | Größe | SHA256 |
+|---|---:|---|
+| `FacelessStudioAI-Portable.exe` | 46.386.913 B | `e2b3fc497a0e5f442a1b5d6e12791faed56181ae4351eba5fc46d02453a55e5d` |
+| `FacelessStudioAI-Portable.zip` | 46.266.556 B | `0a3cbf79a01c73f7afb1e29d9865b05715dd8eea76ddb594aa5c985111ea8e4f` |
+| `FacelessStudioAI-Setup.exe` | 56.197.257 B | `316eea04b3a7cfc8664b8f819986fcb9bff850f22a671e4c5d28b07edfa7c69e` |
 
-| Artefakt | SHA256 |
-|---|---|
-| `FacelessStudioAI-Portable.exe` | `f06d3b69eb38ecd7df6018dfb5e4604b5a172fa7caa2b9e5f1f77fef6f375f7c` |
-| `FacelessStudioAI-Portable.zip` | `b0a07880b5112e58423053fc4fe03558522c1bb2b67b4849a496e6bade2b7713` |
-| `FacelessStudioAI-Setup.exe` | `aa4a90721d77ee6446a7726c0a6b353bcc2f5e0ca48d6b930c485031c4740b97` |
+`BUILD_MANIFEST.json`: Version 2.8.0, Codename „Signal“, Quellcommit
+`7b0b97d`, `dirty: null`, PyInstaller 6.22.3. SBOM: **34 Laufzeitpakete**,
+65 Paket-Lizenzdateien, **66 Dateien** unter `dist/licenses/` (65 Texte +
+README; die 2 Upstream-Lizenzen fehlen im Archiv ohne Submodule); ZIP und Setup
+enthalten `licenses/`, `SBOM.json` und `THIRD_PARTY_LICENSES.md`.
 
-### Portable-Smoke auf dem Clean-Artefakt
+## Clean-Archive-Tests
 
-`scripts/smoke_portable.py` mit frischem Datenordner:
+Im Archivbaum mit der Projekt-Testumgebung ausgeführt:
 
-- Health `ok`, 21 Effekte, 6 Templates, Champion v1 mit `verified`/2 Versuche.
-- 2 Produktionen im Manifest; **0 davon mit gepacktem Medium**, daher keine
-  toten URLs: `available=false`, `url=null`, `missing_reason=media_not_packaged`.
-- Projekt + 2 Clips + Dissolve (12 Frames) angelegt.
-- Render `done`, 18.583 Bytes, über `/studio-media/...` erreichbar.
-- Port nach dem Shutdown geschlossen.
-- `rea_available=false`, `capsule_available=false`: Die Upstream-Quellen sind
-  bewusst nicht in die Portable-EXE gebündelt; `videomd==1.2.0` bleibt für
-  native Exporte verfügbar.
-
-### Tests (separater Lauf)
-
-- Volle Suite mit Upstream-Inhalten auf den Pins: **177 passed**
-  (29,63 s).
-- Frisches `git archive` aus dem Release-Commit ohne diese Inhalte:
-  **172 passed, 5 skipped** (25,77 s). Die fünf Skips sind die Upstream-Tests,
+- **187 passed, 5 skipped** (43,26 s). Die 5 Skips sind ausschließlich die
+  Upstream-Tests, weil die Submodule im `git archive` fehlen. Sie werden
   nicht als bestanden gezählt.
+- Der volle Lauf im Projektbaum mit initialisierten Submodulen ist
+  **193 passed**.
 
-## Release-Staging
+## Portable-Smoke auf dem Clean-Artefakt
 
-- Nur **committete** `artifacts/rea`- und `artifacts/productions`-Dateien
-  werden gestaged; lokale ignorierte Produktionsvideos und Analysen bleiben
-  draußen. `FACELESS_INCLUDE_PRODUCTION_MEDIA=1` ist der explizite Opt-in für
-  private Builds.
-- Effekt-/Template-Galerien werden auf Manifeste und `previews/` beschränkt;
-  lokale Source-Plates werden nicht mitkopiert.
-- Die Portable-EXE enthält die Laufzeit-Lizenztexte; ZIP/Setup legen sie
-  zusätzlich unter `licenses/` ab.
+`scripts/smoke_portable.py --exe .tmp/clean_src/dist/FacelessStudioAI-Portable.exe`:
+
+- Health `ok`, 21 Effekte, 6 Templates, Champion v1 `verified`.
+- 3 echte Assets (2 Video, 1 Audio) importiert.
+- Projekt mit 12-Frame-Dissolve und Audio-Gain **−6,0 dB**.
+- Render `done`: **3,6 s**, **47.231 Bytes**, Poster **3.283 Bytes**.
+- Dissolve-Mittenpixel bei 1,8 s: **RGB 126/0/128**.
+- Tonspur: **AAC**.
+- 2 Produktionen im Manifest, **0 mit gepacktem Medium**:
+  `available=false`, `url=null`, `missing_reason=media_not_packaged`.
+- Port nach dem Shutdown geschlossen.
+
+## Installer auf dem Clean-Artefakt
+
+- `scripts/verify_installer.py --setup .tmp/clean_src/dist/FacelessStudioAI-Setup.exe`:
+  **16/16 Checks true** (inkl. Lizenzen und SBOM), Uninstaller-Exit 0, Installationsordner,
+  Verknüpfung und Registry-Key entfernt.
+- Zusätzlich das echte Clean-`FacelessStudioAI-Setup.exe --silent` mit
+  umgeleitetem Installationsordner, Startmenü und HKCU-Test-Key:
+  Setup-Exit 0 **ohne Elevation**, EXE installiert, Uninstaller-Exit 0,
+  Installationsordner und Registry-Key entfernt.
+
+## Staging-Prüfung
+
+- Im ZIP wurden keine `.git`-, `.env`-, `data/`-, Upstream-Quell- oder
+  Produktionsmedien-Einträge gefunden.
+- Die zwei Produktionsmanifeste bleiben ohne Medien; die API liefert keine
+  toten URLs.
+- Effekt-/Template-Galerien enthalten nur Manifeste und Vorschauen.
 
 ## Einordnung
 
 Das ist ein **reproduzierbar ausführbarer**, kein byte-identischer Build.
-PyInstaller und ZIP/SFX enthalten Zeitstempel; FFmpeg-generierte Vorschauen
-können sich in Container-Metadaten und Dateigröße unterscheiden. Für
-Byte-Identität wären ein fixierter FFmpeg-Build, `SOURCE_DATE_EPOCH` und ein
-reproduzierbarer Archiver nötig. Das wird nicht behauptet.
-
-`dist/` wurde aus `c2cc9ef` gebaut. Der nachfolgende Dokumentations-Commit
-ändert nur Berichte, nicht die ausgelieferten Binärdateien.
+PyInstaller und ZIP enthalten Zeitstempel; FFmpeg-generierte Vorschauen
+können sich in Container-Metadaten unterscheiden. Für Byte-Identität wären
+ein fixierter FFmpeg-Build, `SOURCE_DATE_EPOCH` und ein reproduzierbarer
+Archiver nötig. Das wird nicht behauptet.
 
 ## Nicht durchgeführt
 
-- Interaktive Installation des Setup-SFX (würde die Benutzerinstallation
-  verändern; der Smoke lief portable).
-- Code-Signierung (kein Zertifikat vorhanden).
-- Visuelle Prüfung des nativen Edge-App-Fensters in diesem Lauf.
-- Capsule-Generierung (Upstream-Validator scheitert auf Windows an einem
-  reproduzierbaren Pfadfehler).
+- Interaktive Doppelklick-Installation mit echten Dialogdialogen (der
+  Silent-Lauf nutzt dasselbe Artefakt).
+- Code-Signierung (kein Zertifikat).
+- Visuelle Prüfung des nativen Edge-App-Fensters.
+- Capsule-Provider-Generierung (nur lokale Paketgenerierung).

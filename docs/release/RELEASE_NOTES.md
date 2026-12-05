@@ -47,10 +47,12 @@
   Build, API, Manifest und VIDEO.md-Generator.
 - **Medien-sicheres Staging**: Ein Checkout ohne `.git` kopiert nur Daten und
   Vorschaubilder; lokale MP4-/WAV-Platten und Caches bleiben draußen.
-- **SBOM/Lizenzen**: 34 Laufzeitpakete, 65 Paket-Lizenzdateien, 68 Dateien in
-  `licenses/`; der Build erzeugt `SBOM.json` und `THIRD_PARTY_LICENSES.md` aus
-  den installierten Distributionen. Die alte statische Liste wurde durch
-  einen Verweis auf diese Build-Artefakte ersetzt.
+- **SBOM/Lizenzen**: 34 Laufzeitpakete, 65 Paket-Lizenzdateien, **66 Dateien**
+  in `licenses/` im Clean-Archive-Build (65 Texte + README). Ein Quell-Build
+  mit initialisierten Submodulen enthält zusätzlich die 2 Upstream-Lizenzen.
+  Der Build erzeugt `SBOM.json` und `THIRD_PARTY_LICENSES.md` aus den
+  installierten Distributionen; die alte statische Liste wurde durch einen
+  Verweis auf diese Build-Artefakte ersetzt.
 
 ## Capsule Cinema
 
@@ -73,6 +75,11 @@
   haben jetzt explizite Hidden-Regeln.
 - Dissolve- und Gain-Semantik lagen zuvor nur im UI; jetzt rendert FFmpeg
   beides nachweisbar.
+- Audio-Clips wurden unabhängig von ihrer Timeline-Position bei 0 s gemischt;
+  der Renderer verzögert sie jetzt per `adelay` auf ihren echten Startframe
+  (mit eigenem Stille/Ton-Test).
+- Das Setup kopierte `licenses/` und `SBOM.json` nicht in die Installation;
+  der Installer übernimmt beide jetzt, und der isolierte Zyklus prüft sie.
 - `-filter_complex_script` ist in FFmpeg 9 entfernt; der Renderer nutzt
   `-/filter_complex <datei>`.
 - Setup-SFX wartete auf einen interaktiven 7-Zip-Dialog und führte

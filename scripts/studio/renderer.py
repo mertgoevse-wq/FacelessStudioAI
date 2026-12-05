@@ -415,17 +415,26 @@ class GraphBuilder:
         self._video_cache[key] = label
         return label
 
-    def audio_stream(self, asset: MediaAsset, source_frame: int, frames: int, gain_db: float) -> str:
-        key = (str(asset.path), source_frame, frames, round(gain_db, 2))
+    def audio_stream(
+        self,
+        asset: MediaAsset,
+        source_frame: int,
+        frames: int,
+        gain_db: float,
+        delay_frames: int = 0,
+    ) -> str:
+        key = (str(asset.path), source_frame, frames, round(gain_db, 2), delay_frames)
         if key in self._audio_cache:
             return self._audio_cache[key]
         index = self._add_input(asset, source_frame, frames, audio_only=True)
         label = self._label("a")
         duration = _seconds(frames, self.plan.fps)
+        delay_ms = round(delay_frames * 1000 / self.plan.fps)
+        delay = f",adelay={delay_ms}|{delay_ms}" if delay_ms > 0 else ""
         self.filters.append(
             f"[{index}:a]atrim=duration={duration},asetpts=PTS-STARTPTS,"
             "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
-            f"{_volume_filter(gain_db)}[{label}]"
+            f"{_volume_filter(gain_db)}{delay}[{label}]"
         )
         self._audio_cache[key] = label
         return label
@@ -505,13 +514,18 @@ class GraphBuilder:
                     continue
                 if first_asset.has_audio and second_asset.has_audio:
                     first_label = self.audio_stream(
-                        first_asset, segment.source_in, segment.frames, segment.clip.gain_db
+                        first_asset,
+                        segment.source_in,
+                        segment.frames,
+                        segment.clip.gain_db,
+                        segment.output_start,
                     )
                     second_label = self.audio_stream(
                         second_asset,
                         segment.second_source_in,
                         segment.frames,
                         segment.second.gain_db,
+                        segment.output_start,
                     )
                     label = self._label("ablend")
                     duration = _seconds(segment.frames, self.plan.fps)
@@ -528,6 +542,7 @@ class GraphBuilder:
                             segment.source_in if source is segment.clip else segment.second_source_in,
                             segment.frames,
                             source.gain_db,
+                            segment.output_start,
                         )
                     )
                 continue
@@ -535,7 +550,11 @@ class GraphBuilder:
                 continue
             audio_labels.append(
                 self.audio_stream(
-                    segment.clip.asset, segment.source_in, segment.frames, segment.clip.gain_db
+                    segment.clip.asset,
+                    segment.source_in,
+                    segment.frames,
+                    segment.clip.gain_db,
+                    segment.output_start,
                 )
             )
 
