@@ -383,6 +383,21 @@
           grid-template-columns: 1fr;
         }
       }
+      .chatgpt-sign-in {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        background: #070707;
+        border: 1px solid #93979d;
+        color: #fff;
+      }
+      .chatgpt-sign-in:hover { background: #252525; }
+      .chatgpt-sign-in img { width: 20px; height: 20px; }
+      #ai-accounts [hidden] { display: none; }
+      #chatgpt-account-actions { margin-top: 12px; }
+      #chatgpt-notice { margin-bottom: 12px; }
     </style>
   </head>
   <body>
@@ -403,6 +418,31 @@
 
       <section id="ai-accounts">
         <h2>KI-Konten</h2>
+        <h3>ChatGPT</h3>
+        <p>Verbinde dein ChatGPT-Konto, um die für dein Konto freigegebenen Modelle abzurufen.</p>
+        <div class="row">
+          <div id="chatgpt-registrations" hidden>
+            <label for="chatgpt-account-choice">Konto für die Anmeldung</label>
+            <select id="chatgpt-account-choice"><option value="">Neues Konto verbinden</option></select>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="chatgpt-login" type="button" class="chatgpt-sign-in" data-oai-siwc-button disabled>
+            <img src="chatgpt-logo-white.svg" alt="" width="20" height="20">Continue with ChatGPT
+          </button>
+          <button id="chatgpt-cancel" type="button" class="secondary" hidden>Anmeldung abbrechen</button>
+          <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">Nutzung verwalten</a>
+        </div>
+        <div id="chatgpt-status" class="empty" role="status">Kontostatus wird geladen …</div>
+        <div id="chatgpt-account-actions" hidden>
+          <div class="actions">
+            <button id="chatgpt-models" type="button" class="secondary">Verfügbare Modelle abrufen</button>
+            <button id="chatgpt-logout" type="button" class="secondary">Abmelden</button>
+          </div>
+          <p id="chatgpt-notice" class="empty" role="status" hidden></p>
+          <ul id="chatgpt-model-list" hidden aria-label="Verfügbare ChatGPT-Modelle"></ul>
+        </div>
+        <h3>Codex App Server</h3>
         <p>Der Verbindungstest startet den lokalen Codex App Server mit einem temporären Profil.</p>
         <div class="actions">
           <button id="codex-probe" type="button" class="secondary">Codex-Verbindung testen</button>
@@ -568,6 +608,7 @@
       </section>
     </main>
 
+    <script type="module" src="chatgpt-account.js"></script>
     <script>
       "use strict";
 

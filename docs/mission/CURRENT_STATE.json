@@ -8,13 +8,13 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "acbd672",
-    "last_stable_commit": "5a0b983",
-    "active_checkpoint": "codex-app-server-probe",
+    "last_stable_commit": "6fa97b1",
+    "active_checkpoint": "sign-in-with-chatgpt",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
-      "remaining_300m_percent": 86,
-      "remaining_10080m_percent": 98,
+      "remaining_300m_percent": 80,
+      "remaining_10080m_percent": 97,
       "reset_300m_europe_berlin": "2026-12-05T21:37:00+01:00",
       "reset_10080m_europe_berlin": "2026-12-12T16:37:00+01:00",
       "use_lowest_relevant_remaining_percent": true,
@@ -25,8 +25,15 @@
     "status": "PARTIAL",
     "verified_on_windows": "Studio Provider Hub starts installed Codex over stdio, completes initialize/initialized and account/read, then closes the process and cleans its temporary profile.",
     "account": "No account in the isolated probe profile",
-    "pending": "Sign in with ChatGPT, authenticated sessions, model inference, tools and live events",
+    "pending": "Use the Studio ChatGPT credential for production sessions, model inference, tools and live events",
     "evidence": "docs/mission/cinema-director-codex.png"
+  },
+  "chatgpt_account": {
+    "status": "PARTIAL",
+    "implementation": "Dynamic OAuth registration and reauthorization with PKCE and loopback; RS256, issuer, audience, expiry and nonce checks; DPAPI storage, refresh rotation, revocation and account-specific model discovery.",
+    "verified": "Browser UI and local authorization guards in the installed runtime. OAuth exchange, signed ID-token validation, persistence, refresh, model response and revocation exercised against mocked OpenAI responses.",
+    "pending": "Real user consent, live model discovery, inference and authenticated Codex session",
+    "evidence": "docs/mission/cinema-director-chatgpt.png"
   },
   "launcher": {
     "canonical": "desktop_launcher.py",
@@ -212,7 +219,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "277 passed, 7 network-deselected (pytest tests -q, 05.12.2026; Codex stdio probe, workspace activity API and previous provider cases)",
+    "full_suite": "280 passed, 7 network-deselected (pytest tests -q, 05.12.2026; Sign in with ChatGPT contract tests, Codex probe and Studio workspaces)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",

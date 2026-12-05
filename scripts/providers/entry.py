@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from gym.champion import DEFAULT_CHAMPION, load_champion
 from integrations.api import register_upstream_routes
+from integrations.chatgpt_account import ChatGPTAccounts, register_chatgpt_routes
 from integrations.codex_app_server import register_codex_routes
 from storage.manager import StorageManager
 from studio.api import register_studio_routes
@@ -50,7 +51,8 @@ def build_app(
     protector: SecretProtector | None = None,
 ) -> FastAPI:
     store = SQLiteStore(Path(db_path) if db_path else DEFAULT_DB_PATH)
-    vault = CredentialVault(store, protector=protector or DpapiProtector())
+    secret_protector = protector or DpapiProtector()
+    vault = CredentialVault(store, protector=secret_protector)
     service = ProviderService(store=store, vault=vault)
 
     champion_path = PROJECT_ROOT / "training" / "models"
@@ -74,6 +76,7 @@ def build_app(
     register_studio_routes(app, studio, service, runtime)
     register_upstream_routes(app, REA_DIR)
     register_codex_routes(app, data_root())
+    register_chatgpt_routes(app, ChatGPTAccounts(store.db_path.with_suffix(".chatgpt.db"), secret_protector))
     app.mount(
         "/providers",
         StaticFiles(directory=WEB_DIR / "providers", html=True),
@@ -176,7 +179,7 @@ def build_app(
 def main() -> None:  # pragma: no cover - Startpunkt des Servers
     import uvicorn
 
-    uvicorn.run(build_app(), host="127.0.0.1", port=resolve_port())
+    uvicorn.run(build_app(), host="127.0.0.1", port=resolve_port(), access_log=False)
 
 
 if __name__ == "__main__":  # pragma: no cover

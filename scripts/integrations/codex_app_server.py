@@ -12,6 +12,7 @@ from threading import Lock
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
+from integrations.local_request import local_origin
 from version import VERSION
 
 SYSTEM_ENV = {
@@ -19,7 +20,6 @@ SYSTEM_ENV = {
     "PROCESSOR_ARCHITECTURE", "PROGRAMFILES", "PROGRAMFILES(X86)", "SYSTEMDRIVE",
     "SYSTEMROOT", "USERPROFILE", "WINDIR",
 }
-LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
 MAX_MESSAGE_CHARS = 65_536
 
 
@@ -128,12 +128,7 @@ def register_codex_routes(app: FastAPI, root: Path) -> None:
 
     @app.post("/api/codex/probe")
     def codex_probe(request: Request) -> dict[str, Any]:
-        origin = request.headers.get("origin")
-        expected_origin = f"{request.url.scheme}://{request.url.netloc}"
-        if request.url.hostname not in LOCAL_HOSTS or (origin is not None and origin != expected_origin):
-            raise HTTPException(403, "Codex probe requires a local Studio origin")
-        if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
-            raise HTTPException(415, "Codex probe requires a JSON request")
+        local_origin(request, json_post=True)
         if not lock.acquire(blocking=False):
             raise HTTPException(409, "Codex probe is already running")
         try:

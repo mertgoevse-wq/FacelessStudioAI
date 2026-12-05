@@ -16,17 +16,25 @@ Codex App Server in einem temporären Profil. `initialize`,
 Windows-Runtime über die Provider-Hub-Oberfläche geprüft.
 [Verbindungstest](cinema-director-codex.png)
 
-**Nächster konkreter Schritt:** den offiziell dokumentierten
-Sign-in-with-ChatGPT-Flow mit PKCE, Loopback-Callback und
-Windows-geschützter Speicherung anbinden.
-Identität, Freigabe zur Plan-Nutzung und erfolgreiche Inferenz einzeln
-prüfen. Die derzeitige lokale Aktivitätsanzeige liefert keine Evidenz
-für laufende KI-Agenten. [App Server](https://learn.chatgpt.com/docs/app-server)
+**ChatGPT-Anmeldung:** Der offizielle lokale OAuth-Flow ist im
+Provider Hub angebunden. Registrierung, verifizierte Identität,
+Plan-Freigabe, Reconnect, verschlüsselte Speicherung, Erneuerung,
+Modellliste und Abmeldung wurden als Vertragstests mit simulierten
+OpenAI-Antworten ausgeführt. Die echte Browser-Oberfläche und die
+Sperre bei fehlender Kontoautorisierung sind geprüft. Eine echte
+ChatGPT-Freigabe und Konto-Inferenz stehen aus.
+[Kontoseite](cinema-director-chatgpt.png)
+
+**Nächster konkreter Schritt:** einen ChatGPT-Plan-Token nach
+Nutzerfreigabe an einen isolierten Codex-Kindprozess übergeben und eine
+kurze autorisierte Textsitzung ausführen. Die Studio-Tool-Registry auf
+validierte Projektaktionen beschränken und ihre Ereignisse an Live
+Cinema anschließen. [App Server](https://learn.chatgpt.com/docs/app-server)
 · [Sign in with ChatGPT](https://developers.openai.com/siwc/quickstart)
 · [App Server mit ChatGPT-Plan](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server)
 
 **Quotenprotokoll:** Die offizielle Codex-Host-Abfrage meldete während des
-Arbeitsblocks zuletzt 86 % für 300 Minuten und 98 % für 10.080 Minuten.
+Arbeitsblocks zuletzt 80 % für 300 Minuten und 97 % für 10.080 Minuten.
 Reset-Zeitpunkte stehen in `CURRENT_STATE.json`. Vor dem nächsten
 Arbeitsblock neu abfragen. Die kleinste relevante Reserve bestimmt den
 Arbeitsmodus. Bei höchstens 8 % verbleibender Nutzung nur noch sichern
@@ -38,8 +46,8 @@ anlegen. `pytest tests -q --basetemp=.tmp/cinema-director-pytest`
 prüft die Studio-Suite. Die ungezielte Test-Collection erfasst zusätzlich
 einen Capsule-Cinema-Upstream-Test, der `cv2` benötigt.
 
-**Offene Gates:** vollständiger Simple-Produktionsassistent, ChatGPT- und
-Codex-Verbindung, echter Provider- und Agentenbetrieb, generative Medien,
+**Offene Gates:** vollständiger Simple-Produktionsassistent, reale
+ChatGPT-Freigabe, Codex-Produktion, Provider- und Agentenbetrieb, generative Medien,
 Human Takeover, native visuelle Windows-/DPI-Prüfung und Windows-Release.
 Google Flow setzt ein verifiziertes Mindestalter von 18 Jahren voraus.
 Der lokale Medienimport bleibt verfügbar.

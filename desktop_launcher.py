@@ -71,7 +71,7 @@ def log(message: str) -> None:
 def main() -> int:
     port = free_port()
     url = f"http://127.0.0.1:{port}/studio/"
-    config = uvicorn.Config(build_app(), host="127.0.0.1", port=port, log_level="warning")
+    config = uvicorn.Config(build_app(), host="127.0.0.1", port=port, log_level="warning", access_log=False)
     server = uvicorn.Server(config)
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
