@@ -40,6 +40,7 @@ VIDEO_SUFFIXES = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"}
 AUDIO_SUFFIXES = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 ASSET_SUFFIXES = VIDEO_SUFFIXES | AUDIO_SUFFIXES | IMAGE_SUFFIXES
+TIMELINE_HISTORY_LIMIT = 50
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
@@ -56,6 +57,13 @@ CREATE TABLE IF NOT EXISTS timelines (
     data TEXT NOT NULL,
     revision INTEGER NOT NULL DEFAULT 1
 );
+CREATE TABLE IF NOT EXISTS timeline_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id TEXT NOT NULL,
+    direction TEXT NOT NULL CHECK (direction IN ('undo', 'redo')),
+    data TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS timeline_history_project ON timeline_history(project_id, direction, id);
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     project_id TEXT NOT NULL,
@@ -446,18 +454,22 @@ class StudioService:
                 value = int(changes[key])
                 if not minimum <= value <= maximum:
                     raise StudioConflict(f"{key} muss zwischen {minimum} und {maximum} liegen.")
-                if key == "fps" and value != project["fps"]:
-                    existing = self.timeline(project_id)["clips"]
-                    if existing:
-                        raise StudioConflict(
-                            "Die Bildrate kann nicht geändert werden, solange Clips existieren."
-                        )
                 fields.append(f"{key} = ?")
                 values.append(value)
         if not fields:
             return project
         values.append(project_id)
         with self._lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if "fps" in changes:
+                row = conn.execute("SELECT fps FROM projects WHERE id = ?", (project_id,)).fetchone()
+                if int(changes["fps"]) != row["fps"]:
+                    timeline, _ = self._timeline(conn, project_id)
+                    if timeline.clips:
+                        raise StudioConflict(
+                            "Die Bildrate kann nicht geändert werden, solange Clips existieren."
+                        )
+                    conn.execute("DELETE FROM timeline_history WHERE project_id = ?", (project_id,))
             conn.execute(
                 f"UPDATE projects SET {', '.join(fields)}, updated_at = ? WHERE id = ?",
                 (*values[:-1], _now(), project_id),
@@ -480,13 +492,73 @@ class StudioService:
         agent: str,
         message: str,
     ) -> None:
-        now = _now()
+        current = conn.execute(
+            "SELECT data FROM timelines WHERE project_id = ? AND revision = ?", (project_id, revision),
+        ).fetchone()
+        if current is None:
+            raise StudioConflict("The sequence changed. Load its latest revision and retry.")
+        data = json.dumps(timeline.to_dict(), ensure_ascii=False)
+        self._write_timeline(conn, project_id, revision, data, agent, message)
         conn.execute(
-            "UPDATE timelines SET data = ?, revision = ? WHERE project_id = ?",
-            (json.dumps(timeline.to_dict(), ensure_ascii=False), revision + 1, project_id),
+            "INSERT INTO timeline_history (project_id, direction, data) VALUES (?, 'undo', ?)",
+            (project_id, current["data"]),
         )
-        conn.execute("UPDATE projects SET updated_at = ? WHERE id = ?", (now, project_id))
+        conn.execute("DELETE FROM timeline_history WHERE project_id = ? AND direction = 'redo'", (project_id,))
+        conn.execute(
+            "DELETE FROM timeline_history WHERE project_id = ? AND direction = 'undo' AND id < ("
+            "SELECT id FROM timeline_history WHERE project_id = ? AND direction = 'undo' "
+            "ORDER BY id DESC LIMIT 1 OFFSET ?)",
+            (project_id, project_id, TIMELINE_HISTORY_LIMIT - 1),
+        )
+
+    def _write_timeline(
+        self, conn: sqlite3.Connection, project_id: str, revision: int, data: str, agent: str, message: str,
+    ) -> None:
+        updated = conn.execute(
+            "UPDATE timelines SET data = ?, revision = ? WHERE project_id = ? AND revision = ?",
+            (data, revision + 1, project_id, revision),
+        )
+        if updated.rowcount != 1:
+            raise StudioConflict("The sequence changed. Load its latest revision and retry.")
+        conn.execute("UPDATE projects SET updated_at = ? WHERE id = ?", (_now(), project_id))
         self._event(conn, project_id, agent, "revision", message)
+
+    def restore_timeline(self, project_id: str, direction: str, revision: int) -> dict[str, int]:
+        if direction not in {"undo", "redo"}:
+            raise StudioConflict("Unknown timeline history direction.")
+        opposite = "redo" if direction == "undo" else "undo"
+        with self._lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            current = conn.execute(
+                "SELECT data, revision FROM timelines WHERE project_id = ?", (project_id,),
+            ).fetchone()
+            if current is None:
+                raise StudioNotFound(project_id)
+            if current["revision"] != revision:
+                raise StudioConflict("The sequence changed. Load its latest revision and retry.")
+            entry = conn.execute(
+                "SELECT id, data FROM timeline_history WHERE project_id = ? AND direction = ? "
+                "ORDER BY id DESC LIMIT 1",
+                (project_id, direction),
+            ).fetchone()
+            if entry is None:
+                raise StudioConflict(f"No timeline edit to {direction}.")
+            clips = json.loads(entry["data"]).get("clips", [])
+            for asset_id in {clip["asset_id"] for clip in clips}:
+                asset = conn.execute("SELECT filename FROM assets WHERE id = ?", (asset_id,)).fetchone()
+                if asset is None or not (self.media_dir / asset["filename"]).is_file():
+                    raise StudioConflict("This revision refers to missing source media.")
+            message = (
+                "Timeline-Änderung rückgängig gemacht." if direction == "undo"
+                else "Timeline-Änderung wiederhergestellt."
+            )
+            self._write_timeline(conn, project_id, revision, entry["data"], "editor", message)
+            conn.execute("DELETE FROM timeline_history WHERE id = ?", (entry["id"],))
+            conn.execute(
+                "INSERT INTO timeline_history (project_id, direction, data) VALUES (?, ?, ?)",
+                (project_id, opposite, current["data"]),
+            )
+        return {"revision": revision + 1}
 
     def _event(self, conn: sqlite3.Connection, project_id: str, agent: str, kind: str, message: str) -> None:
         conn.execute(
@@ -499,7 +571,13 @@ class StudioService:
     def timeline(self, project_id: str) -> dict[str, Any]:
         project = self.get_project(project_id)
         with self._connect() as conn:
+            conn.execute("BEGIN")
             timeline, revision = self._timeline(conn, project_id)
+            history = {
+                row["direction"] for row in conn.execute(
+                    "SELECT DISTINCT direction FROM timeline_history WHERE project_id = ?", (project_id,),
+                )
+            }
         assets = {item["asset_id"]: item for item in self.list_assets()}
         clips = []
         for clip in sorted(timeline.clips.values(), key=lambda item: item["start_frame"]):
@@ -515,6 +593,7 @@ class StudioService:
         return {
             "project_id": project_id,
             "revision": revision,
+            "history": {"undo": "undo" in history, "redo": "redo" in history},
             "width": project["width"],
             "height": project["height"],
             "fps": project["fps"],

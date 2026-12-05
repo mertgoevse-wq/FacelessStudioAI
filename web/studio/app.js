@@ -19,6 +19,7 @@ const state = {
   basePxPerFrame: 2,
   zoom: 1,
   rendering: false,
+  historyBusy: false,
   pendingDissolve: null,
   suppressClick: false,
   waveforms: new Map(),
@@ -223,6 +224,7 @@ async function openProject(projectId) {
   const { project } = await api(`/api/studio/projects/${projectId}`);
   state.project = project;
   state.timeline = null;
+  updateHistoryControls();
   state.selectedClipId = null;
   state.selectedAssetId = null;
   state.playhead = 0;
@@ -289,6 +291,7 @@ async function loadTimeline(resetZoom = false) {
   const timeline = await api(`/api/studio/projects/${projectId}/timeline`);
   if (state.project.id !== projectId) return;
   state.timeline = timeline;
+  updateHistoryControls();
   if (state.selectedClipId && !clipById(state.selectedClipId)) state.selectedClipId = null;
   if (resetZoom || !state.basePxPerFrame) fitZoom();
   else state.pxPerFrame = state.basePxPerFrame * state.zoom;
@@ -983,6 +986,33 @@ async function afterEdit(reloadRender = true) {
   updateSequencePane();
 }
 
+function updateHistoryControls() {
+  const history = state.timeline?.history;
+  $("btnUndo").disabled = state.historyBusy || !history?.undo;
+  $("btnRedo").disabled = state.historyBusy || !history?.redo;
+}
+
+async function restoreTimeline(direction) {
+  if (!state.project || state.historyBusy || !state.timeline?.history?.[direction]) return;
+  const projectId = state.project.id;
+  state.historyBusy = true;
+  updateHistoryControls();
+  try {
+    await api(`/api/studio/projects/${projectId}/timeline/history`, {
+      method: "POST",
+      body: JSON.stringify({ direction, revision: state.timeline.revision }),
+    });
+    if (state.project.id !== projectId) return;
+    await afterEdit();
+    if (state.project.id === projectId) selectClip(state.selectedClipId, false);
+  } catch (error) {
+    if (state.project.id === projectId) toast(`Timeline history · ${error.message}`, true);
+  } finally {
+    state.historyBusy = false;
+    updateHistoryControls();
+  }
+}
+
 async function applyClipChanges() {
   const clip = clipById(state.selectedClipId);
   if (!clip) return;
@@ -1213,6 +1243,8 @@ function bindUi() {
   });
 
   $("btnNew").addEventListener("click", openProjectDialog);
+  $("btnUndo").addEventListener("click", () => restoreTimeline("undo"));
+  $("btnRedo").addEventListener("click", () => restoreTimeline("redo"));
   $("btnRender").addEventListener("click", renderSequence);
 
   $("btnManifest").addEventListener("click", async () => {
@@ -1341,7 +1373,15 @@ function bindUi() {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.target.matches("input, select, textarea")) return;
+    if (event.defaultPrevented || event.target.matches("input, select, textarea, [contenteditable]")) return;
+    const key = event.key.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === "z" || key === "y")) {
+      event.preventDefault();
+      const direction = key === "y" || event.shiftKey ? "redo" : "undo";
+      if (!event.repeat) void restoreTimeline(direction);
+      return;
+    }
+    if (event.code === "Space" && event.target.matches("button, a, summary")) return;
     if (event.code === "Space") { event.preventDefault(); togglePlay(); }
     if (event.key === "ArrowLeft") { event.preventDefault(); seekToFrame(Math.round(state.playhead) - 1); }
     if (event.key === "ArrowRight") { event.preventDefault(); seekToFrame(Math.round(state.playhead) + 1); }

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
@@ -52,6 +52,11 @@ class ClipUpdate(BaseModel):
 
 class SplitRequest(BaseModel):
     at_frame: int
+
+
+class HistoryRequest(BaseModel):
+    direction: Literal["undo", "redo"]
+    revision: int = Field(ge=1)
 
 
 class TransitionRequest(BaseModel):
@@ -262,6 +267,10 @@ def register_studio_routes(
     @app.get("/api/studio/projects/{project_id}/timeline")
     def timeline(project_id: str) -> dict[str, Any]:
         return service.timeline(project_id)
+
+    @app.post("/api/studio/projects/{project_id}/timeline/history")
+    def history(project_id: str, body: HistoryRequest) -> dict[str, int]:
+        return service.restore_timeline(project_id, body.direction, body.revision)
 
     @app.post("/api/studio/projects/{project_id}/tracks")
     def add_track(project_id: str, body: TrackRequest) -> dict[str, Any]:

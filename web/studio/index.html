@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceless Studio AI — Signal</title>
   <link rel="stylesheet" href="style.css?v=47">
-  <link rel="stylesheet" href="workspaces.css?v=4">
+  <link rel="stylesheet" href="workspaces.css?v=7">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true">
@@ -32,6 +32,8 @@
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
     <symbol id="i-render" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M9 9l6 3-6 3V9z" fill="currentColor" stroke="none"/><path d="M4 9h3M4 15h3M17 9h3M17 15h3"/></symbol>
     <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 6 5 5-5 5m5-5H10a5 5 0 0 0-5 5v2"/></symbol>
   </svg>
 
   <div class="app" id="app">
@@ -73,6 +75,10 @@
       </div>
 
       <div class="chrome-actions">
+        <div class="history-actions" role="group" aria-label="Timeline history">
+          <button class="icon-btn" id="btnUndo" type="button" aria-label="Undo timeline edit" title="Undo timeline edit (Ctrl+Z)" disabled><svg class="i" aria-hidden="true"><use href="#i-undo"></use></svg></button>
+          <button class="icon-btn" id="btnRedo" type="button" aria-label="Redo timeline edit" title="Redo timeline edit (Ctrl+Shift+Z)" disabled><svg class="i" aria-hidden="true"><use href="#i-redo"></use></svg></button>
+        </div>
         <button class="btn ghost" id="btnNew">New sequence</button>
         <button class="btn ghost" id="btnManifest">Manifest</button>
         <button class="btn accent" id="btnRender">
@@ -477,6 +483,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=52"></script>
+  <script type="module" src="app.js?v=53"></script>
 </body>
 </html>

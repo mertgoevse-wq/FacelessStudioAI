@@ -514,6 +514,14 @@ def run_viewport(
             f"split did not add one clip ({len(after_trim['clips'])} -> "
             f"{len(after_split['clips'])})",
         )
+        page.get_by_role("button", name="Undo timeline edit").click()
+        wait_for_clips(page, len(after_trim["clips"]))
+        page.wait_for_function("!document.querySelector('#btnRedo').disabled")
+        page.keyboard.press("Control+Shift+z")
+        wait_for_clips(page, len(after_split["clips"]))
+        after_redo = api_get(page, base, f"/api/studio/projects/{fixture['project_id']}/timeline")
+        check(after_redo["clips"] == after_split["clips"], "redo did not restore the split clips")
+        check(after_redo["revision"] == after_split["revision"] + 2, "undo and redo did not advance revisions")
 
         page.reload(wait_until="domcontentloaded")
         wait_for_clips(page, len(after_split["clips"]))
