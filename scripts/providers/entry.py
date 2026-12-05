@@ -148,7 +148,20 @@ def build_app(
         manifest = TEMPLATES_DIR / "templates.json"
         if not manifest.exists():
             return {"count": 0, "templates": []}
-        return JSONResponse(json.loads(manifest.read_text(encoding="utf-8")))
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        prompts_path = TEMPLATES_DIR / "prompts.json"
+        if prompts_path.exists():
+            prompts = json.loads(prompts_path.read_text(encoding="utf-8"))
+            by_template = {
+                item.get("template_id"): item
+                for item in prompts.get("templates", [])
+                if item.get("template_id")
+            }
+            for template in data.get("templates", []):
+                prompt = by_template.get(template.get("template_id"))
+                if prompt:
+                    template["prompt_template"] = prompt
+        return JSONResponse(data)
 
     @app.get("/api/rea")
     def rea_manifest():

@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-12-05T20:04:00Z",
+  "video": "docs/mission/social-reel-test-2026-12-05.mp4",
+  "contact_sheet": "docs/mission/social-reel-contact.png",
+  "title_card": "docs/mission/social-reel-card.png",
+  "sha256": "d52f7b7d6896e670dd2a5437f23a8be55360bdc8eb114c3383e74028431d1ecf",
+  "bytes": 648346,
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "30/1"
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "96000",
+        "channels": 1,
+        "r_frame_rate": "0/0"
+      }
+    ],
+    "format": {
+      "duration": "8.000000",
+      "size": "648346"
+    }
+  },
+  "audio": {
+    "integrated_lufs": -13.9,
+    "true_peak_dbfs": -4.2,
+    "loudness_range_lu": 1.4
+  },
+  "source": {
+    "visual": "artifacts/templates/previews/product_commercial.mp4",
+    "audio": "artifacts/productions/aura_one_commercial.mp4",
+    "title_card_browser": "Playwright 1080x1920"
+  },
+  "prompt_template": "artifacts/templates/prompts.json#product_commercial",
+  "visual_review": "Title card legible at 1080x1920; product-template section is a static dark end-card composition repeated across the 6 s source. No clipping or broken frames in the sampled contact sheet.",
+  "audio_review": "Integrated -13.9 LUFS, true peak -4.2 dBFS after loudnorm; no silence or dropouts observed in ebur128 scan."
+}
