@@ -4,7 +4,7 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
 
 ## Verifiziert
 
-- **Python-Suite:** **245 passed**, 0 failed, 7 network-deselected
+- **Python-Suite:** **249 passed**, 0 failed, 7 network-deselected
   (`pytest tests -q`, 05.12.2026; inkl. Storage, Kilo-Free und QA-Harness).
 - **Frisches `git archive` ohne Submodule:** **188 passed, 5 skipped**,
   0 failed. Die 5 Skips sind ausschließlich fehlende
@@ -44,8 +44,8 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   unter `<root>/.faceless-studio/cache` oder in einem markierten, vorher leeren
   externen Cache. Settings-UI bei 1280×720 im echten Server,
   0 Konsolenfehler, kein Überlauf.
-- **Kilo Free:** anonym ohne Key live; 467 Katalogmodelle, 10 freie Modelle,
-  `kilo-auto/free`, Alias-Normalisierung, PONG in 1,03 s, Streaming 8 SSE-Events
+- **Kilo Free:** anonym ohne Key live; 468 Katalogmodelle, 16 freie Modelle,
+  `kilo-auto/free`, Alias-Normalisierung, PONG in 1,03 s, Streaming 8–12 SSE-Events
   (88 Tokens) und JSON `{"status":"ok"}` (98 Tokens); bezahlte Modelle werden
   lokal vor dem Request mit 401 abgewiesen.
 - **QA-Harness:** `scripts/qa/studio_ui_check.py` + `make_fixtures.py` +

@@ -7,8 +7,9 @@
   "alias_normalized": "kilo-auto/free",
   "anonymous": true,
   "api_key_sent": false,
-  "catalog_count_seen_via_models_endpoint": 467,
-  "anonymous_free_models_count": 10,
+  "catalog_count_seen_via_models_endpoint": 468,
+  "catalog_note": "468 Einträge beim unabhängigen Audit; 467 im ersten Lauf dieser Sitzung. Der Katalog ist zeitlich veränderlich.",
+  "anonymous_free_models_count": 16,
   "anonymous_free_model_ids": [
     "baidu/ernie-5.5-flash-preview:free",
     "kilo-auto/free",
@@ -17,119 +18,49 @@
     "nvidia/nemotron-3-ultra-550b-a55b:free",
     "nvidia/nemotron-3.5-lightning:free",
     "nvidia/nemotron-3.5-super-vl:free",
+    "openrouter/free",
     "particle-ai/particle-1:free",
+    "recursive/flint-v1.1",
     "recursive/flint-v1.1:free",
-    "scaledown/toolcall:free"
+    "reflection/beam-contributor",
+    "scaledown/toolcall",
+    "scaledown/toolcall:free",
+    "stealth/glyph-cluster",
+    "stealth/tinsel-alpha"
   ],
+  "free_filter": "pricing.prompt == 0 und pricing.completion == 0 (text-only output) sowie kilo-auto/free, *:free und */free",
   "resolved_model_live": "reflection/beam-contributor",
   "connect": {
     "http": 200,
-    "latency_ms": 662.4,
+    "latency_ms": 388.2,
     "auth_mode": "anonymous",
     "has_credential": true
   },
   "discover": {
     "http": 200,
-    "latency_ms": 478.1,
+    "latency_ms": 508.7,
     "selected_model": "kilo-auto/free"
   },
   "inference": {
     "http": 200,
     "text": "PONG",
-    "reasoning": "The user wants me to reply with exactly one word: PONG. So I should output just \"PONG\".",
+    "reasoning": "The user wants me to reply with exactly one word: PONG. I should output just that word, nothing else.",
     "resolved_model": "reflection/beam-contributor",
     "finish_reason": "stop",
     "usage": {
       "prompt_tokens": 53,
-      "completion_tokens": 35,
-      "total_tokens": 88
+      "completion_tokens": 36,
+      "total_tokens": 89
     },
-    "latency_ms": 1032.8385999891907,
-    "wall_latency_ms": 1086.0
+    "latency_ms": 1368.3254000497982,
+    "wall_latency_ms": 1383.0
   },
   "stream": {
     "http": 200,
     "content_type": "text/event-stream; charset=utf-8",
     "text": "PONG",
-    "reasoning": "The user wants me to reply with exactly one word: PONG. So I should output just \"PONG\".",
-    "event_count": 8,
-    "event_types": [
-      "start",
-      "meta",
-      "delta",
-      "delta",
-      "delta",
-      "delta",
-      "delta",
-      "done"
-    ],
-    "usage": {
-      "prompt_tokens": 53,
-      "completion_tokens": 35,
-      "total_tokens": 88,
-      "cost": 0,
-      "is_byok": false,
-      "prompt_tokens_details": {
-        "cached_tokens": 0,
-        "audio_tokens": 0,
-        "video_tokens": 0
-      },
-      "cost_details": {
-        "upstream_inference_cost": 0,
-        "upstream_inference_prompt_cost": 0,
-        "upstream_inference_completions_cost": 0
-      },
-      "completion_tokens_details": {
-        "reasoning_tokens": 29,
-        "image_tokens": 0
-      },
-      "cache_creation_input_tokens": 0
-    },
-    "elapsed_ms": 634.0,
-    "wall_latency_ms": 663.1
-  },
-  "structured": {
-    "http": 200,
-    "json": {
-      "status": "ok",
-      "provider": "kilo"
-    },
-    "response_format": "json_object",
-    "resolved_model": "reflection/beam-contributor",
-    "usage": {
-      "prompt_tokens": 59,
-      "completion_tokens": 39,
-      "total_tokens": 98
-    },
-    "latency_ms": 677.8403000207618,
-    "wall_latency_ms": 735.1
-  },
-  "paid_model_guard": {
-    "http": 401,
-    "code": "auth_failed",
-    "message": "Anonymes Kilo Free erlaubt nur kostenlose Modelle; 'openai/gpt-5' benötigt ein bezahltes Konto."
-  },
-  "alias_live_check": {
-    "http": 401,
-    "code": "PAID_MODEL_AUTH_REQUIRED",
-    "message": "You need to sign in to use this model.",
-    "note": "kc/kilo-auto/free is an OpenCode alias, not the gateway model ID; it is treated as a paid/auth-required model."
-  },
-  "http_402_explanation": {
-    "official_status": 402,
-    "official_meaning": "Insufficient balance for paid models",
-    "source": "https://kilo.ai/docs/gateway/api-reference",
-    "free_route_behavior": "Anonymous kilo-auto/free returned 200; the paid model guard returns 401 locally before any paid request is sent."
-  },
-  "official_docs": {
-    "authentication": "https://kilo.ai/docs/gateway/authentication",
-    "models": "https://kilo.ai/docs/gateway/models-and-providers",
-    "streaming": "https://kilo.ai/docs/gateway/streaming",
-    "usage": "https://kilo.ai/docs/gateway/usage-and-billing",
-    "limit": "200 free requests/hour/IP"
-  },
-  "prior_stream_run": {
-    "event_count": 9,
+    "reasoning": "The user wants exactly one word: PONG. So I should output only \"PONG\" with no extra text.",
+    "event_count": 12,
     "event_types": [
       "start",
       "meta",
@@ -139,9 +70,11 @@
       "delta",
       "delta",
       "delta",
+      "delta",
+      "delta",
+      "delta",
       "done"
     ],
-    "text": "PONG",
     "usage": {
       "prompt_tokens": 53,
       "completion_tokens": 36,
@@ -159,24 +92,77 @@
         "upstream_inference_completions_cost": 0
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 32,
+        "reasoning_tokens": 33,
         "image_tokens": 0
       },
       "cache_creation_input_tokens": 0
     },
-    "elapsed_ms": 1250.3
+    "complete": true,
+    "elapsed_ms": 1139.2,
+    "wall_latency_ms": 1148.8
   },
+  "structured": {
+    "http": 200,
+    "json": {
+      "status": "ok",
+      "provider": "kilo"
+    },
+    "response_format": "json_object",
+    "resolved_model": "reflection/beam-contributor",
+    "usage": {
+      "prompt_tokens": 59,
+      "completion_tokens": 32,
+      "total_tokens": 91
+    },
+    "latency_ms": 891.591600026004,
+    "wall_latency_ms": 906.7
+  },
+  "paid_model_guard": {
+    "http": 401,
+    "code": "auth_failed",
+    "message": "Anonymes Kilo Free erlaubt nur kostenlose Modelle; 'openai/gpt-5' benötigt ein bezahltes Konto."
+  },
+  "alias_live_check": {
+    "http": 401,
+    "code": "PAID_MODEL_AUTH_REQUIRED",
+    "message": "You need to sign in to use this model.",
+    "note": "kc/kilo-auto/free ist ein OpenCode-Alias, keine Gateway-ID; direkter Request wird als bezahlt/auth-pflichtig abgewiesen."
+  },
+  "http_402_explanation": {
+    "official_status": 402,
+    "official_meaning": "Insufficient balance für bezahlte Modelle",
+    "source": "https://kilo.ai/docs/gateway/api-reference",
+    "free_route_behavior": "Anonymes kilo-auto/free antwortet 200; die lokale Free-Policy weist bezahlte Modelle vor dem Request ab."
+  },
+  "official_docs": {
+    "authentication": "https://kilo.ai/docs/gateway/authentication",
+    "models": "https://kilo.ai/docs/gateway/models-and-providers",
+    "streaming": "https://kilo.ai/docs/gateway/streaming",
+    "usage": "https://kilo.ai/docs/gateway/usage-and-billing",
+    "limit": "200 free requests/hour/IP"
+  },
+  "stream_run_variability": "Die Anzahl der Reasoning-Deltas variiert; beobachtet wurden 8, 9 und 12 SSE-Events bei gleichem Prompt. Der done-Event ist jeweils vorhanden.",
   "ui_verification": {
     "viewport": "1280x720",
+    "screenshot_full_page": true,
+    "positive_screenshot_size": [
+      1280,
+      1726
+    ],
+    "unavailable_screenshot_size": [
+      1280,
+      1731
+    ],
     "badge_after_success": "verfügbar · Free",
     "badge_after_simulated_402": "nicht verfügbar",
     "console_errors": "nur die absichtlich ausgelöste Browser-402-Meldung; keine Page-Errors",
+    "harness": "scripts/qa/provider_ui_check.py",
     "screenshots": [
       "docs/mission/kilo-free-provider-1280.png",
       "docs/mission/kilo-free-unavailable-1280.png"
     ]
   },
   "observed_on": "2026-12-05",
-  "api_under_test": "http://127.0.0.1:8138 (running Studio, isolated data dir, current HEAD working tree)",
-  "note": "Live requests through the running Studio API without an API key; no credential was read or stored. Catalog count was obtained from GET /models in the same session."
+  "api_under_test": "http://127.0.0.1:8138 (running Studio, isolated data dir, current working tree)",
+  "note": "Live requests through the running Studio API without an API key; no credential was read or stored."
 }

@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/QA) | **245 passed**, 7 network-deselected | 47,99 s |
+| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/QA) | **249 passed**, 7 network-deselected | 26,82 s |
 | früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
@@ -124,25 +124,31 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   geprüft, keine Konsolenfehler, kein horizontaler Überlauf;
   `docs/mission/storage-settings-1280.png`.
 - **Kilo Free live (anonym, ohne Key, laufende Studio-API):** `connect` HTTP
-  200, `discover` HTTP 200 mit **10 ausschließlich kostenlosen Modellen** aus
-  einem Katalog von 467 (Filter `kilo-auto/free` + `*:free`).
+  200, `discover` HTTP 200 mit **16 ausschließlich kostenlosen, textausgebenden Modellen** aus
+  einem Katalog von 468 (Preis-Metadaten prompt/completion 0, text-only).
   `kc/kilo-auto/free` wird vor dem Request auf `kilo-auto/free` normalisiert;
   direkt an den Gateway gesendet liefert der Alias **HTTP 401
   PAID_MODEL_AUTH_REQUIRED** und ist damit kein gültiger Gateway-Modellname.
 - **Kilo Completion:** HTTP 200, Text `PONG`, aufgelöst auf
   `reflection/beam-contributor`, 88 Tokens, 1.032,8 ms Provider-Latenz.
-- **Kilo Streaming:** HTTP 200 `text/event-stream`, **8 SSE-Ereignisse**
-  (`start`, `meta`, 5× `delta`, `done`), Text `PONG`, 88 Tokens, 634,0 ms
-  Stream-Laufzeit. Ein früherer Lauf lieferte 9 Events, 89 Tokens und
-  1.250,3 ms; beide sind im Evidence-JSON erhalten.
+- **Kilo Streaming:** HTTP 200 `text/event-stream`, **12 SSE-Ereignisse**
+  (`start`, `meta`, 10× `delta`, `done`), Text `PONG`, `complete=true`. Die Delta-Anzahl ist variabel: beobachtet
+  wurden 8, 9 und 12 Events bei gleichem Prompt; alle mit `done`.
 - **Kilo Structured Output:** HTTP 200, `response_format=json_object`, geparst
   `{"status":"ok","provider":"kilo"}`, 98 Tokens, 677,8 ms.
 - **Kilo Fehler/Gate:** anonyme Auswahl eines bezahlten Modells wird lokal mit
   HTTP 401 abgewiesen, bevor ein Request entsteht. Offizielles HTTP 402 heißt
   „Insufficient balance“ für bezahlte Modelle; der Free-Pfad liefert 200.
+  Die Runtime läuft mit `free_only=true` und einem 0-EUR-Budget: nur Modelle
+  mit Preis-Metadaten 0 (oder freier ID) kommen in `_targets`; Streaming und
+  Chat fallen nie automatisch auf ein unbekanntes/bezahltes Modell zurück.
   Offizielle Grenze: 200 Requests/Stunde/IP; Prompts können protokolliert
   werden. Belege: `docs/mission/kilo-free-live-2026-12-05.json`,
   `docs/mission/kilo-free-ui-2026-12-05.json`.
+- **Kilo UI-Harness:** `scripts/qa/provider_ui_check.py` startet einen echten
+  1280×720-Viewport, prüft Inferenz/SSE/JSON und simuliert 402; Screenshots
+  sind Full-Page (1280×1726/1731) und werden im Evidence-JSON von der
+  Viewport-Angabe getrennt ausgewiesen.
 - **Kilo UI (1280×720):** Inferenztest, Streaming-Test und JSON-Test erfolgreich;
   Provider-Badge wechselt auf „verfügbar · Free“; ein simulierter 402 zeigt
   „nicht verfügbar“ statt Erfolg. Screenshots:

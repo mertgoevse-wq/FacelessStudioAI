@@ -1,23 +1,34 @@
 {
+  "viewport": "1280x720",
   "initial_badge": "anonym · Free",
   "inference": {
     "badge": "verfügbar · Free",
-    "result": "Modell: kilo-auto/free · aufgelöst: reflection/beam-contributor\nAntwort: PONG\nLatenz: 1005 ms · Tokens: 87\nRuntime: Champion v1 · verified · 1 Request(s), 0 Retry(s) · Circuit closed"
+    "result": "Modell: kilo-auto/free · aufgelöst: reflection/beam-contributor\nAntwort: PONG\nLatenz: 985 ms · Tokens: 116\nRuntime: Champion v1 · verified · 1 Request(s), 0 Retry(s) · Circuit closed"
   },
+  "screenshot_full_page": true,
+  "positive_screenshot_size": [
+    1280,
+    1726
+  ],
   "stream": {
     "badge": "verfügbar · Free",
-    "result": "Streaming OK: PONG\nTokens: 90 · Modell: kilo-auto/free"
+    "result": "Streaming OK: PONG\nTokens: 88 · Modell: kilo-auto/free"
   },
   "structured": {
     "badge": "verfügbar · Free",
-    "result": "JSON-Test OK (json_object)\n{\"status\":\"ok\",\"provider\":\"kilo\"}\nTokens: 111 · Modell: kilo-auto/free"
+    "result": "JSON-Test OK (json_object)\n{\"status\":\"ok\",\"provider\":\"kilo\"}\nTokens: 121 · Modell: kilo-auto/free"
   },
   "unavailable": {
     "badge": "nicht verfügbar",
-    "result": "Inferenztest fehlgeschlagen: Insufficient balance (simulierter 402)"
+    "result": "Inferenztest fehlgeschlagen: Insufficient balance (simulierter 402)",
+    "simulated": true
   },
   "console_errors": [
     "Failed to load resource: the server responded with a status of 402 (Payment Required)"
   ],
-  "page_errors": []
+  "page_errors": [],
+  "unavailable_screenshot_size": [
+    1280,
+    1731
+  ]
 }

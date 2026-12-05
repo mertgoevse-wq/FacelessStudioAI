@@ -16,8 +16,11 @@ from providers.store import SQLiteStore
 MODELS = {
     "object": "list",
     "data": [
-        {"id": "kilo-auto/free", "object": "model"},
-        {"id": "minimax/minimax-m2.1:free", "object": "model"},
+        {"id": "kilo-auto/free", "object": "model", "pricing": {"prompt": "0", "completion": "0"}},
+        {"id": "minimax/minimax-m2.1:free", "object": "model", "pricing": {"prompt": "0", "completion": "0"}},
+        {"id": "openrouter/free", "object": "model", "pricing": {"prompt": "0", "completion": "0"}},
+        {"id": "stealth/tinsel-alpha", "object": "model", "pricing": {"prompt": "0", "completion": "0"}},
+        {"id": "deepseek/paid", "object": "model", "pricing": {"prompt": "0.000001", "completion": "0.000002"}},
         {"id": "openai/gpt-5", "object": "model"},
     ],
 }
@@ -168,6 +171,8 @@ def test_kilo_service_connects_without_key_and_normalizes_alias(tmp_path):
     assert [model["model_id"] for model in models] == [
         "kilo-auto/free",
         "minimax/minimax-m2.1:free",
+        "openrouter/free",
+        "stealth/tinsel-alpha",
     ]
     assert service.store.get_provider("kilo")["selected_model"] == "kilo-auto/free"
 
@@ -212,7 +217,7 @@ def test_kilo_paid_model_http_402_is_reported_honestly(tmp_path):
     assert "Insufficient balance" in payload["error"]["message"]
 
 
-def test_alias_is_not_sent_to_gateway_and_auth_error_keeps_code():
+def test_alias_auth_error_keeps_gateway_code():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             401,
@@ -234,6 +239,60 @@ def test_alias_is_not_sent_to_gateway_and_auth_error_keeps_code():
         adapter.chat(model="kc/kilo-auto/free", messages=[])
 
     assert "PAID_MODEL_AUTH_REQUIRED" in str(excinfo.value)
+
+
+def test_update_credential_clears_anonymous_free_filter(tmp_path):
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=MODELS)
+
+    store = SQLiteStore(tmp_path / "studio.db")
+    service = ProviderService(
+        store=store,
+        vault=CredentialVault(store, protector=InMemoryProtector()),
+        adapter_factory=lambda _base, key: NvidiaAdapter(
+            api_key=key,
+            base_url="https://ai-gateway.kilo.ai/api/v1",
+            transport=httpx.MockTransport(handler),
+        ),
+    )
+    service.connect("kilo", "")
+    assert service.discover("kilo")
+    assert store.get_provider("kilo")["extra"]["anonymous"] is True
+
+    service.update_credential("kilo", "test-key")
+    assert store.get_provider("kilo")["extra"]["anonymous"] is False
+    ids = [model["model_id"] for model in service.discover("kilo")]
+    assert "openai/gpt-5" in ids
+    assert service.select_model("kilo", "openai/gpt-5")["selected_model"] == "openai/gpt-5"
+
+
+def test_structured_schema_mismatch_is_rejected(tmp_path):
+    class WrongShapeAdapter:
+        def list_models(self):
+            return [ModelInfo("test/model:free")]
+
+        def chat(self, **_kwargs):
+            return ChatResult(text='{"wrong":true}', finish_reason="stop", latency_ms=1.0)
+
+        def close(self):
+            pass
+
+    store = SQLiteStore(tmp_path / "studio.db")
+    service = ProviderService(
+        store=store,
+        vault=CredentialVault(store, protector=InMemoryProtector()),
+        adapter_factory=lambda _base, _key: WrongShapeAdapter(),
+    )
+    service.connect("kilo", "")
+    service.discover("kilo")
+    service.select_model("kilo", "test/model:free")
+
+    with pytest.raises(ProviderError, match="json_schema"):
+        service.structured_test(
+            "kilo",
+            "status",
+            schema={"type": "object", "required": ["status"]},
+        )
 
 
 def test_probe_rate_gate_is_shared_per_provider(tmp_path):

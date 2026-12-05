@@ -21,6 +21,7 @@ from providers.credentials import CredentialVault
 from providers.openai_compat import OpenAICompatibleAdapter
 from providers.rate_gate import RateGate
 from providers.store import SQLiteStore
+from providers.structured import SchemaValidationError, validate_json_schema
 
 AdapterFactory = Callable[..., Any]
 
@@ -216,9 +217,55 @@ class ProviderService:
         return getattr(adapter, "catalog_supported", True) is False
 
     @staticmethod
-    def _is_free_model(model_id: str) -> bool:
-        """Kilo Free ist entweder der Auto-Alias oder eine ``:free``-ID."""
-        return model_id == "kilo-auto/free" or model_id.endswith(":free")
+    def _is_free_id(model_id: str) -> bool:
+        """Namens-Heuristik für offensichtlich freie IDs."""
+        return model_id == "kilo-auto/free" or model_id.endswith((":free", "/free"))
+
+    @staticmethod
+    def _metadata_is_free(metadata: Any) -> bool:
+        """Preis-Metadaten des Gateways: prompt und completion müssen 0 sein."""
+        if not isinstance(metadata, dict):
+            return False
+        pricing = metadata.get("pricing")
+        if not isinstance(pricing, dict):
+            return False
+        try:
+            prompt = float(pricing.get("prompt"))
+            completion = float(pricing.get("completion"))
+        except (TypeError, ValueError):
+            return False
+        return prompt == 0 and completion == 0
+
+    @staticmethod
+    def _metadata_is_text_chat(metadata: Any) -> bool:
+        """Nur textausgebende Chat-Modelle, keine Musik-/Bildgeneratoren."""
+        if not isinstance(metadata, dict):
+            return True
+        architecture = metadata.get("architecture")
+        if not isinstance(architecture, dict):
+            return True
+        outputs = architecture.get("output_modalities")
+        if not isinstance(outputs, list) or not outputs:
+            return True
+        return all(str(item).lower() == "text" for item in outputs)
+
+    @classmethod
+    def _is_free_model_info(cls, model: Any) -> bool:
+        model_id = str(getattr(model, "model_id", "") or "")
+        metadata = getattr(model, "metadata", None)
+        free = cls._is_free_id(model_id) or cls._metadata_is_free(metadata)
+        return free and cls._metadata_is_text_chat(metadata)
+
+    def model_is_free(self, provider_id: str, model_id: str) -> bool:
+        """Wahr, wenn Preis-Metadaten oder eine freie ID den Nulltarif belegen."""
+        clean = self._normalize_model_id(provider_id, model_id)
+        if self._is_free_id(clean):
+            return True
+        model = self.store.get_model(provider_id, clean)
+        if not model:
+            return False
+        metadata = model.get("metadata")
+        return self._metadata_is_free(metadata) and self._metadata_is_text_chat(metadata)
 
     @staticmethod
     def _is_anonymous(provider: dict[str, Any]) -> bool:
@@ -230,7 +277,7 @@ class ProviderService:
         if (
             provider_id == "kilo"
             and self._is_anonymous(provider)
-            and not self._is_free_model(model_id)
+            and not self.model_is_free(provider_id, model_id)
         ):
             raise ProviderAuthError(
                 f"Anonymes Kilo Free erlaubt nur kostenlose Modelle; "
@@ -368,12 +415,35 @@ class ProviderService:
         finally:
             self._close_adapter(adapter)
         self.vault.save(provider_id, key)
+        extra = dict(provider.get("extra") or {})
+        extra["anonymous"] = False
+        self.store.upsert_provider(
+            provider_id=provider_id,
+            preset_id=provider["preset_id"],
+            display_name=provider["display_name"],
+            protocol=provider["protocol"],
+            base_url=provider["base_url"],
+            auth_style=provider.get("auth_style") or "bearer",
+            extra=extra,
+        )
         self.store.append_event(provider_id, "credential", "API-Key aktualisiert")
         return self._view(self._require_provider(provider_id))
 
     def disconnect(self, provider_id: str) -> dict[str, Any]:
-        self._require_provider(provider_id)
+        provider = self._require_provider(provider_id)
         self.vault.delete(provider_id)
+        extra = dict(provider.get("extra") or {})
+        preset = PRESETS.get(provider.get("preset_id") or "")
+        extra["anonymous"] = bool(preset and preset.allows_anonymous)
+        self.store.upsert_provider(
+            provider_id=provider_id,
+            preset_id=provider["preset_id"],
+            display_name=provider["display_name"],
+            protocol=provider["protocol"],
+            base_url=provider["base_url"],
+            auth_style=provider.get("auth_style") or "bearer",
+            extra=extra,
+        )
         self.store.append_event(provider_id, "disconnect", "API-Key entfernt")
         return self._view(self._require_provider(provider_id))
 
@@ -385,7 +455,7 @@ class ProviderService:
         finally:
             self._close_adapter(adapter)
         if provider_id == "kilo" and self._is_anonymous(provider):
-            models = [model for model in models if self._is_free_model(model.model_id)]
+            models = [model for model in models if self._is_free_model_info(model)]
         self.store.replace_models(
             provider_id,
             [
@@ -514,6 +584,13 @@ class ProviderService:
                 "Structured Output war kein gültiges JSON "
                 f"(finish_reason={result.finish_reason or 'unbekannt'})."
             ) from exc
+        if schema is not None:
+            try:
+                validate_json_schema(parsed, schema)
+            except SchemaValidationError as exc:
+                raise ProviderError(
+                    f"Structured Output verletzt json_schema: {exc}"
+                ) from exc
         self.store.set_model_capability(
             provider_id, model_id, "structured_output", "supported"
         )

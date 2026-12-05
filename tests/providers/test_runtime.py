@@ -76,6 +76,22 @@ def build_runtime(tmp_path, adapter: FlakyAdapter, champion: dict):
     return service, runtime
 
 
+class PaidAdapter(FlakyAdapter):
+    def list_models(self):
+        return [ModelInfo("test/paid")]
+
+
+def test_paid_route_is_blocked_before_the_adapter_call(tmp_path):
+    adapter = PaidAdapter()
+    _service, runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)
+
+    with pytest.raises(BudgetExceededError, match="0-EUR-Budget"):
+        runtime.inference_test("nvidia_nim", "PING")
+
+    assert adapter.calls == 0
+    assert runtime.describe()["free_only"] is True
+
+
 def test_stream_respects_zero_request_budget(tmp_path):
     adapter = FlakyAdapter()
     service, _runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)

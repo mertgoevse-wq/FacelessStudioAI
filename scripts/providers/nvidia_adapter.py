@@ -288,11 +288,13 @@ class NvidiaAdapter:
                 }
                 finish_reason: str | None = None
                 usage: dict[str, Any] = {}
+                saw_done = False
                 for line in response.iter_lines():
                     if not line or not line.startswith("data:"):
                         continue
                     data = line[len("data:"):].strip()
                     if data == "[DONE]":
+                        saw_done = True
                         break
                     try:
                         event = json.loads(data)
@@ -328,11 +330,19 @@ class NvidiaAdapter:
                     if event.get("usage"):
                         usage = event["usage"] or {}
                 if finish_reason != "error":
-                    yield {
-                        "type": "done",
-                        "finish_reason": finish_reason,
-                        "usage": usage,
-                    }
+                    if finish_reason is None and not saw_done:
+                        yield {
+                            "type": "error",
+                            "message": "SSE-Stream endete ohne finish_reason oder [DONE]",
+                            "status_code": None,
+                        }
+                    else:
+                        yield {
+                            "type": "done",
+                            "finish_reason": finish_reason,
+                            "complete": saw_done or finish_reason is not None,
+                            "usage": usage,
+                        }
         except httpx.TimeoutException as exc:
             raise ProviderTimeoutError(f"Timeout beim Streaming: {exc}") from exc
         except httpx.NetworkError as exc:

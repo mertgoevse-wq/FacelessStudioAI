@@ -67,13 +67,16 @@ Screenshot: `docs/mission/storage-settings-1280.png`.
 
 Der Provider Hub wurde bei 1280×720 gegen die laufende Studio-API geprüft.
 Nach **Connect + Health + Discovery** zeigt die Karte `anonym · Free`;
-Inferenztest (`PONG`), Streaming (`Streaming OK: PONG`, 8–9 SSE-Events) und
+Inferenztest (`PONG`), Streaming (`Streaming OK: PONG`, 8–12 SSE-Events) und
 JSON-Test (`{"status":"ok","provider":"kilo"}`) setzen den Badge auf
 `verfügbar · Free`. Ein absichtlich simulierter HTTP-402 wird als
 `nicht verfügbar` mit sichtbarer Fehlermeldung angezeigt; es wird kein Erfolg
 vorgetäuscht. Belege: `docs/mission/kilo-free-ui-2026-12-05.json`,
 `docs/mission/kilo-free-provider-1280.png`,
-`docs/mission/kilo-free-unavailable-1280.png`.
+`docs/mission/kilo-free-unavailable-1280.png`. Der Check ist als
+`scripts/qa/provider_ui_check.py` versioniert und nutzt einen echten
+1280×720-Viewport; die Screenshots sind Full-Page (1280×1726 bzw. 1280×1731),
+was im Evidence-JSON getrennt ausgewiesen ist.
 
 Der Screenshot dokumentiert den realen Füllstand nach der sicheren
 Cache-Bereinigung: **2,9 GiB frei von 475,7 GiB (99,4 % belegt)**. Vor der

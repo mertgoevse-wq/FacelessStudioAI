@@ -23,7 +23,7 @@ from providers.base import (
     ProviderRateLimitError,
     ProviderTimeoutError,
 )
-from providers.orchestrator import ProviderUnavailableError
+from providers.orchestrator import BudgetExceededError, ProviderUnavailableError
 from providers.runtime import ProviderRuntime
 from providers.service import (
     ModelNotFoundError,
@@ -165,6 +165,10 @@ def create_app(service: ProviderService, runtime: ProviderRuntime | None = None)
     @app.exception_handler(ProviderHTTPError)
     async def _http(_request: Request, exc: ProviderHTTPError):
         return _error(exc.status_code or 502, "provider_http_error", str(exc))
+
+    @app.exception_handler(BudgetExceededError)
+    async def _budget(_request: Request, exc: BudgetExceededError):
+        return _error(402, "budget_exceeded", str(exc))
 
     @app.exception_handler(ProviderError)
     async def _provider(_request: Request, exc: ProviderError):

@@ -47,7 +47,7 @@
   Lokale Capsule 0/0 validiert; **keine Provider-Generierung**.
 - **Provider:** Champion v1 `verified`, echte Groq-Requests belegt; übrige
   Provider teilweise durch 402/403/429 blockiert. **Kilo Free** läuft anonym
-  (`kilo-auto/free`), 467 Katalogmodelle / 10 Free-Modelle, PONG, SSE und JSON
+  (`kilo-auto/free`), 468 Katalogmodelle / 16 Free-Modelle, PONG, SSE und JSON
   live über die Studio-API; **NVIDIA** hat einen
   lokalen 40-RPM-Scheduler, der Live-403 bleibt offen. Keine Kostenbehauptung.
 - **Storage:** zentrale Verwaltung für 10 Kategorien, konfigurierbare Pfade,

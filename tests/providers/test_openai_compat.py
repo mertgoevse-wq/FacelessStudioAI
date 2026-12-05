@@ -148,6 +148,7 @@ def test_stream_events_include_resolved_model_usage_and_reasoning():
     assert events[-1] == {
         "type": "done",
         "finish_reason": "stop",
+        "complete": True,
         "usage": {"total_tokens": 7},
     }
 
@@ -174,6 +175,23 @@ def test_stream_error_event_is_explicit_not_a_silent_success():
         "message": "502: Provider disconnected",
         "status_code": 502,
     }
+    assert not any(e["type"] == "done" for e in events)
+
+
+def test_truncated_stream_without_finish_or_done_is_an_error():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            content=b'data: {"choices":[{"delta":{"content":"teil"}}]}\n\n',
+        )
+
+    events = list(
+        _adapter(handler).stream_chat_events(model="m", messages=[])
+    )
+
+    assert events[-1]["type"] == "error"
+    assert "finish_reason" in events[-1]["message"]
     assert not any(e["type"] == "done" for e in events)
 
 

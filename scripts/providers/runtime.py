@@ -25,6 +25,7 @@ from typing import Any
 from providers.base import ChatResult, ProviderError
 from providers.catalog import PROVIDER_SPECS
 from providers.orchestrator import (
+    BudgetExceededError,
     ProviderUnavailableError,
     RateLimit,
     RequestBudget,
@@ -35,6 +36,7 @@ from providers.service import (
     ProviderNotFoundError,
     ProviderService,
 )
+from providers.structured import SchemaValidationError, validate_json_schema
 
 #: Lokale, konservative Obergrenzen. Keine Aussage über Anbieter-Limits.
 LOCAL_RATE_LIMIT = RateLimit(requests_per_second=0.5, burst=2, max_concurrency=1)
@@ -69,10 +71,12 @@ class ProviderRuntime:
         adapter_factory: Any | None = None,
         default_limit: RateLimit = LOCAL_RATE_LIMIT,
         budget: RequestBudget | None = None,
+        free_only: bool = True,
         sleeper: Any = time.sleep,
         clock: Any = time.monotonic,
     ) -> None:
         self.service = service
+        self.free_only = free_only
         self.champion = copy.deepcopy(champion)
         strategy = str(self.champion.get("strategy") or "direct")
         self.workflow = {
@@ -122,6 +126,14 @@ class ProviderRuntime:
             raise ProviderNotFoundError(f"Provider nicht verbunden: {provider_id}")
         return provider
 
+    def _ensure_free_route(self, provider_id: str, model_id: str) -> None:
+        """0-EUR-Policy: kein automatischer Lauf über ein unbekanntes/bezahltes Modell."""
+        if self.free_only and not self.service.model_is_free(provider_id, model_id):
+            raise BudgetExceededError(
+                f"0-EUR-Budget: '{provider_id}/{model_id}' ist nicht als kostenlos "
+                "belegt; der Request wird nicht gesendet."
+            )
+
     def _targets(self, provider_ids: list[str] | None = None) -> list[tuple[str, str]]:
         if provider_ids:
             providers = []
@@ -146,6 +158,12 @@ class ProviderRuntime:
             model = provider.get("selected_model")
             if model:
                 self.service.ensure_model_allowed(provider["provider_id"], model)
+                if self.free_only and not self.service.model_is_free(
+                    provider["provider_id"], model
+                ):
+                    if provider_ids:
+                        self._ensure_free_route(provider["provider_id"], model)
+                    continue
                 targets.append((provider["provider_id"], model))
         return targets
 
@@ -159,6 +177,7 @@ class ProviderRuntime:
                 "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
             )
         self.service.ensure_model_allowed(provider_id, model_id)
+        self._ensure_free_route(provider_id, model_id)
         self._ensure_registered(provider_id)
         before = copy.deepcopy(
             self.orchestrator.stats().get(provider_id, {})
@@ -171,9 +190,12 @@ class ProviderRuntime:
         )
         after = self.orchestrator.stats().get(provider_id, {})
         if not result.text.strip():
+            hint = ""
+            if result.finish_reason == "length":
+                hint = " — max_tokens war zu klein für Reasoning + Antwort"
             raise ProviderError(
                 "Die Antwort enthielt keinen sichtbaren Text "
-                f"(finish_reason={result.finish_reason or 'unbekannt'})."
+                f"(finish_reason={result.finish_reason or 'unbekannt'}){hint}."
             )
         self.service.store.set_model_capability(provider_id, model_id, "text", "supported")
         self.service.store.append_event(
@@ -207,6 +229,7 @@ class ProviderRuntime:
                 "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
             )
         self.service.ensure_model_allowed(provider_id, model_id)
+        self._ensure_free_route(provider_id, model_id)
         self._ensure_registered(provider_id)
         if schema is not None:
             response_format: dict[str, Any] = {
@@ -231,6 +254,13 @@ class ProviderRuntime:
                 "Structured Output war kein gültiges JSON "
                 f"(finish_reason={result.finish_reason or 'unbekannt'})."
             ) from exc
+        if schema is not None:
+            try:
+                validate_json_schema(parsed, schema)
+            except SchemaValidationError as exc:
+                raise ProviderError(
+                    f"Structured Output verletzt json_schema: {exc}"
+                ) from exc
         self.service.store.set_model_capability(
             provider_id, model_id, "structured_output", "supported"
         )
@@ -387,6 +417,7 @@ class ProviderRuntime:
                 "metrics": champion.get("metrics") or {},
             },
             "workflow": dict(self.workflow),
+            "free_only": self.free_only,
             "orchestrator": {
                 "enabled": True,
                 "default_limit": {

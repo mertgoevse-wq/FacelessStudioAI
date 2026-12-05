@@ -36,7 +36,7 @@
    Viewports und Drop mit Exit 0 reproduziert.
 3. **Kilo Free integriert:** anonymes `kilo-auto/free`, Alias-Normalisierung
    (`kc/...` ist kein Gateway-Modell), Free-Modellfilter, 200/h-Gate, Streaming
-   und Structured Output; live 10 Free-Modelle, PONG, 8–9 SSE-Events und JSON
+   und Structured Output; live 16 Free-Modelle, PONG, 8–12 SSE-Events und JSON
    über die laufende Studio-API (kein Key).
 4. **NVIDIA auf 40 RPM korrigiert:** lokaler `RateGate`, Tests; Live-403
    bleibt bestehen und wird nicht als Erfolg gezählt.
