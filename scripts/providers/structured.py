@@ -42,6 +42,10 @@ def validate_json_schema(value: Any, schema: Any, path: str = "$") -> None:
         raise SchemaValidationError(
             f"{path}: erwartet {expected}, erhalten {type(value).__name__}"
         )
+    if "enum" in schema and value not in schema["enum"]:
+        raise SchemaValidationError(f"{path}: Wert ist nicht im enum enthalten")
+    if "const" in schema and value != schema["const"]:
+        raise SchemaValidationError(f"{path}: Wert entspricht nicht const")
     if isinstance(value, dict):
         required = schema.get("required")
         if isinstance(required, list):

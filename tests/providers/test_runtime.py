@@ -11,7 +11,11 @@ from providers.api import create_app
 from providers.base import ChatResult, ModelInfo, ProviderConnectionError
 from providers.credentials import CredentialVault, InMemoryProtector
 from providers.openai_compat import OpenAICompatibleAdapter
-from providers.orchestrator import BudgetExceededError, RequestBudget
+from providers.orchestrator import (
+    BudgetExceededError,
+    ProviderUnavailableError,
+    RequestBudget,
+)
 from providers.runtime import ProviderRuntime
 from providers.service import ProviderService
 from providers.store import SQLiteStore
@@ -41,7 +45,13 @@ class FlakyAdapter:
         self.calls = 0
 
     def list_models(self):
-        return [ModelInfo("test/model:free", display_name="Test Model")]
+        return [
+            ModelInfo(
+                "test/model:free",
+                display_name="Test Model",
+                metadata={"pricing": {"prompt": "0", "completion": "0"}},
+            )
+        ]
 
     def chat(self, **_kwargs):
         self.calls += 1
@@ -81,15 +91,35 @@ class PaidAdapter(FlakyAdapter):
         return [ModelInfo("test/paid")]
 
 
-def test_paid_route_is_blocked_before_the_adapter_call(tmp_path):
+class UnpricedAdapter(FlakyAdapter):
+    def __init__(self) -> None:
+        super().__init__(failures=0)
+
+    def list_models(self):
+        return [ModelInfo("llama-3.3-70b-versatile")]
+
+
+def test_automatic_fallback_skips_paid_route(tmp_path):
     adapter = PaidAdapter()
     _service, runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)
 
-    with pytest.raises(BudgetExceededError, match="0-EUR-Budget"):
-        runtime.inference_test("nvidia_nim", "PING")
+    with pytest.raises(ProviderUnavailableError):
+        runtime.chat("PING")
 
     assert adapter.calls == 0
     assert runtime.describe()["free_only"] is True
+
+
+def test_explicit_unpriced_provider_works_but_is_not_an_auto_fallback(tmp_path):
+    adapter = UnpricedAdapter()
+    _service, runtime = build_runtime(tmp_path, adapter, CHAMPION_VERIFIED)
+
+    result = runtime.inference_test("nvidia_nim", "PING")
+    assert result["text"] == "PONG"
+    assert adapter.calls == 1
+
+    with pytest.raises(ProviderUnavailableError):
+        runtime.chat("PING")
 
 
 def test_stream_respects_zero_request_budget(tmp_path):

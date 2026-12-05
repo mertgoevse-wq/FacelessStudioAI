@@ -12,6 +12,7 @@ from providers.nvidia_adapter import NvidiaAdapter
 from providers.rate_gate import RateGate
 from providers.service import ProviderService
 from providers.store import SQLiteStore
+from providers.structured import SchemaValidationError, validate_json_schema
 
 MODELS = {
     "object": "list",
@@ -21,15 +22,27 @@ MODELS = {
         {"id": "openrouter/free", "object": "model", "pricing": {"prompt": "0", "completion": "0"}},
         {"id": "stealth/tinsel-alpha", "object": "model", "pricing": {"prompt": "0", "completion": "0"}},
         {"id": "deepseek/paid", "object": "model", "pricing": {"prompt": "0.000001", "completion": "0.000002"}},
+        {"id": "bad/paid:free", "object": "model", "pricing": {"prompt": "0.000001", "completion": "0.000002"}},
         {"id": "openai/gpt-5", "object": "model"},
     ],
 }
 
 
+def test_json_schema_enum_mismatch_is_rejected():
+    with pytest.raises(SchemaValidationError, match="enum"):
+        validate_json_schema("apple", {"type": "string", "enum": ["pear"]})
+
+
 def test_empty_length_response_is_an_actionable_error(tmp_path):
     class ReasoningOnlyAdapter:
         def list_models(self):
-            return [ModelInfo("test/model:free", display_name="Test Free")]
+            return [
+                ModelInfo(
+                    "test/model:free",
+                    display_name="Test Free",
+                    metadata={"pricing": {"prompt": "0", "completion": "0"}},
+                )
+            ]
 
         def chat(self, **_kwargs):
             return ChatResult(
@@ -175,6 +188,7 @@ def test_kilo_service_connects_without_key_and_normalizes_alias(tmp_path):
         "stealth/tinsel-alpha",
     ]
     assert service.store.get_provider("kilo")["selected_model"] == "kilo-auto/free"
+    assert service.model_is_free("kilo", "bad/paid:free") is False
 
     with pytest.raises(ProviderAuthError, match="nur kostenlose Modelle"):
         service.select_model("kilo", "openai/gpt-5")
@@ -269,7 +283,12 @@ def test_update_credential_clears_anonymous_free_filter(tmp_path):
 def test_structured_schema_mismatch_is_rejected(tmp_path):
     class WrongShapeAdapter:
         def list_models(self):
-            return [ModelInfo("test/model:free")]
+            return [
+                ModelInfo(
+                    "test/model:free",
+                    metadata={"pricing": {"prompt": "0", "completion": "0"}},
+                )
+            ]
 
         def chat(self, **_kwargs):
             return ChatResult(text='{"wrong":true}', finish_reason="stop", latency_ms=1.0)

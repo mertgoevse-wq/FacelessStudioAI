@@ -218,8 +218,8 @@ class ProviderService:
 
     @staticmethod
     def _is_free_id(model_id: str) -> bool:
-        """Namens-Heuristik für offensichtlich freie IDs."""
-        return model_id == "kilo-auto/free" or model_id.endswith((":free", "/free"))
+        """Nur die dokumentierte Kilo-Auto-ID ist ohne Preis-Metadaten frei."""
+        return model_id == "kilo-auto/free"
 
     @staticmethod
     def _metadata_is_free(metadata: Any) -> bool:
@@ -253,11 +253,15 @@ class ProviderService:
     def _is_free_model_info(cls, model: Any) -> bool:
         model_id = str(getattr(model, "model_id", "") or "")
         metadata = getattr(model, "metadata", None)
-        free = cls._is_free_id(model_id) or cls._metadata_is_free(metadata)
+        free = cls._metadata_is_free(metadata) or cls._is_free_id(model_id)
         return free and cls._metadata_is_text_chat(metadata)
 
     def model_is_free(self, provider_id: str, model_id: str) -> bool:
-        """Wahr, wenn Preis-Metadaten oder eine freie ID den Nulltarif belegen."""
+        """Wahr, wenn Preis-Metadaten oder die dokumentierte Auto-ID 0 belegen.
+
+        Ein ``:free``-Suffix allein genügt nicht: Ein bezahltes Modell mit
+        irreführendem Namen darf das 0-EUR-Budget nicht umgehen.
+        """
         clean = self._normalize_model_id(provider_id, model_id)
         if self._is_free_id(clean):
             return True

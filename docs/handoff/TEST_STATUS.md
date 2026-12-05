@@ -4,7 +4,7 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
 
 ## Verifiziert
 
-- **Python-Suite:** **249 passed**, 0 failed, 7 network-deselected
+- **Python-Suite:** **251 passed**, 0 failed, 7 network-deselected
   (`pytest tests -q`, 05.12.2026; inkl. Storage, Kilo-Free und QA-Harness).
 - **Frisches `git archive` ohne Submodule:** **188 passed, 5 skipped**,
   0 failed. Die 5 Skips sind ausschließlich fehlende

@@ -46,9 +46,9 @@ bei 403; der lokale Scheduler begrenzt unabhängig davon konservativ auf
   Gateway gesendet ist `kc/...` kein gültiger Modellname und liefert HTTP 401
   `PAID_MODEL_AUTH_REQUIRED`.
 - Anonyme Discovery zeigt textausgebende Modelle mit `pricing.prompt` und
-  `pricing.completion` = 0 sowie die IDs `kilo-auto/free`, `*:free` und
-  `*/free`; audio-/bildgenerierende Nullpreis-Modelle werden nicht als Chat-
-  Modelle angeboten. Bezahlte Modelle werden lokal vor dem Request mit
+  `pricing.completion` = 0 oder die dokumentierte ID `kilo-auto/free`;
+  ein `:free`-Suffix allein genügt nicht. Audio-/bildgenerierende Nullpreis-
+  Modelle werden nicht als Chat-Modelle angeboten. Bezahlte Modelle werden lokal vor dem Request mit
   HTTP 401 abgewiesen. HTTP 402 bedeutet
   offiziell „Insufficient balance“ für bezahlte Modelle und wird nicht durch
   einen kostenpflichtigen Fallback umgangen.
@@ -65,6 +65,12 @@ bei 403; der lokale Scheduler begrenzt unabhängig davon konservativ auf
 4. Modell auswählen, optional Health-Test ausführen.
 
 Keys werden über DPAPI geschützt und nie im Klartext zurückgegeben.
+
+Die Runtime nutzt `free_only=true` für **automatische** Fallbacks: nur
+kostenlose, textausgebende Modelle mit Nullpreis-Metadaten werden ohne
+explizite Auswahl versucht. Eine explizite Provider-Auswahl (z. B. ein
+bewusster Inferenztest) wird nicht stillschweigend auf einen anderen Anbieter
+umgeleitet; Kilo blockiert anonyme bezahlte Modelle weiterhin vor dem Request.
 
 ## Kosten
 

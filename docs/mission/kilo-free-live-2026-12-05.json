@@ -28,45 +28,42 @@
     "stealth/glyph-cluster",
     "stealth/tinsel-alpha"
   ],
-  "free_filter": "pricing.prompt == 0 und pricing.completion == 0 (text-only output) sowie kilo-auto/free, *:free und */free",
+  "free_filter": "pricing.prompt == 0 und pricing.completion == 0 (text-only output) oder die dokumentierte ID kilo-auto/free; ein :free-Suffix allein genügt nicht",
   "resolved_model_live": "reflection/beam-contributor",
   "connect": {
     "http": 200,
-    "latency_ms": 388.2,
+    "latency_ms": 440.6,
     "auth_mode": "anonymous",
     "has_credential": true
   },
   "discover": {
     "http": 200,
-    "latency_ms": 508.7,
+    "latency_ms": 519.2,
     "selected_model": "kilo-auto/free"
   },
   "inference": {
     "http": 200,
     "text": "PONG",
-    "reasoning": "The user wants me to reply with exactly one word: PONG. I should output just that word, nothing else.",
+    "reasoning": "The user wants me to reply with exactly one word: PONG. That's straightforward.",
     "resolved_model": "reflection/beam-contributor",
     "finish_reason": "stop",
     "usage": {
       "prompt_tokens": 53,
-      "completion_tokens": 36,
-      "total_tokens": 89
+      "completion_tokens": 30,
+      "total_tokens": 83
     },
-    "latency_ms": 1368.3254000497982,
-    "wall_latency_ms": 1383.0
+    "latency_ms": 839.8230000166222,
+    "wall_latency_ms": 854.0
   },
   "stream": {
     "http": 200,
     "content_type": "text/event-stream; charset=utf-8",
     "text": "PONG",
-    "reasoning": "The user wants exactly one word: PONG. So I should output only \"PONG\" with no extra text.",
-    "event_count": 12,
+    "reasoning": "We need answer exactly one word PONG. Need ensure no extra. Final \"PONG\".",
+    "event_count": 9,
     "event_types": [
       "start",
       "meta",
-      "delta",
-      "delta",
-      "delta",
       "delta",
       "delta",
       "delta",
@@ -77,8 +74,8 @@
     ],
     "usage": {
       "prompt_tokens": 53,
-      "completion_tokens": 36,
-      "total_tokens": 89,
+      "completion_tokens": 31,
+      "total_tokens": 84,
       "cost": 0,
       "is_byok": false,
       "prompt_tokens_details": {
@@ -92,14 +89,14 @@
         "upstream_inference_completions_cost": 0
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 33,
+        "reasoning_tokens": 21,
         "image_tokens": 0
       },
       "cache_creation_input_tokens": 0
     },
     "complete": true,
-    "elapsed_ms": 1139.2,
-    "wall_latency_ms": 1148.8
+    "elapsed_ms": 869.7,
+    "wall_latency_ms": 880.2
   },
   "structured": {
     "http": 200,
@@ -111,11 +108,11 @@
     "resolved_model": "reflection/beam-contributor",
     "usage": {
       "prompt_tokens": 59,
-      "completion_tokens": 32,
-      "total_tokens": 91
+      "completion_tokens": 38,
+      "total_tokens": 97
     },
-    "latency_ms": 891.591600026004,
-    "wall_latency_ms": 906.7
+    "latency_ms": 979.473500046879,
+    "wall_latency_ms": 995.0
   },
   "paid_model_guard": {
     "http": 401,

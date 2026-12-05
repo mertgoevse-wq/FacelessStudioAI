@@ -25,7 +25,6 @@ from typing import Any
 from providers.base import ChatResult, ProviderError
 from providers.catalog import PROVIDER_SPECS
 from providers.orchestrator import (
-    BudgetExceededError,
     ProviderUnavailableError,
     RateLimit,
     RequestBudget,
@@ -126,14 +125,6 @@ class ProviderRuntime:
             raise ProviderNotFoundError(f"Provider nicht verbunden: {provider_id}")
         return provider
 
-    def _ensure_free_route(self, provider_id: str, model_id: str) -> None:
-        """0-EUR-Policy: kein automatischer Lauf über ein unbekanntes/bezahltes Modell."""
-        if self.free_only and not self.service.model_is_free(provider_id, model_id):
-            raise BudgetExceededError(
-                f"0-EUR-Budget: '{provider_id}/{model_id}' ist nicht als kostenlos "
-                "belegt; der Request wird nicht gesendet."
-            )
-
     def _targets(self, provider_ids: list[str] | None = None) -> list[tuple[str, str]]:
         if provider_ids:
             providers = []
@@ -158,11 +149,14 @@ class ProviderRuntime:
             model = provider.get("selected_model")
             if model:
                 self.service.ensure_model_allowed(provider["provider_id"], model)
-                if self.free_only and not self.service.model_is_free(
-                    provider["provider_id"], model
+                if (
+                    not provider_ids
+                    and self.free_only
+                    and not self.service.model_is_free(provider["provider_id"], model)
                 ):
-                    if provider_ids:
-                        self._ensure_free_route(provider["provider_id"], model)
+                    # Automatischer Fallback bleibt strikt kostenlos. Eine
+                    # explizite Provider-Auswahl ist eine bewusste Nutzeraktion
+                    # und wird nicht stillschweigend umgeleitet.
                     continue
                 targets.append((provider["provider_id"], model))
         return targets
@@ -177,7 +171,6 @@ class ProviderRuntime:
                 "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
             )
         self.service.ensure_model_allowed(provider_id, model_id)
-        self._ensure_free_route(provider_id, model_id)
         self._ensure_registered(provider_id)
         before = copy.deepcopy(
             self.orchestrator.stats().get(provider_id, {})
@@ -229,7 +222,6 @@ class ProviderRuntime:
                 "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
             )
         self.service.ensure_model_allowed(provider_id, model_id)
-        self._ensure_free_route(provider_id, model_id)
         self._ensure_registered(provider_id)
         if schema is not None:
             response_format: dict[str, Any] = {
@@ -418,6 +410,10 @@ class ProviderRuntime:
             },
             "workflow": dict(self.workflow),
             "free_only": self.free_only,
+            "fallback_policy": (
+                "automatic fallback nur mit kostenlosen Modellen; "
+                "explizite Provider-Auswahl bleibt explizit"
+            ),
             "orchestrator": {
                 "enabled": True,
                 "default_limit": {
