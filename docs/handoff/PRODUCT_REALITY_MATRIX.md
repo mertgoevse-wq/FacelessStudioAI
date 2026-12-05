@@ -25,7 +25,7 @@ VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
 | VIDEO.md | **INTEGRATION_VERIFIED** | `videomd==1.2.0` validiert native Exporte (6 Shots, 0 Fehler) | Import/Versionierung nur v1 |
 | Multi-Agent-Runtime | **PARTIAL** | Agenten-/Scheduler-/Runtime-Tests, Event-Feed | kein vollständiger autonomer Produktionslauf mit neun Agenten |
 | Computer Use | **PARTIAL** | Browser-Klicks auf echter App | keine OS-level Eingaben, kein Human Takeover |
-| Web-Studio | **VISUALLY_VERIFIED** | NLE-Workspace, Media Bin, Monitor, Timeline mit echter Wellenform, Inspector, Receipt; Screenshot + Playwright bei 1600×900; zusätzlich 1280×720/1366×768/1920×1080 mit Drag/Trim/Split/Reload, 0 Konsolenfehler | Drag&Drop-Upload, Dissolve, Recovery und vollständige Interaktionsregression offen; `app.js`/CSS noch groß |
+| Web-Studio | **VISUALLY_VERIFIED** | NLE-Workspace, Media Bin, Monitor, Timeline mit echter Wellenform, Inspector, Receipt; Screenshot + Playwright bei 1600×900; zusätzlich 1280×720/1366×768/1920×1080 mit Clip-Drag/Trim/Split/Reload, 0 Konsolenfehler | Drag&Drop-Upload, Dissolve, Recovery und vollständige Interaktionsregression offen; `app.js`/CSS noch groß |
 | Produktions-Wiedergabe | **PARTIAL** | API/UI meldet `available`; Quell-Preview 2/2, Clean-Paket korrekt 0/2 (`media_not_packaged`) | Clean-Paket enthält 0 abspielbare Demo-Produktionen; Timeline davon unabhängig |
 | KI-Videogenerierung | **NOT_STARTED** | — | keine verifizierte Text-/Image-to-Video-API im Build |
 | 4K / Character Continuity / Musik | **NOT_STARTED** | — | nicht behauptet |

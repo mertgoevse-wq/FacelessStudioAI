@@ -17,12 +17,12 @@
 
 Headless Chromium (Playwright 1.65.3), isolierte Kopie von
 `.tmp/preview_data`; Fixture mit 3 Video-Clips und 1 Audio-Clip, 30 fps,
-1920×1080. Die Screenshots zeigen den Zustand nach Drag + Trim + Split:
+1920×1080. Die Screenshots zeigen den Zustand nach Clip-Drag + Trim + Split:
 `docs/mission/ui-qa-1280x720.png`,
 `docs/mission/ui-qa-1366x768.png`,
 `docs/mission/ui-qa-1920x1080.png`.
 
-| Viewport | Layout | Drag | Trim | Split | Reload | Konsole |
+| Viewport | Layout | Clip-Drag | Trim | Split | Reload | Konsole |
 |---|---|---|---|---|---|---|
 | 1280×720 | doc 1280×720, Timeline 720×237, Inspector 312×636 | 0 → 13 f | 60 → 51 f | 4 → 5 Clips | 5 Clips, Werte persistiert | 0 Fehler |
 | 1366×768 | doc 1366×768, Timeline 806×237, Inspector 312×684 | 0 → 11 f | 60 → 53 f | 4 → 5 Clips | 5 Clips, Werte persistiert | 0 Fehler |
@@ -32,11 +32,13 @@ Kein horizontaler Seitenüberlauf, keine über den Viewport ragenden Panels,
 keine abgeschnittenen Pflichtfelder im Inspector. Die unterschiedlichen
 Frame-Deltas folgen aus der Pixel-pro-Frame-Skalierung (2,4× / 2,7× / 4,8×).
 
-Grenzfälle (1280×720): Drag −400 px → Start 0; Trim +400 px → 120 Frames
-(Asset-Länge); Trim −500 px → 1 Frame; Split am Clip-Anfang → Fallback auf
-die Clip-Mitte, 5 Clips nach Reload. Die absichtliche Überlappung nach dem
-Maximal-Trim wird korrekt als „1 timeline issue“ gemeldet. Keine
-Konsolen- oder Seitenfehler.
+Grenzfälle (1280×720): Clip-Drag −400 px → Start 0; Trim +400 px → 120
+Frames (Asset-Länge); Trim −500 px → 1 Frame; Split mit Playhead **exakt 0**
+→ Fallback auf die Clip-Mitte (30 + 30 Frames, Toast „Split at frame 30“),
+5 Clips nach Reload. Ein Klick 2 px in den Ruler ergab Playhead Frame 1 und
+einen Split 1 + 59; das ist die normale „innerhalb des Clips“-Regel, kein
+Fehler. Die absichtliche Überlappung nach dem Maximal-Trim wird korrekt als
+„1 timeline issue“ gemeldet. Keine Konsolen- oder Seitenfehler.
 
 **Bestätigte UI-Fehler in diesem Lauf: keine.** Daher wurde in diesem
 Schritt kein Produktionscode geändert.

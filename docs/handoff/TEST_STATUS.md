@@ -28,7 +28,7 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   kein `undefined`/`(s)`, echte Audio-Wellenform vorhanden. Auf dem
   Clean-Portable korrekt `0/2 packaged`.
 - **Multi-Viewport-UI:** 1280×720, 1366×768 und 1920×1080 ohne
-  Seitenüberlauf; Drag 0 → 13/11/6 Frames, Trim 60 → 51/53/56 Frames,
+  Seitenüberlauf; Clip-Drag 0 → 13/11/6 Frames, Trim 60 → 51/53/56 Frames,
   Split 4 → 5 Clips, Reload mit persistierten Werten; 0 Konsolenfehler
   (05.12.2026).
 - **Capsule:** Shim für `art_motion` 0 Fehler; lokale
