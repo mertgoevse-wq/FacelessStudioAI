@@ -5,14 +5,15 @@ PARTIAL · MOCK ONLY · BLOCKED · FAILED.
 
 `IMPLEMENTED` bedeutet Code vorhanden, nicht geprüft. `VERIFIED` bedeutet:
 tatsächlich ausgeführt und mit Pfad/Log belegt. Maßgeblicher Teststand:
-**283 passed, 7 network-deselected** (`pytest tests -q`, 05.12.2026);
+**285 passed, 7 network-deselected** (`pytest tests -q`, 05.12.2026);
 früherer Stand 193 Tests mit Upstream-Inhalten; Clean-Archiv 188 passed/5 skipped.
 
 | Cinema Director | Status | Nachweis |
 |---|---|---|
 | Gate A · Studio-Arbeitsbereiche | PARTIAL | Drei Modi an derselben Sequenz, Medien- und Renderpfad mit Playwright geprüft. Weitere Editor- und Produktionsfunktionen offen. [Visual QA](VISUAL_QA.md) |
 | Gate B · ChatGPT | PARTIAL | Offizieller lokaler Flow implementiert. OAuth- und Tokenvertrag mit Fixtures getestet. Echte Kontofreigabe und Inferenz offen. [Kontoseite](cinema-director-chatgpt.png) |
-| Gate C · Codex App Server | PARTIAL | Reale stdio-Verbindung und lokaler Account-Status im Testprofil verifiziert. Produktionssitzung, Tools und Events offen. [Provider Hub](cinema-director-codex.png) |
+| Gate C · Codex App Server | PARTIAL | Reale stdio-Verbindung, Lesesitzung und Start-Event verifiziert. Authentifizierte Turns und Modell-Tool-Aufrufe offen. [Provider Hub](cinema-director-codex-session.png) |
+| Studio Control Protocol | PARTIAL | Drei lokale typisierte Lesewerkzeuge. Ereignisstream und Cursor-Wiederaufnahme echt ausgeführt. [Protokoll](STUDIO_CONTROL.md) |
 | Gate D · Beobachtbare Agenten | PARTIAL | Drei echte aufeinanderfolgende Rollen mit einem Kilo-Free-Provider am selben Projekt. Parallele Agententasks, mehrere Provider und Cursor offen. [Nachweis](aura-one-evidence.json) |
 | Produktion A · AURA | PASS | Eigenständige 16-s-Schnittfassung mit 4 animierten Einstellungen, Stereo-Score und überprüftem Export. [Nachweis](AURA_ONE.md) |
 

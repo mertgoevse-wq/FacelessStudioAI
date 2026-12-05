@@ -1,0 +1,8 @@
+{
+  "status": "ready",
+  "platform": "windows",
+  "account_type": null,
+  "requires_openai_auth": true,
+  "session": "ephemeral",
+  "thread_started_event": true
+}

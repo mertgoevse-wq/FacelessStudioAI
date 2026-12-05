@@ -1668,7 +1668,7 @@
         try {
           const result = await api("POST", "/api/codex/probe", {});
           const messages = {
-            ready: "Codex App Server antwortet über stdio. Das Testprofil hat keine ChatGPT-Anmeldung.",
+            ready: "Codex App Server antwortet über stdio. Eine temporäre Lesesitzung wurde geöffnet und beendet.",
             unavailable: "Die lokale Codex-CLI wurde im PATH nicht gefunden.",
             timeout: "Der Codex-Verbindungstest hat das Zeitlimit erreicht.",
             error: "Der lokale Codex App Server konnte den Verbindungstest nicht abschließen.",

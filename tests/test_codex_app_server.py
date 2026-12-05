@@ -34,6 +34,20 @@ print(json.dumps({"id": request["id"], "result": {
     "account": {"type": "chatgpt", "email": "private@example.test", "accessToken": "fake"},
     "requiresOpenaiAuth": True,
 }}), flush=True)
+request = json.loads(input())
+assert request["method"] == "thread/start"
+assert request["params"]["ephemeral"] is True
+assert request["params"]["sandbox"] == "read-only"
+assert request["params"]["approvalPolicy"] == "never"
+print(json.dumps({"id": request["id"], "result": {
+    "thread": {"id": "test-thread", "ephemeral": True},
+    "sandbox": {"type": "readOnly", "networkAccess": False},
+}}), flush=True)
+print(json.dumps({"method": "thread/started", "params": {"thread": {"id": "test-thread"}}}), flush=True)
+request = json.loads(input())
+assert request["method"] == "thread/unsubscribe"
+assert request["params"] == {"threadId": "test-thread"}
+print(json.dumps({"id": request["id"], "result": {"status": "unsubscribed"}}), flush=True)
 assert sys.stdin.read() == ""
 """
     monkeypatch.setenv("OPENAI_API_KEY", "fake")
@@ -41,7 +55,7 @@ assert sys.stdin.read() == ""
     result = codex_app_server.probe_codex(tmp_path, (sys.executable, "-c", child))
     assert result == {
         "status": "ready", "platform": "windows", "account_type": "chatgpt",
-        "requires_openai_auth": True,
+        "requires_openai_auth": True, "session": "ephemeral", "thread_started_event": True,
     }
     assert list(tmp_path.iterdir()) == []
 

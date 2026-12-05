@@ -11,10 +11,10 @@ Moduspräferenz verwendet ein lokales Cookie, damit sie auch zwischen
 Launcher-Starts mit wechselnden Ports verfügbar bleibt.
 
 **Codex App Server:** In `AI Accounts` prüft das Studio den lokalen
-Codex App Server in einem temporären Profil. `initialize`,
-`initialized`, `account/read` und das Beenden wurden in der realen
-Windows-Runtime über die Provider-Hub-Oberfläche geprüft.
-[Verbindungstest](cinema-director-codex.png)
+Codex App Server in einem temporären Profil. Die Windows-Runtime
+hat den Handshake, den Kontostatus, das Start-Ereignis einer
+schreibgeschützten Lesesitzung und deren Beenden nachgewiesen.
+[Verbindungstest](cinema-director-codex-session.png)
 
 **ChatGPT-Anmeldung:** Der offizielle lokale OAuth-Flow ist im
 Provider Hub angebunden. Registrierung, verifizierte Identität,
@@ -32,16 +32,21 @@ animierten Ausschnitten mit lokalem Stereo-Score in der Studio-Timeline
 zusammengesetzt, nach Tonmessung korrigiert und vollständig abgespielt.
 [Produktion und Reproduktion](AURA_ONE.md)
 
+**Studio-Control:** Die Loopback-Registry liefert Projektzustand,
+Events und Ausführungsbelege. Live Cinema nutzt den selben
+Server-Sent-Event-Stream. Die Cursor-Fortsetzung wurde an einem
+laufenden Studio geprüft. [Protokoll](STUDIO_CONTROL.md)
+
 **Nächster konkreter Schritt:** einen ChatGPT-Plan-Token nach
 Nutzerfreigabe an einen isolierten Codex-Kindprozess übergeben und eine
-kurze autorisierte Textsitzung ausführen. Die Studio-Tool-Registry auf
-validierte Projektaktionen beschränken und ihre Ereignisse an Live
-Cinema anschließen. [App Server](https://learn.chatgpt.com/docs/app-server)
+kurze autorisierte Textsitzung ausführen. Die vorhandenen projektgebundenen
+Lesewerkzeuge als erlaubte dynamische Codex-Tools einbinden.
+[App Server](https://learn.chatgpt.com/docs/app-server)
 · [Sign in with ChatGPT](https://developers.openai.com/siwc/quickstart)
 · [App Server mit ChatGPT-Plan](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server)
 
 **Quotenprotokoll:** Die offizielle Codex-Host-Abfrage meldete während des
-Arbeitsblocks zuletzt 65 % für 300 Minuten und 95 % für 10.080 Minuten.
+Arbeitsblocks zuletzt 48 % für 300 Minuten und 92 % für 10.080 Minuten.
 Reset-Zeitpunkte stehen in `CURRENT_STATE.json`. Vor dem nächsten
 Arbeitsblock neu abfragen. Die kleinste relevante Reserve bestimmt den
 Arbeitsmodus. Bei höchstens 8 % verbleibender Nutzung nur noch sichern

@@ -1,0 +1,72 @@
+{
+  "tools": [
+    "studio.get_state",
+    "studio.observe",
+    "studio.verify_action"
+  ],
+  "stream_resume_cursor": 1,
+  "event": {
+    "id": 2,
+    "project_id": "proj_e2ddbd1ebbb0",
+    "ts": "2026-12-05T19:19:40.349537+00:00",
+    "agent": "editor",
+    "kind": "revision",
+    "message": "Spur „Cue track from live QA“ hinzugefügt."
+  },
+  "state_call": {
+    "tool": "studio.get_state",
+    "receipt": {
+      "request_id": "03d8ab2a0bf34369a9c95f3b9e8163e5",
+      "project_id": "proj_e2ddbd1ebbb0",
+      "elapsed_ms": 8.069
+    },
+    "result": {
+      "project_id": "proj_e2ddbd1ebbb0",
+      "title": "Control Protocol Evidence",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "revision": 2,
+      "duration_frames": 0,
+      "render_duration_frames": 0,
+      "clip_count": 0,
+      "tracks": [
+        {
+          "track_id": "ea80a448-49c7-441d-979d-c17ddc321347",
+          "name": "V1 — Bild",
+          "track_type": "video"
+        },
+        {
+          "track_id": "caabd250-cbc0-435d-a6ab-88a4caf09510",
+          "name": "A1 — Ton",
+          "track_type": "audio"
+        },
+        {
+          "track_id": "f257e034-f8c5-4114-9414-018a0c8461bd",
+          "name": "Cue track from live QA",
+          "track_type": "audio"
+        }
+      ],
+      "clips": [],
+      "problems": []
+    }
+  },
+  "verify_call": {
+    "tool": "studio.verify_action",
+    "receipt": {
+      "request_id": "83c70c5852a842fa826ce0f550f424c9",
+      "project_id": "proj_e2ddbd1ebbb0",
+      "elapsed_ms": 4.599
+    },
+    "result": {
+      "event": {
+        "id": 2,
+        "project_id": "proj_e2ddbd1ebbb0",
+        "ts": "2026-12-05T19:19:40.349537+00:00",
+        "agent": "editor",
+        "kind": "revision",
+        "message": "Spur „Cue track from live QA“ hinzugefügt."
+      }
+    }
+  }
+}

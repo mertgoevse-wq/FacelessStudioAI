@@ -8,13 +8,13 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "acbd672",
-    "last_stable_commit": "e7a9720",
-    "active_checkpoint": "production-draft-and-aura-one",
+    "last_stable_commit": "9c18370",
+    "active_checkpoint": "studio-control-and-codex-session",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
-      "remaining_300m_percent": 65,
-      "remaining_10080m_percent": 95,
+      "remaining_300m_percent": 48,
+      "remaining_10080m_percent": 92,
       "reset_300m_europe_berlin": "2026-12-05T21:37:00+01:00",
       "reset_10080m_europe_berlin": "2026-12-12T16:37:00+01:00",
       "use_lowest_relevant_remaining_percent": true,
@@ -23,10 +23,10 @@
   },
   "codex_app_server": {
     "status": "PARTIAL",
-    "verified_on_windows": "Studio Provider Hub starts installed Codex over stdio, completes initialize/initialized and account/read, then closes the process and cleans its temporary profile.",
+    "verified_on_windows": "Studio Provider Hub starts installed Codex over stdio, initializes, reads account status, starts a read-only ephemeral thread, observes thread/started, unsubscribes, and cleans its temporary profile.",
     "account": "No account in the isolated probe profile",
     "pending": "Use the Studio ChatGPT credential for production sessions, model inference, tools and live events",
-    "evidence": "docs/mission/cinema-director-codex.png"
+    "evidence": "docs/mission/cinema-director-codex-session.png"
   },
   "chatgpt_account": {
     "status": "PARTIAL",
@@ -44,6 +44,12 @@
     ]
   },
   "studio": {
+    "control_protocol": {
+      "version": 1,
+      "tools": ["studio.get_state", "studio.observe", "studio.verify_action"],
+      "transport": "loopback REST, Server-Sent Events with resume cursor",
+      "evidence": "docs/mission/STUDIO_CONTROL.md"
+    },
     "backend": "FastAPI + SQLite (data/studio_state.db)",
     "projects_persisted": true,
     "timeline_ops": [
@@ -229,7 +235,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "283 passed, 7 network-deselected (pytest tests -q, 05.12.2026; project production draft, ChatGPT contract tests, Codex probe and Studio workspaces)",
+    "full_suite": "285 passed, 7 network-deselected (pytest tests -q, 05.12.2026; Studio control, production draft, ChatGPT contract tests, Codex probe and workspaces)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",

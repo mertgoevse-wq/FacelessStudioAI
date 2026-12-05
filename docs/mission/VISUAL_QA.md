@@ -14,7 +14,14 @@ separaten Playwright-Browser gegen denselben Launcher im Headless-Modus.
   betrachtet. In der zweiten Iteration kam eine explizite
   Synchronisierung hinzu. Der Screenshot nach Synchronisierung zeigt
   die neue Spur und den Status des älteren Renders.
-- Native Fensteransicht und Windows-DPI mit 125 % und 150 % sind offen.
+- Die native Edge-App zeigte den Studio-Monitor mit dem neuen AURA-Film.
+  Windows Computer Use löste die Wiedergabe aus. Ein späterer
+  Fensterscreenshot zeigte ein neues Bild bei Timecode 00:00:03:05 und
+  den entsprechend verschobenen Playhead. Ein Hinweis der installierten
+  Browsererweiterung verdeckte einen Teil des Inspectors.
+- Native Windows-DPI mit 125 % und 150 % sowie echter Explorer-Drop
+  bleiben offen. Die drei Browser-Viewports bestanden anschließend
+  dieselbe Interaktionsmatrix mit dem Server-Sent-Event-Stream.
 
 [Baseline 1280 × 720](cinema-director-baseline.png) ·
 [Simple 1920 × 1080](cinema-director-simple.png) ·
