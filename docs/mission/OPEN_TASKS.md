@@ -37,8 +37,9 @@
    Audio-Ducking, Farbkorrektur, mehrere Dissolve-Typen.
 5. **Frontend-Struktur**: `app.js` und `style.css` in Module/Panels
    aufteilen; ein getyptes API-/View-Model statt Ad-hoc-Antworten.
-6. **Multi-Viewport-/Interaktions-Audit**: 1280×720, 1366×768, 1920×1080,
-   Drag/Drop, Trim, Split, Dissolve, Reload/Recovery.
+6. **Restliche Interaktionsprüfung**: Drag&Drop-Upload, Dissolve und Recovery
+   bei 1280×720, 1366×768 und 1920×1080. Layout, Drag, Trim, Split und Reload
+   sind am 05.12.2026 verifiziert.
 7. **Provider-Härtung**: 402/403/429 unterscheiden, Rotation, Kostenmessung,
    keine unkontrollierten Retries.
 8. **Computer Use**: echte Browser-/OS-Aktionen mit Ownership, Pause,

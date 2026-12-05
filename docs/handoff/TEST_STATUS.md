@@ -27,6 +27,10 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   Runtime `2/2 packaged` (lokaler Quell-Preview), Render-SHA sichtbar,
   kein `undefined`/`(s)`, echte Audio-Wellenform vorhanden. Auf dem
   Clean-Portable korrekt `0/2 packaged`.
+- **Multi-Viewport-UI:** 1280×720, 1366×768 und 1920×1080 ohne
+  Seitenüberlauf; Drag 0 → 13/11/6 Frames, Trim 60 → 51/53/56 Frames,
+  Split 4 → 5 Clips, Reload mit persistierten Werten; 0 Konsolenfehler
+  (05.12.2026).
 - **Capsule:** Shim für `art_motion` 0 Fehler; lokale
   `studio_render_receipt.capsule` 0 Fehler/0 Warnungen.
 
@@ -38,6 +42,8 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   isoliert Installations-, Startmenü- und HKCU-Pfade im aktuellen Profil.
 - **Interaktive Setup-/Uninstaller-Dialoge:** nicht getestet; nur direkter
   Silent-Lauf.
-- **Multi-Viewport-UI:** 1600×900 geprüft, 1280×720/1366×768/1920×1080 nicht.
+- **Drag&Drop-Upload, Dissolve, Recovery:** in der Multi-Viewport-Runde
+  nicht erneut geprüft; Layout, Drag, Trim, Split und Reload sind für
+  1280×720/1366×768/1920×1080 verifiziert (`VISUAL_QA.md`).
 - **Capsule-Provider-Generierung:** nicht ausgeführt; nur lokale
   Paketgenerierung.

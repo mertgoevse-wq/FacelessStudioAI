@@ -13,6 +13,34 @@
 - Der Screenshot zeigt den realen Zustand aus `.tmp/preview_data`; die
   Zahlen sind gemessene Projekt-/Renderwerte, keine Platzhalter.
 
+## Multi-Viewport- und Interaktionsprüfung (05.12.2026)
+
+Headless Chromium (Playwright 1.65.3), isolierte Kopie von
+`.tmp/preview_data`; Fixture mit 3 Video-Clips und 1 Audio-Clip, 30 fps,
+1920×1080. Die Screenshots zeigen den Zustand nach Drag + Trim + Split:
+`docs/mission/ui-qa-1280x720.png`,
+`docs/mission/ui-qa-1366x768.png`,
+`docs/mission/ui-qa-1920x1080.png`.
+
+| Viewport | Layout | Drag | Trim | Split | Reload | Konsole |
+|---|---|---|---|---|---|---|
+| 1280×720 | doc 1280×720, Timeline 720×237, Inspector 312×636 | 0 → 13 f | 60 → 51 f | 4 → 5 Clips | 5 Clips, Werte persistiert | 0 Fehler |
+| 1366×768 | doc 1366×768, Timeline 806×237, Inspector 312×684 | 0 → 11 f | 60 → 53 f | 4 → 5 Clips | 5 Clips, Werte persistiert | 0 Fehler |
+| 1920×1080 | doc 1920×1080, Timeline 1312×237, Inspector 336×996 | 0 → 6 f | 60 → 56 f | 4 → 5 Clips | 5 Clips, Werte persistiert | 0 Fehler |
+
+Kein horizontaler Seitenüberlauf, keine über den Viewport ragenden Panels,
+keine abgeschnittenen Pflichtfelder im Inspector. Die unterschiedlichen
+Frame-Deltas folgen aus der Pixel-pro-Frame-Skalierung (2,4× / 2,7× / 4,8×).
+
+Grenzfälle (1280×720): Drag −400 px → Start 0; Trim +400 px → 120 Frames
+(Asset-Länge); Trim −500 px → 1 Frame; Split am Clip-Anfang → Fallback auf
+die Clip-Mitte, 5 Clips nach Reload. Die absichtliche Überlappung nach dem
+Maximal-Trim wird korrekt als „1 timeline issue“ gemeldet. Keine
+Konsolen- oder Seitenfehler.
+
+**Bestätigte UI-Fehler in diesem Lauf: keine.** Daher wurde in diesem
+Schritt kein Produktionscode geändert.
+
 ## Behobene visuelle Fehler in diesem Lauf
 
 1. **Monitor wurde durch Video-Intrinsic-Breite gesprengt** — der Player ist
@@ -32,7 +60,8 @@
 ## Was der Screenshot nicht beweist
 
 - Keine zeitliche Abfolge von Animationen; der Screenshot ist ein Zustand.
-- Keine vollständige Klick-für-Klick-Regression und keine Prüfung bei allen
-  Viewport-Größen.
-- Das native Edge-App-Fenster der EXE wurde nicht abgelichtet; geprüft wurde
-  der Server im Browser.
+- Keine vollständige Klick-für-Klick-Regression; Drag&Drop-Upload, Dissolve,
+  Undo/Redo und Recovery nach Absturz wurden in diesem Lauf nicht erneut
+  geprüft.
+- Die Multi-Viewport-Prüfung lief headless in Chromium, nicht im nativen
+  Edge-App-Fenster; Geräte-Pixel-Ratios und Touch wurden nicht geprüft.

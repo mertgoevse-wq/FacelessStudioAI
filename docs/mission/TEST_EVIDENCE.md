@@ -63,7 +63,17 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   `Productions 2/2 packaged`; Clean-Portable korrekt `0/2 packaged`
   (`media_not_packaged`). Gains/Render-SHA sichtbar, kein `undefined`,
   kein `(s)`.
-- Keine vollständige Klick-für-Klick- oder Multi-Viewport-Prüfung.
+- **Multi-Viewport (05.12.2026)**: 1280×720, 1366×768 und 1920×1080 gegen
+  eine isolierte Datenkopie; Drag 0 → 13/11/6 Frames, Trim 60 → 51/53/56
+  Frames, Split 4 → 5 Clips, Reload mit persistierten Werten. Kein
+  Seitenüberlauf, keine Konsolen- oder Seitenfehler. Screenshots:
+  `docs/mission/ui-qa-*.png`.
+- Grenzfälle: Drag −400 px → Start 0, Trim +400 px → 120 Frames,
+  Trim −500 px → 1 Frame, Split am Clip-Anfang → Clip-Mitte; die absichtliche
+  Überlappung wird als Timeline-Issue gemeldet.
+- Keine bestätigten UI-Fehler; kein Produktionscode geändert.
+- Keine vollständige Klick-für-Klick-Regression; Drag&Drop-Upload, Dissolve
+  und Recovery nach Absturz nicht erneut geprüft.
 
 ## Clean-Archive-Build
 

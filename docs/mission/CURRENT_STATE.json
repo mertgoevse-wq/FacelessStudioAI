@@ -37,7 +37,7 @@
     ],
     "timeline_render": "real FFmpeg multitrack render: imported video/audio, source-window audio delay, dissolve with ripple, gain, source-in, overlays, stills, poster, plan JSON",
     "agents": "logical roster with server-generated events; no OS cursor automation",
-    "frontend": "web/studio NLE workspace with media bin, program monitor, source-window audio waveform, inspector, receipt and runtime counts; Playwright browser check passed at 1600x900"
+    "frontend": "web/studio NLE workspace with media bin, program monitor, source-window audio waveform, inspector, receipt and runtime counts; Playwright check at 1600x900 plus 1280x720/1366x768/1920x1080 with drag/trim/split/reload and no console errors"
   },
   "providers": {
     "authorized": 9,
