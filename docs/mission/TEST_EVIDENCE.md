@@ -87,6 +87,20 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
 - Keine vollständige Klick-für-Klick-Regression; Dissolve, Undo/Redo und
   Recovery nach Absturz nicht erneut geprüft.
 
+## Sichere Speicherbereinigung (05.12.2026)
+
+- Nur Cache- und Testreste entfernt: eigener QA-Datenordner/Serverlog,
+  `pytest-of-*` im System-Temp, `.pytest_cache`/`.ruff_cache` sowie der
+  Pip-Paketcache (`pip cache purge`: **3.363 Dateien, 2.458,6 MB**).
+- Keine Projektassets, Renders, Evidenz oder Release-Artefakte gelöscht;
+  `dist/` blieb unverändert, alle drei SHA256-Prüfsummen OK. `node_modules`
+  und `.venv` wurden bewusst nicht angetastet.
+- Freier Speicher stieg von zeitweise **~557 MiB** auf **~2,9 GiB**
+  (`df -Pm`: 2.936 MiB); die Systemplatte ist mit 99,4 % (UI; `df` rundet auf
+  100 %) weiterhin fast voll. Ein größerer Projekt-Build-/Temp-Rest war lokal
+  nicht vorhanden.
+- Der QA-Server auf Port 8137 wurde beendet; `.tmp/qa_*` existiert nicht mehr.
+
 ## Storage & Provider (05.12.2026)
 
 - **Storage-API:** `GET /api/studio/storage` liefert echte Laufwerkswerte,
