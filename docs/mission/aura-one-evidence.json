@@ -190,9 +190,9 @@
   },
   "first_render_sha256": "ca18142ebf3040e59c58b6f3ce675b5fdd29983b9c6e2d99d2674dab2770076d",
   "render": {
-    "sha256": "d5e13db0da0f17fb6691799d9a26b656cc2bc8656bd7f89a6ec8ace1cd25130b",
-    "size_bytes": 3505101,
-    "duration_s": 16.0,
+    "sha256": "4a03088bb6bb46e16d81f171fe3e4485c5479c81ea49dd226ade7ec3f6f5f9f4",
+    "size_bytes": 2505396,
+    "duration_s": 16.708,
     "width": 1080,
     "height": 1920,
     "fps": 24,
@@ -321,14 +321,25 @@
         "id": "proj_0eef3925ef68",
         "title": "AURA ONE | Product Film"
       }
-    }
+    },
+    "audio_channels": 1,
+    "reconstructed": true,
+    "durable_copy": "artifacts/productions/aura_one_qa_repair/renders/render_3654545b83.mp4"
   },
   "audio_review": {
-    "integrated_lufs": -17.8,
-    "true_peak_dbfs": -8.5,
-    "channels": 2,
-    "revision_gain_db": 6
+    "integrated_lufs": -20.0,
+    "true_peak_dbfs": -10.4,
+    "channels": 1,
+    "sample_rate_hz": 96000,
+    "revision_gain_db": 6,
+    "measurement": "ffmpeg ebur128=peak=true and astats on the surviving final"
   },
   "browser_playback_seconds": 16,
-  "source": "ImageGen still, animated crops and local stereo synthesis"
+  "source": "ImageGen still, animated crops and local synthesis; surviving track is mono",
+  "original_render": {
+    "sha256": "d5e13db0da0f17fb6691799d9a26b656cc2bc8656bd7f89a6ec8ace1cd25130b",
+    "size_bytes": 3505101,
+    "recovered": false,
+    "note": "Lost in the 05.12.2026 temp cleanup; the reconstructed render is not byte-identical."
+  }
 }

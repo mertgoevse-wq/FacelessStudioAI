@@ -24,14 +24,18 @@ das ist **kein byte-identischer Original-Render**. Alle fünf Asset-URLs und der
 Render liefern wieder HTTP 200 auf `127.0.0.1:64474`. Das offene AURA-Fenster
 hält noch ein kleines Profil/DB (~17 MB).
 
-Verifikation: vollständige Suite nach den Audit-Fixes **301 passed,
-7 deselected**; fokussierte Provider-/Studio-Suite **25 passed**; Ruff clean; `node --check` für Studio- und Draft-JS clean.
+Verifikation: vollständige Suite nach den Audit-Fixes **306 passed,
+7 deselected**; fokussierte Provider-/Studio-Suite **29 passed**; Ruff clean; `node --check` für Studio- und Draft-JS clean.
 Keine bestätigten UI-Fehler, daher kein Layout-Eingriff. Die Prompt-Galerie
 wurde auf die deklarierten Template-Parameter abgeglichen.
 
+**Live-Rollenroute:** Elf Provider tragen jetzt 121.303 Katalogzuordnungen
+(Rollen-Schema 3). Sechs Draft-Rollen wurden mit dem echten ProviderRuntime
+geprüft; alle sechs antworteten über NVIDIA NIM mit PONG, `role_applied=true`
+und `role_fallback=false`. [Nachweis](role-routing-live-2026-12-05.json)
+
 **Nächster konkreter Schritt:** Die Google-Flow-Handoff-Ansicht als klar
-gekennzeichneten Assisted-Modus anbinden (kein vorgetäuschter API-Zugriff) und
-die Rollenroute im regulären Studio mit zwei freien Providern live beobachten.
+gekennzeichneten Assisted-Modus anbinden (kein vorgetäuschter API-Zugriff).
 
 **NVIDIA-Nachtest am 05.12.2026:** Neuer DPAPI-Schlüssel gespeichert. Katalog HTTP 200. Ultra, Lightning und Bolt antworteten jeweils HTTP 200 mit PONG. Die Antworten enthielten keine Kostenangabe. Das offizielle Fünf-Stunden-Kontingent meldete anschließend 0 %, das Wochenkontingent 84 %. [Nachweis](nvidia-nemotron-retest-2026-12-05.json)
 

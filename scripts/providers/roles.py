@@ -15,6 +15,8 @@ from providers.store import SQLiteStore
 ROLE_DEFINITIONS = {
     "writer": "Script & Hook",
     "director": "Regie & Shotplan",
+    "researcher": "Recherche & Referenzen",
+    "sound": "Sound & Mix",
     "cinematographer": "Kamera & visuelle Sprache",
     "image": "Bildgenerierung",
     "video": "Bewegtbild",
@@ -78,25 +80,17 @@ def classify_model(model: Any) -> list[str]:
     model_id = _model_id(model)
     name = _model_name(model)
     haystack = f"{model_id} {name}".lower()
-    capabilities = payload.get("capabilities")
-    if not isinstance(capabilities, dict):
-        capabilities = {}
     architecture = payload.get("architecture")
     if not isinstance(architecture, dict):
         architecture = {}
     outputs = _as_list(
         payload.get("output_modalities") or architecture.get("output_modalities")
     )
-    inputs = _as_list(
-        payload.get("input_modalities") or architecture.get("input_modalities")
-    )
     roles: list[str] = []
 
     for role in ("embedding", "ocr", "rerank", "video", "image", "audio"):
         if role in outputs:
             roles.append(role)
-    if "video" in outputs:
-        pass
     if not outputs:
         for role, tokens in _MEDIA_TOKENS.items():
             if any(token in haystack for token in tokens):
@@ -109,15 +103,12 @@ def classify_model(model: Any) -> list[str]:
         or not outputs
     )
     if text_capable and not ({"embedding", "ocr", "rerank"} & set(roles)):
-        roles.extend(["writer", "director", "qa"])
-        if (
-            "image" in inputs
-            or "video" in inputs
-            or capabilities.get("vision") is True
-            or "vision" in haystack
-            or "vl" in haystack.split("-")
-        ):
-            roles.append("cinematographer")
+        # Shot planning and camera language are text tasks. Vision input is a
+        # useful bonus, not a prerequisite; otherwise almost no free text
+        # route could be used as cinematographer.
+        roles.extend(
+            ["writer", "director", "researcher", "sound", "cinematographer", "qa"]
+        )
 
     # Eindeutige Reihenfolge, keine Duplikate.
     return [role for role in ROLE_DEFINITIONS if role in roles]

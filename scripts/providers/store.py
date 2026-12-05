@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -76,16 +77,33 @@ def _now() -> str:
 
 
 class SQLiteStore:
-    """Kapselt alle nicht-geheimen Studio-Einstellungen in einer SQLite-DB."""
+    """Kapselt alle nicht-geheimen Studio-Einstellungen in einer SQLite-DB.
+
+    Jeder Thread erhält eine eigene SQLite-Verbindung. Der Produktions-Worker
+    startet mehrere Rollen gleichzeitig; eine geteilte Verbindung führte dort
+    zu ``sqlite3.InterfaceError``. Das Schema wird einmal auf der
+    Initialisierungsverbindung angelegt.
+    """
 
     def __init__(self, db_path: str | Path) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self._connection = sqlite3.connect(str(self.db_path), check_same_thread=False)
-        self._connection.row_factory = sqlite3.Row
+        self._local = threading.local()
         self._connection.executescript(_SCHEMA)
         self._migrate()
         self._connection.commit()
+
+    @property
+    def _connection(self) -> sqlite3.Connection:
+        connection = getattr(self._local, "connection", None)
+        if connection is None:
+            connection = sqlite3.connect(
+                str(self.db_path), check_same_thread=False, timeout=30
+            )
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA busy_timeout = 30000")
+            self._local.connection = connection
+        return connection
 
     def _migrate(self) -> None:
         """Ergänzt Spalten in bestehenden Datenbanken ohne Datenverlust."""
@@ -102,7 +120,10 @@ class SQLiteStore:
             )
 
     def close(self) -> None:
-        self._connection.close()
+        connection = getattr(self._local, "connection", None)
+        if connection is not None:
+            connection.close()
+            del self._local.connection
 
     # -- Provider ---------------------------------------------------------
 

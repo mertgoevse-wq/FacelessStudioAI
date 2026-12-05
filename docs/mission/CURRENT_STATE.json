@@ -7,8 +7,8 @@
     "git_policy": "local commits only, no push",
     "external_cost_eur": 0,
     "branch": "master",
-    "baseline_commit": "962d32d",
-    "last_stable_commit": "7392147",
+    "baseline_commit": "79385a1",
+    "last_stable_commit": "79385a1",
     "active_checkpoint": "role-execution-and-ui-qa-rerun",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
@@ -113,7 +113,7 @@
           "real studio database"
         ],
         "incident": "The cleanup also removed five AURA QA assets and the original render from .tmp/cinema-director-qa/production. They were reconstructed from the surviving final by re-cutting source clips; the new render is not byte-identical to the lost original.",
-        "repaired": "Five assets under .tmp/cinema-director-qa/production/media/ and renders/render_3654545b83.mp4; all five AURA asset URLs and the render return HTTP 200 on 127.0.0.1:64474."
+        "repaired": "Durable copies are in artifacts/productions/aura_one_qa_repair/ (five assets, reconstructed render, QA DBs, SHA256SUMS.txt); the live copies remain under .tmp/cinema-director-qa/production/ and return HTTP 200."
       }
     },
     "ui_qa_2026_12_05": {
@@ -142,6 +142,16 @@
       "screenshots": "docs/mission/ui-qa-2026-12-05/",
       "visual_review": "docs/mission/UI_QA_2026-12-05.md",
       "harness_note": "Fresh rerun after fixture isolation: QA_Drop uploads from earlier viewports are excluded from the fixture selection, so every viewport starts from fixture_red, fixture_blue and fixture_green."
+    },
+    "role_execution": {
+      "status": "PASS",
+      "role_schema_version": "3",
+      "providers_with_roles": 11,
+      "catalog_assignments": 121303,
+      "free_or_local_routes_per_draft_role": 3,
+      "route_order": "selected free model first; NVIDIA NIM then Pollinations/Kilo where cost metadata allows",
+      "live_check": "six draft roles (writer, director, researcher, sound, cinematographer, qa) returned PONG via NVIDIA NIM nemotron-3.5-lightning-30b-a3b with role_applied=true and role_fallback=false",
+      "evidence": "docs/mission/role-routing-live-2026-12-05.json"
     }
   },
   "providers": {
@@ -232,12 +242,13 @@
       "duration_s": 16.708,
       "resolution": "1080x1920",
       "fps": 24,
-      "audio": "stereo AAC, -17.8 LUFS integrated, -8.5 dBFS true peak",
+      "audio": "mono AAC, 96 kHz, -20.0 LUFS integrated, -10.4 dBFS true peak",
       "source": "ImageGen still animated as four shots in FFmpeg with local synthesized audio",
       "evidence": "docs/mission/AURA_ONE.md",
       "sha256": "4a03088bb6bb46e16d81f171fe3e4485c5479c81ea49dd226ade7ec3f6f5f9f4",
-      "repair": "Media and render were reconstructed after the cleanup deleted the QA copies. The surviving final is artifacts/productions/aura_one_commercial.mp4; the reconstructed render is renders/render_3654545b83.mp4. Original render d5e13... (3.5 MB) was not recovered, so this is a partial repair, not byte-identical.",
-      "original_sha256_lost": "d5e13db0da0f17fb6691799d9a26b656cc2bc8656bd7f89a6ec8ace1cd25130b"
+      "repair": "Durable reconstruction in artifacts/productions/aura_one_qa_repair/. The reconstructed render is byte-identical to the surviving final artifacts/productions/aura_one_commercial.mp4, not to the lost original d5e13... (3,505,101 bytes). Live assets and render remain under .tmp/cinema-director-qa/production/.",
+      "original_sha256_lost": "d5e13db0da0f17fb6691799d9a26b656cc2bc8656bd7f89a6ec8ace1cd25130b",
+      "durable_copy": "artifacts/productions/aura_one_qa_repair/"
     },
     "effects": {
       "count": 21,
@@ -255,7 +266,9 @@
         "resolution": "1080x1920",
         "lufs": -20.0,
         "sha256": "4a03088bb6bb46e16d81f171fe3e4485c5479c81ea49dd226ade7ec3f6f5f9f4",
-        "repair": "PARTIAL_REPAIR"
+        "repair": "PARTIAL_REPAIR",
+        "audio": "mono AAC, -20.0 LUFS integrated, -10.4 dBFS true peak",
+        "durable_copy": "artifacts/productions/aura_one_qa_repair/renders/render_3654545b83.mp4"
       },
       {
         "file": "what_if_slow_earth.mp4",
@@ -323,14 +336,15 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "301 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after audit fixes)",
+    "full_suite": "306 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 05.12.2026 after role/store audit fixes)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
     "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
     "storage_suite": "18 manager + 8 API tests",
     "kilo_suite": "Kilo/Policy/Runtime tests in tests/providers; live anonymous PONG, SSE, JSON and 8-model capability sample",
-    "qa_harness": "studio_ui_check.py fresh rerun: 3/3 viewports passed with fixture-isolated clips and real-MP4 drops; 1280x720 render/download/fullscreen passed; UI JSON docs/mission/ui-qa-2026-12-05.json"
+    "qa_harness": "studio_ui_check.py fresh rerun: 3/3 viewports passed with fixture-isolated clips and real-MP4 drops; 1280x720 render/download/fullscreen passed; UI JSON docs/mission/ui-qa-2026-12-05.json",
+    "role_routing_live": "6/6 draft roles resolved through the real ProviderRuntime and NVIDIA NIM; role_applied=true, role_fallback=false; evidence docs/mission/role-routing-live-2026-12-05.json"
   },
   "open_limitations": [
     "Real generative video, 4K, character continuity, music not implemented",

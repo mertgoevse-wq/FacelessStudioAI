@@ -7,7 +7,8 @@ Der Gateway meldete bei allen drei abgeschlossenen Aufrufen jeweils
 Ergebnisse an den nächsten Schritt.
 
 Die Schnittfassung verwendet ein ImageGen-Produktmotiv, vier animierte
-Ausschnitte und einen lokal synthetisierten Stereo-Score. Die Bewegung
+Ausschnitte und einen lokal synthetisierten Score; die überlebende Datei
+führt ihn als Mono-Spur. Die Bewegung
 entsteht beim FFmpeg-Render aus animierten Bildausschnitten. Gehäuse
 und Produkt bleiben über die Schnitte identisch. Der Textentwurf
 schlägt zusätzlich ein bewegtes Scharnier vor. Die Schnittfassung
@@ -22,9 +23,18 @@ ersetzt diese Produktbewegung durch Makrodetails und eine Annäherung.
 
 Die Exportfassung wurde im Studio vollständig abgespielt. Nach der
 ersten Tonmessung wurde die Audiospur in der Timeline um 6 dB angehoben
-und erneut gerendert. Die endgültige Datei misst −17,8 LUFS integriert
-bei einem True Peak von −8,5 dBFS. Vier Videoclips und eine Tonspur
-liegen in Timeline-Revision 7.
+und erneut gerendert. Die überlebende Endfassung ist 16,708 s lang und
+misst −20,0 LUFS integriert bei einem True Peak von −10,4 dBFS; die
+Audiospur ist mono bei 96 kHz. Vier Videoclips und eine Tonspur liegen
+in Timeline-Revision 7.
+
+**Reparaturhinweis:** Bei der Temp-Bereinigung am 05.12.2026 wurden die
+fünf QA-Assets und der ursprüngliche Render versehentlich gelöscht. Die
+Assets wurden aus der überlebenden Endfassung neu geschnitten; der neue
+Render ist mit dieser Endfassung byte-identisch, nicht mit dem verlorenen
+Original `d5e13…`. Eine unveränderliche Kopie liegt unter
+`artifacts/productions/aura_one_qa_repair/` mit SHA256SUMS und Messwerten.
+[Reparatur-Evidenz](AURA_QA_REPAIR.md)
 
 [Studio-Wiedergabe](aura-one-studio.png) ·
 [Kontaktbogen](aura-one-contact-sheet.jpg) ·

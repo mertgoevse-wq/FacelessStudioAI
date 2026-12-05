@@ -150,7 +150,11 @@ class CredentialVault:
     def __init__(self, store: SQLiteStore, protector: SecretProtector | None = None) -> None:
         self._store = store
         self._protector = protector or DpapiProtector()
-        self._connection = store._connection
+
+    @property
+    def _connection(self):
+        """Die threadlokale Verbindung des Stores, nie eine gecachte."""
+        return self._store._connection
 
     def save(self, provider_id: str, secret: str) -> None:
         if not secret or not secret.strip():

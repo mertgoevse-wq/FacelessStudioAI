@@ -237,7 +237,7 @@ class ProviderRuntime:
                 continue
             try:
                 provider_id, model, decision = self._target(
-                    provider_id, model_id=route["model_id"], automatic=False
+                    provider_id, model_id=route["model_id"], automatic=True
                 )
             except (
                 ProviderCostPolicyError,

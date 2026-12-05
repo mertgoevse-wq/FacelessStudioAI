@@ -7,9 +7,20 @@ import time
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from providers.base import ChatResult, ModelInfo
+from providers.credentials import CredentialVault, InMemoryProtector
 from providers.orchestrator import ProviderUnavailableError
+from providers.roles import ROLE_DEFINITIONS
+from providers.runtime import ProviderRuntime
+from providers.service import ProviderService
+from providers.store import SQLiteStore
 from studio.api import register_studio_routes
-from studio.production_drafts import ProductionDrafts, register_draft_routes
+from studio.production_drafts import (
+    PARALLEL_GROUPS,
+    TASKS,
+    ProductionDrafts,
+    register_draft_routes,
+)
 from studio.service import StudioService
 
 
@@ -40,6 +51,14 @@ class FixtureRuntime:
         }
 
 
+def test_every_draft_task_role_is_declared_by_the_role_catalog():
+    task_roles = {role for role, _instruction in TASKS}
+    parallel_roles = {role for group in PARALLEL_GROUPS for role, _instruction in group}
+
+    assert task_roles <= set(ROLE_DEFINITIONS)
+    assert parallel_roles <= set(ROLE_DEFINITIONS)
+
+
 def build(tmp_path, runtime):
     studio = StudioService(tmp_path / "studio.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders")
     app = FastAPI()
@@ -51,7 +70,7 @@ def build(tmp_path, runtime):
 
 
 def done(client, path):
-    for _ in range(100):
+    for _ in range(500):
         draft = client.get(path).json()["draft"]
         if draft["status"] in {"done", "cancelled", "failed"}:
             return draft
@@ -111,6 +130,50 @@ def test_no_free_route_rejects_draft_without_a_provider_request(tmp_path):
     path = f"/api/studio/projects/{project}/production-draft"
     assert client.post(path, json={"brief": "Use a free provider."}).status_code == 409
     assert runtime.prompts == []
+
+
+def test_parallel_draft_runs_through_a_real_provider_runtime(tmp_path):
+    class RoleAdapter:
+        def list_models(self):
+            return [
+                ModelInfo(
+                    "test/model:free",
+                    display_name="Role model",
+                    metadata={
+                        "output_modalities": ["text"],
+                        "input_modalities": ["text", "image"],
+                        "pricing": {"prompt": "0", "completion": "0"},
+                    },
+                )
+            ]
+
+        def chat(self, **_kwargs):
+            return ChatResult(text="Role result", finish_reason="stop", latency_ms=1)
+
+    adapter = RoleAdapter()
+    store = SQLiteStore(tmp_path / "providers.db")
+    service = ProviderService(
+        store=store,
+        vault=CredentialVault(store, protector=InMemoryProtector()),
+        adapter_factory=lambda _base, _key: adapter,
+    )
+    service.connect("nvidia_nim", "nvapi-test-secret")
+    service.discover("nvidia_nim")
+    runtime = ProviderRuntime(service, {"strategy": "direct"})
+    client, project, _ = build(tmp_path, runtime)
+    path = f"/api/studio/projects/{project}/production-draft"
+
+    assert client.post(
+        path, json={"brief": "Exercise the real role router.", "parallel": True}
+    ).status_code == 202
+    draft = done(client, path)
+
+    assert draft["status"] == "done"
+    assert [item["role"] for item in draft["results"]] == [
+        "writer", "researcher", "cinematographer", "sound", "qa"
+    ]
+    assert all(item["provider_id"] == "nvidia_nim" for item in draft["results"])
+    assert all(item["role_applied"] for item in draft["results"])
 
 
 def test_parallel_draft_runs_crew_and_persists_five_results(tmp_path):

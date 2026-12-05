@@ -32,6 +32,7 @@ from providers.roles import ROLE_DEFINITIONS, RoleCaster
 from providers.store import SQLiteStore
 
 AdapterFactory = Callable[..., Any]
+ROLE_SCHEMA_VERSION = "3"
 
 
 @dataclass(frozen=True)
@@ -140,8 +141,29 @@ class ProviderService:
         self._rate_gates: dict[str, RateGate] = {}
         self.cost_policy = CostPolicy(self)
         self.role_caster = RoleCaster(store)
+        self._backfill_roles()
 
     # -- Hilfen -----------------------------------------------------------
+
+    def _backfill_roles(self) -> int:
+        """Synchronisiert die Rollen einmalig für bereits verbundene Provider.
+
+        Discovery ist nicht der einzige Weg in den Katalog: importierte oder
+        ältere Datenbanken können Modelle ohne Rollen enthalten. Ein
+        Versionsschlüssel verhindert, dass diese REPLACE-Schleife bei jedem
+        Start läuft; neue Kataloge werden weiterhin bei Discovery synchronisiert.
+        """
+        if self.store.get_setting("role_schema_version") == ROLE_SCHEMA_VERSION:
+            return 0
+        synced = 0
+        for provider in self.store.list_providers():
+            models = self.store.list_models(provider["provider_id"])
+            if not models:
+                continue
+            self.role_caster.sync(provider["provider_id"], models)
+            synced += 1
+        self.store.set_setting("role_schema_version", ROLE_SCHEMA_VERSION)
+        return synced
 
     def _preset(self, preset_id: str) -> ProviderPreset:
         preset = PRESETS.get(preset_id)
@@ -639,11 +661,14 @@ class ProviderService:
     def role_matrix(self) -> list[dict[str, Any]]:
         return self.role_caster.matrix()
 
-    def role_routes(self, role: str, *, limit: int = 80) -> list[dict[str, Any]]:
-        """Kostenlose, ausführbare Rollenrouten über alle aktiven Provider.
+    def role_routes(self, role: str, *, limit: int = 500) -> list[dict[str, Any]]:
+        """Automatisch erlaubte Rollenrouten über alle aktiven Provider.
 
-        Die Rollenbesetzung bleibt katalogbasiert. Erst die Laufzeit filtert
-        jede Route durch dieselbe 0-EUR-Policy wie jeden anderen Aufruf.
+        Die Rollenbesetzung bleibt katalogbasiert. Eine Rolle darf niemals
+        einen unbekannten Preis automatisch auswählen; dafür wäre eine
+        bewusste Einzelentscheidung nötig. Deshalb filtert diese Auswahl nur
+        ``automatic_allowed`` (free/local). Die Runtime prüft denselben
+        Kandidaten danach nochmals über ihren gemeinsamen ``_target``-Pfad.
         """
         if role not in ROLE_DEFINITIONS:
             raise ValueError(f"Unbekannte Studio-Rolle: {role}")
@@ -654,11 +679,11 @@ class ProviderService:
                 continue
             try:
                 decision = self.cost_decision(
-                    row["provider_id"], row["model_id"], automatic=False
+                    row["provider_id"], row["model_id"], automatic=True
                 )
             except (ProviderNotFoundError, ValueError):
                 continue
-            if not decision.explicit_allowed:
+            if not decision.automatic_allowed:
                 continue
             routes.append(
                 {

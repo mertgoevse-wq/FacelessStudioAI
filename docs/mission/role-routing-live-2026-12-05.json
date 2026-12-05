@@ -1,0 +1,130 @@
+{
+  "checked_at": "2026-12-05T20:47:29.880319+00:00",
+  "request": "Antworte mit genau einem Wort: PONG",
+  "max_tokens": 4096,
+  "roles": [
+    {
+      "role": "writer",
+      "text": "PONG",
+      "finish_reason": "stop",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "role_applied": true,
+      "role_fallback": false,
+      "targets": [
+        {
+          "provider_id": "nvidia_nim",
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+        },
+        {
+          "provider_id": "pollinations",
+          "model": "openai-fast"
+        }
+      ]
+    },
+    {
+      "role": "director",
+      "text": "PONG",
+      "finish_reason": "stop",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "role_applied": true,
+      "role_fallback": false,
+      "targets": [
+        {
+          "provider_id": "nvidia_nim",
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+        },
+        {
+          "provider_id": "pollinations",
+          "model": "openai-fast"
+        }
+      ]
+    },
+    {
+      "role": "researcher",
+      "text": "PONG",
+      "finish_reason": "stop",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "role_applied": true,
+      "role_fallback": false,
+      "targets": [
+        {
+          "provider_id": "nvidia_nim",
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+        },
+        {
+          "provider_id": "pollinations",
+          "model": "openai-fast"
+        }
+      ]
+    },
+    {
+      "role": "sound",
+      "text": "PONG",
+      "finish_reason": "stop",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "role_applied": true,
+      "role_fallback": false,
+      "targets": [
+        {
+          "provider_id": "nvidia_nim",
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+        },
+        {
+          "provider_id": "pollinations",
+          "model": "openai-fast"
+        }
+      ]
+    },
+    {
+      "role": "cinematographer",
+      "text": "PONG",
+      "finish_reason": "stop",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "role_applied": true,
+      "role_fallback": false,
+      "targets": [
+        {
+          "provider_id": "nvidia_nim",
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+        },
+        {
+          "provider_id": "pollinations",
+          "model": "openai-fast"
+        }
+      ]
+    },
+    {
+      "role": "qa",
+      "text": "PONG",
+      "finish_reason": "stop",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "role_applied": true,
+      "role_fallback": false,
+      "targets": [
+        {
+          "provider_id": "nvidia_nim",
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+        },
+        {
+          "provider_id": "pollinations",
+          "model": "openai-fast"
+        }
+      ]
+    }
+  ],
+  "provider_catalog": "data/studio.db, 11 providers, 121303 catalog role assignments",
+  "policy": "free/local only; no unknown-price model selected automatically",
+  "note": "Roles resolve to NVIDIA NIM first, then Pollinations; a 64-token probe returned empty because the model spent the budget on reasoning, so production-sized 4096 was used."
+}
