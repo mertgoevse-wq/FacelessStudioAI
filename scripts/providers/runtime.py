@@ -207,7 +207,7 @@ class ProviderRuntime:
         for provider in sorted(
             self.service.list_providers(), key=lambda item: item["provider_id"]
         ):
-            if not provider.get("has_credential") or not provider.get("selected_model"):
+            if not provider.get("selected_model"):
                 continue
             try:
                 provider_id, model, decision = self._target(
@@ -220,6 +220,10 @@ class ProviderRuntime:
             targets.append((provider_id, model))
             decisions[provider_id] = decision
         return targets, decisions
+
+    def has_free_route(self) -> bool:
+        targets, _ = self._targets()
+        return bool(targets)
 
     # -- Ausführung -------------------------------------------------------
 
@@ -532,6 +536,8 @@ class ProviderRuntime:
         return {
             "text": result.text,
             "model_id": routing["model"],
+            "resolved_model": result.resolved_model,
+            "finish_reason": result.finish_reason,
             "usage": result.usage,
             "latency_ms": result.latency_ms,
             "cost_status": decision.status.value,

@@ -245,7 +245,7 @@ def test_anonymous_kilo_works_with_explicit_runtime_target(tmp_path):
         clock=clock,
     )
 
-    result = runtime.chat("ping", provider_ids=["kilo"], max_tokens=8)
+    result = runtime.chat("ping", max_tokens=8)
 
     assert result["text"] == "PONG"
     assert result["routing"]["provider_id"] == "kilo"

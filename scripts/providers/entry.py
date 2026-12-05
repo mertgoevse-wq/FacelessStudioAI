@@ -21,6 +21,7 @@ from integrations.chatgpt_account import ChatGPTAccounts, register_chatgpt_route
 from integrations.codex_app_server import register_codex_routes
 from storage.manager import StorageManager
 from studio.api import register_studio_routes
+from studio.production_drafts import ProductionDrafts, register_draft_routes
 from studio.service import StudioService
 from version import CODENAME, VERSION
 
@@ -74,6 +75,7 @@ def build_app(
     app.state.storage_manager = storage
     app.state.studio_service = studio
     register_studio_routes(app, studio, service, runtime)
+    register_draft_routes(app, ProductionDrafts(studio, runtime))
     register_upstream_routes(app, REA_DIR)
     register_codex_routes(app, data_root())
     register_chatgpt_routes(app, ChatGPTAccounts(store.db_path.with_suffix(".chatgpt.db"), secret_protector))

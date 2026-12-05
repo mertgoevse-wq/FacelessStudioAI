@@ -64,6 +64,19 @@ CREATE TABLE IF NOT EXISTS events (
     kind TEXT NOT NULL,
     message TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS production_drafts (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    brief TEXT NOT NULL,
+    status TEXT NOT NULL,
+    current_role TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    lease_until REAL NOT NULL,
+    results TEXT NOT NULL DEFAULT '[]',
+    error TEXT
+);
+CREATE INDEX IF NOT EXISTS draft_project ON production_drafts(project_id, created_at);
 CREATE TABLE IF NOT EXISTS renders (
     id TEXT PRIMARY KEY,
     project_id TEXT NOT NULL,

@@ -25,6 +25,13 @@ Sperre bei fehlender Kontoautorisierung sind geprüft. Eine echte
 ChatGPT-Freigabe und Konto-Inferenz stehen aus.
 [Kontoseite](cinema-director-chatgpt.png)
 
+**Produktionslauf:** Der Draft-Inspector hat Script, Shotplan und
+redaktionelle Prüfung in drei echten anonymen Kilo-Free-Aufrufen erzeugt
+und im Projekt gespeichert. Die AURA-Schnittfassung wurde aus vier
+animierten Ausschnitten mit lokalem Stereo-Score in der Studio-Timeline
+zusammengesetzt, nach Tonmessung korrigiert und vollständig abgespielt.
+[Produktion und Reproduktion](AURA_ONE.md)
+
 **Nächster konkreter Schritt:** einen ChatGPT-Plan-Token nach
 Nutzerfreigabe an einen isolierten Codex-Kindprozess übergeben und eine
 kurze autorisierte Textsitzung ausführen. Die Studio-Tool-Registry auf
@@ -34,7 +41,7 @@ Cinema anschließen. [App Server](https://learn.chatgpt.com/docs/app-server)
 · [App Server mit ChatGPT-Plan](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server)
 
 **Quotenprotokoll:** Die offizielle Codex-Host-Abfrage meldete während des
-Arbeitsblocks zuletzt 80 % für 300 Minuten und 97 % für 10.080 Minuten.
+Arbeitsblocks zuletzt 65 % für 300 Minuten und 95 % für 10.080 Minuten.
 Reset-Zeitpunkte stehen in `CURRENT_STATE.json`. Vor dem nächsten
 Arbeitsblock neu abfragen. Die kleinste relevante Reserve bestimmt den
 Arbeitsmodus. Bei höchstens 8 % verbleibender Nutzung nur noch sichern
@@ -47,7 +54,8 @@ prüft die Studio-Suite. Die ungezielte Test-Collection erfasst zusätzlich
 einen Capsule-Cinema-Upstream-Test, der `cv2` benötigt.
 
 **Offene Gates:** vollständiger Simple-Produktionsassistent, reale
-ChatGPT-Freigabe, Codex-Produktion, Provider- und Agentenbetrieb, generative Medien,
+ChatGPT-Freigabe, Codex-Produktion, paralleler Multi-Provider-Betrieb,
+generative Bewegtbilder,
 Human Takeover, native visuelle Windows-/DPI-Prüfung und Windows-Release.
 Google Flow setzt ein verifiziertes Mindestalter von 18 Jahren voraus.
 Der lokale Medienimport bleibt verfügbar.

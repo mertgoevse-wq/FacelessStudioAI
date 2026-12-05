@@ -1,0 +1,104 @@
+"""Verify that Studio tasks write their actual results onto the selected project."""
+
+from __future__ import annotations
+
+import threading
+import time
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from providers.orchestrator import ProviderUnavailableError
+from studio.api import register_studio_routes
+from studio.production_drafts import ProductionDrafts, register_draft_routes
+from studio.service import StudioService
+
+
+class FixtureRuntime:
+    def __init__(self) -> None:
+        self.unblock = threading.Event()
+        self.prompts: list[str] = []
+        self.available = True
+
+    def has_free_route(self):
+        return self.available
+
+    def chat(self, prompt, *, max_tokens):
+        self.prompts.append(prompt)
+        if not self.unblock.wait(timeout=5):
+            raise ProviderUnavailableError("Test did not release the request")
+        return {
+            "text": f"Result {len(self.prompts)}", "model_id": "test/free",
+            "resolved_model": "test/actual", "routing": {"provider_id": "fixture"},
+            "usage": {"cost": 0}, "latency_ms": 5, "finish_reason": "stop",
+        }
+
+
+def build(tmp_path, runtime):
+    studio = StudioService(tmp_path / "studio.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders")
+    app = FastAPI()
+    register_studio_routes(app, studio)
+    register_draft_routes(app, ProductionDrafts(studio, runtime))
+    project = studio.create_project("AURA")["id"]
+    unrelated = studio.create_project("Other")["id"]
+    return TestClient(app, base_url="http://127.0.0.1:8137"), project, unrelated
+
+
+def done(client, path):
+    for _ in range(100):
+        draft = client.get(path).json()["draft"]
+        if draft["status"] in {"done", "cancelled", "failed"}:
+            return draft
+        time.sleep(0.02)
+    raise AssertionError("Draft did not settle")
+
+
+def test_draft_runs_sequenced_provider_tasks_and_saves_results(tmp_path):
+    runtime = FixtureRuntime()
+    client, project, other = build(tmp_path, runtime)
+    path = f"/api/studio/projects/{project}/production-draft"
+    response = client.post(path, json={"brief": "Make a quiet product ad for AURA."})
+    assert response.status_code == 202
+    try:
+        assert client.post(path, json={"brief": "second draft"}).status_code == 409
+        assert client.get(path.replace(project, other)).json()["draft"] is None
+    finally:
+        runtime.unblock.set()
+    draft = done(client, path)
+    assert draft["status"] == "done"
+    assert [item["role"] for item in draft["results"]] == ["writer", "cinematographer", "qa"]
+    assert all(item["provider_id"] == "fixture" for item in draft["results"])
+    assert [item["resolved_model"] for item in draft["results"]] == ["test/actual"] * 3
+    assert "Result 1" in runtime.prompts[1]
+    assert "Result 2" in runtime.prompts[2]
+    events = client.get(f"/api/studio/projects/{project}/events").json()["events"]
+    assert sum(item["kind"] == "draft_task_done" for item in events) == 3
+    assert client.get(f"/api/studio/projects/{project}/timeline").json()["clips"] == []
+
+
+def test_cancel_draft_stops_follow_up_provider_requests(tmp_path):
+    runtime = FixtureRuntime()
+    client, project, _ = build(tmp_path, runtime)
+    path = f"/api/studio/projects/{project}/production-draft"
+    response = client.post(path, json={"brief": "Cancel the test brief."})
+    assert response.status_code == 202
+    draft_id = response.json()["draft"]["id"]
+    for _ in range(100):
+        if runtime.prompts:
+            break
+        time.sleep(0.01)
+    try:
+        assert runtime.prompts
+        assert client.post(f"{path}/{draft_id}/cancel", json={}).status_code == 200
+    finally:
+        runtime.unblock.set()
+    assert done(client, path)["status"] == "cancelled"
+    assert len(runtime.prompts) == 1
+
+
+def test_no_free_route_rejects_draft_without_a_provider_request(tmp_path):
+    runtime = FixtureRuntime()
+    runtime.available = False
+    client, project, _ = build(tmp_path, runtime)
+    path = f"/api/studio/projects/{project}/production-draft"
+    assert client.post(path, json={"brief": "Use a free provider."}).status_code == 409
+    assert runtime.prompts == []

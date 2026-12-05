@@ -84,6 +84,26 @@
 .guide-steps h3 { margin: 0; font-size: 12px; }
 .guide-steps p { margin: 2px 0 7px; color: var(--dim); font-size: 11px; }
 .guide-steps a { margin-left: 4px; text-decoration: none; }
+.guide-steps button + button { margin-left: 4px; }
+
+.production-draft-form { display: grid; gap: 8px; }
+.production-draft-form textarea {
+  min-width: 0;
+  padding: 8px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-deep);
+  color: var(--text);
+  font: inherit;
+}
+.production-draft-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.draft-note { margin: 0; font-size: 11px; }
+.draft-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.draft-result { padding: 10px 0; border-top: 1px solid var(--line); }
+.draft-result summary { cursor: pointer; font-weight: 600; }
+.draft-result p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.draft-result .mono { font-size: 10px; white-space: normal; }
 
 .monitor:fullscreen { background: var(--panel-deep); }
 .monitor:fullscreen .monitor-stage { padding: 12px; }

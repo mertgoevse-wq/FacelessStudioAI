@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceless Studio AI — Signal</title>
   <link rel="stylesheet" href="style.css?v=47">
-  <link rel="stylesheet" href="workspaces.css?v=3">
+  <link rel="stylesheet" href="workspaces.css?v=4">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true">
@@ -225,6 +225,7 @@
           <button class="tab active" id="tab-btn-clip" data-tab="clip" role="tab" aria-selected="true" aria-controls="tab-clip">Clip</button>
           <button class="tab" id="tab-btn-sequence" data-tab="sequence" role="tab" aria-selected="false" aria-controls="tab-sequence">Sequence</button>
           <button class="tab" id="tab-btn-receipt" data-tab="receipt" role="tab" aria-selected="false" aria-controls="tab-receipt">Receipt</button>
+          <button class="tab" id="tab-btn-draft" data-tab="draft" role="tab" aria-selected="false" aria-controls="tab-draft">Draft</button>
         </div>
 
         <div class="tabpane active" id="tab-clip" role="tabpanel" aria-labelledby="tab-btn-clip">
@@ -353,12 +354,27 @@
             <span class="mono dim">Loading runtime …</span>
           </div>
         </div>
+
+        <div class="tabpane" id="tab-draft" role="tabpanel" aria-labelledby="tab-btn-draft" hidden>
+          <form id="productionDraftForm" class="production-draft-form">
+            <label class="field" for="productionBrief">Production brief</label>
+            <textarea id="productionBrief" maxlength="4000" minlength="5" rows="5"
+              placeholder="Audience, duration, format, tone and any required details" required></textarea>
+            <p class="dim draft-note">The brief and each draft are sent to the configured free or local text models.</p>
+            <div class="draft-actions">
+              <button type="submit" class="btn small accent" id="draftStart" disabled>Generate draft</button>
+              <button type="button" class="btn small" id="draftCancel" hidden>Stop after request</button>
+            </div>
+          </form>
+          <p id="draftStatus" class="dim" role="status">No production draft yet.</p>
+          <div id="draftResults"></div>
+        </div>
       </aside>
 
       <aside class="panel production-guide" id="productionGuide" aria-labelledby="guideTitle" hidden>
         <div class="panel-head"><h2 class="panel-title" id="guideTitle">Make a video</h2></div>
         <ol class="guide-steps">
-          <li><div><h3>Set up the sequence</h3><p id="guideSequence">Choose a canvas and frame rate.</p></div><button class="btn small" id="guideNew">New sequence</button></li>
+          <li><div><h3>Set up the sequence</h3><p id="guideSequence">Choose a canvas and frame rate.</p></div><button class="btn small" id="guideNew">New sequence</button><button class="btn small" id="guideDraft" type="button">Draft from brief</button></li>
           <li><div><h3>Bring in media</h3><p>Import your video, images and sound.</p></div><button class="btn small" id="guideImport">Import media</button></li>
           <li><div><h3>Assemble the timeline</h3><p id="guideTimeline">Select a source and add it at the playhead.</p></div><button class="btn small" id="guideAdd" disabled>Add at playhead</button></li>
           <li><div><h3>Render and export</h3><p id="guideOutput">Render the sequence to preview your video.</p></div><button class="btn small" id="guideRender" disabled>Render video</button><a class="btn small" id="guideDownload" download hidden>Download video</a></li>
@@ -461,6 +477,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=49"></script>
+  <script type="module" src="app.js?v=51"></script>
 </body>
 </html>

@@ -1,0 +1,334 @@
+{
+  "project": {
+    "id": "proj_0eef3925ef68",
+    "title": "AURA ONE | Product Film",
+    "created_at": "2026-12-05T17:26:10.666814+00:00",
+    "updated_at": "2026-12-05T17:32:17.704062+00:00",
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "revision": 7
+  },
+  "draft": {
+    "id": "0286ab506cee4057acf208954fc01783",
+    "project_id": "proj_0eef3925ef68",
+    "brief": "Write in English. AURA ONE is a fictional pair of matte-black wireless earbuds with a satin charcoal case. Create a 16-second 9:16 product spot with a restrained studio look. Audience: design-conscious listeners. Follow the same product and case throughout. Include a clean final AURA ONE title and skip technical claims.",
+    "status": "done",
+    "current_role": null,
+    "created_at": "2026-12-05T17:27:57.592864+00:00",
+    "updated_at": "2026-12-05T17:28:13.280760+00:00",
+    "results": [
+      {
+        "role": "writer",
+        "text": "Opening hook: Matte black. Satin charcoal. Nothing extra.\n\nTimed title-card script (16 sec, 9:16):\n0:00–0:03 — Satin charcoal case rests on a charcoal backdrop; lid opens slowly.\n0:03–0:06 — Matte-black earbuds lift into frame; soft light traces their surfaces.\n0:06–0:09 — Case and buds hold in a still, centered composition; camera drifts closer.\n0:09–0:12 — Earbuds return to the case; lid settles shut.\n0:12–0:14 — Clean title card fades in: AURA ONE.\n0:14–0:16 — Hold on the title.",
+        "provider_id": "kilo",
+        "model_id": "kilo-auto/free",
+        "resolved_model": "reflection/beam-contributor",
+        "started_at": "2026-12-05T17:27:57.599950+00:00",
+        "finished_at": "2026-12-05T17:28:02.753735+00:00",
+        "latency_ms": 5092.637600027956,
+        "reported_cost_usd": 0.0
+      },
+      {
+        "role": "cinematographer",
+        "text": "1. 0:00–0:03 (3.0s): Medium shot, case centered on charcoal backdrop. Lid opens slowly; camera locked. Soft diffused top light. Asset: satin charcoal case on charcoal sweep.\n2. 0:03–0:06 (3.0s): Medium close-up, earbuds entering lower frame. Slow upward lift. Soft rim light tracing matte-black surfaces. Asset: matte-black earbuds.\n3. 0:06–0:09 (3.0s): Centered medium shot, case with buds. Slow push-in. Even soft studio light. Asset: same case and earbuds.\n4. 0:09–0:12 (3.0s): Medium close-up, buds returning to case. Downward settle, lid closes. Soft side light. Asset: same case and earbuds.\n5. 0:12–0:14 (2.0s): Full-frame title card. Fade in. Clean neutral lighting. Asset: AURA ONE title card.\n6. 0:14–0:16 (2.0s): Full-frame title card. Static hold. Clean neutral lighting. Asset: AURA ONE title card.",
+        "provider_id": "kilo",
+        "model_id": "kilo-auto/free",
+        "resolved_model": "reflection/beam-contributor",
+        "started_at": "2026-12-05T17:28:02.763741+00:00",
+        "finished_at": "2026-12-05T17:28:07.295012+00:00",
+        "latency_ms": 4519.062899984419,
+        "reported_cost_usd": 0.0
+      },
+      {
+        "role": "qa",
+        "text": "Review notes:\n- Timing sums to 16s; no mismatch. Keep shot lengths at 72/72/72/72/48/48 frames at 24fps.\n- Unsupported claims: none in timed script; keep “wireless” out of VO/on-screen text. Treat “Nothing extra” as aesthetic only.\n- Continuity risks: lock product orientation, lid angle, bud seating, reflections, and lighting across cuts; shoot matching hero/product passes for transitions.\n- Missing assets: 9:16 AURA ONE title card, charcoal sweep/backdrop, matte-black earbuds and satin charcoal case hero set, lighting diagram, camera movement specs, slate/continuity photos, color chart.\n- Corrections: define title fade length (e.g. 6 frames), specify push-in speed/distance, keep final title clean and unadorned, and avoid technical claims.",
+        "provider_id": "kilo",
+        "model_id": "kilo-auto/free",
+        "resolved_model": "reflection/beam-contributor",
+        "started_at": "2026-12-05T17:28:07.303269+00:00",
+        "finished_at": "2026-12-05T17:28:13.276120+00:00",
+        "latency_ms": 5960.594499949366,
+        "reported_cost_usd": 0.0
+      }
+    ],
+    "error": null
+  },
+  "draft_events": [
+    {
+      "id": 1,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:26:10.669430+00:00",
+      "agent": "director",
+      "kind": "project",
+      "message": "Projekt „AURA ONE | Product Film“ angelegt."
+    },
+    {
+      "id": 2,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:26:11.065467+00:00",
+      "agent": "producer",
+      "kind": "draft_queued",
+      "message": "Production draft queued."
+    },
+    {
+      "id": 3,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:26:11.070376+00:00",
+      "agent": "writer",
+      "kind": "draft_task_started",
+      "message": "Writer · requesting a draft from the free model router."
+    },
+    {
+      "id": 4,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:26:19.655098+00:00",
+      "agent": "writer",
+      "kind": "draft_failed",
+      "message": "Writer · provider request failed (ProviderError)."
+    },
+    {
+      "id": 5,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:27:57.593912+00:00",
+      "agent": "producer",
+      "kind": "draft_queued",
+      "message": "Production draft queued."
+    },
+    {
+      "id": 6,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:27:57.598291+00:00",
+      "agent": "writer",
+      "kind": "draft_task_started",
+      "message": "Writer · requesting a draft from the free model router."
+    },
+    {
+      "id": 7,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:28:02.754821+00:00",
+      "agent": "writer",
+      "kind": "draft_task_done",
+      "message": "Writer saved a draft · kilo / kilo-auto/free."
+    },
+    {
+      "id": 8,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:28:02.760829+00:00",
+      "agent": "cinematographer",
+      "kind": "draft_task_started",
+      "message": "Cinematographer · requesting a draft from the free model router."
+    },
+    {
+      "id": 9,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:28:07.295956+00:00",
+      "agent": "cinematographer",
+      "kind": "draft_task_done",
+      "message": "Cinematographer saved a draft · kilo / kilo-auto/free."
+    },
+    {
+      "id": 10,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:28:07.300886+00:00",
+      "agent": "qa",
+      "kind": "draft_task_started",
+      "message": "Qa · requesting a draft from the free model router."
+    },
+    {
+      "id": 11,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:28:13.277061+00:00",
+      "agent": "qa",
+      "kind": "draft_task_done",
+      "message": "Qa saved a draft · kilo / kilo-auto/free."
+    },
+    {
+      "id": 12,
+      "project_id": "proj_0eef3925ef68",
+      "ts": "2026-12-05T17:28:13.281248+00:00",
+      "agent": "producer",
+      "kind": "draft_done",
+      "message": "Script, shot plan and review are ready."
+    }
+  ],
+  "timeline": {
+    "revision": 7,
+    "render_duration_frames": 384,
+    "clips": [
+      {
+        "asset_id": "asset_718d73145d75",
+        "start_frame": 0,
+        "duration_frames": 72,
+        "track_id": "2f2a5c9b-7be9-4abd-9a74-1afb79a3fa4e"
+      },
+      {
+        "asset_id": "asset_60abf9888fc6",
+        "start_frame": 0,
+        "duration_frames": 384,
+        "track_id": "07133108-fa9b-4c39-81d7-2bacfb284447"
+      },
+      {
+        "asset_id": "asset_c673e51c4975",
+        "start_frame": 72,
+        "duration_frames": 72,
+        "track_id": "2f2a5c9b-7be9-4abd-9a74-1afb79a3fa4e"
+      },
+      {
+        "asset_id": "asset_cd77a2a28f5b",
+        "start_frame": 144,
+        "duration_frames": 120,
+        "track_id": "2f2a5c9b-7be9-4abd-9a74-1afb79a3fa4e"
+      },
+      {
+        "asset_id": "asset_861cd54f7dd7",
+        "start_frame": 264,
+        "duration_frames": 120,
+        "track_id": "2f2a5c9b-7be9-4abd-9a74-1afb79a3fa4e"
+      }
+    ]
+  },
+  "first_render_sha256": "ca18142ebf3040e59c58b6f3ce675b5fdd29983b9c6e2d99d2674dab2770076d",
+  "render": {
+    "sha256": "d5e13db0da0f17fb6691799d9a26b656cc2bc8656bd7f89a6ec8ace1cd25130b",
+    "size_bytes": 3505101,
+    "duration_s": 16.0,
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "clips": 5,
+    "video_clips": 4,
+    "audio_clips": 1,
+    "gains_db": [
+      0.0,
+      6.0
+    ],
+    "plan": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 24,
+      "total_frames": 384,
+      "source_frames": 384,
+      "collapsed_frames": 0,
+      "duration_s": 16.0,
+      "clips": [
+        {
+          "clip_id": "e5ec9e4b-1970-4960-ac4c-cd8714a43797",
+          "asset_id": "asset_718d73145d75",
+          "asset_name": "01-earbud.mp4",
+          "asset_kind": "video",
+          "track_id": "2f2a5c9b-7be9-4abd-9a74-1afb79a3fa4e",
+          "start_frame": 0,
+          "duration_frames": 72,
+          "source_in_frame": 0,
+          "gain_db": 0.0
+        },
+        {
+          "clip_id": "80c7d5cd-c13e-481c-ad80-a4467838d780",
+          "asset_id": "asset_c673e51c4975",
+          "asset_name": "02-case.mp4",
+          "asset_kind": "video",
+          "track_id": "2f2a5c9b-7be9-4abd-9a74-1afb79a3fa4e",
+          "start_frame": 72,
+          "duration_frames": 72,
+          "source_in_frame": 0,
+          "gain_db": 0.0
+        },
+        {
+          "clip_id": "c97f99fa-4901-474b-8e1f-6ea0e6aaefd9",
+          "asset_id": "asset_cd77a2a28f5b",
+          "asset_name": "03-reveal.mp4",
+          "asset_kind": "video",
+          "track_id": "2f2a5c9b-7be9-4abd-9a74-1afb79a3fa4e",
+          "start_frame": 144,
+          "duration_frames": 120,
+          "source_in_frame": 0,
+          "gain_db": 0.0
+        },
+        {
+          "clip_id": "81e0fb6f-f3c5-4b46-b60f-679e45eebc25",
+          "asset_id": "asset_861cd54f7dd7",
+          "asset_name": "04-aura-one.mp4",
+          "asset_kind": "video",
+          "track_id": "2f2a5c9b-7be9-4abd-9a74-1afb79a3fa4e",
+          "start_frame": 264,
+          "duration_frames": 120,
+          "source_in_frame": 0,
+          "gain_db": 0.0
+        },
+        {
+          "clip_id": "6d52dfae-35de-4fba-8cda-f16b7bf40abc",
+          "asset_id": "asset_60abf9888fc6",
+          "asset_name": "05-aura-score.wav",
+          "asset_kind": "audio",
+          "track_id": "07133108-fa9b-4c39-81d7-2bacfb284447",
+          "start_frame": 0,
+          "duration_frames": 384,
+          "source_in_frame": 0,
+          "gain_db": 6.0
+        }
+      ],
+      "transitions": [],
+      "video_segments": {
+        "2f2a5c9b-7be9-4abd-9a74-1afb79a3fa4e": [
+          {
+            "kind": "clip",
+            "output_start": 0,
+            "frames": 72,
+            "clip_id": "e5ec9e4b-1970-4960-ac4c-cd8714a43797",
+            "second_clip_id": null,
+            "source_in_frame": 0
+          },
+          {
+            "kind": "clip",
+            "output_start": 72,
+            "frames": 72,
+            "clip_id": "80c7d5cd-c13e-481c-ad80-a4467838d780",
+            "second_clip_id": null,
+            "source_in_frame": 0
+          },
+          {
+            "kind": "clip",
+            "output_start": 144,
+            "frames": 120,
+            "clip_id": "c97f99fa-4901-474b-8e1f-6ea0e6aaefd9",
+            "second_clip_id": null,
+            "source_in_frame": 0
+          },
+          {
+            "kind": "clip",
+            "output_start": 264,
+            "frames": 120,
+            "clip_id": "81e0fb6f-f3c5-4b46-b60f-679e45eebc25",
+            "second_clip_id": null,
+            "source_in_frame": 0
+          }
+        ]
+      },
+      "audio_segments": [
+        {
+          "kind": "clip",
+          "output_start": 0,
+          "frames": 384,
+          "clip_id": "6d52dfae-35de-4fba-8cda-f16b7bf40abc",
+          "gain_db": 6.0
+        }
+      ],
+      "has_audio": true,
+      "project": {
+        "id": "proj_0eef3925ef68",
+        "title": "AURA ONE | Product Film"
+      }
+    }
+  },
+  "audio_review": {
+    "integrated_lufs": -17.8,
+    "true_peak_dbfs": -8.5,
+    "channels": 2,
+    "revision_gain_db": 6
+  },
+  "browser_playback_seconds": 16,
+  "source": "ImageGen still, animated crops and local stereo synthesis"
+}

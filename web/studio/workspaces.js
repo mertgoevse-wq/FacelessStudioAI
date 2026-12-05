@@ -1,7 +1,12 @@
 const MODES = new Set(["professional", "simple", "live"]);
 const MODE_COOKIE = "faceless-studio-workspace";
 const POLL_INTERVAL = 2000;
-const eventLabels = { project: "Sequence", revision: "Timeline", render: "Render" };
+const eventLabels = {
+  project: "Sequence", revision: "Timeline", render: "Render",
+  draft_queued: "Draft", draft_done: "Draft", draft_failed: "Draft",
+  draft_task_started: "Agent task", draft_task_done: "Agent task",
+  draft_cancelling: "Draft", draft_cancelled: "Draft",
+};
 const eventTime = new Intl.DateTimeFormat([], { timeStyle: "medium" });
 
 export function createWorkspaces({ $, el, api, state, isRenderStale, fitProgramFrame, syncSequence, toast }) {
@@ -43,7 +48,7 @@ export function createWorkspaces({ $, el, api, state, isRenderStale, fitProgramF
         activityList.replaceChildren(...events.reverse().map(renderEvent));
         newestEvent = latest;
       }
-      setStatus(events.length ? "Sequence edits and render events" : "No recorded activity yet");
+      setStatus(events.length ? "Sequence edits, renders and agent tasks" : "No recorded activity yet");
     } catch (error) {
       if (!controller.signal.aborted) setStatus(`Activity unavailable · ${error.message}`);
     } finally {
@@ -111,6 +116,12 @@ export function createWorkspaces({ $, el, api, state, isRenderStale, fitProgramF
     $("guideImport").addEventListener("click", () => $("fileInput").click());
     $("guideAdd").addEventListener("click", () => $("btnAddToTimeline").click());
     $("guideRender").addEventListener("click", () => $("btnRender").click());
+    $("guideDraft").addEventListener("click", () => {
+      picker.value = "live";
+      picker.dispatchEvent(new Event("change"));
+      $("tab-btn-draft").click();
+      $("productionBrief").focus();
+    });
     syncButton.addEventListener("click", async () => {
       syncing = true;
       update();

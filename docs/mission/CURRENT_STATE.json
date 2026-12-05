@@ -8,13 +8,13 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "acbd672",
-    "last_stable_commit": "6fa97b1",
-    "active_checkpoint": "sign-in-with-chatgpt",
+    "last_stable_commit": "e7a9720",
+    "active_checkpoint": "production-draft-and-aura-one",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
-      "remaining_300m_percent": 80,
-      "remaining_10080m_percent": 97,
+      "remaining_300m_percent": 65,
+      "remaining_10080m_percent": 95,
       "reset_300m_europe_berlin": "2026-12-05T21:37:00+01:00",
       "reset_10080m_europe_berlin": "2026-12-12T16:37:00+01:00",
       "use_lowest_relevant_remaining_percent": true,
@@ -64,12 +64,12 @@
       "validate"
     ],
     "timeline_render": "real FFmpeg multitrack render: imported video/audio, source-window audio delay, dissolve with ripple, gain, source-in, overlays, stills, poster, plan JSON",
-    "agents": "Live Cinema shows recorded sequence edits and render events. Existing system events do not attest autonomous agent activity.",
+    "agents": "Live Cinema shows recorded sequence edits, render events and real project-scoped preproduction calls. Writer, cinematographer and editorial review run sequentially and share their visible outputs.",
     "workspaces": {
       "status": "PARTIAL",
       "professional": "Existing editable timeline and inspector",
       "simple": "Local sequence creation, media import, timeline assembly, render and download",
-      "live": "Project-scoped activity from the real Studio API with explicit sequence sync; agent tasks, cursors and takeover pending",
+      "live": "Project-scoped sequence and production events, explicit sequence sync, persisted draft results and stop after the current request; parallel tasks and agent cursors pending",
       "monitor": "Fullscreen via the browser fullscreen API",
       "visual_evidence": "docs/mission/VISUAL_QA.md"
     },
@@ -150,6 +150,16 @@
     }
   },
   "media": {
+    "aura_one_director_cut": {
+      "status": "PASS",
+      "duration_s": 16,
+      "resolution": "1080x1920",
+      "fps": 24,
+      "audio": "stereo AAC, -17.8 LUFS integrated, -8.5 dBFS true peak",
+      "source": "ImageGen still animated as four shots in FFmpeg with local synthesized audio",
+      "evidence": "docs/mission/AURA_ONE.md",
+      "sha256": "d5e13db0da0f17fb6691799d9a26b656cc2bc8656bd7f89a6ec8ace1cd25130b"
+    },
     "effects": {
       "count": 21,
       "previews": "artifacts/effects/previews"
@@ -219,7 +229,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "280 passed, 7 network-deselected (pytest tests -q, 05.12.2026; Sign in with ChatGPT contract tests, Codex probe and Studio workspaces)",
+    "full_suite": "283 passed, 7 network-deselected (pytest tests -q, 05.12.2026; project production draft, ChatGPT contract tests, Codex probe and Studio workspaces)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",

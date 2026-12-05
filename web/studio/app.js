@@ -2,7 +2,8 @@
    Every value shown here comes from SQLite, ffprobe or the render receipt.
    No simulated progress, no placeholder clips, no invented measurements. */
 
-import { createWorkspaces } from "./workspaces.js?v=2";
+import { createWorkspaces } from "./workspaces.js?v=3";
+import { createProductionDraft } from "./production-draft.js";
 
 const state = {
   project: null,
@@ -29,6 +30,7 @@ const GUTTER = 132;
 const workspaces = createWorkspaces({
   $, el, api, state, isRenderStale, fitProgramFrame, syncSequence: afterEdit, toast,
 });
+const productionDraft = createProductionDraft({ $, api, el });
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -226,6 +228,7 @@ async function openProject(projectId) {
   state.playhead = 0;
   state.latestRender = null;
   workspaces.update();
+  productionDraft.setProject(project.id);
   $("projectMenu").hidden = true;
   setMonitorEmpty();
   await Promise.all([loadTimeline(true), loadRevisions(), loadLatestRender(), loadAssets()]);
@@ -1125,10 +1128,15 @@ async function renderSequence() {
 
 /* -------------------------------------------------------------------- menus */
 
-function renderProjectMenu() {
+let projectMenuRequest = 0;
+
+async function renderProjectMenu() {
   const menu = $("projectMenu");
-  menu.innerHTML = "";
-  api("/api/studio/projects").then(({ projects }) => {
+  const request = ++projectMenuRequest;
+  try {
+    const { projects } = await api("/api/studio/projects");
+    if (request !== projectMenuRequest) return;
+    const entries = document.createDocumentFragment();
     for (const project of projects) {
       const button = el("button");
       button.type = "button";
@@ -1136,14 +1144,17 @@ function renderProjectMenu() {
       button.append(el("span", null, project.title));
       button.append(el("span", "mono", `${project.width}×${project.height}`));
       button.addEventListener("click", () => openProject(project.id));
-      menu.append(button);
+      entries.append(button);
     }
     const create = el("button");
     create.type = "button";
     create.append(el("span", null, "+ New sequence"));
     create.addEventListener("click", () => openProjectDialog());
-    menu.append(create);
-  });
+    entries.append(create);
+    menu.replaceChildren(entries);
+  } catch (error) {
+    if (request === projectMenuRequest) toast(`Could not load sequences: ${error.message}`, true);
+  }
 }
 
 function openProjectDialog() {
