@@ -29,6 +29,7 @@ from providers.base import (
     ProviderPaymentRequiredError,
     ProviderRateLimitError,
     ProviderTimeoutError,
+    reported_cost,
 )
 from providers.catalog import PROVIDER_SPECS
 from providers.orchestrator import (
@@ -112,6 +113,7 @@ class ProviderRuntime:
         }
         self._adapter_factory = adapter_factory
         self._default_limit = default_limit
+        self._cost_blocked: set[tuple[str, str]] = set()
         self.orchestrator = RequestOrchestrator(
             {},
             default_limit=default_limit,
@@ -172,6 +174,19 @@ class ProviderRuntime:
                 "Kein Modell ausgewählt — bitte zuerst Discovery ausführen."
             )
         clean = self.service._normalize_model_id(provider_id, str(selected))
+        if (provider_id, clean) in self._cost_blocked:
+            blocked = CostDecision(
+                provider_id,
+                clean,
+                CostStatus.PAID,
+                "In dieser Laufzeit wurde bereits ein Kostenincident gemeldet.",
+                False,
+            )
+            raise ProviderCostPolicyError(
+                f"0-EUR-Policy: {provider_id}/{clean} ist nach gemeldeten "
+                "Antwortkosten gesperrt.",
+                decision=blocked,
+            )
         self.service.ensure_model_allowed(provider_id, clean)
         decision = self.service.cost_decision(provider_id, clean, automatic=automatic)
         self.service.cost_policy.enforce(decision, automatic=automatic)
@@ -211,21 +226,7 @@ class ProviderRuntime:
     @staticmethod
     def _reported_cost(usage: dict[str, Any] | None) -> float | None:
         """Liest die tatsächlich gemeldeten Kosten aus einer Antwort."""
-        if not isinstance(usage, dict):
-            return None
-        try:
-            value = float(usage.get("cost"))
-        except (TypeError, ValueError):
-            value = None
-        if value is not None:
-            return value
-        details = usage.get("cost_details")
-        if isinstance(details, dict):
-            try:
-                return float(details.get("upstream_inference_cost"))
-            except (TypeError, ValueError):
-                return None
-        return None
+        return reported_cost(usage)
 
     def _enforce_actual_cost(
         self,
@@ -238,12 +239,19 @@ class ProviderRuntime:
         cost = self._reported_cost(usage)
         if cost is None or cost <= 0:
             return
+        self._cost_blocked.add((provider_id, model_id))
         try:
             self.service.store.mark_model_observed_cost(
                 provider_id, model_id, cost
             )
         except KeyError:
-            pass
+            # Eine dokumentierte Free-ID kann ohne gespeicherte Modellzeile
+            # aufgerufen worden sein. Zeile defensiv anlegen und Kosten
+            # persistieren; die Laufzeitsperre greift bereits davor.
+            self.service.store.add_model(provider_id, model_id)
+            self.service.store.mark_model_observed_cost(
+                provider_id, model_id, cost
+            )
         self.service.store.append_event(
             provider_id,
             "cost_incident",
@@ -597,60 +605,68 @@ class ProviderRuntime:
         )
         return picks + [remaining[index] for index in indices]
 
-    def _probe_text(
-        self, provider_id: str, model_id: str, *, max_tokens: int
+    def _probe_capability(
+        self,
+        provider_id: str,
+        model_id: str,
+        *,
+        capability: str,
+        prompt: str,
+        response_format: dict[str, Any] | None,
+        max_tokens: int,
     ) -> dict[str, Any]:
         try:
             payload = self._execute_once(
                 provider_id,
                 model_id,
-                CHAT_PROMPT,
+                prompt,
                 max_tokens=max_tokens,
-                capability="text",
-                event_kind="capability_text",
+                response_format=response_format,
+                capability=capability,
+                event_kind=f"capability_{capability}",
                 include_runtime=False,
             )
         except ProviderError as exc:
             status = self._capability_status(exc)
             detail = self._detail(exc)
             self.service.store.set_model_capability(
-                provider_id, model_id, "text", status, detail
+                provider_id, model_id, capability, status, detail
             )
             return {"status": status, "detail": detail}
-        return {
+        result: dict[str, Any] = {
             "status": "supported",
             "latency_ms": payload["latency_ms"],
             "usage": payload["usage"],
-            "text": payload["text"][:80],
         }
+        if capability == "structured_output":
+            result["json"] = payload["json"]
+        else:
+            result["text"] = payload["text"][:80]
+        return result
+
+    def _probe_text(
+        self, provider_id: str, model_id: str, *, max_tokens: int
+    ) -> dict[str, Any]:
+        return self._probe_capability(
+            provider_id,
+            model_id,
+            capability="text",
+            prompt=CHAT_PROMPT,
+            response_format=None,
+            max_tokens=max_tokens,
+        )
 
     def _probe_json(
         self, provider_id: str, model_id: str, *, max_tokens: int
     ) -> dict[str, Any]:
-        try:
-            payload = self._execute_once(
-                provider_id,
-                model_id,
-                JSON_PROMPT,
-                max_tokens=max_tokens,
-                response_format=self._response_format(None),
-                capability="structured_output",
-                event_kind="capability_json",
-                include_runtime=False,
-            )
-        except ProviderError as exc:
-            status = self._capability_status(exc)
-            detail = self._detail(exc)
-            self.service.store.set_model_capability(
-                provider_id, model_id, "structured_output", status, detail
-            )
-            return {"status": status, "detail": detail}
-        return {
-            "status": "supported",
-            "latency_ms": payload["latency_ms"],
-            "usage": payload["usage"],
-            "json": payload["json"],
-        }
+        return self._probe_capability(
+            provider_id,
+            model_id,
+            capability="structured_output",
+            prompt=JSON_PROMPT,
+            response_format=self._response_format(None),
+            max_tokens=max_tokens,
+        )
 
     def capability_probe(
         self,

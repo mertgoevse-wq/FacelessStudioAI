@@ -1,17 +1,17 @@
 {
   "inference": {
     "http": 200,
-    "ms": 1604.8,
+    "ms": 1408.5,
     "body": {
       "text": "PONG",
-      "reasoning": "The user wants me to respond with exactly one word: PONG. The instruction says \"Antworte mit genau einem Wort: PONG\" which means \"Answer with exactly one word: PONG\". So I should output just \"PONG\".",
+      "reasoning": "We need answer exactly one word: PONG. Need ensure no extra. User German. Need final only PONG.",
       "resolved_model": "reflection/beam-contributor",
       "finish_reason": "stop",
       "model_id": "kilo-auto/free",
       "usage": {
         "prompt_tokens": 55,
-        "completion_tokens": 62,
-        "total_tokens": 117,
+        "completion_tokens": 36,
+        "total_tokens": 91,
         "cost": 0.0,
         "cost_details": {
           "upstream_inference_cost": 0,
@@ -19,7 +19,7 @@
           "upstream_inference_completions_cost": 0
         }
       },
-      "latency_ms": 1488.0806000437587,
+      "latency_ms": 1102.6523999171332,
       "cost_status": "free",
       "cost_evidence": "Dokumentierte Kilo-Auto-Free-ID.",
       "orchestration": {
@@ -92,7 +92,7 @@
               "failures": 0,
               "rate_limited": 0,
               "retries": 0,
-              "latency_ms_total": 1550.7677999557927,
+              "latency_ms_total": 1310.1883999770507,
               "last_error": null,
               "circuit_state": "closed",
               "concurrency_limit": 1,
@@ -121,9 +121,9 @@
   },
   "stream": {
     "http": 200,
-    "ms": 1032.0,
+    "ms": 954.3,
     "content_type": "text/event-stream; charset=utf-8",
-    "raw": "event: start\ndata: {\"type\": \"start\", \"provider_id\": \"kilo\", \"model\": \"kilo-auto/free\", \"targets\": [{\"provider_id\": \"kilo\", \"model\": \"kilo-auto/free\"}], \"routing\": \"stream-direct-no-fallback\", \"cost_status\": \"free\", \"cost_reason\": \"verifizierter Nullpreis\"}\n\nevent: meta\ndata: {\"type\": \"meta\", \"model\": \"kilo-auto/free\", \"resolved_model\": \"reflection/beam-contributor\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \"The user wants me to reply\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \" with exactly one word: PONG.\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \" I should output\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \" just that\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \".\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"PONG\", \"reasoning\": \"\"}\n\nevent: done\ndata: {\"type\": \"done\", \"finish_reason\": \"stop\", \"complete\": true, \"usage\": {\"prompt_tokens\": 53, \"completion_tokens\": 32, \"total_tokens\": 85, \"cost\": 0, \"is_byok\": false, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0, \"video_tokens\": 0}, \"cost_details\": {\"upstream_inference_cost\": 0, \"upstream_inference_prompt_cost\": 0, \"upstream_inference_completions_cost\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 29, \"image_tokens\": 0}, \"cache_creation_input_tokens\": 0}, \"provider_id\": \"kilo\", \"model_id\": \"kilo-auto/free\", \"cost_status\": \"free\", \"elapsed_ms\": 1007.1}\n\n",
+    "raw": "event: start\ndata: {\"type\": \"start\", \"provider_id\": \"kilo\", \"model\": \"kilo-auto/free\", \"targets\": [{\"provider_id\": \"kilo\", \"model\": \"kilo-auto/free\"}], \"routing\": \"stream-direct-no-fallback\", \"cost_status\": \"free\", \"cost_reason\": \"verifizierter Nullpreis\"}\n\nevent: meta\ndata: {\"type\": \"meta\", \"model\": \"kilo-auto/free\", \"resolved_model\": \"reflection/beam-contributor\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \"The user wants me to reply\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \" with exactly one word: PONG. I\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \" should output just that\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"\", \"reasoning\": \".\"}\n\nevent: delta\ndata: {\"type\": \"delta\", \"text\": \"PONG\", \"reasoning\": \"\"}\n\nevent: done\ndata: {\"type\": \"done\", \"finish_reason\": \"stop\", \"complete\": true, \"usage\": {\"prompt_tokens\": 53, \"completion_tokens\": 32, \"total_tokens\": 85, \"cost\": 0, \"is_byok\": false, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0, \"video_tokens\": 0}, \"cost_details\": {\"upstream_inference_cost\": 0, \"upstream_inference_prompt_cost\": 0, \"upstream_inference_completions_cost\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 29, \"image_tokens\": 0}, \"cache_creation_input_tokens\": 0}, \"provider_id\": \"kilo\", \"model_id\": \"kilo-auto/free\", \"cost_status\": \"free\", \"elapsed_ms\": 944.7}\n\n",
     "events": [
       {
         "type": "start",
@@ -152,17 +152,12 @@
       {
         "type": "delta",
         "text": "",
-        "reasoning": " with exactly one word: PONG."
+        "reasoning": " with exactly one word: PONG. I"
       },
       {
         "type": "delta",
         "text": "",
-        "reasoning": " I should output"
-      },
-      {
-        "type": "delta",
-        "text": "",
-        "reasoning": " just that"
+        "reasoning": " should output just that"
       },
       {
         "type": "delta",
@@ -203,23 +198,23 @@
         "provider_id": "kilo",
         "model_id": "kilo-auto/free",
         "cost_status": "free",
-        "elapsed_ms": 1007.1
+        "elapsed_ms": 944.7
       }
     ]
   },
   "structured": {
     "http": 200,
-    "ms": 1388.9,
+    "ms": 1094.8,
     "body": {
       "text": "{\"status\":\"ok\",\"provider\":\"kilo\"}",
-      "reasoning": "The user wants me to return JSON only with exactly the shape: {\"status\":\"ok\",\"provider\":\"kilo\"}\n\nI should output exactly that JSON, nothing else.",
+      "reasoning": "We need answer JSON only exact shape. Need produce final. User asks Return JSON only with exactly this shape: {\"status\":\"ok\",\"provider\":\"kilo\"}. So final should be that JSON. Ensure no extra.",
       "resolved_model": "reflection/beam-contributor",
       "finish_reason": "stop",
       "model_id": "kilo-auto/free",
       "usage": {
         "prompt_tokens": 63,
-        "completion_tokens": 53,
-        "total_tokens": 116,
+        "completion_tokens": 64,
+        "total_tokens": 127,
         "cost": 0.0,
         "cost_details": {
           "upstream_inference_cost": 0,
@@ -227,7 +222,7 @@
           "upstream_inference_completions_cost": 0
         }
       },
-      "latency_ms": 1363.7495000148192,
+      "latency_ms": 1037.9480000119656,
       "cost_status": "free",
       "cost_evidence": "Dokumentierte Kilo-Auto-Free-ID.",
       "json": {
@@ -305,7 +300,7 @@
               "failures": 0,
               "rate_limited": 0,
               "retries": 0,
-              "latency_ms_total": 3927.1331999916583,
+              "latency_ms_total": 3306.44050007686,
               "last_error": null,
               "circuit_state": "closed",
               "concurrency_limit": 1,

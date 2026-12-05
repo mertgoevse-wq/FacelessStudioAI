@@ -73,9 +73,9 @@
       "anonymous_free_models": 16,
       "observed_reply": "PONG",
       "resolved_model": "reflection/beam-contributor",
-      "latency_ms": 1604.8,
-      "streaming": "SSE 200, 9 Events (start/meta/delta/done), PONG, 85 Tokens, 1007.1 ms, cost=0",
-      "structured_output": "json_object 200, {\"status\":\"ok\",\"provider\":\"kilo\"}, 116 Tokens, 1388.9 ms, cost=0",
+      "latency_ms": 1408.5,
+      "streaming": "SSE 200, 8 Events (start/meta/delta/done), PONG, 85 Tokens, 944.7 ms, cost=0",
+      "structured_output": "json_object 200, {\"status\":\"ok\",\"provider\":\"kilo\"}, 127 Tokens, 1094.8 ms, cost=0",
       "alias_live_check": "kc/kilo-auto/free -> 401 PAID_MODEL_AUTH_REQUIRED; wird vor dem Request normalisiert",
       "paid_guard": "anonyme Auswahl bezahlter Modelle -> lokale 401, kein Request",
       "http_402": "offiziell: insufficient balance für bezahlte Modelle; Free-Route antwortet 200",
@@ -183,7 +183,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "269 passed, 7 network-deselected (pytest tests -q, 05.12.2026; strict policy, actual-cost guard, capability probe)",
+    "full_suite": "271 passed, 7 network-deselected (pytest tests -q, 05.12.2026; strict policy, aggregated actual-cost guard, capability probe)",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -205,7 +205,7 @@
     "Storage paths on external drives and restart remount only tested with mocked disk measurements, not a physical SSD",
     "Capability sample covers 8/16 discovered Kilo models; the other 8 remain unverified until probed",
     "scaledown/toolcall:free is a tools-only endpoint and is honestly marked unsupported for plain chat/JSON",
-    "stealth/tinsel-alpha exhausted 512 max_tokens with reasoning only; status is unverified, not unsupported"
+    "stealth/tinsel-alpha text is supported; only its JSON probe ended in length and is unverified; baidu text got 429 and is unverified"
   ],
   "codename": "Signal"
 }

@@ -8,7 +8,7 @@ ausgeführten Läufen.
 
 | Lauf | Ergebnis | Zeit |
 |---|---|---|
-| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/Policy/QA) | **269 passed**, 7 network-deselected | 46,05 s |
+| `pytest tests -q` (05.12.2026, inkl. Storage/Kilo/Policy/QA) | **271 passed**, 7 network-deselected | 53,62 s |
 | früherer Lauf `pytest tests --ignore=tests/test_capture_github.py` | **193 passed**, 0 skipped | 42,58 s |
 | `pytest tests/studio tests/timeline tests/test_build_windows.py tests/test_capsule_cinema.py` | **41 passed** | 11,10 s |
 | `pytest tests/studio/test_media_render.py` | **7 passed** | 6,93 s |
@@ -150,7 +150,7 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   `docs/mission/kilo-free-ui-2026-12-05.json`.
 - **Kilo UI-Harness:** `scripts/qa/provider_ui_check.py` startet einen echten
   1280×720-Viewport, prüft Inferenz/SSE/JSON und simuliert 402; Screenshots
-  sind Full-Page (1280×1726/1731) und werden im Evidence-JSON von der
+  sind Full-Page (1280×2144/2191) und werden im Evidence-JSON von der
   Viewport-Angabe getrennt ausgewiesen.
 - **Kilo UI (1280×720):** Inferenztest, Streaming-Test und JSON-Test erfolgreich;
   Provider-Badge wechselt auf „verfügbar · Free“; ein simulierter 402 zeigt
@@ -186,11 +186,19 @@ Ausgeführt auf dem lokalen Arbeitsbaum, anonymes Kilo, isolierte Datenbank:
   bekannte Preise sind immer gesperrt; automatische Fallbacks nutzen nur
   `free`/`local`. Regressionen: `tests/providers/test_cost_policy.py`.
 - **Live Kilo:** `connect` 200 anonym, `discover` 200 mit 16 Free-Modellen.
-  `kilo-auto/free`: PONG, 117 Tokens, `usage.cost=0.0`, `cost_status=free`,
-  1.605 ms; Stream 200 `text/event-stream`, 9 Ereignisse inklusive `done`
-  und `cost=0`, 1.007 ms; JSON 200 `{"status":"ok","provider":"kilo"}`,
-  116 Tokens, 1.389 ms. Beleg:
+  `kilo-auto/free`: PONG, 91 Tokens, `usage.cost=0.0`, `cost_status=free`,
+  1.409 ms; Stream 200 `text/event-stream`, 8 Ereignisse inklusive `done`
+  und `cost=0`, 945 ms; JSON 200 `{"status":"ok","provider":"kilo"}`,
+  127 Tokens, 1.095 ms. Beleg:
   `docs/mission/kilo-free-policy-live-2026-12-05.json`.
+- **Tatsächliche Kosten:** Top-Level-`usage.cost` und
+  `cost_details.upstream_inference_cost`/`total_cost` werden gemeinsam
+  ausgewertet (Maximum); auch Top-Level 0 plus verschachtelte 0,01 USD wird
+  erkannt. Ein positiver Wert wird als `observed_cost_usd` persistiert, das
+  Modell als `paid` gesperrt und ein `cost_incident` protokolliert. Fehlt die
+  Modellzeile, wird sie defensiv angelegt; die Laufzeitsperre greift sofort.
+  Regressionen: `test_nested_cost_details...`,
+  `test_cost_incident_is_persisted_when_the_model_row_is_missing`.
 - **Fähigkeiten-Stichprobe (8/16):** 6× Text unterstützt, davon 5× auch JSON;
   `scaledown/toolcall:free` verlangt ein nichtleeres `tools`-Array und ist
   für normalen Chat/JSON ehrlich `unsupported` (JSON wurde separat getestet);
@@ -199,16 +207,17 @@ Ausgeführt auf dem lokalen Arbeitsbaum, anonymes Kilo, isolierte Datenbank:
   `max_tokens=256` im Reasoning-Limit und ist `unverified`. Laufzeit 231,4 s.
   Beleg: `docs/mission/kilo-free-capability-sample-2026-12-05.json`.
 - **UI 1280×720:** 16 Modelle, `Free` auf allen, Text/JSON/Stream-Status,
-  `scaledown` sichtbar `nicht unterstützt`,   `baidu`/`tinsel` `ungetestet`, Zusammenfassung inklusive
+  `scaledown` sichtbar `nicht unterstützt`; `baidu` `ungetestet`,
+  `tinsel` Text unterstützt/JSON ungetestet; Zusammenfassung inklusive
   `JSON unbestimmt: 2` und `Kostenpolicy gesperrt: 0`; keine Konsolen- oder
   Page-Errors. Full-Page-Beleg:
   `docs/mission/kilo-free-capabilities-1280.png`, Messwerte:
   `docs/mission/kilo-free-capabilities-ui-2026-12-05.json`.
 - **Provider-UI-Harness:** `scripts/qa/provider_ui_check.py` Exit 0;
-  Inferenz 927 ms/90 Tokens, Stream 86 Tokens, JSON 122 Tokens,
-  simulierter 402 → `nicht verfügbar`; Full-Page-Maße 1280×2158 und
+  Inferenz 1.004 ms/90 Tokens, Stream 92 Tokens, JSON 110 Tokens,
+  simulierter 402 → `nicht verfügbar`; Full-Page-Maße 1280×2144 und
   1280×2191. `docs/mission/kilo-free-ui-2026-12-05.json`.
-- **Regression:** `pytest tests -q` → **269 passed, 7 deselected** in 46,05 s;
+- **Regression:** `pytest tests -q` → **271 passed, 7 deselected** in 53,62 s;
   Ruff clean; Provider-Inline-JS `node --check`-äquivalent clean.
 - **Nicht behauptet:** vollständige 16/16-Abdeckung, echte 402-Antwort,
   Tool-Calling-Test für `scaledown`, Streaming-Fähigkeit für ungetestete

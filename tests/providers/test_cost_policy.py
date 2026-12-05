@@ -173,8 +173,9 @@ class ReservedIdAdapter:
 
 
 class BilledAdapter:
-    def __init__(self) -> None:
+    def __init__(self, usage: dict | None = None) -> None:
         self.calls = 0
+        self.usage = usage or {"cost": 0.0004, "total_tokens": 3}
 
     def list_models(self):
         return [ModelInfo("billed/free", metadata={"pricing": {"prompt": "0", "completion": "0"}})]
@@ -184,7 +185,7 @@ class BilledAdapter:
         return ChatResult(
             text="PONG",
             finish_reason="stop",
-            usage={"cost": 0.0004, "total_tokens": 3},
+            usage=self.usage,
             latency_ms=1.0,
         )
 
@@ -324,8 +325,42 @@ def test_actual_reported_cost_blocks_the_model_for_future_calls(tmp_path):
     assert model["metadata"]["observed_cost_usd"] == pytest.approx(0.0004)
     assert service.cost_decision("nvidia_nim", "billed/free").status == "paid"
 
-    with pytest.raises(ProviderCostPolicyError, match="bekannte Kosten"):
+    with pytest.raises(ProviderCostPolicyError, match="gesperrt|bekannte Kosten"):
         runtime.inference_test("nvidia_nim", "PING")
+    assert adapter.calls == 1
+
+
+def test_nested_cost_details_cannot_hide_behind_top_level_zero(tmp_path):
+    adapter = BilledAdapter(
+        usage={"cost": 0, "cost_details": {"upstream_inference_cost": 0.01}}
+    )
+    service = _service(tmp_path, adapter)
+    _prepare(service, adapter, "billed/free")
+    runtime = _runtime(service, adapter)
+
+    with pytest.raises(ProviderCostPolicyError, match="tatsächliche Kosten"):
+        runtime.inference_test("nvidia_nim", "PING")
+
+    model = service.store.get_model("nvidia_nim", "billed/free")
+    assert model["metadata"]["observed_cost_usd"] == pytest.approx(0.01)
+    assert service.cost_decision("nvidia_nim", "billed/free").status == "paid"
+
+
+def test_cost_incident_is_persisted_when_the_model_row_is_missing(tmp_path):
+    adapter = BilledAdapter()
+    service = _service(tmp_path, adapter)
+    service.connect("kilo", "")
+    service.store.set_selected_model("kilo", "kilo-auto/free")
+    runtime = _runtime(service, adapter)
+
+    with pytest.raises(ProviderCostPolicyError, match="tatsächliche Kosten"):
+        runtime.inference_test("kilo", "PING")
+
+    model = service.store.get_model("kilo", "kilo-auto/free")
+    assert model is not None
+    assert model["metadata"]["observed_cost_usd"] == pytest.approx(0.0004)
+    with pytest.raises(ProviderCostPolicyError):
+        runtime.inference_test("kilo", "PING")
     assert adapter.calls == 1
 
 

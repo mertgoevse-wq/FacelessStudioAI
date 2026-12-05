@@ -37,6 +37,36 @@ class ModelInfo:
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
+def _as_float(value: Any) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def reported_cost(payload: dict[str, Any] | None) -> float | None:
+    """Ermittelt die tatsächlich gemeldeten Kosten aus einem Usage-Objekt.
+
+    Ein Top-Level-Wert 0 darf einen positiven Detailwert nicht verdecken.
+    Deshalb wird über alle belegten Kostenfelder das Maximum gebildet.
+    """
+    if not isinstance(payload, dict):
+        return None
+    details = payload.get("cost_details")
+    candidates = [payload.get("cost")]
+    if isinstance(details, dict):
+        candidates.extend(
+            details.get(key)
+            for key in ("upstream_inference_cost", "total_cost")
+        )
+    values = [
+        value
+        for value in (_as_float(candidate) for candidate in candidates)
+        if value is not None and value >= 0
+    ]
+    return max(values) if values else None
+
+
 @dataclass
 class Usage:
     prompt_tokens: int = 0
@@ -47,25 +77,15 @@ class Usage:
     cost: float | None = None
     cost_details: dict[str, Any] = field(default_factory=dict)
 
-    @staticmethod
-    def _number(value: Any) -> float | None:
-        try:
-            return float(value)
-        except (TypeError, ValueError):
-            return None
-
     @classmethod
     def from_api(cls, payload: dict[str, Any] | None) -> Usage:
         payload = payload or {}
         details = payload.get("cost_details")
-        cost = cls._number(payload.get("cost"))
-        if cost is None and isinstance(details, dict):
-            cost = cls._number(details.get("upstream_inference_cost"))
         return cls(
             prompt_tokens=int(payload.get("prompt_tokens") or 0),
             completion_tokens=int(payload.get("completion_tokens") or 0),
             total_tokens=int(payload.get("total_tokens") or 0),
-            cost=cost,
+            cost=reported_cost(payload),
             cost_details=details if isinstance(details, dict) else {},
         )
 

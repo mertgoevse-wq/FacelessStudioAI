@@ -70,8 +70,9 @@ geöffnet, nachdem die 8-Modell-Stichprobe persistiert war. Zu sehen sind:
 16 Modelle, für jedes Modell ein `Free`-Badge sowie getrennte
 `Text`-/`JSON`-/`Stream`-Badges. `kilo-auto/free` zeigt unterstützt,
 `scaledown/toolcall:free` sichtbar `nicht unterstützt`,
-`baidu/ernie-5.5-flash-preview:free` und `stealth/tinsel-alpha` `ungetestet`;
-die Zusammenfassung meldet 6 Text geprüft, 5 JSON unterstützt,
+`baidu/ernie-5.5-flash-preview:free` `ungetestet`, bei
+`stealth/tinsel-alpha` Text unterstützt und JSON `ungetestet`; die
+Zusammenfassung meldet 6 Text geprüft, 5 JSON unterstützt,
 1 JSON nicht unterstützt, 2 JSON unbestimmt, 0 durch Kostenpolicy gesperrt
 und 9 ungetestet.
 Checkbox für unbekannte Preise und Probe-Button sind vorhanden; keine
@@ -100,7 +101,7 @@ vorgetäuscht. Belege: `docs/mission/kilo-free-ui-2026-12-05.json`,
 `docs/mission/kilo-free-provider-1280.png`,
 `docs/mission/kilo-free-unavailable-1280.png`. Der Check ist als
 `scripts/qa/provider_ui_check.py` versioniert und nutzt einen echten
-1280×720-Viewport; die Screenshots sind Full-Page (1280×1726 bzw. 1280×1731),
+1280×720-Viewport; die Screenshots sind Full-Page (1280×2144 bzw. 1280×2191),
 was im Evidence-JSON getrennt ausgewiesen ist.
 
 ## Früher behobene visuelle Fehler (Referenz)
