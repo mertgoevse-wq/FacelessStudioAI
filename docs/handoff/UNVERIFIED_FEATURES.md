@@ -1,5 +1,12 @@
 # Unverified Features — Faceless Studio AI
 
+> **Historisch (Stand 04.12.2026):** Keine aktuelle Statusquelle. Live
+> getestet sind Groq, LLM7 und LiteRouter; NVIDIA/Kilo/OpenRouter/Nara/
+> UnoRouter/Mistral sind blockiert. Das Release wird mit PyInstaller
+> (Portable/ZIP/Setup) verpackt, nicht mit Tauri 2/MSIX. Maßgeblich:
+> `docs/mission/CURRENT_STATE.json`, `docs/mission/BLOCKERS.md` und
+> `docs/mission/OPEN_TASKS.md`.
+
 ## UNVERIFIED / PARTIAL
 1. **Live-Inferenz mit echten Cloud-API-Keys (NVIDIA NIM, Groq, Gemini):** Adapter-Quellcode und Offline-Tests sind vorhanden, aber Live-Inferenztests mit echten Produktions-Keys wurden noch nicht flächendeckend durchgeführt.
 2. **Erweiterte Audio-Generierung & SFX-Mischung:** Remotion-Audio-Integration ist konzipiert, aber vollständiges automatisches FFmpeg-Ducking und Sound-FX-Layering bedürfen realer Praxistests.
