@@ -16,7 +16,7 @@ VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
 | Portable Windows-Release | **RELEASE_VERIFIED** | frisches `git archive`, neue venv, 188+5 Tests, SHA256 3× OK, Smoke | unsigniert; Setup nicht interaktiv/separatem OS-Konto getestet |
 | Provider-Orchestrator + Champion | **LIVE_PROVIDER_VERIFIED** | Champion v1/`verified` in echten Groq-Requests; Nara→Groq-Fallback; Runtime-Evidenz | keine Kostenabrechnung; 402/429-Rotation fehlt |
 | Provider Hub / DPAPI | **INTEGRATION_VERIFIED** | 9/9 Credential-Import, Tests, Secret-freie Reports | 3/9 Provider antworteten live; Rest 402/403/429 |
-| SQLite-Projektzustand | **INTEGRATION_VERIFIED** | Projekt-/Clip-/Render-API + Persistenz-Tests | Undo/Redo, Drag&Drop, volle OCC-UI fehlen |
+| SQLite-Projektzustand | **INTEGRATION_VERIFIED** | Projekt-/Clip-/Render-API + Persistenz-Tests; Media-Drop im Web-Studio verifiziert | Undo/Redo und volle OCC-UI fehlen |
 | Multitrack-Timeline | **RUNTIME_VERIFIED** | echte importierte Assets, ffprobe, 12-Frame-Dissolve, −6 dB Gain, AAC, Render 72.112 B / 3,6 s, RGB 126/0/128 | Keyframes, Farbkorrektur, Undo/Redo fehlen; Trim-Wellenform jetzt quellfensterkorrekt |
 | Effekte | **PARTIAL** | 21 Effekt-Previews + Galerie | kein vollständiger Parameter-Inspector/Effect-Stack |
 | Templates | **INTEGRATION_VERIFIED** | 6 Vorlagen + Kontaktbogen, Regeneration im Clean-Build | FFmpeg-Karten, kein Remotion/3D |
@@ -25,7 +25,7 @@ VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
 | VIDEO.md | **INTEGRATION_VERIFIED** | `videomd==1.2.0` validiert native Exporte (6 Shots, 0 Fehler) | Import/Versionierung nur v1 |
 | Multi-Agent-Runtime | **PARTIAL** | Agenten-/Scheduler-/Runtime-Tests, Event-Feed | kein vollständiger autonomer Produktionslauf mit neun Agenten |
 | Computer Use | **PARTIAL** | Browser-Klicks auf echter App | keine OS-level Eingaben, kein Human Takeover |
-| Web-Studio | **VISUALLY_VERIFIED** | NLE-Workspace, Media Bin, Monitor, Timeline mit echter Wellenform, Inspector, Receipt; Screenshot + Playwright bei 1600×900; zusätzlich 1280×720/1366×768/1920×1080 mit Clip-Drag/Trim/Split/Reload, 0 Konsolenfehler | Drag&Drop-Upload, Dissolve, Recovery und vollständige Interaktionsregression offen; `app.js`/CSS noch groß |
+| Web-Studio | **VISUALLY_VERIFIED** | NLE-Workspace, Media Bin, Monitor, Timeline mit echter Wellenform, Inspector, Receipt; Screenshot + Playwright bei 1600×900; zusätzlich 1280×720/1366×768/1920×1080 mit Clip-Drag/Trim/Split/Reload und synthetischem Media-Drop, 0 Konsolenfehler | Dissolve, Recovery und vollständige Interaktionsregression offen; echter OS-Dateimanager-Drag ungetestet; `app.js`/CSS noch groß |
 | Produktions-Wiedergabe | **PARTIAL** | API/UI meldet `available`; Quell-Preview 2/2, Clean-Paket korrekt 0/2 (`media_not_packaged`) | Clean-Paket enthält 0 abspielbare Demo-Produktionen; Timeline davon unabhängig |
 | KI-Videogenerierung | **NOT_STARTED** | — | keine verifizierte Text-/Image-to-Video-API im Build |
 | 4K / Character Continuity / Musik | **NOT_STARTED** | — | nicht behauptet |
@@ -49,8 +49,8 @@ VISUALLY_VERIFIED · RELEASE_VERIFIED · PARTIAL · BLOCKED.
    interaktiv mit echten Dialogen prüfen.
 2. Capsule-Provider-Generierung autorisieren und ausführen; bis dahin
    bleibt nur die lokale Paketgenerierung belegt.
-3. Drag&Drop-Upload, Dissolve und Recovery bei 1280×720, 1366×768 und
-   1920×1080 prüfen; Layout, Clip-Drag, Trim, Split und Reload sind
+3. Dissolve und Recovery bei 1280×720, 1366×768 und 1920×1080 prüfen;
+   Layout, Clip-Drag, Trim, Split, Reload und synthetischer Media-Drop sind
    verifiziert.
 4. Timeline v2: Keyframes, Undo/Redo, Audio-Ducking, Farbkorrektur.
 5. Capture-Suite abschließen oder dauerhaft als nicht bestanden führen.

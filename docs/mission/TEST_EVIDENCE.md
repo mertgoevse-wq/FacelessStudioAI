@@ -68,13 +68,17 @@ gezählt. Die Capture-Suite ist opt-in und wurde nicht ausgeführt.
   Frames, Split 4 → 5 Clips, Reload mit persistierten Werten. Kein
   Seitenüberlauf, keine Konsolen- oder Seitenfehler. Screenshots:
   `docs/mission/ui-qa-*.png`.
+- Media-Drag&Drop (synthetisches `DataTransfer`, echte MP4-Bytes): bei
+  1280×720, 1366×768 und 1920×1080 Asset-Zähler 4 → 5 → 6 → 7; ffprobe
+  erkennt die 14.847-B-Datei als 4,0 s / 960×540 / 30 fps; keine
+  Konsolenfehler. Ein echter OS-Dateimanager-Drag wurde nicht geprüft.
 - Grenzfälle: Clip-Drag −400 px → Start 0, Trim +400 px → 120 Frames,
   Trim −500 px → 1 Frame. Split mit Playhead exakt 0 → Clip-Mitte
   (30 + 30 Frames); ein Klick bei Frame 1 splittet dagegen 1 + 59. Die
   absichtliche Überlappung wird als Timeline-Issue gemeldet.
 - Keine bestätigten UI-Fehler; kein Produktionscode geändert.
-- Keine vollständige Klick-für-Klick-Regression; Drag&Drop-Upload, Dissolve
-  und Recovery nach Absturz nicht erneut geprüft.
+- Keine vollständige Klick-für-Klick-Regression; Dissolve, Undo/Redo und
+  Recovery nach Absturz nicht erneut geprüft.
 
 ## Clean-Archive-Build
 

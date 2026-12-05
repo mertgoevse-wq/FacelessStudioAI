@@ -31,6 +31,10 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   Seitenüberlauf; Clip-Drag 0 → 13/11/6 Frames, Trim 60 → 51/53/56 Frames,
   Split 4 → 5 Clips, Reload mit persistierten Werten; 0 Konsolenfehler
   (05.12.2026).
+- **Media-Drag&Drop:** bei allen drei Größen synthetisches `DataTransfer`
+  mit echten MP4-Bytes; Asset-Zähler 4 → 5 → 6 → 7, ffprobe 4,0 s /
+  960×540 / 30 fps, 0 Konsolenfehler. Ein echter OS-Dateimanager-Drag ist
+  nicht geprüft.
 - **Capsule:** Shim für `art_motion` 0 Fehler; lokale
   `studio_render_receipt.capsule` 0 Fehler/0 Warnungen.
 
@@ -42,8 +46,9 @@ Stand: 05.12.2026. Maßgeblich ist `docs/mission/TEST_EVIDENCE.md`.
   isoliert Installations-, Startmenü- und HKCU-Pfade im aktuellen Profil.
 - **Interaktive Setup-/Uninstaller-Dialoge:** nicht getestet; nur direkter
   Silent-Lauf.
-- **Drag&Drop-Upload, Dissolve, Recovery:** in der Multi-Viewport-Runde
-  nicht erneut geprüft; Layout, Clip-Drag, Trim, Split und Reload sind für
-  1280×720/1366×768/1920×1080 verifiziert (`VISUAL_QA.md`).
+- **Dissolve, Undo/Redo, Recovery:** in der Multi-Viewport-Runde nicht
+  erneut geprüft; Layout, Clip-Drag, Trim, Split, Reload und der
+  synthetische Media-Drop sind für 1280×720/1366×768/1920×1080 verifiziert
+  (`VISUAL_QA.md`).
 - **Capsule-Provider-Generierung:** nicht ausgeführt; nur lokale
   Paketgenerierung.

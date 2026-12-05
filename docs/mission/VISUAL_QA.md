@@ -32,6 +32,12 @@ Kein horizontaler Seitenüberlauf, keine über den Viewport ragenden Panels,
 keine abgeschnittenen Pflichtfelder im Inspector. Die unterschiedlichen
 Frame-Deltas folgen aus der Pixel-pro-Frame-Skalierung (2,4× / 2,7× / 4,8×).
 
+Media-Drag&Drop wurde zusätzlich bei allen drei Größen geprüft, allerdings
+mit einem synthetischen `DataTransfer` und echten 14.847-B-MP4-Bytes, nicht
+mit einem Drag aus dem Windows-Dateimanager: Asset-Zähler 4 → 5 → 6 → 7,
+ffprobe 4,0 s / 960×540 / 30 fps, keine Konsolenfehler. Der Drop-Pfad ist
+damit funktional belegt; ein echter OS-Dateimanager-Drag bleibt ungetestet.
+
 Grenzfälle (1280×720): Clip-Drag −400 px → Start 0; Trim +400 px → 120
 Frames (Asset-Länge); Trim −500 px → 1 Frame; Split mit Playhead **exakt 0**
 → Fallback auf die Clip-Mitte (30 + 30 Frames, Toast „Split at frame 30“),
@@ -62,8 +68,9 @@ Schritt kein Produktionscode geändert.
 ## Was der Screenshot nicht beweist
 
 - Keine zeitliche Abfolge von Animationen; der Screenshot ist ein Zustand.
-- Keine vollständige Klick-für-Klick-Regression; Drag&Drop-Upload, Dissolve,
-  Undo/Redo und Recovery nach Absturz wurden in diesem Lauf nicht erneut
-  geprüft.
+- Keine vollständige Klick-für-Klick-Regression; Dissolve, Undo/Redo und
+  Recovery nach Absturz wurden in diesem Lauf nicht erneut geprüft.
+- Der Media-Drop wurde synthetisch im DOM ausgelöst, nicht aus dem nativen
+  Windows-Dateimanager gezogen.
 - Die Multi-Viewport-Prüfung lief headless in Chromium, nicht im nativen
   Edge-App-Fenster; Geräte-Pixel-Ratios und Touch wurden nicht geprüft.
