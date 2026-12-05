@@ -17,6 +17,7 @@ from urllib.parse import urlparse
 from providers.anthropic_compat import AnthropicCompatibleAdapter
 from providers.base import ProviderAuthError, ProviderError
 from providers.catalog import (
+    DOCUMENTED_FREE_MODELS,
     NVIDIA_FREE_PROTOTYPES,
     PROVIDER_SPECS,
     ProviderSpec,
@@ -27,6 +28,7 @@ from providers.omniroute import OmniRouteAdapter
 from providers.openai_compat import OpenAICompatibleAdapter
 from providers.policy import CostDecision, CostPolicy
 from providers.rate_gate import RateGate
+from providers.roles import ROLE_DEFINITIONS, RoleCaster
 from providers.store import SQLiteStore
 
 AdapterFactory = Callable[..., Any]
@@ -137,6 +139,7 @@ class ProviderService:
         self._factory_override = adapter_factory
         self._rate_gates: dict[str, RateGate] = {}
         self.cost_policy = CostPolicy(self)
+        self.role_caster = RoleCaster(store)
 
     # -- Hilfen -----------------------------------------------------------
 
@@ -228,14 +231,9 @@ class ProviderService:
         return getattr(adapter, "catalog_supported", True) is False
 
     @staticmethod
-    def _is_free_id(model_id: str) -> bool:
-        """Nur die dokumentierte Kilo-Auto-ID ist ohne Preis-Metadaten frei."""
-        return model_id == "kilo-auto/free"
-
-    @classmethod
-    def is_documented_free_model(cls, provider_id: str, model_id: str) -> bool:
-        """Der dokumentierte Free-Sonderfall gilt ausschließlich für Kilo."""
-        return provider_id == "kilo" and cls._is_free_id(model_id)
+    def is_documented_free_model(provider_id: str, model_id: str) -> bool:
+        """Nur ausdrücklich dokumentierte Modell-IDs gelten ohne Preis als frei."""
+        return model_id in DOCUMENTED_FREE_MODELS.get(provider_id, {})
 
     @staticmethod
     def _metadata_is_free(metadata: Any) -> bool:
@@ -579,18 +577,17 @@ class ProviderService:
 
     def _save_discovered_models(self, provider: dict[str, Any], models: list[Any]) -> None:
         provider_id = provider["provider_id"]
-        self.store.replace_models(
-            provider_id,
-            [
-                {
-                    "model_id": m.model_id,
-                    "display_name": m.display_name,
-                    "capabilities": {k: v.value for k, v in m.capabilities.items()},
-                    "metadata": m.metadata,
-                }
-                for m in models
-            ],
-        )
+        records = [
+            {
+                "model_id": m.model_id,
+                "display_name": m.display_name,
+                "capabilities": {k: v.value for k, v in m.capabilities.items()},
+                "metadata": m.metadata,
+            }
+            for m in models
+        ]
+        self.store.replace_models(provider_id, records)
+        self.role_caster.sync(provider_id, records)
         preset = PRESETS.get(provider["preset_id"])
         available = [m.model_id for m in models]
         preferred = preset.preferred_model if preset else None
@@ -600,6 +597,47 @@ class ProviderService:
         if selected:
             self.store.set_selected_model(provider_id, selected)
         self.store.append_event(provider_id, "discover", f"{len(models)} Modelle gefunden")
+
+    def role_summary(self, provider_id: str) -> dict[str, Any]:
+        self._require_provider(provider_id)
+        counts = self.role_caster.counts(provider_id)
+        return {
+            "provider_id": provider_id,
+            "roles": [
+                {"role": role, "label": label, "count": counts.get(role, 0)}
+                for role, label in ROLE_DEFINITIONS.items()
+            ],
+            "total_assignments": sum(counts.values()),
+        }
+
+    def list_roles(
+        self,
+        provider_id: str,
+        *,
+        role: str | None = None,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        self._require_provider(provider_id)
+        if role is not None and role not in ROLE_DEFINITIONS:
+            raise ValueError(f"Unbekannte Studio-Rolle: {role}")
+        rows = self.role_caster.assignments(provider_id, role=role, limit=limit)
+        for row in rows:
+            model = self.store.get_model(provider_id, row["model_id"])
+            if model is not None:
+                decision = self.cost_decision(provider_id, row["model_id"])
+                row["cost_status"] = decision.status.value
+                row["cost_allowed"] = decision.explicit_allowed
+        return rows
+
+    def refresh_roles(self, provider_id: str) -> dict[str, Any]:
+        self._require_provider(provider_id)
+        models = self.store.list_models(provider_id)
+        self.role_caster.sync(provider_id, models)
+        self.store.append_event(provider_id, "roles", "Studio-Rollen neu berechnet")
+        return self.role_summary(provider_id)
+
+    def role_matrix(self) -> list[dict[str, Any]]:
+        return self.role_caster.matrix()
 
     @staticmethod
     def _normalize_model_id(provider_id: str, model_id: str) -> str:

@@ -51,3 +51,19 @@ def test_list_specs_filters_by_protocol():
     anthropic = list_specs(protocol="anthropic")
 
     assert [spec.provider_id for spec in anthropic] == ["nara"]
+
+
+def test_pollinations_is_an_anonymous_free_text_provider():
+    pollinations = PROVIDER_SPECS["pollinations"]
+
+    assert pollinations.anonymous_allowed is True
+    assert pollinations.base_url == "https://text.pollinations.ai/openai"
+    assert pollinations.preferred_model == "openai-fast"
+
+
+def test_documented_free_models_are_provider_scoped():
+    from providers.service import ProviderService
+
+    assert ProviderService.is_documented_free_model("pollinations", "openai-fast")
+    assert not ProviderService.is_documented_free_model("groq", "openai-fast")
+    assert not ProviderService.is_documented_free_model("pollinations", "gpt-6-luna-classic")

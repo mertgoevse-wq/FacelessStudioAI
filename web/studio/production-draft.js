@@ -1,11 +1,18 @@
 const ACTIVE = new Set(["queued", "running", "cancelling"]);
-const ROLE_LABELS = { writer: "Script", cinematographer: "Shot plan", qa: "Editorial review" };
+const ROLE_LABELS = {
+  writer: "Script",
+  researcher: "Audience & references",
+  cinematographer: "Shot plan",
+  sound: "Sound & music",
+  qa: "Editorial review",
+};
 
 export function createProductionDraft({ $, api, el }) {
   const form = $("productionDraftForm");
   const brief = $("productionBrief");
   const start = $("draftStart");
   const cancel = $("draftCancel");
+  const parallel = $("draftParallel");
   const results = $("draftResults");
   const status = $("draftStatus");
   let projectId = null;
@@ -34,7 +41,7 @@ export function createProductionDraft({ $, api, el }) {
       running: `${ROLE_LABELS[draft?.current_role] ?? "Draft"} in progress.`,
       cancelling: "Stop requested. The current provider request may finish.",
       cancelled: "Draft stopped.",
-      done: "Script, shot plan and editorial review ready.",
+      done: "Script, research, shot plan, sound and editorial review ready.",
       failed: draft?.error || "The studio could not complete this draft.",
     };
     const message = draft ? messages[draft.status] : "No production draft yet.";
@@ -103,7 +110,7 @@ export function createProductionDraft({ $, api, el }) {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    void action("", { brief: brief.value.trim() });
+    void action("", { brief: brief.value.trim(), parallel: parallel?.checked !== false });
   });
   cancel.addEventListener("click", () => {
     if (draft) void action(`/${encodeURIComponent(draft.id)}/cancel`, {});

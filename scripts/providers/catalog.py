@@ -18,6 +18,18 @@ NVIDIA_FREE_PROTOTYPES = {
     "nvidia/nemotron-3.5-bolt-e4b": "https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b",
 }
 
+#: Modelle, deren kostenloser Zugang durch die jeweilige Anbieter-Dokumentation
+#: bzw. den anonymen Live-Endpunkt belegt ist. Ein ``:free``-Suffix allein
+#: zählt weiterhin nicht als Nachweis.
+DOCUMENTED_FREE_MODELS: dict[str, dict[str, str]] = {
+    "kilo": {
+        "kilo-auto/free": "https://kilo.ai/docs/gateway",
+    },
+    "pollinations": {
+        "openai-fast": "https://pollinations.ai",
+    },
+}
+
 
 @dataclass(frozen=True)
 class ProviderSpec:
@@ -133,6 +145,20 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
         # Ein kleiner Burst verhindert 18-Sekunden-Pausen während Onboarding
         # (Connect, Health, Discovery); der 200/h-Schnitt bleibt begrenzt.
         local_burst=5,
+    ),
+    "pollinations": ProviderSpec(
+        provider_id="pollinations",
+        display_name="Pollinations",
+        base_url="https://text.pollinations.ai/openai",
+        protocol="openai",
+        key_env="",
+        docs_url="https://pollinations.ai",
+        free_tier_note="Anonymer Free-Tier für Textmodelle; der Live-Endpunkt "
+        "antwortet ohne API-Key. Keine Kostenmetadaten in der Antwort.",
+        notes="Kostenloser OpenAI-kompatibler Text-Endpunkt. Modell openai-fast "
+        "wird nur bei belegtem anonymem Free-Zugang freigegeben.",
+        anonymous_allowed=True,
+        preferred_model="openai-fast",
     ),
     "openrouter": ProviderSpec(
         provider_id="openrouter",

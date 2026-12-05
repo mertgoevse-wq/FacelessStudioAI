@@ -398,6 +398,51 @@
       #ai-accounts [hidden] { display: none; }
       #chatgpt-account-actions { margin-top: 12px; }
       #chatgpt-notice { margin-bottom: 12px; }
+      .role-matrix {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 10px;
+      }
+      .role-provider {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        background: linear-gradient(145deg, var(--panel-2), var(--bg));
+      }
+      .role-provider strong { display: block; margin-bottom: 8px; font-size: 13px; }
+      .role-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+      .role-chip {
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px 7px;
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .role-chip b { color: var(--accent); font-weight: 600; }
+      .role-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 14px; }
+      .role-toolbar > * { flex: 1 1 180px; }
+      .role-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .role-assignments {
+        display: grid;
+        gap: 5px;
+        max-height: 330px;
+        overflow: auto;
+        margin-top: 10px;
+      }
+      .role-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        font-size: 12px;
+      }
+      .role-row code { color: var(--text); overflow-wrap: anywhere; }
+      .role-row .meta { font-size: 10px; }
+      .role-empty { color: var(--muted); font-size: 12px; padding: 12px 0; }
     </style>
   </head>
   <body>
@@ -454,6 +499,38 @@
         <h2>Verbundene Provider</h2>
         <div id="providers-list" class="empty">
           Lade Provider-Konfiguration …
+        </div>
+      </section>
+
+      <section id="casting-section">
+        <h2>Agenten-Casting</h2>
+        <p class="empty" style="margin-top: 0">
+          Jedes Katalogmodell wird anhand seiner Metadaten den passenden
+          Studio-Rollen zugeordnet. Das ist eine Besetzung, keine Freigabe:
+          Kosten- und Fähigkeitsstatus bleiben separat sichtbar.
+        </p>
+        <div id="role-matrix" class="role-matrix">
+          <div class="role-empty">Lade Rollenmatrix …</div>
+        </div>
+        <div class="role-toolbar">
+          <div>
+            <label for="role-provider-select">Provider</label>
+            <select id="role-provider-select"></select>
+          </div>
+          <div>
+            <label for="role-filter">Rolle</label>
+            <select id="role-filter">
+              <option value="">Alle Rollen</option>
+            </select>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button id="role-refresh" type="button" class="secondary">Rollen neu berechnen</button>
+          </div>
+        </div>
+        <div id="role-summary" class="role-summary"></div>
+        <div id="role-assignments" class="role-assignments">
+          <div class="role-empty">Noch keine Rollen berechnet.</div>
         </div>
       </section>
 
@@ -621,6 +698,8 @@
         discoveredModels: [],
         providerHealth: {},
         storage: null,
+        roleMatrix: null,
+        roleProviderId: null,
       };
 
       const $ = (id) => document.getElementById(id);
@@ -653,6 +732,11 @@
       const storagePaths = $("storage-paths");
       const storageWarnings = $("storage-warnings");
       const storageResult = $("storage-result");
+      const roleMatrixEl = $("role-matrix");
+      const roleProviderSelect = $("role-provider-select");
+      const roleFilter = $("role-filter");
+      const roleSummaryEl = $("role-summary");
+      const roleAssignmentsEl = $("role-assignments");
       const GIB = 1024 ** 3;
 
       function formatBytes(value) {
@@ -1039,6 +1123,140 @@
         }
         renderProviders();
         updateButtons();
+      }
+
+      function renderRoleMatrix(data) {
+        state.roleMatrix = data;
+        const byProvider = new Map();
+        for (const row of data.providers || []) {
+          if (!byProvider.has(row.provider_id)) byProvider.set(row.provider_id, []);
+          byProvider.get(row.provider_id).push(row);
+        }
+        roleMatrixEl.replaceChildren();
+        if (!byProvider.size) {
+          const empty = document.createElement("div");
+          empty.className = "role-empty";
+          empty.textContent = "Noch keine Rollen. Zuerst Provider verbinden und Modelle laden.";
+          roleMatrixEl.append(empty);
+          return;
+        }
+        for (const [providerId, rows] of byProvider) {
+          const card = document.createElement("div");
+          card.className = "role-provider";
+          const title = document.createElement("strong");
+          title.textContent = rows[0].display_name || providerId;
+          const chips = document.createElement("div");
+          chips.className = "role-chips";
+          for (const row of rows) {
+            if (!row.count) continue;
+            const chip = document.createElement("span");
+            chip.className = "role-chip";
+            chip.append(document.createTextNode(row.role + " "));
+            const count = document.createElement("b");
+            count.textContent = String(row.count);
+            chip.append(count);
+            chips.append(chip);
+          }
+          card.append(title, chips);
+          roleMatrixEl.append(card);
+        }
+        const currentRole = roleFilter.value;
+        roleFilter.replaceChildren();
+        const allRoles = document.createElement("option");
+        allRoles.value = "";
+        allRoles.textContent = "Alle Rollen";
+        roleFilter.append(allRoles);
+        for (const item of data.roles || []) {
+          const option = document.createElement("option");
+          option.value = item.role;
+          option.textContent = item.label;
+          roleFilter.append(option);
+        }
+        roleFilter.value = currentRole;
+        const selected = state.roleProviderId;
+        roleProviderSelect.replaceChildren();
+        for (const provider of state.providers) {
+          const option = document.createElement("option");
+          option.value = provider.provider_id;
+          option.textContent = provider.display_name;
+          if (provider.provider_id === selected) option.selected = true;
+          roleProviderSelect.append(option);
+        }
+        if (!selected && state.providers.length) {
+          state.roleProviderId = state.providers[0].provider_id;
+          roleProviderSelect.value = state.roleProviderId;
+        }
+      }
+
+      async function loadRoleMatrix() {
+        try {
+          const data = await api("GET", "/api/provider-roles/matrix");
+          renderRoleMatrix(data);
+          await loadRoles();
+        } catch (error) {
+          roleMatrixEl.replaceChildren();
+          const empty = document.createElement("div");
+          empty.className = "role-empty";
+          empty.textContent = `Rollenmatrix nicht verfügbar: ${error.message}`;
+          roleMatrixEl.append(empty);
+        }
+      }
+
+      async function loadRoles() {
+        const providerId = roleProviderSelect.value || state.roleProviderId;
+        if (!providerId) return;
+        state.roleProviderId = providerId;
+        const role = roleFilter.value;
+        const query = role ? `?role=${encodeURIComponent(role)}&limit=100` : "?limit=100";
+        const data = await api("GET", `/api/provider-roles/${encodeURIComponent(providerId)}${query}`);
+        roleSummaryEl.replaceChildren();
+        for (const item of data.summary.roles || []) {
+          if (!item.count) continue;
+          const chip = document.createElement("span");
+          chip.className = "badge";
+          chip.textContent = `${item.label}: ${item.count}`;
+          roleSummaryEl.append(chip);
+        }
+        roleAssignmentsEl.replaceChildren();
+        if (!data.assignments.length) {
+          const empty = document.createElement("div");
+          empty.className = "role-empty";
+          empty.textContent = "Für diese Rolle sind noch keine Modelle katalogisiert.";
+          roleAssignmentsEl.append(empty);
+          return;
+        }
+        for (const item of data.assignments) {
+          const row = document.createElement("div");
+          row.className = "role-row";
+          const main = document.createElement("div");
+          const model = document.createElement("code");
+          model.textContent = item.model_id;
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = `${item.role} · ${item.cost_status || "Preis unbekannt"}`;
+          main.append(model, meta);
+          const stateBadge = document.createElement("span");
+          stateBadge.className = "badge " + (item.cost_allowed ? "ok" : "warn");
+          stateBadge.textContent = item.cost_allowed ? "policy: frei" : "policy: prüfen";
+          row.append(main, stateBadge);
+          roleAssignmentsEl.append(row);
+        }
+      }
+
+      async function refreshRoles() {
+        const providerId = roleProviderSelect.value || state.roleProviderId;
+        if (!providerId) return;
+        const button = $("role-refresh");
+        button.disabled = true;
+        try {
+          await api("POST", `/api/provider-roles/${encodeURIComponent(providerId)}/refresh`, {});
+          await loadRoleMatrix();
+          log(`Studio-Rollen für ${providerId} neu berechnet.`);
+        } catch (error) {
+          showResult(`Rollen konnten nicht berechnet werden: ${error.message}`, true);
+        } finally {
+          button.disabled = false;
+        }
       }
 
       async function refreshModels() {
@@ -1696,6 +1914,12 @@
       probeBtn.addEventListener("click", runCapabilityProbe);
       allowUnknownPrice.addEventListener("change", updateCostPolicy);
       selectBtn.addEventListener("click", selectModel);
+      roleProviderSelect.addEventListener("change", () => {
+        state.roleProviderId = roleProviderSelect.value;
+        loadRoles().catch((error) => showResult(error.message, true));
+      });
+      roleFilter.addEventListener("change", () => loadRoles().catch((error) => showResult(error.message, true)));
+      $("role-refresh").addEventListener("click", refreshRoles);
       $("codex-probe").addEventListener("click", async () => {
         const button = $("codex-probe");
         const status = $("codex-status");
@@ -1722,6 +1946,7 @@
           await loadPresets();
           await refreshProviders();
           if (state.activeProviderId) await refreshModels();
+          await loadRoleMatrix();
           await loadRuntime();
           await loadStorage();
           log("Provider Hub bereit. Konfiguration aus SQLite geladen.");

@@ -7,6 +7,7 @@ import logging
 import threading
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing
 from typing import Any
 
@@ -35,9 +36,33 @@ TASKS = (
     )),
 )
 
+#: Optional crew mode. Independent craft tasks start together, then the
+#: dependent shot plan and sound pass share the writers' context, and QA
+#: reviews the assembled result. The persisted result order stays stable.
+PARALLEL_GROUPS = (
+    (
+        ("writer", TASKS[0][1]),
+        ("researcher", (
+            "Research the audience, format conventions and three concrete visual "
+            "references for the brief. Return concise, practical notes and do not "
+            "invent product claims or availability."
+        )),
+    ),
+    (
+        ("cinematographer", TASKS[1][1]),
+        ("sound", (
+            "Draft a sound and music direction: ambience, voice treatment, "
+            "music energy curve and three mix notes. Keep it practical for a "
+            "short vertical video and do not claim copyrighted tracks."
+        )),
+    ),
+    (("qa", TASKS[2][1]),),
+)
+
 
 class Brief(BaseModel):
     brief: str = Field(min_length=5, max_length=4000)
+    parallel: bool = False
 
 
 class ProductionDrafts:
@@ -79,7 +104,7 @@ class ProductionDrafts:
                 row = conn.execute("SELECT * FROM production_drafts WHERE id = ?", (row["id"],)).fetchone()
             return self._public(row)
 
-    def start(self, project_id: str, brief: str) -> dict[str, Any]:
+    def start(self, project_id: str, brief: str, *, parallel: bool = False) -> dict[str, Any]:
         project = self.studio.get_project(project_id)
         if len(brief.strip()) < 5:
             raise StudioConflict("Enter a production brief before starting a draft.")
@@ -107,7 +132,7 @@ class ProductionDrafts:
                 "SELECT * FROM production_drafts WHERE id = ?", (draft_id,),
             ).fetchone())
         threading.Thread(
-            target=self._run, args=(draft_id, project, brief.strip()),
+            target=self._run, args=(draft_id, project, brief.strip(), parallel),
             name=f"draft-{draft_id[:8]}", daemon=True,
         ).start()
         return draft
@@ -134,7 +159,12 @@ class ProductionDrafts:
             self.studio._event(conn, project_id, role, kind, message)
             return status == "running"
 
-    def _run(self, draft_id: str, project: dict[str, Any], brief: str) -> None:
+    def _run(
+        self, draft_id: str, project: dict[str, Any], brief: str, parallel: bool = False
+    ) -> None:
+        if parallel:
+            self._run_parallel(draft_id, project, brief)
+            return
         project_id = project["id"]
         results: list[dict[str, Any]] = []
         role = "producer"
@@ -195,6 +225,109 @@ class ProductionDrafts:
                 error="The studio could not complete this draft.",
             )
 
+    def _execute_task(
+        self, role: str, instruction: str, project: dict[str, Any], brief: str,
+        context: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        prompt = (
+            f"{instruction}\nSequence canvas: {project['width']}×{project['height']}, {project['fps']} fps."
+            f"\nKeep the deliverable under 230 words. Output only the deliverable."
+            f"\nProduction brief:\n{brief}"
+        )
+        for completed in context:
+            prompt += f"\n\n{completed['role']} draft:\n{completed['text']}"
+        started = _now()
+        response = self.runtime.chat(prompt, max_tokens=4096)
+        output = response["text"].strip()
+        if not output or response.get("finish_reason") == "length":
+            reason = "token limit" if response.get("finish_reason") == "length" else "empty response"
+            raise ProviderError(f"{role} returned an incomplete draft ({reason}).")
+        return {
+            "role": role, "text": output,
+            "provider_id": response["routing"]["provider_id"],
+            "model_id": response["model_id"],
+            "resolved_model": response.get("resolved_model"),
+            "started_at": started, "finished_at": _now(),
+            "latency_ms": response.get("latency_ms"),
+            "reported_cost_usd": reported_cost(response.get("usage")),
+        }
+
+    def _run_parallel(self, draft_id: str, project: dict[str, Any], brief: str) -> None:
+        project_id = project["id"]
+        results: list[dict[str, Any]] = []
+        role = "producer"
+        try:
+            for group in PARALLEL_GROUPS:
+                context = list(results)
+                if not self._update(
+                    draft_id, project_id, status="running", role=group[0][0],
+                    kind="draft_task_started",
+                    message=f"{', '.join(item[0] for item in group)} · working together.",
+                    results=results,
+                ):
+                    return
+                # Emit explicit start events for the other crew members so the
+                # live workspace shows the concurrent work instead of one bar.
+                with closing(self.studio._connect()) as conn, conn:
+                    for item_role, _instruction in group[1:]:
+                        self.studio._event(
+                            conn, project_id, item_role, "draft_task_started",
+                            f"{item_role.capitalize()} started in parallel.",
+                        )
+                completed: dict[str, dict[str, Any]] = {}
+                with ThreadPoolExecutor(max_workers=len(group)) as pool:
+                    futures = {
+                        pool.submit(
+                            self._execute_task, item_role, instruction, project, brief, context
+                        ): item_role
+                        for item_role, instruction in group
+                    }
+                    for future in as_completed(futures):
+                        item_role = futures[future]
+                        role = item_role
+                        try:
+                            completed[item_role] = future.result()
+                        except ProviderError as error:
+                            self._update(
+                                draft_id, project_id, status="failed", role=item_role,
+                                kind="draft_failed",
+                                message=f"{item_role.capitalize()} · provider request failed ({type(error).__name__}).",
+                                results=results,
+                                error="A crew member could not finish. Check the Provider Hub and retry.",
+                            )
+                            return
+                        except Exception as error:  # noqa: BLE001
+                            LOGGER.error("Parallel draft %s task failed: %s", draft_id, type(error).__name__)
+                            self._update(
+                                draft_id, project_id, status="failed", role=item_role,
+                                kind="draft_failed",
+                                message="A crew member stopped after an internal error.",
+                                results=results,
+                                error="The studio could not complete this crew task.",
+                            )
+                            return
+                group_results = [completed[item_role] for item_role, _ in group]
+                results.extend(group_results)
+                if not self._update(
+                    draft_id, project_id, status="running", role=group[0][0],
+                    kind="draft_task_done",
+                    message=f"{', '.join(item[0] for item in group)} finished.",
+                    results=results,
+                ):
+                    return
+            self._update(
+                draft_id, project_id, status="done", role="producer", kind="draft_done",
+                message="Script, research, shot plan, sound and review are ready.",
+                results=results,
+            )
+        except Exception as error:  # noqa: BLE001 - never leave a persistent run stuck
+            LOGGER.error("Parallel draft %s failed: %s", draft_id, type(error).__name__)
+            self._update(
+                draft_id, project_id, status="failed", role=role, kind="draft_failed",
+                message="Parallel production draft stopped after an internal error.",
+                results=results, error="The studio could not complete this draft.",
+            )
+
     def cancel(self, project_id: str, draft_id: str) -> dict[str, Any]:
         with closing(self.studio._connect()) as conn, conn:
             changed = conn.execute(
@@ -224,7 +357,7 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     @app.post("/api/studio/projects/{project_id}/production-draft", status_code=202)
     def start(project_id: str, body: Brief, request: Request) -> dict[str, Any]:
         local_origin(request, json_post=True)
-        return {"draft": drafts.start(project_id, body.brief)}
+        return {"draft": drafts.start(project_id, body.brief, parallel=body.parallel)}
 
     @app.post("/api/studio/projects/{project_id}/production-draft/{draft_id}/cancel")
     def cancel(project_id: str, draft_id: str, request: Request) -> dict[str, Any]:

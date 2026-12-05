@@ -24,6 +24,7 @@ from providers.base import (
     ProviderTimeoutError,
 )
 from providers.orchestrator import BudgetExceededError
+from providers.roles import ROLE_DEFINITIONS
 from providers.runtime import ProviderRuntime
 from providers.service import (
     ModelNotFoundError,
@@ -236,6 +237,30 @@ def create_app(service: ProviderService, runtime: ProviderRuntime | None = None)
     @app.get("/api/providers/{provider_id}/models")
     def list_models(provider_id: str) -> dict[str, Any]:
         return {"models": service.list_models_view(provider_id)}
+
+    @app.get("/api/provider-roles/matrix")
+    def provider_role_matrix() -> dict[str, Any]:
+        return {
+            "roles": [
+                {"role": role, "label": label}
+                for role, label in ROLE_DEFINITIONS.items()
+            ],
+            "providers": service.role_matrix(),
+        }
+
+    @app.get("/api/provider-roles/{provider_id}")
+    def provider_roles(
+        provider_id: str, role: str | None = None, limit: int = 100
+    ) -> dict[str, Any]:
+        limit = max(1, min(limit, 500))
+        return {
+            "summary": service.role_summary(provider_id),
+            "assignments": service.list_roles(provider_id, role=role, limit=limit),
+        }
+
+    @app.post("/api/provider-roles/{provider_id}/refresh")
+    def provider_roles_refresh(provider_id: str) -> dict[str, Any]:
+        return {"summary": service.refresh_roles(provider_id)}
 
     @app.post("/api/providers/{preset_id}/connect")
     def connect(preset_id: str, body: ConnectRequest) -> dict[str, Any]:

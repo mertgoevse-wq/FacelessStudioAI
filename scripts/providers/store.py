@@ -38,6 +38,15 @@ CREATE TABLE IF NOT EXISTS provider_models (
     PRIMARY KEY (provider_id, model_id)
 );
 
+CREATE TABLE IF NOT EXISTS model_roles (
+    provider_id TEXT NOT NULL,
+    model_id    TEXT NOT NULL,
+    role        TEXT NOT NULL,
+    source      TEXT NOT NULL DEFAULT 'metadata',
+    updated_at  TEXT NOT NULL,
+    PRIMARY KEY (provider_id, model_id, role)
+);
+
 CREATE TABLE IF NOT EXISTS credentials (
     provider_id TEXT PRIMARY KEY,
     ciphertext  BLOB NOT NULL,
@@ -157,6 +166,7 @@ class SQLiteStore:
 
     def delete_provider(self, provider_id: str) -> None:
         self._connection.execute("DELETE FROM provider_models WHERE provider_id = ?", (provider_id,))
+        self._connection.execute("DELETE FROM model_roles WHERE provider_id = ?", (provider_id,))
         self._connection.execute("DELETE FROM credentials WHERE provider_id = ?", (provider_id,))
         self._connection.execute("DELETE FROM providers WHERE provider_id = ?", (provider_id,))
         self._connection.commit()
@@ -236,6 +246,69 @@ class SQLiteStore:
             (provider_id,),
         ).fetchall()
         return [self._model_row_to_dict(row) for row in rows]
+
+    # -- Rollen -----------------------------------------------------------
+
+    def replace_model_roles(
+        self, provider_id: str, assignments: list[tuple[str, str, str]]
+    ) -> None:
+        """Ersetzt die Rollenzuordnung eines Providers atomar.
+
+        ``assignments`` enthält ``(model_id, role, source)``. Die Rollen
+        entstehen ausschließlich aus Katalog-Metadaten; sie sind keine
+        Aussage über Kosten oder tatsächliche Inferenzfähigkeit.
+        """
+        now = _now()
+        with self._connection:
+            self._connection.execute(
+                "DELETE FROM model_roles WHERE provider_id = ?", (provider_id,)
+            )
+            self._connection.executemany(
+                """INSERT OR REPLACE INTO model_roles
+                   (provider_id, model_id, role, source, updated_at)
+                   VALUES (?, ?, ?, ?, ?)""",
+                [
+                    (provider_id, model_id, role, source, now)
+                    for model_id, role, source in assignments
+                ],
+            )
+
+    def list_model_roles(
+        self, provider_id: str, role: str | None = None, limit: int = 200
+    ) -> list[dict[str, Any]]:
+        if role:
+            rows = self._connection.execute(
+                "SELECT provider_id, model_id, role, source, updated_at "
+                "FROM model_roles WHERE provider_id = ? AND role = ? "
+                "ORDER BY model_id LIMIT ?",
+                (provider_id, role, limit),
+            ).fetchall()
+        else:
+            rows = self._connection.execute(
+                "SELECT provider_id, model_id, role, source, updated_at "
+                "FROM model_roles WHERE provider_id = ? "
+                "ORDER BY role, model_id LIMIT ?",
+                (provider_id, limit),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def role_counts(self, provider_id: str) -> dict[str, int]:
+        rows = self._connection.execute(
+            "SELECT role, COUNT(*) AS count FROM model_roles "
+            "WHERE provider_id = ? GROUP BY role ORDER BY role",
+            (provider_id,),
+        ).fetchall()
+        return {row["role"]: row["count"] for row in rows}
+
+    def role_matrix(self) -> list[dict[str, Any]]:
+        rows = self._connection.execute(
+            """SELECT r.provider_id, p.display_name, r.role, COUNT(*) AS count
+               FROM model_roles r
+               LEFT JOIN providers p ON p.provider_id = r.provider_id
+               GROUP BY r.provider_id, r.role
+               ORDER BY p.display_name, r.role"""
+        ).fetchall()
+        return [dict(row) for row in rows]
 
     def get_model(self, provider_id: str, model_id: str) -> dict[str, Any] | None:
         row = self._connection.execute(

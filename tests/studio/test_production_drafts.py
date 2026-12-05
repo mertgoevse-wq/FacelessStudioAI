@@ -102,3 +102,30 @@ def test_no_free_route_rejects_draft_without_a_provider_request(tmp_path):
     path = f"/api/studio/projects/{project}/production-draft"
     assert client.post(path, json={"brief": "Use a free provider."}).status_code == 409
     assert runtime.prompts == []
+
+
+def test_parallel_draft_runs_crew_and_persists_five_results(tmp_path):
+    runtime = FixtureRuntime()
+    client, project, _ = build(tmp_path, runtime)
+    path = f"/api/studio/projects/{project}/production-draft"
+
+    response = client.post(path, json={"brief": "Make a parallel crew test.", "parallel": True})
+    assert response.status_code == 202
+    try:
+        for _ in range(100):
+            if len(runtime.prompts) >= 2:
+                break
+            time.sleep(0.01)
+        assert len(runtime.prompts) >= 2, "writer and researcher did not start together"
+    finally:
+        runtime.unblock.set()
+
+    draft = done(client, path)
+    assert draft["status"] == "done"
+    assert [item["role"] for item in draft["results"]] == [
+        "writer", "researcher", "cinematographer", "sound", "qa"
+    ]
+    events = client.get(f"/api/studio/projects/{project}/events").json()["events"]
+    started = [item for item in events if item["kind"] == "draft_task_started"]
+    assert any(item["agent"] == "researcher" for item in started)
+    assert sum(item["kind"] == "draft_task_done" for item in events) == 3

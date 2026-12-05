@@ -367,6 +367,10 @@
             <textarea id="productionBrief" maxlength="4000" minlength="5" rows="5"
               placeholder="Audience, duration, format, tone and any required details" required></textarea>
             <p class="dim draft-note">The brief and each draft are sent to the configured free or local text models.</p>
+            <label class="draft-note" style="display:flex;gap:8px;align-items:flex-start">
+              <input id="draftParallel" type="checkbox" checked>
+              <span>Parallel crew: writer and researcher start together, followed by shot plan and sound, then QA.</span>
+            </label>
             <div class="draft-actions">
               <button type="submit" class="btn small accent" id="draftStart" disabled>Generate draft</button>
               <button type="button" class="btn small" id="draftCancel" hidden>Stop after request</button>
