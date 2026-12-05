@@ -638,7 +638,7 @@ class ProviderRuntime:
             self.service.store.set_model_capability(
                 provider_id, model_id, capability, status, detail
             )
-            return {"status": status, "detail": detail}
+            return {"status": status, "detail": detail, "http_status": exc.status_code}
         result: dict[str, Any] = {
             "status": "supported",
             "latency_ms": payload["latency_ms"],

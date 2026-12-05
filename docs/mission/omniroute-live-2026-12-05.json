@@ -1,0 +1,30 @@
+{
+  "connect_status": 200,
+  "catalog_status": 200,
+  "model_count": 16971,
+  "types": [
+    "None",
+    "audio",
+    "embedding",
+    "image",
+    "moderation",
+    "ocr",
+    "rerank",
+    "video"
+  ],
+  "unknown_cost": 16698,
+  "highlight_ids": [
+    "af/nemotron-3-ultra-550b-a55b",
+    "aiml/nvidia/nemotron-3-ultra-550b-a55b",
+    "anyapi/nvidia/nemotron-3-ultra-550b-a55b:free",
+    "auriko/nemotron-3-ultra-550b-a55b",
+    "bm/nvidia/nemotron-3-ultra-550b-a55b",
+    "electronhub/nemotron-3-ultra-550b-a55b",
+    "fta/arcticmesa/nvidia/nvidia-nemotron-3-ultra-550b-a55b",
+    "fta/nemotron-3-ultra-550b-a55b",
+    "fta/nvidia/nvidia-nemotron-3-ultra-550b-a55b",
+    "fta/zenithestuary/nemotron-3-ultra-550b-a55b",
+    "kc/kilo-auto/free",
+    "kc/nvidia/nemotron-3-ultra-550b-a55b"
+  ]
+}

@@ -121,7 +121,20 @@ class CostPolicy:
                 False,
             )
         opt_in = bool((provider.get("extra") or {}).get("allow_unknown_price"))
-        if self._is_local_url(provider.get("base_url") or ""):
+        base_url = provider.get("base_url") or ""
+        local = self._is_local_url(base_url)
+        gateway = provider.get("preset_id") == "omniroute" or (
+            local and (urlparse(base_url).netloc.rsplit(":", 1)[-1] == "20128")
+        )
+        if gateway:
+            paid = self.service.model_is_known_paid(provider_id, model_id)
+            return CostDecision(
+                provider_id, model_id, CostStatus.PAID if paid else CostStatus.UNKNOWN,
+                "OmniRoute führt über potenziell kostenpflichtige Upstream-Konten. "
+                "Der Katalog bestätigt keine durchgesetzte Free-Route.",
+                False,
+            )
+        if local:
             decision = CostDecision(
                 provider_id,
                 model_id,
@@ -140,6 +153,8 @@ class CostPolicy:
         elif self.service.model_is_free(provider_id, model_id):
             if self.service.is_documented_free_model(provider_id, model_id):
                 evidence = "Dokumentierte Kilo-Auto-Free-ID."
+            elif nvidia_source := self.service.nvidia_free_evidence(provider_id, model_id):
+                evidence = f"NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: {nvidia_source}"
             else:
                 evidence = "Gateway-Preis-Metadaten: prompt=0 und completion=0."
             decision = CostDecision(

@@ -7,6 +7,7 @@ project's `data/` directory when you follow the isolated-server steps below.
 ## Requirements
 
 - A running Studio server at a loopback address.
+
 - FFmpeg/ffprobe on `PATH`.
 - At least **3 video assets** and **1 audio asset** in that server's data
   directory (the harness discovers them via `/api/studio/assets`). The tracked
@@ -88,3 +89,10 @@ rm -rf .tmp/qa_data .tmp/qa_fixtures
 
 Stop the server with `Ctrl+C` in its terminal. The harness never stops a server
 it did not start.
+
+## Project sources
+
+- [rea-video](https://github.com/JuneYaooo/rea-video) and [Capsule Cinema](https://github.com/JuneYaooo/capsule-cinema)
+- [OmniRoute](https://github.com/cheaper-inference/OmniRoute) and [OpenAI Codex](https://github.com/openai/codex)
+- [FFmpeg](https://github.com/FFmpeg/FFmpeg), [Remotion](https://github.com/remotion-dev/remotion) and [Playwright Python](https://github.com/microsoft/playwright-python)
+- [VIDEO.md package](https://pypi.org/project/videomd/)

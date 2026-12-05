@@ -14,7 +14,7 @@ MODELS_PAYLOAD = {
     "object": "list",
     "data": [
         {"id": "nvidia/nemotron-3-ultra-550b-a55b", "object": "model"},
-        {"id": "meta/llama-3.1-70b-instruct", "object": "model"},
+        {"id": "fixture/unknown-cost-model", "object": "model"},
     ],
 }
 
@@ -120,6 +120,26 @@ def test_select_model_rejects_unknown_model(tmp_path):
     assert response.status_code == 404
 
 
+def test_nvidia_documents_nemotron_cost_separately_from_live_permission(tmp_path):
+    def handler(request):
+        if request.url.path.endswith("/chat/completions"):
+            return httpx.Response(403, json={"error": {"message": "Forbidden"}})
+        return happy_handler(request)
+
+    client, _service = build_client(tmp_path, handler)
+    path = "/api/providers/nvidia_nim"
+    client.post(path + "/connect", json={"api_key": "test-key"}).raise_for_status()
+    models = client.post(path + "/discover").json()["models"]
+    ultra = next(model for model in models if model["model_id"] == "nvidia/nemotron-3-ultra-550b-a55b")
+    assert ultra["cost_status"] == "free"
+    assert "build.nvidia.com" in ultra["cost_evidence"]
+    result = client.post(path + "/capability-probe", json={
+        "model_ids": [ultra["model_id"]], "include_json": False,
+    }).json()["results"][0]["text"]
+    assert result["status"] == "unverified"
+    assert result["http_status"] == 403
+
+
 def test_inference_with_unknown_price_is_blocked_before_the_request(tmp_path):
     calls = {"chat": 0}
 
@@ -133,6 +153,7 @@ def test_inference_with_unknown_price_is_blocked_before_the_request(tmp_path):
         "/api/providers/nvidia_nim/connect", json={"api_key": "nvapi-live-secret-4242"}
     ).json()["provider"]["provider_id"]
     client.post(f"/api/providers/{provider_id}/discover")
+    client.post(f"/api/providers/{provider_id}/select-model", json={"model_id": "fixture/unknown-cost-model"})
 
     response = client.post(f"/api/providers/{provider_id}/inference-test", json={"prompt": "ping"})
 
@@ -154,7 +175,7 @@ def test_inference_with_unknown_price_is_blocked_before_the_request(tmp_path):
     body = response.json()
     assert body["text"] == "PONG"
     assert body["cost_status"] == "unknown"
-    model = service.store.get_model(provider_id, "nvidia/nemotron-3-ultra-550b-a55b")
+    model = service.store.get_model(provider_id, "fixture/unknown-cost-model")
     assert model["capabilities"]["text"] == "supported"
 
 
@@ -174,7 +195,7 @@ def test_capability_probe_reports_blocked_models_without_calling(tmp_path):
 
     response = client.post(
         f"/api/providers/{provider_id}/capability-probe",
-        json={"model_ids": ["nvidia/nemotron-3-ultra-550b-a55b"]},
+        json={"model_ids": ["fixture/unknown-cost-model"]},
     )
 
     assert response.status_code == 200

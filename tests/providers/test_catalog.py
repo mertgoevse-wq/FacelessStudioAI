@@ -23,7 +23,10 @@ def test_nvidia_stays_first_for_backwards_compatibility():
 
 def test_every_spec_has_https_base_url_and_known_protocol():
     for spec in PROVIDER_SPECS.values():
-        assert spec.base_url.startswith("https://")
+        if spec.provider_id == "omniroute":
+            assert spec.base_url == "http://localhost:20128/v1"
+        else:
+            assert spec.base_url.startswith("https://")
         assert spec.protocol in {"openai", "anthropic"}
 
 

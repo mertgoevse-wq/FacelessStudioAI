@@ -7,6 +7,7 @@ Der Adapter wird injiziert, damit Tests vollständig offline laufen.
 
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -15,8 +16,14 @@ from urllib.parse import urlparse
 
 from providers.anthropic_compat import AnthropicCompatibleAdapter
 from providers.base import ProviderAuthError, ProviderError
-from providers.catalog import PROVIDER_SPECS, ProviderSpec, catalog_view
+from providers.catalog import (
+    NVIDIA_FREE_PROTOTYPES,
+    PROVIDER_SPECS,
+    ProviderSpec,
+    catalog_view,
+)
 from providers.credentials import CredentialVault
+from providers.omniroute import OmniRouteAdapter
 from providers.openai_compat import OpenAICompatibleAdapter
 from providers.policy import CostDecision, CostPolicy
 from providers.rate_gate import RateGate
@@ -56,7 +63,8 @@ def _factory_for(spec: ProviderSpec) -> AdapterFactory:
             if spec.local_rpm is not None
             else {}
         )
-        return OpenAICompatibleAdapter(
+        adapter = OmniRouteAdapter if spec.provider_id == "omniroute" else OpenAICompatibleAdapter
+        return adapter(
             provider_id=spec.provider_id,
             display_name=spec.display_name,
             base_url=base_url,
@@ -280,8 +288,18 @@ class ProviderService:
         model = self.store.get_model(provider_id, clean)
         if not model:
             return False
+        if self.nvidia_free_evidence(provider_id, clean):
+            return True
         metadata = model.get("metadata")
         return self._metadata_is_free(metadata) and self._metadata_is_text_chat(metadata)
+
+    def nvidia_free_evidence(self, provider_id: str, model_id: str) -> str | None:
+        if provider_id != "nvidia_nim" or model_id not in NVIDIA_FREE_PROTOTYPES:
+            return None
+        provider = self.store.get_provider(provider_id)
+        if provider and provider["base_url"].rstrip("/") == PROVIDER_SPECS["nvidia_nim"].base_url:
+            return NVIDIA_FREE_PROTOTYPES[model_id]
+        return None
 
     def model_is_known_paid(self, provider_id: str, model_id: str) -> bool:
         """Wahr, wenn die gespeicherten Preise eindeutig über null liegen."""
@@ -405,6 +423,8 @@ class ProviderService:
     def connect(self, preset_id: str, api_key: str) -> dict[str, Any]:
         preset = self._preset(preset_id)
         key = (api_key or "").strip()
+        if preset_id == "omniroute" and not key:
+            key = os.environ.get("OMNIROUTE_API_KEY", "").strip()
         if not key and not preset.allows_anonymous:
             raise ValueError("API-Key darf nicht leer sein.")
 
@@ -434,6 +454,8 @@ class ProviderService:
             self.vault.save(preset.preset_id, key)
         else:
             self.vault.delete(preset.preset_id)
+        if preset_id == "omniroute":
+            self._save_discovered_models(self._require_provider(preset_id), models)
         detail = (
             "Verbindung erfolgreich geprüft (anonymes Free-Modell)"
             if not key
@@ -552,6 +574,11 @@ class ProviderService:
                 for model in models
                 if self._is_free_model_info(model, provider_id)
             ]
+        self._save_discovered_models(provider, models)
+        return self.list_models_view(provider_id)
+
+    def _save_discovered_models(self, provider: dict[str, Any], models: list[Any]) -> None:
+        provider_id = provider["provider_id"]
         self.store.replace_models(
             provider_id,
             [
@@ -567,11 +594,12 @@ class ProviderService:
         preset = PRESETS.get(provider["preset_id"])
         available = [m.model_id for m in models]
         preferred = preset.preferred_model if preset else None
+        if provider_id == "omniroute" and provider.get("selected_model") in available:
+            preferred = provider["selected_model"]
         selected = preferred if preferred in available else (available[0] if available else None)
         if selected:
             self.store.set_selected_model(provider_id, selected)
         self.store.append_event(provider_id, "discover", f"{len(models)} Modelle gefunden")
-        return self.list_models_view(provider_id)
 
     @staticmethod
     def _normalize_model_id(provider_id: str, model_id: str) -> str:

@@ -1,0 +1,35 @@
+[
+  {
+    "width": 1536,
+    "height": 864,
+    "dpr": 1.25,
+    "overflow": false,
+    "media": 272,
+    "monitor": 349,
+    "footer": 864,
+    "actions": 1522,
+    "firstClipVisible": true
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "dpr": 1.5,
+    "overflow": false,
+    "media": 248,
+    "monitor": 205,
+    "footer": 720,
+    "actions": 1270,
+    "firstClipVisible": true
+  },
+  {
+    "width": 911,
+    "height": 512,
+    "dpr": 1.5,
+    "overflow": false,
+    "media": 200.40625,
+    "monitor": 119,
+    "footer": 512,
+    "actions": 901,
+    "firstClipVisible": true
+  }
+]

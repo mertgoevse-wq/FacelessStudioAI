@@ -1,0 +1,25 @@
+{
+  "observed_at": "2026-12-05T19:33:22.892448+00:00",
+  "results": [
+    {
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "status": 403,
+      "error_type": "ProviderAuthError"
+    },
+    {
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "status": 403,
+      "error_type": "ProviderAuthError"
+    },
+    {
+      "model_id": "nvidia/nemotron-3.5-bolt-e4b",
+      "status": 403,
+      "error_type": "ProviderAuthError"
+    },
+    {
+      "model_id": "stg/nvidia/nemotron-3.5-bolt-e4b",
+      "status": 403,
+      "error_type": "ProviderAuthError"
+    }
+  ]
+}

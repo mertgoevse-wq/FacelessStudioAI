@@ -1,5 +1,28 @@
 # Provider-Setup
 
+## Entwicklungsstand vom 05.12.2026
+
+**NVIDIA NIM.** Im Provider Hub lädt **Modelle laden** den
+angemeldeten NVIDIA-Katalog. **Fähigkeiten-Stichprobe** prüft gezielt
+Nemotron 3 Ultra, 3.5 Lightning und 3.5 Bolt aus diesem Katalog.
+NVIDIA dokumentiert diese IDs als kostenlose Prototyp-Endpunkte. Der
+vorhandene Schlüssel konnte den Katalog lesen. Die kurzen Textproben
+lieferten HTTP 403, einschließlich der dokumentierten Staging-ID von
+Bolt. Der lokale Scheduler bleibt bei 40 RPM.
+[Ultra](https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/build) ·
+[Lightning](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build) ·
+[Bolt](https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b)
+
+**OmniRoute.** Wähle im Provider Hub das OmniRoute-Preset für
+`http://localhost:20128/v1`. Das Schlüsselfeld kann leer bleiben,
+wenn `OMNIROUTE_API_KEY` bereits in der Studio-Umgebung vorhanden ist.
+Der Live-Test importierte 16.971 sichtbare Katalogeinträge. Der
+Suchfilter ermöglicht die gezielte Auswahl aus dem großen Katalog.
+Inferenz und automatisches Routing warten auf einen überprüfbaren
+Free-Zugriff des gewählten OmniRoute-Pfads.
+[OmniRoute](https://github.com/cheaper-inference/OmniRoute) ·
+[Strict Zero Cost](https://github.com/cheaper-inference/OmniRoute/wiki/Strict-Zero-Cost)
+
 ## Bereits migrierte Provider
 
 Die neun freigegebenen cc-Launcher wurden lokal ausgelesen und ihre Keys

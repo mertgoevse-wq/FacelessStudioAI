@@ -547,6 +547,8 @@
 
         <div id="models-container">
           <div id="model-summary" class="meta model-summary"></div>
+          <label for="model-filter">Modelle filtern</label>
+          <input id="model-filter" type="search" placeholder="Modell-ID, z. B. nemotron" autocomplete="off">
           <div id="models-list" class="models"></div>
           <div class="actions" id="select-actions" hidden>
             <button id="select-btn" type="button">
@@ -638,6 +640,7 @@
       const allowUnknownPrice = $("allow-unknown-price");
       const modelSummary = $("model-summary");
       const modelsList = $("models-list");
+      const modelFilter = $("model-filter");
       const selectActions = $("select-actions");
       const selectBtn = $("select-btn");
       const presetNote = $("preset-note");
@@ -854,15 +857,16 @@
         const connected = Boolean(provider && provider.has_credential);
         healthBtn.disabled = !connected;
         discoverBtn.disabled = !connected;
-        testBtn.disabled = !connected;
-        streamBtn.disabled = !connected || !provider?.selected_model;
-        structuredBtn.disabled = !connected || !provider?.selected_model;
-        probeBtn.disabled = !connected || !state.discoveredModels.length;
+        const catalogOnly = provider?.provider_id === "omniroute";
+        testBtn.disabled = !connected || catalogOnly;
+        streamBtn.disabled = !connected || catalogOnly || !provider?.selected_model;
+        structuredBtn.disabled = !connected || catalogOnly || !provider?.selected_model;
+        probeBtn.disabled = !connected || catalogOnly || !state.discoveredModels.length;
       }
 
       function syncPolicyControls() {
         const provider = activeProvider();
-        allowUnknownPrice.disabled = !provider;
+        allowUnknownPrice.disabled = !provider || provider.provider_id === "omniroute";
         allowUnknownPrice.checked = Boolean(provider?.allow_unknown_price);
       }
 
@@ -893,6 +897,7 @@
         providersList.className = "";
         providersList.innerHTML = "";
         for (const provider of state.providers) {
+          const catalogOnly = provider.provider_id === "omniroute";
           const card = document.createElement("div");
           card.className = "provider-card";
 
@@ -928,12 +933,12 @@
               provider.auth_mode === "anonymous"
                 ? "anonym · Free"
                 : provider.has_credential
-                  ? "verbunden"
+                  ? (catalogOnly ? "Katalog verbunden" : "verbunden")
                   : "getrennt";
           }
           badges.append(statusBadge);
 
-          if (provider.credential_hint) {
+          if (provider.credential_hint && !catalogOnly) {
             const hint = document.createElement("span");
             hint.className = "badge";
             hint.textContent = `Key ${provider.credential_hint}`;
@@ -952,7 +957,9 @@
           const meta = document.createElement("div");
           meta.className = "meta";
           const modelLine = document.createElement("span");
-          modelLine.textContent = `Modell: ${provider.selected_model || "— (Discovery nötig)"}`;
+          modelLine.textContent = catalogOnly
+            ? "Katalogzugriff · Free-Inferenz ungeprüft"
+            : `Modell: ${provider.selected_model || "— (Discovery nötig)"}`;
           const urlLine = document.createElement("span");
           urlLine.textContent = provider.base_url;
           meta.append(modelLine, urlLine);
@@ -994,7 +1001,7 @@
           testCardBtn.type = "button";
           testCardBtn.className = "secondary";
           testCardBtn.textContent = "Inferenztest";
-          testCardBtn.disabled = !provider.has_credential;
+          testCardBtn.disabled = !provider.has_credential || catalogOnly;
           testCardBtn.addEventListener("click", () => {
             state.activeProviderId = provider.provider_id;
             updateButtons();
@@ -1068,7 +1075,7 @@
         presetNote.textContent = parts.join(" ");
         apiKeyInput.placeholder = preset.allows_anonymous
           ? "Leer lassen für anonymes Free-Modell"
-          : "API-Key";
+          : preset.preset_id === "omniroute" ? "Leer lassen für vorhandenen Studio-Umgebungsschlüssel" : "API-Key";
       }
 
       async function loadPresets() {
@@ -1093,7 +1100,7 @@
           showResult("Bitte zuerst einen Provider auswählen.", true);
           return;
         }
-        if (!apiKey && !preset?.allows_anonymous) {
+        if (!apiKey && !preset?.allows_anonymous && presetId !== "omniroute") {
           showResult("Bitte einen API-Key eingeben.", true);
           setStep(2, "error");
           return;
@@ -1114,12 +1121,17 @@
           log(
             data.provider.auth_mode === "anonymous"
               ? `Verbunden: ${data.provider.display_name} (anonymes Free-Modell)`
-              : `Verbunden: ${data.provider.display_name} (${data.provider.credential_hint})`,
+              : `Verbunden: ${data.provider.display_name}`,
           );
           await refreshProviders();
+          if (presetId === "omniroute") {
+            await refreshModels();
+            showResult("OmniRoute-Katalog verbunden. Inferenz wartet auf einen Nachweis der Free-Weiterleitung.");
+            return;
+          }
           await runHealth();
           await runDiscovery();
-          await runInferenceTest();
+          if (!["omniroute", "nvidia_nim"].includes(presetId)) await runInferenceTest();
         } catch (error) {
           setStep(3, "error");
           log(`Fehler: ${error.message}`);
@@ -1237,7 +1249,10 @@
             : "";
           return;
         }
-        for (const model of models) {
+        const filter = modelFilter.value.trim().toLowerCase();
+        const matches = models.filter((model) => model.model_id.toLowerCase().includes(filter));
+        const displayed = matches.slice(0, 80);
+        for (const model of displayed) {
           const label = document.createElement("label");
           label.className = "model-option";
           const radio = document.createElement("input");
@@ -1292,10 +1307,11 @@
           `JSON nicht unterstützt: ${jsonUnsupported} · ` +
           `JSON unbestimmt: ${jsonUnverified} · ` +
           `Kostenpolicy gesperrt: ${costBlocked} · ` +
-          `ungetestet: ${untested}`;
+          `ungetestet: ${untested}` +
+          (displayed.length !== models.length ? ` · ${displayed.length} von ${matches.length} Treffern sichtbar` : "");
         const anyChecked = Boolean(modelsList.querySelector("input:checked"));
         if (anyChecked) setStep(6, "done");
-        selectActions.hidden = false;
+        selectActions.hidden = !displayed.length;
       }
 
       async function selectModel() {
@@ -1554,10 +1570,23 @@
         probeBtn.disabled = true;
         setStep(7, "active");
         try {
+          const targetIds = new Set([
+            "nvidia/nemotron-3-ultra-550b-a55b",
+            "nvidia/nemotron-3.5-lightning-30b-a3b",
+            "nvidia/nemotron-3.5-bolt-e4b",
+          ]);
+          const targets = state.discoveredModels.filter((model) => targetIds.has(model.model_id)).map((model) => model.model_id);
+          const isNvidia = provider.provider_id === "nvidia_nim";
+          if (isNvidia && !targets.length) {
+            showResult("Der NVIDIA-Katalog enthält keine der unterstützten Nemotron-Prototyp-IDs.", true);
+            return;
+          }
           const data = await api(
             "POST",
             `/api/providers/${provider.provider_id}/capability-probe`,
-            { limit: 6, include_json: true, max_tokens: 256 },
+            isNvidia
+              ? { model_ids: targets, limit: 3, include_json: false, max_tokens: 256 }
+              : { limit: 6, include_json: true, max_tokens: 256 },
           );
           state.discoveredModels = data.models || [];
           renderModels();
@@ -1578,6 +1607,9 @@
             )
             .map((item) => item.model_id);
           if (unsupported.length) lines.push(`Nicht nutzbar: ${unsupported.join(", ")}`);
+          for (const item of data.results || []) {
+            if (item.text?.http_status) lines.push(`${item.model_id} · HTTP ${item.text.http_status}`);
+          }
           showResult(lines.join("\n"));
           log(`Fähigkeiten-Stichprobe abgeschlossen (${summary.tested ?? 0} Modelle).`);
         } catch (error) {
@@ -1639,6 +1671,7 @@
       }
 
       presetSelect.addEventListener("change", updatePresetNote);
+      modelFilter.addEventListener("input", renderModels);
       connectBtn.addEventListener("click", connectProvider);
       $("storage-save").addEventListener("click", saveStorage);
       $("storage-refresh").addEventListener("click", loadStorage);
@@ -1650,8 +1683,11 @@
       );
       healthBtn.addEventListener("click", () => runHealth().catch(() => {}));
       discoverBtn.addEventListener("click", () => {
+        const providerId = activeProvider()?.provider_id;
         runDiscovery()
-          .then(() => runInferenceTest())
+          .then(() => {
+            if (!["omniroute", "nvidia_nim"].includes(providerId)) return runInferenceTest();
+          })
           .catch(() => {});
       });
       testBtn.addEventListener("click", runInferenceTest);

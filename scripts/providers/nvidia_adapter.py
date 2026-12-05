@@ -30,9 +30,10 @@ from providers.base import (
     SupportStatus,
     Usage,
 )
+from providers.catalog import NVIDIA_BUILD_BASE_URL
 from providers.rate_gate import RateGate
 
-NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+NVIDIA_BASE_URL = NVIDIA_BUILD_BASE_URL
 PREFERRED_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 
 
@@ -148,8 +149,8 @@ class NvidiaAdapter:
 
     # -- Discovery und Health --------------------------------------------
 
-    def list_models(self) -> list[ModelInfo]:
-        response = self._request("GET", "/models")
+    def list_models(self, *, query: dict[str, str] | None = None) -> list[ModelInfo]:
+        response = self._request("GET", "/models", params=query)
         try:
             payload = response.json()
         except ValueError as exc:

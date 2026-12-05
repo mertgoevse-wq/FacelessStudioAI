@@ -11,6 +11,13 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
+NVIDIA_BUILD_BASE_URL = "https://integrate.api.nvidia.com/v1"
+NVIDIA_FREE_PROTOTYPES = {
+    "nvidia/nemotron-3-ultra-550b-a55b": "https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/build",
+    "nvidia/nemotron-3.5-lightning-30b-a3b": "https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+    "nvidia/nemotron-3.5-bolt-e4b": "https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b",
+}
+
 
 @dataclass(frozen=True)
 class ProviderSpec:
@@ -57,7 +64,7 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
     "nvidia_nim": ProviderSpec(
         provider_id="nvidia_nim",
         display_name="NVIDIA NIM",
-        base_url="https://integrate.api.nvidia.com/v1",
+        base_url=NVIDIA_BUILD_BASE_URL,
         protocol="openai",
         key_env="NVIDIA_API_KEY",
         docs_url="https://build.nvidia.com",
@@ -65,8 +72,18 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
         "ist konservativ auf 40 RPM begrenzt; die tatsächlichen Kontingente "
         "bleiben kontospezifisch.",
         authorized_launcher=True,
+        preferred_model="nvidia/nemotron-3-ultra-550b-a55b",
         local_rpm=40.0,
         local_burst=1,
+    ),
+    "omniroute": ProviderSpec(
+        provider_id="omniroute",
+        display_name="OmniRoute",
+        base_url="http://localhost:20128/v1",
+        key_env="OMNIROUTE_API_KEY",
+        docs_url="https://github.com/cheaper-inference/OmniRoute",
+        notes="Lokales Gateway mit eigenen Upstream-Konten. Katalogzugriff belegt keine Inferenzkosten.",
+        free_tier_note="Key eingeben oder den vorhandenen OMNIROUTE_API_KEY der Studio-Umgebung verwenden.",
     ),
     "groq": ProviderSpec(
         provider_id="groq",
