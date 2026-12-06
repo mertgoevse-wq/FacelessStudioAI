@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from integrations.local_request import local_origin
 from providers.base import ProviderError
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from studio.narration import DEFAULT_RATE, MAX_NARRATION_CHARS
 from studio.production_drafts import ProductionDrafts
 from studio.service import StudioConflict, StudioService
@@ -101,6 +101,12 @@ class ModelTurn(NoArguments):
     provider_id: str | None = Field(default=None, pattern=r"^[a-z0-9_]{2,40}$")
     max_tokens: int = Field(default=64, ge=1, le=2048)
 
+    @model_validator(mode="after")
+    def _one_route(self) -> ModelTurn:
+        if self.provider_id and self.role:
+            raise ValueError("Use either role or provider_id, not both.")
+        return self
+
 
 class StopDraft(NoArguments):
     draft_id: str = Field(pattern=r"^[0-9a-f]{32}$")
@@ -123,12 +129,20 @@ class CrewResult(BaseModel):
     text: str
 
 
+class NarrationState(BaseModel):
+    text: str
+    asset_id: str | None = None
+    clip_id: str | None = None
+    created_at: str | None = None
+
+
 class DraftState(BaseModel):
     id: str
     status: str
     crew: list[CrewMember]
     results: list[CrewResult]
     error: str | None
+    narration: NarrationState | None = None
 
 
 class DraftObservation(BaseModel):
@@ -148,6 +162,7 @@ class NarrationResult(BaseModel):
     asset: dict[str, Any]
     clip_id: str
     track_id: str
+    created_track: bool = False
     revision: int
     duration_frames: int
     trimmed_frames: int
@@ -257,6 +272,8 @@ def _model_turn(
             )
     except ProviderError as error:
         raise StudioConflict(f"Model turn failed: {type(error).__name__}.") from error
+    if response.get("finish_reason") == "length":
+        raise StudioConflict("The model route stopped at its token limit before finishing.")
     text = str(response.get("text") or "").strip()
     if not text:
         raise StudioConflict("The model route returned an empty answer.")

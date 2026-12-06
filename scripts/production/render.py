@@ -19,6 +19,7 @@ import json
 import math
 import re
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -361,19 +362,20 @@ def _ambient(duration: float, out: Path) -> None:
 
 
 def _narration(text: str, out: Path) -> bool:
+    """Use the Studio's SAPI helper so both narration paths behave alike."""
+    scripts_dir = str(Path(__file__).resolve().parents[1])
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
     try:
-        import pyttsx3
-    except ImportError:
+        from studio.narration import NarrationError, synthesize
+
+        synthesize(text, out, rate=155)
+        return True
+    except (ImportError, NarrationError, OSError):
+        # TTS ist optional, die Produktion funktioniert ohne.
         return False
-    try:
-        engine = pyttsx3.init()
-        engine.setProperty("rate", 155)
-        engine.save_to_file(text, str(out))
-        engine.runAndWait()
-        engine.stop()
-    except Exception:  # noqa: BLE001 - TTS ist optional, Film funktioniert ohne
+    except Exception:  # noqa: BLE001 - SAPI-Fehler dürfen den Film nicht stoppen
         return False
-    return out.exists() and out.stat().st_size > 1024
 
 
 def render_what_if(seconds_target: float = 120.0) -> dict[str, Any]:

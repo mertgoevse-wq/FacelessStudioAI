@@ -49,9 +49,19 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   let timer = null;
   let crewKey = "";
   let narrationDraftId = null;
+  let narrationStatus = "";
+  let narrationStatusRevision = null;
 
   function endpoint(id) {
     return `/api/studio/projects/${encodeURIComponent(id)}/production-draft`;
+  }
+
+  function narrationPlaced() {
+    const timeline = getTimeline();
+    if (!draft?.id || !timeline) return false;
+    const prefix = `Narration ${draft.id.slice(0, 8)}`;
+    return timeline.clips.some((clip) =>
+      clip.asset?.kind === "audio" && (clip.asset.name || "").startsWith(prefix));
   }
 
   function controls() {
@@ -74,6 +84,19 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     narrationText.disabled = actionInFlight;
     narrate.disabled = !projectId || actionInFlight || draft?.status !== "done"
       || timeline?.project_id !== projectId || !narrationText.value.trim();
+    const placed = narrationPlaced();
+    narrate.textContent = placed ? "Replace local narration" : "Generate local narration";
+    if (narrationStatus && timeline?.revision === narrationStatusRevision) {
+      narrationNote.textContent = narrationStatus;
+    } else {
+      narrationStatus = "";
+      narrationStatusRevision = null;
+      narrationNote.textContent = placed
+        ? "Narration is on the audio track. Generate again to replace every earlier take in one step."
+        : draft?.narration?.asset_id
+          ? "Narration is not on the timeline. Generate it again to place a fresh take."
+          : "Windows SAPI reads this script locally and places it on the audio track.";
+    }
   }
 
   function renderCrew() {
@@ -263,12 +286,18 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
       await refreshTimeline(id);
       const current = getTimeline();
       const seconds = (created.duration_frames / (current?.fps || timeline.fps || 30)).toFixed(2);
-      narrationNote.textContent = created.trimmed_frames
+      narrationStatus = created.trimmed_frames
         ? `Narration placed 0–${seconds}s and trimmed to the picture length (${created.trimmed_frames} frames removed).`
         : `Narration placed on the audio track 0–${seconds}s. Undo removes it in one step.`;
+      narrationStatusRevision = current?.revision ?? null;
+      narrationNote.textContent = narrationStatus;
       render(created.draft);
     } catch (error) {
-      if (id === projectId) narrationNote.textContent = `Narration unavailable · ${error.message}`;
+      if (id === projectId) {
+        narrationStatus = `Narration unavailable · ${error.message}`;
+        narrationStatusRevision = getTimeline()?.revision ?? null;
+        narrationNote.textContent = narrationStatus;
+      }
     } finally {
       actionInFlight = false;
       controls();
@@ -341,6 +370,8 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
       flowPrompt.hidden = true;
       narrationDraftId = null;
       narrationText.value = "";
+      narrationStatus = "";
+      narrationStatusRevision = null;
       render(null);
       void load();
     },

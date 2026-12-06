@@ -213,6 +213,52 @@ def test_regeneration_replaces_the_previous_narration_in_one_snapshot(tmp_path):
     assert restored == [first["clip_id"]]
 
 
+def test_regeneration_after_undo_removes_every_previous_take(tmp_path):
+    studio, client, _drafts, project = build(tmp_path)
+    add_picture(studio, project, tmp_path, frames=120)
+    draft = run_draft(client, project)
+    path = f"/api/studio/projects/{project}/production-draft/{draft['id']}/narration"
+
+    first = client.post(path, json={"revision": studio.timeline(project)["revision"], "text": "First take."}).json()
+    second = client.post(path, json={"revision": studio.timeline(project)["revision"], "text": "Second take."}).json()
+    assert second["clip_id"] != first["clip_id"]
+
+    undo = client.post(
+        f"/api/studio/projects/{project}/timeline/history",
+        json={"direction": "undo", "revision": studio.timeline(project)["revision"]},
+    )
+    assert undo.status_code == 200, undo.text
+    restored = [item for item in studio.timeline(project)["clips"] if item["asset"]["kind"] == "audio"]
+    assert [item["clip_id"] for item in restored] == [first["clip_id"]]
+
+    third = client.post(
+        path, json={"revision": studio.timeline(project)["revision"], "text": "Third take after undo."},
+    )
+    assert third.status_code == 201, third.text
+    third = third.json()
+    audio = [item for item in studio.timeline(project)["clips"] if item["asset"]["kind"] == "audio"]
+    assert [item["clip_id"] for item in audio] == [third["clip_id"]]
+    assert [item["start_frame"] for item in audio] == [0]
+
+
+def test_regeneration_removes_split_halves_of_the_previous_take(tmp_path):
+    studio, client, _drafts, project = build(tmp_path)
+    add_picture(studio, project, tmp_path, frames=120)
+    draft = run_draft(client, project)
+    path = f"/api/studio/projects/{project}/production-draft/{draft['id']}/narration"
+    first = client.post(path, json={"revision": studio.timeline(project)["revision"], "text": "A take to split."}).json()
+    studio.split_clip(project, first["clip_id"], 30)
+    assert len([item for item in studio.timeline(project)["clips"] if item["asset"]["kind"] == "audio"]) == 2
+
+    second = client.post(
+        path, json={"revision": studio.timeline(project)["revision"], "text": "Replacement after split."},
+    )
+    assert second.status_code == 201, second.text
+    second = second.json()
+    audio = [item for item in studio.timeline(project)["clips"] if item["asset"]["kind"] == "audio"]
+    assert [item["clip_id"] for item in audio] == [second["clip_id"]]
+
+
 def test_narration_rejects_a_stale_revision_without_leaving_an_asset(tmp_path):
     studio, client, _drafts, project = build(tmp_path)
     draft = run_draft(client, project)
@@ -269,3 +315,24 @@ def test_control_exposes_narration_and_a_short_model_turn(tmp_path):
     pinned_result = pinned.json()["result"]
     assert pinned_result["provider_id"] == "nvidia_nim"
     assert pinned_result["role"] is None
+
+
+def test_model_turn_rejects_an_ambiguous_route_and_a_truncated_answer(tmp_path):
+    _studio, client, drafts, project = build(tmp_path)
+    route = f"/api/studio/projects/{project}/control/call"
+    both = client.post(route, json={
+        "name": "studio.model_turn",
+        "arguments": {"prompt": "PONG", "role": "writer", "provider_id": "nvidia_nim"},
+    })
+    assert both.status_code == 422, both.text
+
+    def truncated(*_args, **_kwargs):
+        return {
+            "text": "Part", "finish_reason": "length",
+            "routing": {"provider_id": "fixture"},
+        }
+
+    drafts.runtime.chat = truncated
+    response = client.post(route, json={"name": "studio.model_turn", "arguments": {"prompt": "PONG"}})
+    assert response.status_code == 409, response.text
+    assert "token limit" in response.json()["detail"]

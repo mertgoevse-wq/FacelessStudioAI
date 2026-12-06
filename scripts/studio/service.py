@@ -673,14 +673,16 @@ class StudioService:
 
     def place_narration(
         self, project_id: str, asset_id: str, expected_revision: int,
-        *, replace_clip_id: str | None = None,
+        *, replace_asset_ids: set[str] | None = None,
     ) -> dict[str, Any]:
         """Place narration on an audio track without changing picture or runtime.
 
         The clip starts at frame zero and is trimmed to the rendered sequence
         length, so existing cuts and the export runtime stay untouched. Track
         creation and insertion share one history snapshot: one Undo removes
-        the whole narration placement.
+        the whole narration placement. Every clip made from a previous
+        narration asset is removed in that same snapshot, including takes
+        restored by an Undo or split into several clips.
         """
         project = self.get_project(project_id)
         asset = self._asset_row(asset_id)
@@ -697,12 +699,18 @@ class StudioService:
             duration = asset_frames if sequence_frames <= 0 else min(asset_frames, sequence_frames)
             if duration <= 0:
                 raise StudioConflict("The narration is shorter than one frame at this frame rate.")
-            if replace_clip_id and replace_clip_id in timeline.clips:
-                previous = timeline.clips[replace_clip_id]
-                if timeline.tracks[previous["track_id"]]["track_type"] == "audio":
-                    # Regeneration replaces the studio's own previous narration
-                    # in the same snapshot, so one Undo restores it.
-                    timeline.remove_clip(replace_clip_id)
+            replaced_assets = set(replace_asset_ids or ())
+            replaced_assets.discard(asset_id)
+            if replaced_assets:
+                stale = [
+                    clip_id for clip_id, clip in timeline.clips.items()
+                    if clip["asset_id"] in replaced_assets
+                    and timeline.tracks[clip["track_id"]]["track_type"] == "audio"
+                ]
+                # Regeneration replaces every earlier take of this draft in
+                # the same snapshot, so one Undo restores the previous state.
+                for clip_id in stale:
+                    timeline.remove_clip(clip_id)
 
             def free(track: dict[str, Any]) -> bool:
                 for clip_id in track["clips"]:

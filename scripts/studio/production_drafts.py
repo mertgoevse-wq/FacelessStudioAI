@@ -455,10 +455,16 @@ class ProductionDrafts:
             asset = self.studio.import_asset(output, f"Narration {draft_id[:8]}.wav")
         finally:
             output.unlink(missing_ok=True)
+        prefix = f"Narration {draft_id[:8]}"
+        previous_assets = {
+            item["asset_id"] for item in self.studio.list_assets()
+            if item["kind"] == "audio" and item["name"].startswith(prefix)
+        }
+        previous_assets.discard(asset["asset_id"])
         try:
             placement = self.studio.place_narration(
                 project_id, asset["asset_id"], revision,
-                replace_clip_id=draft["narration"]["clip_id"],
+                replace_asset_ids=previous_assets,
             )
         except Exception:
             with suppress(StudioConflict, StudioNotFound, OSError):

@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-06T13:04:46.135450+00:00",
+  "checked_at": "2026-12-06T13:17:42.118403+00:00",
   "base": "http://127.0.0.1:8080",
   "project_id": "proj_59fbff6516e6",
   "title": "Narration Flow Bakery 06.12",
@@ -11,10 +11,16 @@
         "panelWidth": 279,
         "asideWidth": 312,
         "textWidth": 279,
-        "buttonWidth": 140.578125,
+        "buttonWidth": 133.796875,
         "textEditable": true,
         "overflow": false,
         "panelVisible": true
+      },
+      "reconcile": {
+        "after_undo": "Narration is not on the timeline. Generate it again to place a fresh take.",
+        "undo_button": "Generate local narration",
+        "after_redo": "Narration is on the audio track. Generate again to replace every earlier take in one step.",
+        "redo_button": "Replace local narration"
       },
       "console_errors": [],
       "page_errors": []
@@ -26,11 +32,12 @@
         "panelWidth": 279,
         "asideWidth": 312,
         "textWidth": 279,
-        "buttonWidth": 140.578125,
+        "buttonWidth": 133.796875,
         "textEditable": true,
         "overflow": false,
         "panelVisible": true
       },
+      "reconcile": null,
       "console_errors": [],
       "page_errors": []
     },
@@ -41,11 +48,12 @@
         "panelWidth": 303,
         "asideWidth": 336,
         "textWidth": 303,
-        "buttonWidth": 140.578125,
+        "buttonWidth": 133.796875,
         "textEditable": true,
         "overflow": false,
         "panelVisible": true
       },
+      "reconcile": null,
       "console_errors": [],
       "page_errors": []
     }

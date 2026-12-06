@@ -47,9 +47,9 @@ async function reloadStoryboard(projectId) {
 
 function onProjectEvent(event) {
   if (event.project_id !== state.project?.id) return;
-  if (event.kind.startsWith("draft_")) {
+  if (event.kind.startsWith("draft_") || event.kind === "narration_ready") {
     void productionDraft.refresh();
-  } else if (event.kind === "revision" && ["cinematographer", "agent"].includes(event.agent)) {
+  } else if (event.kind === "revision" && ["cinematographer", "agent", "narrator"].includes(event.agent)) {
     void reloadStoryboard(event.project_id).catch((error) => toast(error.message, true));
   } else if (event.kind === "render" && !state.rendering) {
     void loadLatestRender().catch((error) => toast(error.message, true));

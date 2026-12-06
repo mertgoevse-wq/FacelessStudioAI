@@ -58,8 +58,13 @@ def main(argv: list[str] | None = None) -> int:
                 console_errors: list[str] = []
                 page_errors: list[str] = []
                 page = browser.new_page(viewport={"width": width, "height": height})
-                page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
-                page.on("pageerror", lambda exc: page_errors.append(str(exc)))
+                page.on(
+                    "console",
+                    lambda message, errors=console_errors: (
+                        errors.append(message.text) if message.type == "error" else None
+                    ),
+                )
+                page.on("pageerror", lambda exc, errors=page_errors: errors.append(str(exc)))
                 try:
                     page.goto(base + "/studio/", wait_until="domcontentloaded", timeout=30000)
                     page.wait_for_function(
@@ -93,12 +98,41 @@ def main(argv: list[str] | None = None) -> int:
                     assert geometry["textEditable"]
                     assert not geometry["overflow"]
                     assert geometry["textValue"].strip()
+                    reconcile = None
+                    if width == VIEWPORTS[0][0]:
+                        page.wait_for_function(
+                            "() => document.querySelector('#draftNarrationNote').textContent.includes('on the audio track')",
+                            timeout=15000,
+                        )
+                        page.click("#btnUndo")
+                        page.wait_for_function(
+                            "() => document.querySelector('#draftNarrationNote').textContent.includes('not on the timeline')"
+                            " && document.querySelector('#draftNarrate').textContent.includes('Generate')",
+                            timeout=15000,
+                        )
+                        undo_note = page.inner_text("#draftNarrationNote")
+                        undo_label = page.inner_text("#draftNarrate")
+                        page.click("#btnRedo")
+                        page.wait_for_function(
+                            "() => document.querySelector('#draftNarrationNote').textContent.includes('on the audio track')"
+                            " && document.querySelector('#draftNarrate').textContent.includes('Replace')",
+                            timeout=15000,
+                        )
+                        reconcile = {
+                            "after_undo": undo_note,
+                            "undo_button": undo_label,
+                            "after_redo": page.inner_text("#draftNarrationNote"),
+                            "redo_button": page.inner_text("#draftNarrate"),
+                        }
+                        assert not console_errors, console_errors
+                        assert not page_errors, page_errors
                     assert not console_errors, console_errors
                     assert not page_errors, page_errors
                     results.append({
                         "viewport": f"{width}x{height}",
                         "status": "PASS",
                         "geometry": {key: value for key, value in geometry.items() if key != "textValue"},
+                        "reconcile": reconcile,
                         "console_errors": console_errors,
                         "page_errors": page_errors,
                     })
