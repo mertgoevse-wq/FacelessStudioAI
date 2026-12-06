@@ -69,7 +69,9 @@ Die offizielle Codex-Kontingentabfrage war in dieser Sitzung nicht verfügbar;
 
 **Konkreter Folgeauftrag.** Die Narration mit den Offline-Motion-Shots und
 einem lokal erzeugten Ambient-Bett kombinieren, Loudness messen und eine
-Ducking-Spur ergänzen. Danach die Sprachaufnahme im gepackten Windows-Build
+Ducking-Spur ergänzen. Für die nächste Ausbaustufe die Take-Texte als eigene
+Datensätze führen, damit ein per Undo wiederhergestellter Take seinen eigenen
+Text im Panel zeigt. Danach die Sprachaufnahme im gepackten Windows-Build
 prüfen. Für einen ChatGPT/Codex-autorisierten Turn zuerst die echte
 Nutzerfreigabe einholen; keine Zugangsdaten aus dem Vault übernehmen.
 
