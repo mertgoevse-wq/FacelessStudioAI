@@ -78,6 +78,35 @@ def test_invalid_edit_is_rejected_with_conflict(service, sample_asset):
         service.update_clip(project["id"], clip["clip_id"], {"source_in_frame": 55})
 
 
+def test_replace_visual_preserves_edit_and_undo(service, sample_asset, sample_audio, tmp_path):
+    from PIL import Image
+
+    project = service.create_project("Storyboard")["id"]
+    video_track = service.timeline(project)["tracks"][0]["track_id"]
+    card_file = tmp_path / "card.png"
+    Image.new("RGB", (160, 90), "blue").save(card_file)
+    card = service.import_asset(card_file, card_file.name)["asset_id"]
+    first = service.add_clip(project, video_track, card, 0, 25)["clip_id"]
+    second = service.add_clip(project, video_track, card, 25, 30)["clip_id"]
+    service.add_transition(project, first, second, "dissolve", 8)
+    timeline = service.timeline(project)
+    revision = timeline["revision"]
+    with pytest.raises(StudioConflict, match="sequence changed"):
+        service.replace_visual(project, first, sample_asset["asset_id"], revision - 1, 0)
+    with pytest.raises(StudioConflict, match="image or video"):
+        service.replace_visual(project, first, sample_audio["asset_id"], revision, 0)
+    with pytest.raises(StudioConflict, match="Clip überschreitet"):
+        service.replace_visual(project, first, sample_asset["asset_id"], revision, 1000)
+    result = service.replace_visual(project, first, sample_asset["asset_id"], revision, 5)
+    assert result["revision"] == revision + 1
+    assert result["clip"]["clip_id"] == first
+    assert result["clip"]["source_in_frame"] == 5
+    assert result["clip"]["start_frame"] == 0 and result["clip"]["duration_frames"] == 25
+    assert service.timeline(project)["transitions"] == timeline["transitions"]
+    service.restore_timeline(project, "undo", result["revision"])
+    assert service.timeline(project)["clips"][0]["asset_id"] == card
+
+
 def test_transition_requires_abutting_clips_and_overlap_is_reported(service, sample_asset):
     project = service.create_project("Übergang")
     timeline = service.timeline(project["id"])

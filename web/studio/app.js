@@ -49,7 +49,7 @@ function onProjectEvent(event) {
   if (event.project_id !== state.project?.id) return;
   if (event.kind.startsWith("draft_")) {
     void productionDraft.refresh();
-  } else if (event.kind === "revision" && event.agent === "cinematographer") {
+  } else if (event.kind === "revision" && ["cinematographer", "agent"].includes(event.agent)) {
     void reloadStoryboard(event.project_id).catch((error) => toast(error.message, true));
   } else if (event.kind === "render" && !state.rendering) {
     void loadLatestRender().catch((error) => toast(error.message, true));
@@ -348,6 +348,7 @@ async function loadAssets() {
   state.assets = assets;
   if (state.selectedAssetId && !assetById(state.selectedAssetId)) state.selectedAssetId = null;
   renderAssets();
+  renderReplacement();
   $("assetCount").textContent = String(assets.length);
   $("statusAssets").textContent = `${assets.length} source${assets.length === 1 ? "" : "s"}`;
 }
@@ -924,7 +925,55 @@ function fillInspector(clip) {
     : "This source has no audio. Gain is stored but inaudible.";
   $("gainNote").textContent = note;
   $("gainNote").className = "field-note" + (asset && asset.has_audio ? "" : " warn");
+  renderReplacement();
   renderTransitionList();
+}
+
+function renderReplacement() {
+  const clip = clipById(state.selectedClipId);
+  const panel = $("replaceMediaPanel");
+  panel.hidden = !clip || !state.timeline.tracks.some(
+    (track) => track.track_id === clip.track_id && track.track_type === "video",
+  );
+  if (panel.hidden) return;
+  const picker = $("replacementAsset");
+  const selected = picker.value;
+  picker.replaceChildren(new Option("Select a media source", ""));
+  for (const asset of state.assets) {
+    if (asset.asset_id === clip.asset_id || !["image", "video"].includes(asset.kind)) continue;
+    const option = new Option(asset.name, asset.asset_id);
+    if (asset.kind === "video" && Math.floor(asset.duration_s * state.timeline.fps + 1e-6) + 1 < clip.duration_frames) {
+      option.disabled = true;
+      option.textContent += " · too short";
+    }
+    picker.append(option);
+  }
+  if (Array.from(picker.options).some((item) => item.value === selected && !item.disabled)) picker.value = selected;
+  $("btnReplaceMedia").disabled = !picker.value;
+}
+
+async function replaceMedia() {
+  const clip = clipById(state.selectedClipId);
+  const asset = $("replacementAsset").value;
+  if (!clip || !asset) return;
+  const projectId = state.project.id;
+  $("btnReplaceMedia").disabled = true;
+  try {
+    await api(`/api/studio/projects/${projectId}/clips/${clip.clip_id}/replace-media`, {
+      method: "POST",
+      body: JSON.stringify({ asset_id: asset, revision: state.timeline.revision }),
+    });
+    if (state.project.id !== projectId) return;
+    await afterEdit();
+    if (state.project.id === projectId) {
+      selectClip(clip.clip_id);
+      toast("Picture replaced. The shot timing is unchanged.");
+    }
+  } catch (error) {
+    if (state.project.id === projectId) toast(`Could not replace the picture: ${error.message}`, true);
+  } finally {
+    renderReplacement();
+  }
 }
 
 function renderTransitionList() {
@@ -1366,6 +1415,11 @@ function bindUi() {
   $("clipGain").addEventListener("input", () => {
     $("gainValue").textContent = `${Number($("clipGain").value).toFixed(1)} dB`;
   });
+  $("replacementAsset").addEventListener("change", (event) => {
+    $("btnReplaceMedia").disabled = !event.target.value;
+  });
+  $("btnReplaceMedia").addEventListener("click", replaceMedia);
+  $("btnImportReplacement").addEventListener("click", () => $("fileInput").click());
 
   $("btnAddTrack").addEventListener("click", () => {
     $("trackName").value = "V2 — Overlay";

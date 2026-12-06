@@ -54,6 +54,7 @@ class Clip(BaseModel):
     asset_id: str
     start_frame: int
     duration_frames: int
+    source_in_frame: int
     asset_missing: bool
 
 
@@ -136,6 +137,18 @@ class RenderStatusRequest(NoArguments):
     pass
 
 
+class ReplaceVisual(NoArguments):
+    clip_id: str = Field(min_length=1, max_length=80)
+    asset_id: str = Field(pattern=r"^asset_[0-9a-f]{12}$")
+    revision: int = Field(ge=1)
+    source_in_frame: int = Field(default=0, ge=0)
+
+
+class ReplacedClip(BaseModel):
+    clip: Clip
+    revision: int
+
+
 class RenderState(BaseModel):
     id: str
     status: str
@@ -173,6 +186,7 @@ PRODUCTION_TOOLS = {
     "studio.place_storyboard": Tool("Place shot cards from a completed draft on an empty timeline.", PlaceStoryboard, StoryboardPlacement, True),
     "studio.start_render": Tool("Queue a local render for the given timeline revision.", StartRender, RenderObservation, True),
     "studio.render_status": Tool("Read the latest local render and its preview URL.", RenderStatusRequest, RenderObservation),
+    "studio.replace_visual": Tool("Replace a clip's visual source while keeping its timing.", ReplaceVisual, ReplacedClip, True),
 }
 
 
@@ -192,6 +206,12 @@ def _call(
         return RenderObservation.model_validate({"render": studio.start_render(project_id, expected_revision=arguments.revision)})
     if isinstance(arguments, RenderStatusRequest):
         return RenderObservation.model_validate({"render": studio.latest_render(project_id)})
+    if isinstance(arguments, ReplaceVisual):
+        swapped = studio.replace_visual(
+            project_id, arguments.clip_id, arguments.asset_id, arguments.revision, arguments.source_in_frame,
+            agent="agent",
+        )
+        return ReplacedClip.model_validate({**swapped, "clip": {**swapped["clip"], "asset_missing": False}})
     if drafts is not None:
         if isinstance(arguments, DraftStatusRequest):
             return DraftObservation.model_validate({"draft": drafts.latest(project_id)})

@@ -21,6 +21,8 @@ Unter **Live Cinema → Crew** kannst du mit einem Briefing oder einer
 Prompt-Vorlage starten. Die Oberfläche zeigt laufende Rollen und ihre
 gespeicherten Ergebnisse. **Build storyboard** legt aus dem Shotplan
 editierbare Karten in eine leere Timeline. **Render** exportiert ein MP4.
+Im Clip-Inspector tauscht **Replace picture** die Karte gegen ein importiertes
+Bild oder Video aus und behält die Schnittlänge.
 Über **REA** lässt sich der Export neben einer Referenz abspielen.
 
 Für die lokale Videoanalyse mit rea-video zusätzlich

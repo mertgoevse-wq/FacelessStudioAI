@@ -8,19 +8,19 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "79385a1",
-    "last_stable_commit": "a1301ed",
-    "active_checkpoint": "project-control-production",
+    "last_stable_commit": "b199dc8",
+    "active_checkpoint": "storyboard-source-replacement",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
-      "remaining_300m_percent": 47,
-      "remaining_10080m_percent": 58,
+      "remaining_300m_percent": 42,
+      "remaining_10080m_percent": 57,
       "reset_300m_europe_berlin": "2026-12-06T17:17:27+01:00",
       "reset_10080m_europe_berlin": "2026-12-10T16:51:19+01:00",
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "a1301ed is the stable baseline preceding the project-scoped production tools. Use git log for the exact HEAD."
+    "head_note": "b199dc8 is the stable baseline preceding visual source replacement. Use git log for the exact HEAD."
   },
   "crew_storyboard": {
     "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
@@ -30,6 +30,7 @@
     "evidence": "docs/mission/crew-live-2026-12-06.json",
     "control": "Separate local HTTP client verified crew, storyboard, versioned render and checks in the Chrome UI. Fixture exercised SSE-driven updates with no reload.",
     "control_evidence": "docs/mission/crew-control-live-2026-12-06.json",
+    "replace_visual_evidence": "docs/mission/crew-replace-visual-2026-12-06.json",
     "pending": "Authenticated Codex calls, generated footage and audio, packaged Windows QA"
   },
   "codex_app_server": {

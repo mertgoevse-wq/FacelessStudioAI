@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceless Studio AI — Signal</title>
-  <link rel="stylesheet" href="style.css?v=47">
+  <link rel="stylesheet" href="style.css?v=48">
   <link rel="stylesheet" href="workspaces.css?v=8">
 </head>
 <body>
@@ -286,6 +286,15 @@
               <button class="btn ghost danger" id="btnDeleteClip">Delete</button>
             </div>
 
+            <div class="replace-media" id="replaceMediaPanel" hidden>
+              <label class="field" for="replacementAsset">Replace picture</label>
+              <select id="replacementAsset"></select>
+              <div class="pane-actions">
+                <button class="btn small" id="btnReplaceMedia" type="button" disabled>Replace</button>
+                <button class="btn small ghost" id="btnImportReplacement" type="button">Import media</button>
+              </div>
+            </div>
+
             <div class="section-label">Transitions</div>
             <div class="transition-list" id="transitionList">
               <div class="list-empty">No transitions in this sequence.</div>
@@ -509,6 +518,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=60"></script>
+  <script type="module" src="app.js?v=61"></script>
 </body>
 </html>

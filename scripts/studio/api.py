@@ -8,6 +8,7 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
+from integrations.local_request import local_origin
 from pydantic import BaseModel, Field
 from storage.manager import GIB, StorageError, StorageInsufficient
 from studio.service import StudioConflict, StudioNotFound, StudioService
@@ -52,6 +53,12 @@ class ClipUpdate(BaseModel):
 
 class SplitRequest(BaseModel):
     at_frame: int
+
+
+class ReplaceVisualRequest(BaseModel):
+    asset_id: str = Field(pattern=r"^asset_[0-9a-f]{12}$")
+    revision: int = Field(ge=1)
+    source_in_frame: int = Field(default=0, ge=0)
 
 
 class HistoryRequest(BaseModel):
@@ -298,6 +305,11 @@ def register_studio_routes(
     @app.post("/api/studio/projects/{project_id}/clips/{clip_id}/split")
     def split_clip(project_id: str, clip_id: str, body: SplitRequest) -> dict[str, Any]:
         return service.split_clip(project_id, clip_id, body.at_frame)
+
+    @app.post("/api/studio/projects/{project_id}/clips/{clip_id}/replace-media")
+    def replace_media(project_id: str, clip_id: str, body: ReplaceVisualRequest, request: Request) -> dict[str, Any]:
+        local_origin(request, json_post=True)
+        return service.replace_visual(project_id, clip_id, body.asset_id, body.revision, body.source_in_frame)
 
     @app.delete("/api/studio/projects/{project_id}/clips/{clip_id}")
     def delete_clip(project_id: str, clip_id: str) -> dict[str, Any]:

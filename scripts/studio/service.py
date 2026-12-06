@@ -719,6 +719,31 @@ class StudioService:
             self._save(conn, project_id, timeline, revision, "editor", f"Clip bei Frame {at_frame} geteilt.")
         return {"left": left, "right": right, "revision": revision + 1}
 
+    def replace_visual(
+        self, project_id: str, clip_id: str, asset_id: str, revision: int, source_in: int, *, agent: str = "editor",
+    ) -> dict:
+        with self._lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            project = self.get_project(project_id)
+            timeline, current = self._timeline(conn, project_id)
+            if current != revision:
+                raise StudioConflict("The sequence changed. Load its latest revision and retry.")
+            if clip_id not in timeline.clips:
+                raise StudioNotFound(clip_id)
+            clip = timeline.get_clip(clip_id)
+            asset = self._asset_row(asset_id)
+            if timeline.tracks[clip["track_id"]]["track_type"] != "video" or asset["kind"] not in {"image", "video"}:
+                raise StudioConflict("Choose an image or video for a clip on a visual track.")
+            if asset["kind"] == "image" and source_in:
+                raise StudioConflict("A still image starts at source frame zero.")
+            self._validate_clip_media(asset_id, source_in, clip["duration_frames"], project["fps"])
+            if clip["asset_id"] == asset_id and clip["source_in_frame"] == source_in:
+                return {"clip": clip, "revision": current}
+            clip["asset_id"] = asset_id
+            clip["source_in_frame"] = source_in
+            self._save(conn, project_id, timeline, current, agent, f"Replaced media with {asset['name']}.")
+        return {"clip": clip, "revision": current + 1}
+
     def delete_clip(self, project_id: str, clip_id: str) -> dict[str, Any]:
         with self._lock, self._connect() as conn:
             timeline, revision = self._timeline(conn, project_id)

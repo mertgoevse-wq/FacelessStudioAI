@@ -1,5 +1,25 @@
 # Next Checkpoint
 
+## Bildmaterial im Storyboard austauschen · 06.12.2026
+
+**Replace picture** im Clip-Inspector importiert oder wählt Bildmaterial
+aus der Mediathek. Der Austausch behält Schnittposition, Dauer, Clip-ID und
+Übergänge. Im Browser wurde AURA ONE importiert, eingesetzt, per Undo und
+Redo gewechselt und als Teil einer 7-Sekunden-Sequenz gerendert. Ein
+separater HTTP-Aufruf setzte den Quell-In-Point über `studio.replace_visual`.
+[Nachweis](crew-replace-visual-2026-12-06.json)
+
+**Nächster Arbeitsauftrag für Claude oder Freebuff.** Einen bestätigten
+Bild- oder Videogenerator mit 0-EUR-Route pro Shot anbinden. Generierte
+Dateien durch den Media-Import führen und über `studio.replace_visual`
+platzieren. Den Export mit einem neuen Briefing und mindestens zwei
+unterschiedlichen erzeugten Medien prüfen. In einem separaten Schritt den
+lokalen Werkzeugvertrag aus einem authentifizierten Codex-Turn aufrufen.
+[Werkzeugvertrag](STUDIO_CONTROL.md)
+
+314 Tests bestanden, 7 abgewählt. Quotenstand beim Checkpoint 42 % im
+300-Minuten-Fenster und 57 % im Wochenfenster.
+
 ## Steuerung aus einem lokalen Agenten-Client · 06.12.2026
 
 Der Studio-Control-Vertrag enthält Start, Status und Stopp für den Draft,

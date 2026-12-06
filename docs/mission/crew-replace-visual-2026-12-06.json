@@ -1,0 +1,12 @@
+{
+  "browser": "Chromium 1366x920",
+  "source_fixture": "artifacts/productions/aura_one_commercial.mp4",
+  "import_from_inspector": true,
+  "clip_timing_preserved": true,
+  "undo_redo": true,
+  "previous_render_was_marked_stale": true,
+  "h264_mp4_seconds": 7,
+  "download_verified": true,
+  "page_errors": [],
+  "control_source_in_verified": true
+}

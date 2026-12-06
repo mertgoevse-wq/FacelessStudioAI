@@ -1223,3 +1223,13 @@ button { cursor: pointer; }
   .bin { display: none; }
   .chrome-actions .btn.ghost { display: none; }
 }
+.replace-media { display: grid; gap: 7px; padding: 10px 0; }
+.replace-media select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-deep);
+  color: var(--text);
+  font: inherit;
+}

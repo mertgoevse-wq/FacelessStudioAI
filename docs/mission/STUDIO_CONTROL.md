@@ -38,6 +38,11 @@ Ein lokaler Client kann diese Reihenfolge verwenden.
 4. `studio.start_render` übernimmt die neue `revision`.
    `studio.render_status` liefert anschließend Status und Wiedergabe-URL.
 
+`studio.replace_visual` tauscht mit `clip_id`, `asset_id`, aktueller
+`revision` und optionalem `source_in_frame` ein Bild oder Video auf
+einer Bildspur aus. Clip-ID, Timeline-Start, Dauer und Übergänge bleiben
+erhalten. Zulässige Medien stammen aus der lokalen Studiomediathek.
+
 In **Live Cinema** aktualisieren die Projektereignisse Crew, Timeline und
 Programmmonitor auch dann, wenn ein separater lokaler Client die Aktion
 auslöst. Die Werkzeugliste enthält die JSON-Schemata für alle Aufrufe.
