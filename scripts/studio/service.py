@@ -286,6 +286,12 @@ class StudioService:
     def get_asset(self, asset_id: str) -> dict[str, Any]:
         return self._asset_public(self._asset_row(asset_id))
 
+    def asset_file(self, asset_id: str) -> Path:
+        path = (self.media_dir / self._asset_row(asset_id)["filename"]).resolve()
+        if not path.is_relative_to(self.media_dir.resolve()) or not path.is_file():
+            raise StudioNotFound(asset_id)
+        return path
+
     @property
     def storage_restart_required(self) -> bool:
         return self._storage_restart_required

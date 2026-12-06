@@ -204,6 +204,17 @@ async function boot() {
     } else {
       await createProject("Untitled sequence", 1920, 1080, 30, true);
     }
+    if (new URLSearchParams(location.search).get("from") === "rea") {
+      const brief = sessionStorage.getItem("faceless.rea.brief");
+      if (brief) {
+        $("workspaceMode").value = "live";
+        $("workspaceMode").dispatchEvent(new Event("change"));
+        switchTab("draft");
+        $("productionBrief").value = brief;
+        sessionStorage.removeItem("faceless.rea.brief");
+        $("productionBrief").focus();
+      }
+    }
     await loadRuntime();
   } catch (error) {
     $("statusDot").className = "status-dot bad";
@@ -405,6 +416,9 @@ function renderAssets() {
   const totalSeconds = state.assets.reduce((sum, asset) => sum + (asset.duration_s || 0), 0);
   $("binSummary").textContent = `${state.assets.length} src · ${secondsLabel(totalSeconds)}`;
   $("btnAddToTimeline").disabled = !state.selectedAssetId;
+  const referenceAsset = assetById(state.selectedAssetId);
+  $("referenceLink").href = referenceAsset?.kind === "video"
+    ? `/rea/?asset=${encodeURIComponent(referenceAsset.asset_id)}` : "/rea/";
   workspaces.update();
 }
 

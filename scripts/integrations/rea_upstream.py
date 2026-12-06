@@ -81,8 +81,8 @@ def status() -> dict[str, Any]:
         "validator_available": _has_videomd(),
         "videomd_version": VIDEOMD_VERSION,
         "note": (
-            "Gepinntes Git-Submodule. Analyse bleibt Upstream-CLI; das Studio "
-            "liest und validiert deren VIDEO.md-Pakete."
+            "Gepinnter Git-Checkout. Das Studio führt die Upstream-Analyse "
+            "lokal aus und validiert deren VIDEO.md-Pakete."
             if available
             else "Submodule nicht initialisiert. `git submodule update --init rea-video` ausführen."
         ),

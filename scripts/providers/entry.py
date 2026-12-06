@@ -19,6 +19,7 @@ from gym.champion import DEFAULT_CHAMPION, load_champion
 from integrations.api import register_upstream_routes
 from integrations.chatgpt_account import ChatGPTAccounts, register_chatgpt_routes
 from integrations.codex_app_server import register_codex_routes
+from integrations.reference_studio import ReferenceStudio, register_reference_routes
 from storage.manager import StorageManager
 from studio.api import register_studio_routes
 from studio.control import register_control_routes
@@ -79,6 +80,7 @@ def build_app(
     register_control_routes(app, studio)
     register_draft_routes(app, ProductionDrafts(studio, runtime))
     register_upstream_routes(app, REA_DIR)
+    register_reference_routes(app, ReferenceStudio(studio))
     register_codex_routes(app, data_root())
     register_chatgpt_routes(app, ChatGPTAccounts(store.db_path.with_suffix(".chatgpt.db"), secret_protector))
     app.mount(

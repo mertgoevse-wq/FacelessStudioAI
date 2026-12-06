@@ -17,6 +17,13 @@ Ein frischer Checkout benötigt die Pakete aus `requirements.txt`.
 FFmpeg und FFprobe müssen im PATH liegen. Die KI-Verbindungen sind
 im Studio über **AI Accounts** erreichbar.
 
+Für die lokale Videoanalyse mit rea-video zusätzlich
+`.\.venv\Scripts\python.exe -m pip install -r requirements-rea.txt` ausführen.
+Unter **REA** im Studio lässt sich ein Video importieren, untersuchen und als
+geprüftes VIDEO.md-Paket exportieren. Aus der Schnittfolge und eigenen
+Änderungswünschen lässt sich ein neuer Produktionsentwurf vorbereiten.
+[REA-Anleitung](docs/release/REA_GUIDE.md)
+
 ## Repositorys und Projektquellen
 
 | Projekt | Einsatz |

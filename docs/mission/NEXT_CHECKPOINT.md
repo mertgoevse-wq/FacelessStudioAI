@@ -1,5 +1,26 @@
 # Next Checkpoint
 
+## Upstream-Referenzanalyse · 06.12.2026
+
+**REA** startet aus dem Studio heraus den gepinnten lokalen
+[rea-video](https://github.com/JuneYaooo/rea-video)-Prozess für importierte
+Videos. Der Browserlauf mit AURA ONE erfasste zwei Einstellungen bei
+0 und 8,583 Sekunden, prüfte die Wiedergabe neben einem zweiten Video,
+den Bericht, den ZIP-Download mit anschließendem `videomd.check`,
+die Persistenz und die Übernahme eines Änderungswunsches in den Draft-Inspector.
+Der Lauf nutzte einen isolierten Datenordner und lokale MP4-Dateien.
+[Browsernachweis](rea-browser-2026-12-06.json) ·
+[Screenshot](rea-browser-2026-12-06.png) ·
+[Setup und Bedienung](../release/REA_GUIDE.md)
+
+**Nächster Schritt.** Aus einem echten Studio-Entwurf mit REA-Schnittprofil
+eine neue Sequenz erzeugen, diese lokal rendern und im Vergleichsplayer
+öffnen. Danach die Upstream-Analyse im gepackten Windows-Build nachweisen.
+
+Die Projektsuite meldete 311 bestanden und 7 abgewählt. Ruff und
+`node --check` waren sauber. Die offizielle Quotenabfrage meldete während
+des Checkpoints 75 % im 300-Minuten-Fenster und 62 % im Wochenfenster.
+
 ## Live-8080-Verifikation · 05.12.2026
 
 Der laufende Studio-Prozess auf **127.0.0.1:8080** (PID 32188) wurde nach einer Vorprüfung

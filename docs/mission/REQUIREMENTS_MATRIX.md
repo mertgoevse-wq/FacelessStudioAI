@@ -31,14 +31,14 @@ früherer Stand 193 Tests mit Upstream-Inhalten; Clean-Archiv 188 passed/5 skipp
 | R-07 | P0 | Projekte/Timeline persistent bearbeiten | VERIFIED | SQLite + HTTP + UI-Klicks, Revisionen, Drag/Trim/Split, echter Asset-Bezug |
 | R-08 | P0 | Timeline real rendern | VERIFIED | 3,6-s-MP4 aus echten Medien, Dissolve/Gain/AAC, 72.112 B, im Monitor abgespielt |
 | R-09 | P0 | Sichtbare Agentenarbeit | PARTIAL | echte Server-Events; keine OS-Cursor/Automation |
-| R-10 | P0 | REA-Analyse | INTEGRATED | echte FFmpeg-Messungen an 2 Filmen, API/UI + VIDEO.md |
-| R-11 | P1 | Upstream rea-video/capsule-cinema | PARTIAL | Submodule gepinnt, Apache-2.0, Adapter, Windows-Pfad-Shim; `art_motion` 0 Fehler, lokale Capsule 0/0 validiert; keine Provider-Generierung |
-| R-12 | P1 | VIDEO.md Import/Export | VERIFIED | nativer Export nach VIDEO.md v1, 6-Shot-Paket mit `videomd==1.2.0` validiert |
+| R-10 | P0 | REA-Analyse | INTEGRATED | Medienimport und gepinnter Offline-Upstream im Studio mit Shot-Timeline, Keyframes, Bericht und Vergleichsplayer |
+| R-11 | P1 | Upstream [rea-video](https://github.com/JuneYaooo/rea-video)/[capsule-cinema](https://github.com/JuneYaooo/capsule-cinema) | PARTIAL | Upstream-Analyse im Quellruntime; `art_motion` und lokale Capsule validiert; Capsule-Produktion und Windows-Paket offen |
+| R-12 | P1 | VIDEO.md Import/Export | VERIFIED | Upstream-ZIP nach Download und Entpacken mit `videomd==1.2.0` validiert; älterer nativer Export ebenfalls geprüft |
 | R-13 | P0 | Effects Studio mit echten Previews | PARTIAL | 21 Vorschauen + Galerie; kein Parameter-Inspector |
 | R-14 | P0 | Template-Marketplace | VERIFIED | 6 Vorschauen + Kontaktbogen + Galerie |
 | R-15 | P0 | Premium-Commercial | VERIFIED | 16,708 s, 3 Frames geprüft |
 | R-16 | P0 | What-if-Doku ~120 s | VERIFIED | 120,208 s, 6 Shots, 4 Frames geprüft |
-| R-17 | P1 | REA-Rekonstruktion als neuer Film | NOT STARTED | Blueprint existiert, kein Generator |
+| R-17 | P1 | REA-Rekonstruktion als neuer Film | PARTIAL | Schnittprofil und Änderungswünsche werden in den Studio-Entwurf übernommen; Generierung und Export aus dem Referenzworkflow offen |
 | R-18 | P1 | Remotion/Blender-Explainer | NOT STARTED | nur FFmpeg-Templates |
 | R-19 | P2 | Character Continuity | NOT STARTED | — |
 | R-20 | P1 | Studio Gym Tasks | VERIFIED | 12/12 verified, 10/12 direct |

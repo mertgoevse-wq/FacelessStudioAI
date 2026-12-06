@@ -1,0 +1,34 @@
+{
+  "upstream_commit": "601e82b76234690de3101fcf8d43d01956cea1e3",
+  "fixture": "artifacts/productions/aura_one_commercial.mp4",
+  "comparison_fixture": "artifacts/productions/what_if_slow_earth.mp4",
+  "duration_seconds": 16.708,
+  "shots": [
+    {
+      "index": 1,
+      "start": 0.0,
+      "end": 8.583
+    },
+    {
+      "index": 2,
+      "start": 8.583,
+      "end": 16.708
+    }
+  ],
+  "browser": "Chromium, 1366x920, isolierter Quellruntime",
+  "checks": {
+    "studio_entry": true,
+    "direct_video_import": true,
+    "seek_to_second_shot": true,
+    "both_videos_played": true,
+    "report_images_loaded": true,
+    "zip_members": 52,
+    "zip_validation_errors": [],
+    "zip_source_paths_relative": true,
+    "raw_api_restricted": true,
+    "reload_persistence": true,
+    "draft_prefill": true,
+    "page_errors": [],
+    "external_provider_calls": 0
+  }
+}
