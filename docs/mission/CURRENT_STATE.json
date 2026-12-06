@@ -202,7 +202,7 @@
     "active_server": {
       "url": "http://127.0.0.1:8080",
       "source_commit": "b24dc78",
-      "pid": 33264,
+      "pid": 14792,
       "health": "HTTP 200; version 2.8.0 Signal; model-turn default 512; narration and event stream live",
       "role_matrix": "HTTP 200; 12 roles, 11 providers, 121303 assignments (unchanged by this feature)",
       "flow_handoff": "assisted/manual unchanged",
