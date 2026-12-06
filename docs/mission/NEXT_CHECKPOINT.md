@@ -15,8 +15,9 @@ Pollinations und Kilo. Sein lokaler Export ist 8 Sekunden lang.
 [Verbindungsanleitung](STUDIO_CONTROL.md)
 
 325 Tests bestanden, 7 abgewählt. Ruff und die JavaScript-Syntaxprüfungen
-waren sauber. Die offizielle Statusabfrage vor dem abschließenden Commit
-meldete 10 % im 300-Minuten-Fenster und 52 % im Wochenfenster.
+waren sauber. Die offizielle Statusabfrage meldete **8 %** im
+300-Minuten-Fenster und **52 %** im Wochenfenster. Die Feature-Arbeit
+endete an dieser Grenze.
 
 **Konkreter Folgeauftrag.** Aus einem fertigen Draft editierbaren Sprechertext
 anzeigen und mit der vorhandenen Windows-SAPI-Narration aus

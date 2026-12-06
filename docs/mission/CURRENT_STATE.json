@@ -8,19 +8,19 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "79385a1",
-    "last_stable_commit": "71ebbff",
+    "last_stable_commit": "a3b5033",
     "active_checkpoint": "offline-motion-and-mcp-handoff",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
-      "remaining_300m_percent": 10,
+      "remaining_300m_percent": 8,
       "remaining_10080m_percent": 52,
       "reset_300m_europe_berlin": "2026-12-06T17:17:27+01:00",
       "reset_10080m_europe_berlin": "2026-12-10T16:51:19+01:00",
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "71ebbff is the stable baseline containing the offline visuals and stdio MCP. Use git log for the exact HEAD."
+    "head_note": "a3b5033 is the final verified feature and evidence checkpoint. Feature development stopped at the official 8% reserve."
   },
   "crew_storyboard": {
     "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
