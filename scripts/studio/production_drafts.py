@@ -470,7 +470,8 @@ class ProductionDrafts:
                 raise StudioConflict(str(error)) from error
             if not output.is_file() or output.stat().st_size <= 1024:
                 raise StudioConflict("Local SAPI narration produced no usable audio on this machine.")
-            asset = self.studio.import_asset(output, f"Narration {draft_id[:8]}.wav")
+            stamp = _now()[11:23].replace(":", "").replace(".", "")
+            asset = self.studio.import_asset(output, f"Narration {draft_id[:8]} {stamp}.wav")
         finally:
             output.unlink(missing_ok=True)
         prefix = f"Narration {draft_id[:8]}"
