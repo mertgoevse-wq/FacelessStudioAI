@@ -26,6 +26,7 @@ from providers.catalog import (
 from providers.credentials import CredentialVault
 from providers.omniroute import OmniRouteAdapter
 from providers.openai_compat import OpenAICompatibleAdapter
+from providers.ovhcloud import OVHcloudAnonymousAdapter
 from providers.policy import CostDecision, CostPolicy
 from providers.rate_gate import RateGate
 from providers.roles import ROLE_DEFINITIONS, ROLE_TARGET_SLOTS, RoleCaster
@@ -66,7 +67,10 @@ def _factory_for(spec: ProviderSpec) -> AdapterFactory:
             if spec.local_rpm is not None
             else {}
         )
-        adapter = OmniRouteAdapter if spec.provider_id == "omniroute" else OpenAICompatibleAdapter
+        adapter = {
+            "omniroute": OmniRouteAdapter,
+            "ovhcloud_free": OVHcloudAnonymousAdapter,
+        }.get(spec.provider_id, OpenAICompatibleAdapter)
         return adapter(
             provider_id=spec.provider_id,
             display_name=spec.display_name,
@@ -338,7 +342,7 @@ class ProviderService:
         pricing = metadata.get("pricing")
         if not isinstance(pricing, dict):
             return False
-        for key in ("prompt", "completion"):
+        for key in ("prompt", "completion", "input", "output", "request", "image", "audio", "cache_read", "cache_write"):
             try:
                 if float(pricing.get(key)) > 0:
                     return True
@@ -474,7 +478,7 @@ class ProviderService:
             self.vault.save(preset.preset_id, key)
         else:
             self.vault.delete(preset.preset_id)
-        if preset_id == "omniroute":
+        if preset_id in {"omniroute", "ovhcloud_free"}:
             self._save_discovered_models(self._require_provider(preset_id), models)
         detail = (
             "Verbindung erfolgreich geprüft (anonymes Free-Modell)"

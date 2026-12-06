@@ -30,7 +30,7 @@ früherer Stand 193 Tests mit Upstream-Inhalten; Clean-Archiv 188 passed/5 skipp
 | R-06 | P0 | Desktop-App tatsächlich starten | VERIFIED | Portable-EXE aus frischem Checkout mit frischem Datenordner und `FACELESS_HEADLESS`; Edge-App-Fenster nicht erneut visuell geprüft |
 | R-07 | P0 | Projekte/Timeline persistent bearbeiten | VERIFIED | SQLite + HTTP + UI-Klicks, Revisionen, Drag/Trim/Split, echter Asset-Bezug |
 | R-08 | P0 | Timeline real rendern | VERIFIED | 3,6-s-MP4 aus echten Medien, Dissolve/Gain/AAC, 72.112 B, im Monitor abgespielt |
-| R-09 | P0 | Sichtbare Agentenarbeit | PARTIAL | echte Server-Events; keine OS-Cursor/Automation |
+| R-09 | P0 | Sichtbare Agentenarbeit | PARTIAL | Live-Cinema zeigt echte parallele Crew-Zustände, einzelne Ergebnisse und Timeline-Änderungen; Desktop-Steuerung durch Agenten offen |
 | R-10 | P0 | REA-Analyse | INTEGRATED | Medienimport und gepinnter Offline-Upstream im Studio mit Shot-Timeline, Keyframes, Bericht und Vergleichsplayer |
 | R-11 | P1 | Upstream [rea-video](https://github.com/JuneYaooo/rea-video)/[capsule-cinema](https://github.com/JuneYaooo/capsule-cinema) | PARTIAL | Upstream-Analyse im Quellruntime; `art_motion` und lokale Capsule validiert; Capsule-Produktion und Windows-Paket offen |
 | R-12 | P1 | VIDEO.md Import/Export | VERIFIED | Upstream-ZIP nach Download und Entpacken mit `videomd==1.2.0` validiert; älterer nativer Export ebenfalls geprüft |
@@ -38,7 +38,7 @@ früherer Stand 193 Tests mit Upstream-Inhalten; Clean-Archiv 188 passed/5 skipp
 | R-14 | P0 | Template-Marketplace | VERIFIED | 6 Vorschauen + Kontaktbogen + Galerie |
 | R-15 | P0 | Premium-Commercial | VERIFIED | 16,708 s, 3 Frames geprüft |
 | R-16 | P0 | What-if-Doku ~120 s | VERIFIED | 120,208 s, 6 Shots, 4 Frames geprüft |
-| R-17 | P1 | REA-Rekonstruktion als neuer Film | PARTIAL | Schnittprofil und Änderungswünsche werden in den Studio-Entwurf übernommen; Generierung und Export aus dem Referenzworkflow offen |
+| R-17 | P1 | REA-Rekonstruktion als neuer Film | PARTIAL | Schnittprofil übernehmbar, Shotplan als editierbares Storyboard renderbar und in REA vergleichbar; generierte Filmszenen und Audio aus dem Brief offen |
 | R-18 | P1 | Remotion/Blender-Explainer | NOT STARTED | nur FFmpeg-Templates |
 | R-19 | P2 | Character Continuity | NOT STARTED | — |
 | R-20 | P1 | Studio Gym Tasks | VERIFIED | 12/12 verified, 10/12 direct |

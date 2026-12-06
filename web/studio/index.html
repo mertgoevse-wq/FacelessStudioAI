@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceless Studio AI — Signal</title>
   <link rel="stylesheet" href="style.css?v=47">
-  <link rel="stylesheet" href="workspaces.css?v=7">
+  <link rel="stylesheet" href="workspaces.css?v=8">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true">
@@ -231,7 +231,7 @@
           <button class="tab active" id="tab-btn-clip" data-tab="clip" role="tab" aria-selected="true" aria-controls="tab-clip">Clip</button>
           <button class="tab" id="tab-btn-sequence" data-tab="sequence" role="tab" aria-selected="false" aria-controls="tab-sequence">Sequence</button>
           <button class="tab" id="tab-btn-receipt" data-tab="receipt" role="tab" aria-selected="false" aria-controls="tab-receipt">Receipt</button>
-          <button class="tab" id="tab-btn-draft" data-tab="draft" role="tab" aria-selected="false" aria-controls="tab-draft">Draft</button>
+          <button class="tab" id="tab-btn-draft" data-tab="draft" role="tab" aria-selected="false" aria-controls="tab-draft">Crew</button>
         </div>
 
         <div class="tabpane active" id="tab-clip" role="tabpanel" aria-labelledby="tab-btn-clip">
@@ -362,23 +362,41 @@
         </div>
 
         <div class="tabpane" id="tab-draft" role="tabpanel" aria-labelledby="tab-btn-draft" hidden>
+          <header class="crew-heading">
+            <h2>Production crew</h2>
+            <a href="/providers/#ai-accounts" target="_blank" rel="noopener">AI Accounts</a>
+          </header>
           <form id="productionDraftForm" class="production-draft-form">
             <label class="field" for="productionBrief">Production brief</label>
+            <select id="draftTemplate" aria-label="Prompt template">
+              <option value="">Start from a template</option>
+              <option value="product">Product launch</option>
+              <option value="explainer">Animated explainer</option>
+              <option value="short">Short documentary</option>
+            </select>
             <textarea id="productionBrief" maxlength="4000" minlength="5" rows="5"
-              placeholder="Audience, duration, format, tone and any required details" required></textarea>
-            <p class="dim draft-note">The brief and each draft are sent to the configured free or local text models.</p>
-            <label class="draft-note" style="display:flex;gap:8px;align-items:flex-start">
-              <input id="draftParallel" type="checkbox">
-              <span>Optional parallel crew: writer and researcher start together, followed by shot plan and sound, then QA.</span>
+              placeholder="Describe the film, audience and visual direction" required></textarea>
+            <label class="crew-mode">
+              <input id="draftParallel" type="checkbox" checked>
+              <span>Run roles in parallel</span>
             </label>
+            <p class="crew-note">Sends the brief and draft context to configured free or local text models.</p>
             <div class="draft-actions">
-              <button type="submit" class="btn small accent" id="draftStart" disabled>Generate draft</button>
+              <button type="submit" class="btn small accent" id="draftStart" disabled>Start crew</button>
               <button type="button" class="btn small" id="draftCancel" hidden>Stop after request</button>
               <button type="button" class="btn small" id="draftFlow" disabled>Open Flow (assisted)</button>
             </div>
-            <p class="dim draft-note">Google Flow: Studio prepares and copies a prompt, then opens Flow in a new tab. Sign-in and generation remain manual; there is no account API automation.</p>
+            <label id="draftFlowPrompt" class="crew-note" hidden>
+              Prepared Flow prompt
+              <textarea rows="4" readonly></textarea>
+            </label>
           </form>
-          <p id="draftStatus" class="dim" role="status">No production draft yet.</p>
+          <p id="draftStatus" class="crew-status" role="status">Ready for your brief</p>
+          <ul id="draftCrew" class="crew-list" aria-label="Crew activity"></ul>
+          <div class="crew-storyboard" id="draftStoryboardPanel" hidden>
+            <button type="button" class="btn small" id="draftStoryboard">Build storyboard</button>
+            <p class="crew-note" id="draftStoryboardNote">Place editable shot cards on an empty timeline.</p>
+          </div>
           <div id="draftResults"></div>
         </div>
       </aside>
@@ -491,6 +509,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=55"></script>
+  <script type="module" src="app.js?v=58"></script>
 </body>
 </html>

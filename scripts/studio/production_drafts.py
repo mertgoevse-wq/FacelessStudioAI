@@ -17,6 +17,7 @@ from providers.base import ProviderError, reported_cost
 from providers.runtime import ProviderRuntime
 from pydantic import BaseModel, Field
 from studio.service import StudioConflict, StudioService, _now
+from studio.storyboard import build_storyboard
 
 ACTIVE = {"queued", "running", "cancelling"}
 LEASE_SECONDS = 900
@@ -70,6 +71,10 @@ class FlowHandoffRequest(BaseModel):
     format: str = Field(default="9:16", pattern=r"^(9:16|16:9|1:1)$")
 
 
+class StoryboardRequest(BaseModel):
+    revision: int = Field(ge=1)
+
+
 class ProductionDrafts:
     def __init__(self, studio: StudioService, runtime: ProviderRuntime) -> None:
         self.studio = studio
@@ -80,6 +85,23 @@ class ProductionDrafts:
         data = dict(row)
         data.pop("lease_until", None)
         data["results"] = json.loads(data["results"])
+        completed = {item["role"] for item in data["results"]}
+        data["parallel"] = bool(data["parallel"] or completed.intersection({"researcher", "sound"}))
+        groups = PARALLEL_GROUPS if data["parallel"] else tuple((task,) for task in TASKS)
+        current_role = data["current_role"]
+        active = data["status"] in {"running", "cancelling"}
+        data["crew"] = [
+            {
+                "role": role,
+                "status": (
+                    "done" if role in completed
+                    else "running" if active and current_role == group[0][0]
+                    else "waiting" if data["status"] in ACTIVE
+                    else "stopped"
+                ),
+            }
+            for group in groups for role, _ in group
+        ]
         return data
 
     @staticmethod
@@ -145,9 +167,9 @@ class ProductionDrafts:
                     raise StudioConflict("A production draft is already running for this sequence.")
                 self._expire(conn, latest)
             conn.execute(
-                "INSERT INTO production_drafts (id, project_id, brief, status, created_at, updated_at, lease_until) "
-                "VALUES (?, ?, ?, 'queued', ?, ?, ?)",
-                (draft_id, project_id, brief.strip(), now, now, time.time() + LEASE_SECONDS),
+                "INSERT INTO production_drafts (id, project_id, brief, status, created_at, updated_at, lease_until, parallel) "
+                "VALUES (?, ?, ?, 'queued', ?, ?, ?, ?)",
+                (draft_id, project_id, brief.strip(), now, now, time.time() + LEASE_SECONDS, parallel),
             )
             self.studio._event(conn, project_id, "producer", "draft_queued", "Production draft queued.")
             draft = self._public(conn.execute(
@@ -161,7 +183,7 @@ class ProductionDrafts:
 
     def _update(
         self, draft_id: str, project_id: str, *, status: str, role: str, kind: str, message: str,
-        results: list[dict[str, Any]], error: str | None = None,
+        results: list[dict[str, Any]], error: str | None = None, group_role: str | None = None,
     ) -> bool:
         with closing(self.studio._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
@@ -175,7 +197,7 @@ class ProductionDrafts:
             conn.execute(
                 "UPDATE production_drafts SET status = ?, current_role = ?, updated_at = ?, lease_until = ?, "
                 "results = ?, error = ? WHERE id = ?",
-                (status, role if status == "running" else None, _now(), time.time() + LEASE_SECONDS,
+                (status, (group_role or role) if status == "running" else None, _now(), time.time() + LEASE_SECONDS,
                  json.dumps(results, ensure_ascii=False), error, draft_id),
             )
             self.studio._event(conn, project_id, role, kind, message)
@@ -302,6 +324,7 @@ class ProductionDrafts:
                             f"{item_role.capitalize()} started in parallel.",
                         )
                 completed: dict[str, dict[str, Any]] = {}
+                failures: dict[str, Exception] = {}
                 with ThreadPoolExecutor(max_workers=len(group)) as pool:
                     futures = {
                         pool.submit(
@@ -314,34 +337,29 @@ class ProductionDrafts:
                         role = item_role
                         try:
                             completed[item_role] = future.result()
-                        except ProviderError as error:
-                            detail = self._failure_detail(item_role, error)
-                            self._update(
-                                draft_id, project_id, status="failed", role=item_role,
-                                kind="draft_failed",
-                                message=f"{item_role.capitalize()} · provider request failed ({type(error).__name__}).",
-                                results=results,
-                                error=detail,
-                            )
-                            return
                         except Exception as error:  # noqa: BLE001
-                            LOGGER.error("Parallel draft %s task failed: %s", draft_id, type(error).__name__)
-                            self._update(
-                                draft_id, project_id, status="failed", role=item_role,
-                                kind="draft_failed",
-                                message="A crew member stopped after an internal error.",
-                                results=results,
-                                error="The studio could not complete this crew task.",
-                            )
+                            failures[item_role] = error
+                            continue
+                        saved = [completed[key] for key, _ in group if key in completed]
+                        if not self._update(
+                            draft_id, project_id, status="running", role=item_role, group_role=group[0][0],
+                            kind="draft_task_done", message=f"{item_role.capitalize()} saved a draft.",
+                            results=[*results, *saved],
+                        ):
                             return
-                group_results = [completed[item_role] for item_role, _ in group]
-                results.extend(group_results)
-                if not self._update(
-                    draft_id, project_id, status="running", role=group[0][0],
-                    kind="draft_task_done",
-                    message=f"{', '.join(item[0] for item in group)} finished.",
-                    results=results,
-                ):
+                results.extend(completed[key] for key, _ in group if key in completed)
+                if failures:
+                    role = next(key for key, _ in group if key in failures)
+                    error = failures[role]
+                    detail = (
+                        self._failure_detail(role, error) if isinstance(error, ProviderError)
+                        else "The studio could not complete this crew task."
+                    )
+                    self._update(
+                        draft_id, project_id, status="failed", role=role, kind="draft_failed",
+                        message=f"{role.capitalize()} · task failed ({type(error).__name__}).",
+                        results=results, error=detail,
+                    )
                     return
             self._update(
                 draft_id, project_id, status="done", role="producer", kind="draft_done",
@@ -391,6 +409,16 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     def cancel(project_id: str, draft_id: str, request: Request) -> dict[str, Any]:
         local_origin(request, json_post=True)
         return {"draft": drafts.cancel(project_id, draft_id)}
+
+    @app.post("/api/studio/projects/{project_id}/production-draft/{draft_id}/storyboard", status_code=201)
+    def storyboard(project_id: str, draft_id: str, body: StoryboardRequest, request: Request) -> dict[str, Any]:
+        local_origin(request, json_post=True)
+        draft = drafts.latest(project_id)
+        if not draft or draft["id"] != draft_id or draft["status"] != "done":
+            raise StudioConflict("The storyboard requires the latest completed production draft.")
+        shot_plan = next((item["text"] for item in draft["results"] if item["role"] == "cinematographer"), "")
+        project = drafts.studio.get_project(project_id)
+        return build_storyboard(drafts.studio, project, shot_plan, body.revision)
 
     @app.post("/api/studio/google-flow/handoff")
     def google_flow_handoff(body: FlowHandoffRequest, request: Request) -> dict[str, Any]:

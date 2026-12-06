@@ -129,7 +129,19 @@ def test_draft_runs_sequenced_provider_tasks_and_saves_results(tmp_path):
     assert "Result 2" in runtime.prompts[2]
     events = client.get(f"/api/studio/projects/{project}/events").json()["events"]
     assert sum(item["kind"] == "draft_task_done" for item in events) == 3
-    assert client.get(f"/api/studio/projects/{project}/timeline").json()["clips"] == []
+    timeline_path = f"/api/studio/projects/{project}/timeline"
+    empty = client.get(timeline_path).json()
+    assert empty["clips"] == []
+    storyboard = f"{path}/{draft['id']}/storyboard"
+    assert client.post(storyboard, json={"revision": empty["revision"] + 1}).status_code == 409
+    placed = client.post(storyboard, json={"revision": empty["revision"]})
+    assert placed.status_code == 201
+    timeline = client.get(timeline_path).json()
+    assert timeline["revision"] == empty["revision"] + 1
+    assert len(timeline["clips"]) == 1
+    assert timeline["clips"][0]["asset"]["kind"] == "image"
+    assert timeline["history"]["undo"]
+    assert client.post(storyboard, json={"revision": timeline["revision"]}).status_code == 409
 
 
 def test_cancel_draft_stops_follow_up_provider_requests(tmp_path):
@@ -243,6 +255,8 @@ def test_parallel_draft_runs_crew_and_persists_five_results(tmp_path):
                 break
             time.sleep(0.01)
         assert len(runtime.prompts) >= 2, "writer and researcher did not start together"
+        crew = client.get(path).json()["draft"]["crew"]
+        assert [item["role"] for item in crew if item["status"] == "running"] == ["writer", "researcher"]
     finally:
         runtime.unblock.set()
 
@@ -256,4 +270,4 @@ def test_parallel_draft_runs_crew_and_persists_five_results(tmp_path):
     events = client.get(f"/api/studio/projects/{project}/events").json()["events"]
     started = [item for item in events if item["kind"] == "draft_task_started"]
     assert any(item["agent"] == "researcher" for item in started)
-    assert sum(item["kind"] == "draft_task_done" for item in events) == 3
+    assert {item["agent"] for item in events if item["kind"] == "draft_task_done"} == set(runtime.roles)

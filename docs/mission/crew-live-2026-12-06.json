@@ -1,0 +1,62 @@
+{
+  "crew_status": "done",
+  "error": null,
+  "results": [
+    {
+      "role": "writer",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "started_at": "2026-12-06T11:44:22.418695+00:00",
+      "finished_at": "2026-12-06T11:44:31.968223+00:00",
+      "cost_status": "free"
+    },
+    {
+      "role": "researcher",
+      "provider_id": "pollinations",
+      "model_id": "openai-fast",
+      "resolved_model": "gpt-6-luna-classic",
+      "started_at": "2026-12-06T11:44:22.420634+00:00",
+      "finished_at": "2026-12-06T11:44:28.288382+00:00",
+      "cost_status": "free"
+    },
+    {
+      "role": "cinematographer",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "started_at": "2026-12-06T11:44:31.999628+00:00",
+      "finished_at": "2026-12-06T11:44:40.269412+00:00",
+      "cost_status": "free"
+    },
+    {
+      "role": "sound",
+      "provider_id": "kilo",
+      "model_id": "kilo-auto/free",
+      "resolved_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "started_at": "2026-12-06T11:44:32.000268+00:00",
+      "finished_at": "2026-12-06T11:44:49.153862+00:00",
+      "cost_status": "free"
+    },
+    {
+      "role": "qa",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "started_at": "2026-12-06T11:44:49.169356+00:00",
+      "finished_at": "2026-12-06T11:45:09.350286+00:00",
+      "cost_status": "free"
+    }
+  ],
+  "page_errors": [],
+  "browser_viewport": "1366x920",
+  "render": {
+    "status": "done",
+    "duration_seconds": 15,
+    "format": "H.264 MP4",
+    "media_served": true,
+    "direct_rea_comparison": true,
+    "reference": "AURA ONE",
+    "page_errors": []
+  }
+}

@@ -4,6 +4,7 @@ const status = document.getElementById("reference-status");
 const result = document.getElementById("reference-result");
 const upload = document.getElementById("reference-upload");
 let videos = [];
+let renders = [];
 let ready = false;
 let generation = 0;
 let timer;
@@ -50,17 +51,29 @@ function render(reference) {
 
   const model = document.createElement("select");
   model.append(new Option("Kein Vergleich", ""));
-  for (const asset of videos.filter((item) => item.asset_id !== reference.asset.asset_id)) {
-    model.append(new Option(asset.name, asset.asset_id));
-  }
+  const media = node("optgroup");
+  media.label = "Mediathek";
+  media.append(...videos.filter((item) => item.asset_id !== reference.asset.asset_id)
+    .map((asset) => new Option(asset.name, asset.asset_id)));
+  if (media.children.length) model.append(media);
+  const exports = node("optgroup");
+  exports.label = "Gerenderte Sequenzen";
+  exports.append(...renders.map((render) => new Option(render.name, render.id)));
+  if (exports.children.length) model.append(exports);
   const comparisonLabel = node("label", "Mit eigenem Video vergleichen");
   comparisonLabel.append(model);
   if (model.options.length > 1) result.append(comparisonLabel);
-  model.addEventListener("change", () => {
+  function showComparison() {
     if (comparison.lastElementChild !== source.figure) comparison.lastElementChild.remove();
-    const asset = videos.find((item) => item.asset_id === model.value);
+    const asset = videos.find((item) => item.asset_id === model.value) ?? renders.find((item) => item.id === model.value);
     if (asset) comparison.append(player(asset.url, "Vergleich").figure);
-  });
+  }
+  model.addEventListener("change", showComparison);
+  const requestedRender = new URLSearchParams(location.search).get("render");
+  if (renders.some((item) => item.id === requestedRender)) {
+    model.value = requestedRender;
+    showComparison();
+  }
   result.append(comparison);
   const timebar = node("div", "", "timeline");
   const keyframes = node("div", "", "shots");
@@ -200,7 +213,12 @@ document.getElementById("reference-form").addEventListener("submit", (event) => 
 });
 
 try {
-  const [library, engine] = await Promise.all([request("/api/studio/assets"), request("/api/rea/reference-engine")]);
+  const [library, engine, previews] = await Promise.all([
+    request("/api/studio/assets"),
+    request("/api/rea/reference-engine"),
+    request("/api/studio/render-previews").catch(() => ({ renders: [] })),
+  ]);
+  renders = previews.renders;
   videos = library.assets.filter((asset) => asset.kind === "video");
   ready = engine.available;
   field.append(...videos.map((asset) => new Option(asset.name, asset.asset_id)));

@@ -152,7 +152,7 @@ class CostPolicy:
             )
         elif self.service.model_is_free(provider_id, model_id):
             if self.service.is_documented_free_model(provider_id, model_id):
-                evidence = "Dokumentierte Kilo-Auto-Free-ID."
+                evidence = "Vom Anbieter dokumentierte kostenlose Modell-ID."
             elif nvidia_source := self.service.nvidia_free_evidence(provider_id, model_id):
                 evidence = f"NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: {nvidia_source}"
             else:

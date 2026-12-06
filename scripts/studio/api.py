@@ -334,6 +334,10 @@ def register_studio_routes(
     def get_render(render_id: str) -> dict[str, Any]:
         return {"render": service.get_render(render_id)}
 
+    @app.get("/api/studio/render-previews")
+    def render_previews() -> dict[str, Any]:
+        return {"renders": service.recent_render_previews()}
+
     @app.get("/api/studio/projects/{project_id}/manifest")
     def manifest(project_id: str) -> dict[str, Any]:
         return service.manifest(project_id)

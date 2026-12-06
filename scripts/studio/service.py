@@ -79,6 +79,7 @@ CREATE TABLE IF NOT EXISTS production_drafts (
     brief TEXT NOT NULL,
     status TEXT NOT NULL,
     current_role TEXT,
+    parallel INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     lease_until REAL NOT NULL,
@@ -231,6 +232,10 @@ class StudioService:
         self._threads: dict[str, threading.Thread] = {}
         with self._connect() as conn:
             conn.executescript(SCHEMA)
+            conn.execute("BEGIN IMMEDIATE")
+            columns = {row["name"] for row in conn.execute("PRAGMA table_info(production_drafts)")}
+            if "parallel" not in columns:
+                conn.execute("ALTER TABLE production_drafts ADD COLUMN parallel INTEGER NOT NULL DEFAULT 0")
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, check_same_thread=False, timeout=10)
@@ -659,6 +664,24 @@ class StudioService:
             )
         return {"clip_id": clip_id, "revision": revision + 1}
 
+    def place_storyboard(self, project_id: str, expected_revision: int, shots: list[tuple[str, int]]) -> dict[str, int]:
+        with self._lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            timeline, revision = self._timeline(conn, project_id)
+            data = timeline.to_dict()
+            if revision != expected_revision or data["clips"]:
+                raise StudioConflict("The sequence changed while building the storyboard.")
+            track = next(item for item in data["tracks"] if item["track_type"] == "video")
+            start = 0
+            for asset_id, duration in shots:
+                timeline.insert_clip(track["track_id"], asset_id, start, duration)
+                start += duration
+            self._save(
+                conn, project_id, timeline, revision, "cinematographer",
+                f"Placed {len(shots)} storyboard shots from the production draft.",
+            )
+        return {"revision": revision + 1, "shots": len(shots), "duration_frames": start}
+
     def update_clip(self, project_id: str, clip_id: str, changes: dict[str, Any]) -> dict[str, Any]:
         project = self.get_project(project_id)
         with self._lock, self._connect() as conn:
@@ -853,6 +876,20 @@ class StudioService:
                 (project_id,),
             ).fetchone()
         return self.get_render(row["id"]) if row else None
+
+    def recent_render_previews(self) -> list[dict[str, str]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT renders.id, renders.path, projects.title "
+                "FROM renders JOIN projects ON projects.id = renders.project_id "
+                "WHERE renders.status = 'done' AND renders.path IS NOT NULL "
+                "ORDER BY renders.finished_at DESC LIMIT 30"
+            ).fetchall()
+        return [
+            {"id": row["id"], "name": row["title"], "url": f"/studio-media/{quote(Path(row['path']).name)}"}
+            for row in rows
+            if Path(row["path"]).is_file()
+        ]
 
     # -- Produktionen -----------------------------------------------------
 

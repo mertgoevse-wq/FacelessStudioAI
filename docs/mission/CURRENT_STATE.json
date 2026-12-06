@@ -8,19 +8,27 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "79385a1",
-    "last_stable_commit": "746bd06",
-    "active_checkpoint": "rea-reference-studio",
+    "last_stable_commit": "79a6144",
+    "active_checkpoint": "crew-storyboard-render",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
-      "remaining_300m_percent": 75,
-      "remaining_10080m_percent": 62,
+      "remaining_300m_percent": 56,
+      "remaining_10080m_percent": 59,
       "reset_300m_europe_berlin": "2026-12-06T17:17:27+01:00",
       "reset_10080m_europe_berlin": "2026-12-10T16:51:19+01:00",
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "746bd06 is the stable baseline preceding the REA reference workspace. Use git log for the exact HEAD."
+    "head_note": "79a6144 is the stable baseline preceding the production crew and storyboard feature. Use git log for the exact HEAD."
+  },
+  "crew_storyboard": {
+    "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
+    "live": "NVIDIA NIM, Pollinations and Kilo completed five roles; 15-second H.264 storyboard measured and played next to AURA ONE",
+    "providers": "OpenRouter free router responded through the Studio runtime at zero reported cost. Direct OVHcloud anonymous PONG succeeded; later Studio probes returned HTTP 429.",
+    "fixture": "Chromium tested templates, cancelling, result navigation, storyboard placement, MP4 download, persisted reload and assisted Flow clipboard/popup with intercepted destination.",
+    "evidence": "docs/mission/crew-live-2026-12-06.json",
+    "pending": "Chat-controlled crew tools, generated footage and audio, packaged Windows QA"
   },
   "codex_app_server": {
     "status": "PARTIAL",

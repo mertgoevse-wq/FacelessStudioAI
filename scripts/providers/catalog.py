@@ -12,6 +12,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 NVIDIA_BUILD_BASE_URL = "https://integrate.api.nvidia.com/v1"
+OVHCLOUD_ANONYMOUS_BASE_URL = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1"
+OVHCLOUD_ANONYMOUS_MODEL = "Mistral-Small-3.2-24B-Instruct-2506"
+OVHCLOUD_ANONYMOUS_DOCS = (
+    "https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-getting-started"
+)
 NVIDIA_FREE_PROTOTYPES = {
     "nvidia/nemotron-3-ultra-550b-a55b": "https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/build",
     "nvidia/nemotron-3.5-lightning-30b-a3b": "https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
@@ -27,6 +32,12 @@ DOCUMENTED_FREE_MODELS: dict[str, dict[str, str]] = {
     },
     "pollinations": {
         "openai-fast": "https://pollinations.ai",
+    },
+    "openrouter": {
+        "openrouter/free": "https://openrouter.ai/openrouter/free",
+    },
+    "ovhcloud_free": {
+        OVHCLOUD_ANONYMOUS_MODEL: OVHCLOUD_ANONYMOUS_DOCS,
     },
 }
 
@@ -167,9 +178,20 @@ PROVIDER_SPECS: dict[str, ProviderSpec] = {
         protocol="openai",
         key_env="OPENROUTER_API_KEY",
         docs_url="https://openrouter.ai/docs",
-        free_tier_note="OpenRouter kennzeichnet einzelne Modelle mit dem "
-        "Suffix ':free'; verfügbar nur solange der Anbieter sie listet.",
+        free_tier_note="openrouter/free leitet an kostenlose Modelle weiter. "
+        "Einzelmodelle werden anhand ihrer Preis-Metadaten bewertet.",
         authorized_launcher=True,
+        preferred_model="openrouter/free",
+    ),
+    "ovhcloud_free": ProviderSpec(
+        provider_id="ovhcloud_free",
+        display_name="OVHcloud Anonymous",
+        base_url=OVHCLOUD_ANONYMOUS_BASE_URL,
+        docs_url=OVHCLOUD_ANONYMOUS_DOCS,
+        free_tier_note="Anonymer Textzugang ohne Abrechnungskonto. Studio sendet keinen Schlüssel.",
+        anonymous_allowed=True,
+        preferred_model=OVHCLOUD_ANONYMOUS_MODEL,
+        local_rpm=2.0,
     ),
     "unorouter": ProviderSpec(
         provider_id="unorouter",

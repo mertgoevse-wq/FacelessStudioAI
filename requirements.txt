@@ -12,3 +12,4 @@ python-dotenv==1.2.4
 pyttsx3==2.99
 opentelemetry-api==1.45.3
 videomd==1.2.0
+Pillow==12.3.0

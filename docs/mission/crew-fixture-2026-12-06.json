@@ -1,0 +1,15 @@
+{
+  "provider": "deterministic fixture",
+  "browser": "Chromium 1366x920",
+  "parallel_roles_visible": true,
+  "cancelled_first_run": true,
+  "template": true,
+  "role_result_navigation": true,
+  "shots": 3,
+  "duration_seconds": 15.0,
+  "format": "MP4",
+  "render_download": true,
+  "draft_and_timeline_persist_on_reload": true,
+  "flow_clipboard_and_popup_with_intercepted_destination": true,
+  "page_errors": []
+}

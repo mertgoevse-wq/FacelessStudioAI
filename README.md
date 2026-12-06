@@ -17,6 +17,12 @@ Ein frischer Checkout benötigt die Pakete aus `requirements.txt`.
 FFmpeg und FFprobe müssen im PATH liegen. Die KI-Verbindungen sind
 im Studio über **AI Accounts** erreichbar.
 
+Unter **Live Cinema → Crew** kannst du mit einem Briefing oder einer
+Prompt-Vorlage starten. Die Oberfläche zeigt laufende Rollen und ihre
+gespeicherten Ergebnisse. **Build storyboard** legt aus dem Shotplan
+editierbare Karten in eine leere Timeline. **Render** exportiert ein MP4.
+Über **REA** lässt sich der Export neben einer Referenz abspielen.
+
 Für die lokale Videoanalyse mit rea-video zusätzlich
 `.\.venv\Scripts\python.exe -m pip install -r requirements-rea.txt` ausführen.
 Unter **REA** im Studio lässt sich ein Video importieren, untersuchen und als

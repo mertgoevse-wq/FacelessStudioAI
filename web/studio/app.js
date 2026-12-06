@@ -3,7 +3,7 @@
    No simulated progress, no placeholder clips, no invented measurements. */
 
 import { createWorkspaces } from "./workspaces.js?v=4";
-import { createProductionDraft } from "./production-draft.js";
+import { createProductionDraft } from "./production-draft.js?v=3";
 
 const state = {
   project: null,
@@ -31,7 +31,19 @@ const GUTTER = 132;
 const workspaces = createWorkspaces({
   $, el, state, isRenderStale, fitProgramFrame, syncSequence: afterEdit, toast,
 });
-const productionDraft = createProductionDraft({ $, api, el });
+const productionDraft = createProductionDraft({
+  $, api, el,
+  getTimeline: () => state.timeline,
+  refreshTimeline: async (projectId) => {
+    await loadAssets();
+    if (state.project.id !== projectId) return;
+    await afterEdit();
+    if (state.project.id === projectId) {
+      fitZoom();
+      renderTimeline();
+    }
+  },
+});
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -302,6 +314,7 @@ async function loadTimeline(resetZoom = false) {
   const timeline = await api(`/api/studio/projects/${projectId}/timeline`);
   if (state.project.id !== projectId) return;
   state.timeline = timeline;
+  productionDraft.updateSequence();
   updateHistoryControls();
   if (state.selectedClipId && !clipById(state.selectedClipId)) state.selectedClipId = null;
   if (resetZoom || !state.basePxPerFrame) fitZoom();
@@ -416,10 +429,16 @@ function renderAssets() {
   const totalSeconds = state.assets.reduce((sum, asset) => sum + (asset.duration_s || 0), 0);
   $("binSummary").textContent = `${state.assets.length} src · ${secondsLabel(totalSeconds)}`;
   $("btnAddToTimeline").disabled = !state.selectedAssetId;
-  const referenceAsset = assetById(state.selectedAssetId);
-  $("referenceLink").href = referenceAsset?.kind === "video"
-    ? `/rea/?asset=${encodeURIComponent(referenceAsset.asset_id)}` : "/rea/";
+  updateReferenceLink();
   workspaces.update();
+}
+
+function updateReferenceLink() {
+  const query = new URLSearchParams();
+  const asset = assetById(state.selectedAssetId);
+  if (asset?.kind === "video") query.set("asset", asset.asset_id);
+  if (state.latestRender?.status === "done") query.set("render", state.latestRender.id);
+  $("referenceLink").href = query.size ? `/rea/?${query}` : "/rea/";
 }
 
 async function uploadFiles(files) {
@@ -706,6 +725,7 @@ function isRenderStale(render) {
 }
 
 function applyRender(render) {
+  updateReferenceLink();
   workspaces.update();
   if (!render) { setMonitorEmpty(); return; }
   const video = $("programVideo");

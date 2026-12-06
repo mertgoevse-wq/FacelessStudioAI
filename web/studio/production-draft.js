@@ -6,14 +6,30 @@ const ROLE_LABELS = {
   sound: "Sound & music",
   qa: "Editorial review",
 };
+const PARALLEL_ROLES = Object.keys(ROLE_LABELS);
+const SEQUENTIAL_ROLES = ["writer", "cinematographer", "qa"];
+const TEMPLATES = {
+  product: "A 20-second product launch for [product] aimed at [audience]. Show its material and one useful detail in close-up. End on a clean product shot. Describe the format, sound and any claims that can be verified.",
+  explainer: "A 60-second animated explainer about [topic] for [audience]. Open with a question, show one process visually and end with what the viewer can do next. Use a consistent visual style.",
+  short: "A 45-second documentary about [subject] for [audience]. Open with a concrete scene, build around one verified fact and close on an image that carries the idea.",
+};
+const ROLE_STATUS = {
+  ready: "Ready", waiting: "Queued", running: "Working", done: "Saved", stopped: "Stopped",
+};
 
-export function createProductionDraft({ $, api, el }) {
+export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline }) {
   const form = $("productionDraftForm");
   const brief = $("productionBrief");
   const start = $("draftStart");
   const cancel = $("draftCancel");
   const parallel = $("draftParallel");
   const flow = $("draftFlow");
+  const flowPrompt = $("draftFlowPrompt");
+  const template = $("draftTemplate");
+  const crew = $("draftCrew");
+  const storyboard = $("draftStoryboard");
+  const storyboardPanel = $("draftStoryboardPanel");
+  const storyboardNote = $("draftStoryboardNote");
   const results = $("draftResults");
   const status = $("draftStatus");
   let projectId = null;
@@ -21,6 +37,7 @@ export function createProductionDraft({ $, api, el }) {
   let actionInFlight = false;
   let request = null;
   let timer = null;
+  let crewKey = "";
 
   function endpoint(id) {
     return `/api/studio/projects/${encodeURIComponent(id)}/production-draft`;
@@ -30,9 +47,45 @@ export function createProductionDraft({ $, api, el }) {
     const active = ACTIVE.has(draft?.status);
     start.disabled = !projectId || active || actionInFlight;
     brief.disabled = !projectId || active;
+    template.disabled = brief.disabled;
+    parallel.disabled = !projectId || active || actionInFlight;
     cancel.hidden = !active;
     cancel.disabled = actionInFlight || draft?.status === "cancelling";
     if (flow) flow.disabled = !projectId || actionInFlight;
+    const timeline = getTimeline();
+    storyboardPanel.hidden = draft?.status !== "done";
+    storyboard.disabled = actionInFlight || timeline?.project_id !== projectId || Boolean(timeline?.clips.length);
+    storyboardNote.textContent = timeline?.clips.length
+      ? "Render the sequence or clear the timeline to build a new storyboard."
+      : "Place editable shot cards on an empty timeline.";
+  }
+
+  function renderCrew() {
+    const roles = draft?.crew ?? (parallel.checked ? PARALLEL_ROLES : SEQUENTIAL_ROLES)
+      .map((role) => ({ role, status: "ready" }));
+    const key = JSON.stringify([draft?.id, roles]);
+    if (key === crewKey) return;
+    crewKey = key;
+    crew.replaceChildren(...roles.map(({ role, status: phase }) => {
+      const item = el("li", "crew-card");
+      item.dataset.phase = phase;
+      item.append(el("span", "crew-indicator"), el("span", "crew-name", ROLE_LABELS[role]));
+      if (phase === "done") {
+        const view = el("button", "crew-result", "Open result");
+        view.type = "button";
+        view.setAttribute("aria-label", `Open ${ROLE_LABELS[role]} result`);
+        view.addEventListener("click", () => {
+          const detail = results.querySelector(`[data-role="${role}"]`);
+          if (!detail) return;
+          detail.open = true;
+          detail.querySelector("summary").focus();
+        });
+        item.append(view);
+      } else {
+        item.append(el("span", "crew-state", ROLE_STATUS[phase]));
+      }
+      return item;
+    }));
   }
 
   function render(next) {
@@ -40,21 +93,23 @@ export function createProductionDraft({ $, api, el }) {
     draft = next;
     const messages = {
       queued: "Draft is queued.",
-      running: `${ROLE_LABELS[draft?.current_role] ?? "Draft"} in progress.`,
+      running: (draft?.crew ?? []).some((item) => item.status === "running")
+        ? (draft?.crew ?? []).filter((item) => item.status === "running")
+          .map((item) => ROLE_LABELS[item.role]).join(" and ") + " working"
+        : "Saving crew results…",
       cancelling: "Stop requested. The current provider request may finish.",
       cancelled: "Draft stopped.",
-      done: "Script, research, shot plan, sound and editorial review ready.",
+      done: `${draft?.results.length ?? 0} crew results ready`,
       failed: draft?.error || "The studio could not complete this draft.",
     };
-    const message = draft ? messages[draft.status] : "No production draft yet.";
+    const message = draft ? messages[draft.status] : "Ready for your brief";
     if (status.textContent !== message) status.textContent = message;
     if (!previous || previous.id !== draft?.id || previous.results.length !== draft?.results.length) {
       const open = new Set(Array.from(results.querySelectorAll("details[open]"), (node) => node.dataset.role));
       results.replaceChildren(...(draft?.results ?? []).map((item) => {
         const detail = el("details", "draft-result");
         detail.dataset.role = item.role;
-        detail.open = previous?.id !== draft.id || open.has(item.role)
-          || !previous?.results.some((existing) => existing.role === item.role);
+        detail.open = previous?.id === draft.id && open.has(item.role);
         const model = item.resolved_model || item.model_id;
         detail.append(
           el("summary", null, ROLE_LABELS[item.role]),
@@ -64,6 +119,7 @@ export function createProductionDraft({ $, api, el }) {
         return detail;
       }));
     }
+    renderCrew();
     controls();
     clearTimeout(timer);
     if (ACTIVE.has(draft?.status)) timer = setTimeout(load, 1500);
@@ -106,6 +162,7 @@ export function createProductionDraft({ $, api, el }) {
 
   async function handoffToFlow() {
     if (!projectId || actionInFlight) return;
+    const id = projectId;
     const text = brief.value.trim();
     if (text.length < 5) {
       status.textContent = "Enter a production brief before preparing a Flow handoff.";
@@ -113,6 +170,7 @@ export function createProductionDraft({ $, api, el }) {
     }
     actionInFlight = true;
     controls();
+    flowPrompt.hidden = true;
     const tab = window.open("about:blank", "_blank");
     try {
       const response = await api("/api/studio/google-flow/handoff", {
@@ -120,6 +178,10 @@ export function createProductionDraft({ $, api, el }) {
         body: JSON.stringify({ brief: text }),
       });
       const copied = await copyText(response.prompt);
+      if (id === projectId && (!copied || !tab)) {
+        flowPrompt.querySelector("textarea").value = response.prompt;
+        flowPrompt.hidden = false;
+      }
       if (tab) {
         tab.opener = null;
         tab.location.href = response.url;
@@ -135,6 +197,7 @@ export function createProductionDraft({ $, api, el }) {
     } finally {
       actionInFlight = false;
       controls();
+      if (id !== projectId || ACTIVE.has(draft?.status)) void load();
     }
   }
 
@@ -161,6 +224,30 @@ export function createProductionDraft({ $, api, el }) {
     }
   }
 
+  async function placeStoryboard() {
+    if (storyboard.disabled || !draft) return;
+    const id = projectId;
+    const revision = getTimeline().revision;
+    actionInFlight = true;
+    controls();
+    status.textContent = "Building storyboard…";
+    try {
+      const placed = await api(`${endpoint(id)}/${encodeURIComponent(draft.id)}/storyboard`, {
+        method: "POST",
+        body: JSON.stringify({ revision }),
+      });
+      if (id !== projectId) return;
+      await refreshTimeline(id);
+      if (id === projectId) status.textContent = `${placed.shots} shot cards placed. Ready to render.`;
+    } catch (error) {
+      if (id === projectId) status.textContent = error.message;
+    } finally {
+      actionInFlight = false;
+      controls();
+      if (id !== projectId) void load();
+    }
+  }
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     void action("", { brief: brief.value.trim(), parallel: parallel?.checked !== false });
@@ -169,15 +256,31 @@ export function createProductionDraft({ $, api, el }) {
     if (draft) void action(`/${encodeURIComponent(draft.id)}/cancel`, {});
   });
   flow?.addEventListener("click", () => void handoffToFlow());
+  storyboard.addEventListener("click", () => void placeStoryboard());
+  parallel.addEventListener("change", renderCrew);
+  template.addEventListener("change", () => {
+    const text = TEMPLATES[template.value];
+    if (!text) return;
+    const insertion = text + (brief.value ? "\n\n" : "");
+    if (insertion.length + brief.value.length <= brief.maxLength) {
+      brief.setRangeText(insertion, 0, 0, "select");
+    } else {
+      status.textContent = "The template and brief exceed 4,000 characters.";
+    }
+    template.value = "";
+    brief.focus();
+  });
   $("tab-btn-draft").addEventListener("click", load);
 
   return {
+    updateSequence: controls,
     setProject(next) {
       if (projectId === next) return;
       projectId = next;
       request?.abort();
       request = null;
       brief.value = "";
+      flowPrompt.hidden = true;
       render(null);
       void load();
     },

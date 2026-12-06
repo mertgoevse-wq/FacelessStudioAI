@@ -1,5 +1,36 @@
 # Next Checkpoint
 
+## Crew, Storyboard und REA-Vergleich · 06.12.2026
+
+**Live Cinema → Crew** startet eine parallele Vorproduktion, zeigt jeden
+Rollenstatus und öffnet gespeicherte Teilergebnisse. Drei Vorlagen unterstützen
+den Brief. **Build storyboard** legt die Shotkarten aus dem fertigen Draft
+als bearbeitbare Clips in einer leeren Sequenz ab. Der reguläre Render erzeugt
+ein MP4, das in **REA** direkt als Vergleich auswählbar ist.
+
+Der Browserlauf „Greenhouse after dark“ lief mit fünf Rollen über NVIDIA NIM,
+Pollinations und Kilo. Das Ergebnis wurde als 15-Sekunden-H.264-MP4 gerendert
+und neben AURA ONE abgespielt. Ein separater Fixture-Lauf prüfte Vorlagen,
+Stoppen, Teilergebnis, Timeline, Reload und den unterstützten Flow-Handoff.
+OpenRouter antwortete über `openrouter/free` mit PONG und meldete Kosten 0.
+OVHcloud Anonymous antwortete beim direkten Kurztest mit PONG. Spätere
+Studio-Aufrufe stießen dort auf 429.
+[Live-Nachweis](crew-live-2026-12-06.json) ·
+[Fixture-Nachweis](crew-fixture-2026-12-06.json) ·
+[OpenRouter](openrouter-free-2026-12-06.json) ·
+[REA-Vergleich](crew-rea-comparison-2026-12-06.png)
+
+**Weiter für Claude oder Freebuff.** Mit `git log -3 --oneline` den Checkout
+prüfen. Als Nächstes die gestarteten Crew-Aktionen durch den Studio-Control-
+Vertrag abbilden und aus einem Chat-Client auslösen. Danach pro Shot ein
+originales Bild oder Video über eine bestätigte 0-EUR-Route anbinden und die
+Textkarten im vorhandenen Ablauf austauschen. Zum Nachweis ein neues
+Briefing, eine reale Timeline und einen gemessenen MP4-Export verwenden.
+Windows-Release und Google-Flow-Generation sind weiterhin getrennte Arbeiten.
+
+Die Projektsuite meldete 312 bestanden und 7 abgewählt. Ruff und die
+JavaScript-Syntaxprüfungen liefen ohne Fehler.
+
 ## Upstream-Referenzanalyse · 06.12.2026
 
 **REA** startet aus dem Studio heraus den gepinnten lokalen

@@ -31,6 +31,16 @@ ausschließlich prozessintern in den DPAPI-Credential-Store übernommen:
 `nvidia_nim`, `groq`, `llm7`, `literouter`, `kilo`, `openrouter`,
 `unorouter`, `nara` (Bynara), `mistral`.
 
+**OVHcloud Anonymous** lässt sich in **AI Accounts** mit leerem Schlüsselfeld
+verbinden. Das Studio verwendet den anonymen Textzugang für
+`Mistral-Small-3.2-24B-Instruct-2506` und einen lokalen Scheduler mit zwei
+Aufrufen pro Minute. [OVHcloud-Dokumentation](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-getting-started)
+
+**OpenRouter** benötigt einen eigenen Schlüssel im Studio-Vault.
+`openrouter/free` ist im Free-Katalog bevorzugt, sobald der Anbieter das
+Modell meldet. Bei Einzelmodellen entscheidet die Preisangabe des Gateways.
+[OpenRouter Free Models Router](https://openrouter.ai/openrouter/free)
+
 Es wurden **keine Keys** in Chat, Logs, Reports, Git oder Artefakte
 geschrieben. Der Import-Report enthält nur Status und Modellzahlen.
 

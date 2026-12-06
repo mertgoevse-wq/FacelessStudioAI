@@ -1,0 +1,9 @@
+{
+  "provider": "openrouter",
+  "model": "openrouter/free",
+  "status": "responded",
+  "pong": true,
+  "resolved_model": "recursive/flint-v1.1:free",
+  "cost_status": "free",
+  "reported_cost": 0.0
+}
