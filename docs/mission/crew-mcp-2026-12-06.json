@@ -1,0 +1,111 @@
+{
+  "runtime": "isolated headless desktop_launcher.py",
+  "url": "http://127.0.0.1:54970",
+  "project_id": "proj_e5247e1c1ba4",
+  "stdio": {
+    "version": "2025-11-25",
+    "tools": [
+      "studio_draft_status",
+      "studio_get_state",
+      "studio_observe",
+      "studio_place_storyboard",
+      "studio_render_status",
+      "studio_replace_visual",
+      "studio_start_draft",
+      "studio_start_render",
+      "studio_stop_draft",
+      "studio_verify_action"
+    ],
+    "get_state": {
+      "tool": "studio.get_state",
+      "receipt": {
+        "request_id": "6b1c529679b5473d814ac3de32e4843e",
+        "project_id": "proj_e5247e1c1ba4",
+        "elapsed_ms": 4.103
+      },
+      "result": {
+        "project_id": "proj_e5247e1c1ba4",
+        "title": "MCP Studio QA",
+        "width": 320,
+        "height": 180,
+        "fps": 30,
+        "revision": 1,
+        "duration_frames": 0,
+        "render_duration_frames": 0,
+        "clip_count": 0,
+        "tracks": [
+          {
+            "track_id": "8afb6de1-d896-4c3f-b588-d48dcdd52bd9",
+            "name": "V1 \u2014 Bild",
+            "track_type": "video"
+          },
+          {
+            "track_id": "a0bf5928-3d0c-438f-bc1d-e45f79553e6a",
+            "name": "A1 \u2014 Ton",
+            "track_type": "audio"
+          }
+        ],
+        "clips": [],
+        "problems": []
+      }
+    },
+    "observe": {
+      "tool": "studio.observe",
+      "receipt": {
+        "request_id": "f1da67b6ce5543389778cbf36546b7b6",
+        "project_id": "proj_e5247e1c1ba4",
+        "elapsed_ms": 2.093
+      },
+      "result": {
+        "events": [
+          {
+            "id": 1,
+            "project_id": "proj_e5247e1c1ba4",
+            "ts": "2026-12-06T12:26:39.225963+00:00",
+            "agent": "director",
+            "kind": "project",
+            "message": "Projekt \u201eMCP Studio QA\u201c angelegt."
+          }
+        ],
+        "next_cursor": 1
+      }
+    },
+    "verify_action": {
+      "tool": "studio.verify_action",
+      "receipt": {
+        "request_id": "3516cdd574c843379516575bac6d116f",
+        "project_id": "proj_e5247e1c1ba4",
+        "elapsed_ms": 1.997
+      },
+      "result": {
+        "event": {
+          "id": 1,
+          "project_id": "proj_e5247e1c1ba4",
+          "ts": "2026-12-06T12:26:39.225963+00:00",
+          "agent": "director",
+          "kind": "project",
+          "message": "Projekt \u201eMCP Studio QA\u201c angelegt."
+        }
+      }
+    }
+  },
+  "claude_code": {
+    "connected": true,
+    "version": "2.1.332 (Claude Code)"
+  },
+  "codex": {
+    "version": "codex-cli 0.174.0",
+    "tools": [
+      "studio_draft_status",
+      "studio_get_state",
+      "studio_observe",
+      "studio_place_storyboard",
+      "studio_render_status",
+      "studio_replace_visual",
+      "studio_start_draft",
+      "studio_start_render",
+      "studio_stop_draft",
+      "studio_verify_action"
+    ]
+  }
+}
