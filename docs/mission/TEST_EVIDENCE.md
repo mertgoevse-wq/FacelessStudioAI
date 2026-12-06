@@ -4,6 +4,59 @@ Alle Kommandos mit `PYTHONPATH=".;scripts"` und
 `PYTHONIOENCODING=utf-8` im Projekt-venv. Zahlen aus tatsächlich
 ausgeführten Läufen.
 
+## Sprechertext, SAPI-Narration und MCP-Modell-Turn — 06.12.2026
+
+- `pytest tests -q -p no:cacheprovider`: **334 passed, 7 deselected** in
+  55,34 s. Davon **9 fokussierte Narrationstests** in
+  `tests/studio/test_narration.py`: Voiceover-Auswahl, Label-/Timecode- und
+  Surrogat-Bereinigung, SAPI-Import, Trim auf den Bildschnitt, freie
+  Tonspur, Regeneration, stale Revision, fehlendes SAPI und die beiden
+  Control-Werkzeuge. Ruff clean; `node --check` für `app.js` und
+  `production-draft.js` clean.
+- **Neues Briefing, echte Crew:** `proj_59fbff6516e6`, erster Draft
+  `c4a593b59ed04f10aa1b2ef1f4bbdabe` mit 5/5 Rollen über NVIDIA NIM und
+  Pollinations, beide Paare überlappend, alle `cost_status=free`. Der finale
+  Flow nutzte den neuesten Draft `d0b3acb32d1f4ba7a7bc3c1e45a41c26`
+  (3/3 Rollen über NVIDIA NIM, ebenfalls frei) aus einem zweiten
+  Bäckerei-Briefing.
+- **Sprechertext:** Der Draft liefert den Writer-Voiceover als editierbaren
+  Default: „Warm light rests on the loaf; flour dust lifts as the shutter
+  opens.“ Im Browser wurde er zu „Warm light on the scored loaf. Flour dust
+  rises as Hearth opens its shutter.“ geändert.
+- **SAPI:** Windows-SAPI/pyttsx3 erzeugte lokal eine **6,632472 s** lange
+  PCM-WAV (`pcm_s16le`, `asset_4be4b30471d6`). `ffprobe` über die
+  ausgelieferte URL bestätigte Dauer und Audiostream. Der normale
+  Medienimport legte das Asset in der Mediathek an.
+- **Platzierung:** Clip `96ddfa7c-fdbf-416b-875a-a2ec421cb492` liegt auf
+  einer freien Tonspur bei Frame 0 mit **198 Frames**. Die vier Bildkarten
+  (450 Frames / 15,0 s) behielten Clip-IDs, Start, Dauer und Spur; die
+  Sequenzlänge blieb 450 Frames. Ein Undo (Revision 8) entfernte die
+  Platzierung vollständig, ein Redo (Revision 9) stellte sie wieder her.
+- **Render und Wiedergabe:** 15,0 s H.264 + AAC,
+  `render_a869179cf0.mp4`, 391.651 Bytes,
+  SHA256 `ef2b41d8a93590f728edb4ac6e50874e2e6f6928d216e91423bb9ef985cbb031`.
+  Der Programmmonitor spielte den Render; `currentTime` erreichte 1,456862 s,
+  `paused=false`, 41.590 dekodierte Audiobytes. 0 Console-/Page-Errors.
+- **Layout:** Der neue Narrator-Bereich bestand bei **1280×720, 1366×768 und
+  1920×1080** ohne horizontalen Überlauf, mit sichtbarem, editierbarem
+  Textfeld und 0 Console-/Page-Errors.
+- **MCP-Modell-Turn:** Der Stdio-Bridge-Katalog meldete 12 Werkzeuge.
+  `studio.model_turn` mit `provider_id=nvidia_nim` und dem DPAPI-Schlüssel
+  antwortete **PONG** in 1.767 ms mit `cost_status=free`. Ein nicht
+  angepinnter Lauf landete bei anonymem Pollinations und ist nicht als
+  authentifiziert gezählt. Eine ChatGPT/Codex-autorisierte Sitzung bleibt
+  ohne echte Nutzerfreigabe ungeprüft.
+- **Belege:** `docs/mission/narration-flow-2026-12-06.json`,
+  `docs/mission/narration-flow-2026-12-06.png`,
+  `docs/mission/narration-layout-2026-12-06.json`,
+  `docs/mission/narration-mcp-2026-12-06.json`,
+  `docs/mission/narration-mcp-2026-12-06.raw.jsonl`,
+  `docs/mission/narration-draft-bakery-2026-12-06.json`.
+- **Harness-Korrekturen vor dem finalen Lauf:** eine Playwright-Frist war in
+  Sekunden statt Millisekunden gesetzt, und die Clip-Dauer wurde gerundet
+  statt wie der Server abgerundet. Beide Fehler betrafen nur den Prüfer; nach
+  der Korrektur lief der komplette Flow einmal fehlerfrei durch.
+
 ## Automatisierte Suite
 
 | Lauf | Ergebnis | Zeit |

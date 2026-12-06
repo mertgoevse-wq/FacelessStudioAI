@@ -35,13 +35,34 @@ Ein lokaler Client kann diese Reihenfolge verwenden.
 3. `studio.place_storyboard` übernimmt `draft_id` und die aktuelle
    `revision` aus `studio.get_state`. Die Karten landen in einer leeren
    Timeline. Der Aufruf meldet die neue Revision.
-4. `studio.start_render` übernimmt die neue `revision`.
+4. `studio.narrate_draft` übernimmt `draft_id`, die aktuelle `revision`
+   und den editierbaren Sprechertext. Der Aufruf importiert die lokale
+   SAPI-Aufnahme und meldet die neue Revision.
+5. `studio.start_render` übernimmt die neue `revision`.
    `studio.render_status` liefert anschließend Status und Wiedergabe-URL.
 
 `studio.replace_visual` tauscht mit `clip_id`, `asset_id`, aktueller
 `revision` und optionalem `source_in_frame` ein Bild oder Video auf
 einer Bildspur aus. Clip-ID, Timeline-Start, Dauer und Übergänge bleiben
 erhalten. Zulässige Medien stammen aus der lokalen Studiomediathek.
+
+`studio.narrate_draft` erzeugt aus einem fertigen Draft lokale Sprache.
+Der Aufruf übernimmt `draft_id`, die aktuelle `revision` und optional
+`text`, `voice` und `rate`. Ohne `text` wird der gespeicherte
+Sprechertext des Drafts verwendet; die Oberfläche zeigt ihn editierbar.
+Die Synthese läuft über Windows SAPI (pyttsx3) auf diesem Rechner. Die
+WAV-Datei geht durch den normalen Medienimport, wird per `ffprobe`
+gemessen und auf einer freien Tonspur von Frame 0 bis höchstens zur
+gerenderten Sequenzlänge platziert. Bildclips, Schnitte und Laufzeit
+bleiben unverändert. Eine erneute Ausgabe ersetzt den vorherigen Take;
+ein Undo entfernt die gesamte Platzierung.
+
+`studio.model_turn` führt einen kurzen Prompt über die strikte
+0-EUR-Runtime aus. `prompt` ist auf 600 Zeichen begrenzt, `role` und
+`max_tokens` sind optional. Mit `provider_id` wird die Route an genau
+einen verbundenen Provider gebunden, etwa `nvidia_nim` mit dem
+DPAPI-Schlüssel. Der Aufruf protokolliert nur Provider und Modell als
+Projektereignis, nicht den Prompt.
 
 In **Live Cinema** aktualisieren die Projektereignisse Crew, Timeline und
 Programmmonitor auch dann, wenn ein separater lokaler Client die Aktion

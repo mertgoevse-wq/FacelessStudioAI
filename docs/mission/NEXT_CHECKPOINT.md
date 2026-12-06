@@ -1,5 +1,46 @@
 # Next Checkpoint
 
+## Sprechertext, SAPI-Narration und MCP-Modell-Turn · 06.12.2026
+
+Ein abgeschlossener Draft zeigt seinen Writer-Voiceover als **editierbaren
+Sprechertext**. Die Oberfläche synthetisiert ihn lokal über **Windows SAPI**
+(pyttsx3), übernimmt die WAV über den normalen Medienimport und legt sie auf
+einer freien Tonspur bei Frame 0 ab. Die Platzierung wird auf die gerenderte
+Sequenzlänge begrenzt; Bildclips, Schnitte und Laufzeit bleiben unverändert.
+Ein Undo entfernt den ganzen Vorgang, ein Redo stellt ihn wieder her; eine
+neue Aufnahme ersetzt den vorherigen Take in einem Snapshot.
+[Browsernachweis](narration-flow-2026-12-06.json) ·
+[Studio-Ansicht](narration-flow-2026-12-06.png) ·
+[Layout 3 Viewports](narration-layout-2026-12-06.json)
+
+Der finale Lauf nutzte das neue Bäckerei-Briefing
+`proj_59fbff6516e6` / Draft `d0b3acb32d1f4ba7a7bc3c1e45a41c26`. Der
+Default-Text wurde im Browser bearbeitet, SAPI erzeugte 6,632 s PCM-Audio,
+der Clip liegt mit 198 Frames auf der Tonspur. Die vier Bildkarten blieben
+bei 450 Frames / 15 s. Der Render ist 15 s H.264 + AAC; der Programmmonitor
+spielte ihn mit fortlaufender Zeit und dekodiertem Audio. Keine Console- oder
+Page-Errors. Der Narrator-Bereich bestand zusätzlich bei 1280×720,
+1366×768 und 1920×1080.
+
+**MCP-Modell-Turn:** Die Stdio-Bridge meldet 12 Werkzeuge. Ein echter,
+angepinnter Turn über NVIDIA NIM (DPAPI-Schlüssel) antwortete **PONG** in
+1,77 s mit `cost_status=free`. Ein nicht angepinnter Lauf ging an anonymes
+Pollinations und zählt nicht als authentifiziert. Eine
+ChatGPT/Codex-autorisierte Sitzung wurde nicht behauptet, weil dafür keine
+echte Nutzerfreigabe vorliegt. [MCP-Beleg](narration-mcp-2026-12-06.json)
+
+**Tests:** 334 bestanden, 7 abgewählt; Ruff und beide JavaScript-Syntaxprüfungen
+clean. Feature-Commit `0dc8363`; dieser Doku-Checkpoint folgt direkt darauf.
+Der laufende Server auf 127.0.0.1:8080 (PID 28720) bedient diesen Stand.
+Die offizielle Codex-Kontingentabfrage war in dieser Sitzung nicht verfügbar;
+`CURRENT_STATE.json` führt sie als **UNKNOWN** mit dem letzten bekannten Wert.
+
+**Konkreter Folgeauftrag.** Die Narration mit den Offline-Motion-Shots und
+einem lokal erzeugten Ambient-Bett kombinieren, Loudness messen und eine
+Ducking-Spur ergänzen. Danach die Sprachaufnahme im gepackten Windows-Build
+prüfen. Für einen ChatGPT/Codex-autorisierten Turn zuerst die echte
+Nutzerfreigabe einholen; keine Zugangsdaten aus dem Vault übernehmen.
+
 ## Übergabe für Freebuff oder Claude Code · 06.12.2026
 
 Der Stand enthält **Offline illustrations**, **Offline motion preview** und
