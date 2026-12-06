@@ -2,8 +2,8 @@
    Every value shown here comes from SQLite, ffprobe or the render receipt.
    No simulated progress, no placeholder clips, no invented measurements. */
 
-import { createWorkspaces } from "./workspaces.js?v=4";
-import { createProductionDraft } from "./production-draft.js?v=3";
+import { createWorkspaces } from "./workspaces.js?v=5";
+import { createProductionDraft } from "./production-draft.js?v=4";
 
 const state = {
   project: null,
@@ -29,21 +29,32 @@ const state = {
 const $ = (id) => document.getElementById(id);
 const GUTTER = 132;
 const workspaces = createWorkspaces({
-  $, el, state, isRenderStale, fitProgramFrame, syncSequence: afterEdit, toast,
+  $, el, state, isRenderStale, fitProgramFrame, syncSequence: afterEdit, onProjectEvent, toast,
 });
 const productionDraft = createProductionDraft({
-  $, api, el,
-  getTimeline: () => state.timeline,
-  refreshTimeline: async (projectId) => {
-    await loadAssets();
-    if (state.project.id !== projectId) return;
-    await afterEdit();
-    if (state.project.id === projectId) {
-      fitZoom();
-      renderTimeline();
-    }
-  },
+  $, api, el, getTimeline: () => state.timeline, refreshTimeline: reloadStoryboard,
 });
+
+async function reloadStoryboard(projectId) {
+  await loadAssets();
+  if (state.project.id !== projectId) return;
+  await afterEdit();
+  if (state.project.id === projectId) {
+    fitZoom();
+    renderTimeline();
+  }
+}
+
+function onProjectEvent(event) {
+  if (event.project_id !== state.project?.id) return;
+  if (event.kind.startsWith("draft_")) {
+    void productionDraft.refresh();
+  } else if (event.kind === "revision" && event.agent === "cinematographer") {
+    void reloadStoryboard(event.project_id).catch((error) => toast(error.message, true));
+  } else if (event.kind === "render" && !state.rendering) {
+    void loadLatestRender().catch((error) => toast(error.message, true));
+  }
+}
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -719,6 +730,10 @@ function setMonitorEmpty() {
 
 function isRenderStale(render) {
   if (!render || !state.project) return false;
+  if (render.meta?.timeline_revision != null) {
+    return render.meta.timeline_revision !== state.project.revision
+      || render.meta.project_updated_at !== state.project.updated_at;
+  }
   const finished = render.finished_at || render.started_at;
   if (!finished) return false;
   return new Date(state.project.updated_at) > new Date(finished);

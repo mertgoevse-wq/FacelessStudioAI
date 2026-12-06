@@ -1,0 +1,13 @@
+{
+  "provider": "deterministic fixture",
+  "external_client": "separate local HTTP calls",
+  "transport": "SSE project-event",
+  "ui_refresh_or_reload_required": false,
+  "parallel_crew_rendered": true,
+  "storyboard_shots": 2,
+  "duration_frames": 168,
+  "fps": 24,
+  "render_visible": true,
+  "media_served": true,
+  "page_errors": []
+}

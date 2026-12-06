@@ -1,5 +1,25 @@
 # Next Checkpoint
 
+## Steuerung aus einem lokalen Agenten-Client · 06.12.2026
+
+Der Studio-Control-Vertrag enthält Start, Status und Stopp für den Draft,
+Storyboard-Platzierung und revisionstreuen Render. Live Cinema übernimmt
+externe Änderungen über die bestehenden Projektereignisse. Ein separater
+HTTP-Client ließ fünf Rollen über NVIDIA NIM, Pollinations und Kilo arbeiten
+und renderte daraus „Paper light“ als 12-Sekunden-MP4. Ein Fixture-Lauf
+prüfte parallele Rollen, Timeline und Programmmonitor ohne Browser-Reload.
+[Vertrag](STUDIO_CONTROL.md) · [Live-Nachweis](crew-control-live-2026-12-06.json) ·
+[Fixture-Nachweis](crew-control-ui-2026-12-06.json) ·
+[Oberfläche](crew-control-active-2026-12-06.png)
+
+**Übergabe für Claude oder Freebuff.** Die Steuerwerkzeuge sind im
+`GET /api/studio/control/tools` beschrieben. Den dort belegten Ablauf von
+Crew bis MP4 beibehalten, als Nächstes austauschbare Medien für die Shotkarten
+und authentifizierte Werkzeugaufrufe aus dem Codex-App-Server testen.
+Projektbezogene Belege und 0-EUR-Routing beibehalten.
+
+Die Projektsuite meldete 313 bestanden und 7 abgewählt.
+
 ## Crew, Storyboard und REA-Vergleich · 06.12.2026
 
 **Live Cinema → Crew** startet eine parallele Vorproduktion, zeigt jeden

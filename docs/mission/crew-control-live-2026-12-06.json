@@ -1,0 +1,58 @@
+{
+  "client": "local HTTP agent tool contract",
+  "provider_results": [
+    {
+      "role": "writer",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b"
+    },
+    {
+      "role": "researcher",
+      "provider_id": "pollinations",
+      "model_id": "openai-fast"
+    },
+    {
+      "role": "cinematographer",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b"
+    },
+    {
+      "role": "sound",
+      "provider_id": "kilo",
+      "model_id": "kilo-auto/free"
+    },
+    {
+      "role": "qa",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b"
+    }
+  ],
+  "discovered_tools": [
+    "studio.get_state",
+    "studio.observe",
+    "studio.verify_action",
+    "studio.draft_status",
+    "studio.start_draft",
+    "studio.stop_draft",
+    "studio.place_storyboard",
+    "studio.start_render",
+    "studio.render_status"
+  ],
+  "called_tools": [
+    "studio.start_draft",
+    "studio.draft_status",
+    "studio.get_state",
+    "studio.place_storyboard",
+    "studio.start_render",
+    "studio.render_status",
+    "studio.observe",
+    "studio.verify_action"
+  ],
+  "shots": 3,
+  "duration_frames": 288,
+  "fps": 24,
+  "render_status": "done",
+  "download_verified": true,
+  "visible_browser_crew_and_render": true,
+  "page_errors": []
+}

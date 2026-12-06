@@ -77,8 +77,9 @@ def build_app(
     app.state.storage_manager = storage
     app.state.studio_service = studio
     register_studio_routes(app, studio, service, runtime)
-    register_control_routes(app, studio)
-    register_draft_routes(app, ProductionDrafts(studio, runtime))
+    drafts = ProductionDrafts(studio, runtime)
+    register_control_routes(app, studio, drafts)
+    register_draft_routes(app, drafts)
     register_upstream_routes(app, REA_DIR)
     register_reference_routes(app, ReferenceStudio(studio))
     register_codex_routes(app, data_root())

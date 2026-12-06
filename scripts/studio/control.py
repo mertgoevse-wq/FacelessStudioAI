@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from integrations.local_request import local_origin
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from studio.production_drafts import ProductionDrafts
 from studio.service import StudioService
 
 CALL_TIMEOUT = 10
@@ -80,6 +81,72 @@ class ActionEvidence(BaseModel):
     event: ProjectEvent | None
 
 
+class DraftStatusRequest(NoArguments):
+    pass
+
+
+class StartDraft(NoArguments):
+    brief: str = Field(min_length=5, max_length=4000)
+    parallel: bool = True
+
+
+class StopDraft(NoArguments):
+    draft_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+
+
+class PlaceStoryboard(StopDraft):
+    revision: int = Field(ge=1)
+
+
+class CrewMember(BaseModel):
+    role: str
+    status: str
+
+
+class CrewResult(BaseModel):
+    role: str
+    provider_id: str
+    model_id: str
+    text: str
+
+
+class DraftState(BaseModel):
+    id: str
+    status: str
+    crew: list[CrewMember]
+    results: list[CrewResult]
+    error: str | None
+
+
+class DraftObservation(BaseModel):
+    draft: DraftState | None
+
+
+class StoryboardPlacement(BaseModel):
+    revision: int
+    shots: int
+    duration_frames: int
+
+
+class StartRender(NoArguments):
+    revision: int = Field(ge=1)
+
+
+class RenderStatusRequest(NoArguments):
+    pass
+
+
+class RenderState(BaseModel):
+    id: str
+    status: str
+    url: str | None = None
+    error: str | None = None
+
+
+class RenderObservation(BaseModel):
+    render: RenderState | None
+
+
 class ToolCall(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str = Field(min_length=1, max_length=80)
@@ -91,6 +158,7 @@ class Tool:
     description: str
     input: type[BaseModel]
     output: type[BaseModel]
+    mutates: bool = False
 
 
 TOOLS = {
@@ -98,10 +166,18 @@ TOOLS = {
     "studio.observe": Tool("Read up to 100 recorded project events after an event cursor.", Cursor, Observation),
     "studio.verify_action": Tool("Verify that an immutable event ID belongs to this project.", FindEvent, ActionEvidence),
 }
+PRODUCTION_TOOLS = {
+    "studio.draft_status": Tool("Read the latest crew, states and saved results.", DraftStatusRequest, DraftObservation),
+    "studio.start_draft": Tool("Start preproduction using free or local text models.", StartDraft, DraftObservation, True),
+    "studio.stop_draft": Tool("Stop the specified crew after its in-flight operations.", StopDraft, DraftObservation, True),
+    "studio.place_storyboard": Tool("Place shot cards from a completed draft on an empty timeline.", PlaceStoryboard, StoryboardPlacement, True),
+    "studio.start_render": Tool("Queue a local render for the given timeline revision.", StartRender, RenderObservation, True),
+    "studio.render_status": Tool("Read the latest local render and its preview URL.", RenderStatusRequest, RenderObservation),
+}
 
 
 def _call(
-    studio: StudioService, project_id: str, arguments: BaseModel,
+    studio: StudioService, project_id: str, arguments: BaseModel, drafts: ProductionDrafts | None,
 ) -> BaseModel:
     project = studio.get_project(project_id)
     if isinstance(arguments, Cursor):
@@ -112,6 +188,20 @@ def _call(
         events = studio.events(project_id, arguments.event_id - 1, limit=1)
         event = events[0] if events and events[0]["id"] == arguments.event_id else None
         return ActionEvidence.model_validate({"event": event})
+    if isinstance(arguments, StartRender):
+        return RenderObservation.model_validate({"render": studio.start_render(project_id, expected_revision=arguments.revision)})
+    if isinstance(arguments, RenderStatusRequest):
+        return RenderObservation.model_validate({"render": studio.latest_render(project_id)})
+    if drafts is not None:
+        if isinstance(arguments, DraftStatusRequest):
+            return DraftObservation.model_validate({"draft": drafts.latest(project_id)})
+        if isinstance(arguments, StartDraft):
+            draft = drafts.start(project_id, arguments.brief, parallel=arguments.parallel)
+            return DraftObservation.model_validate({"draft": draft})
+        if isinstance(arguments, PlaceStoryboard):
+            return StoryboardPlacement.model_validate(drafts.storyboard(project_id, arguments.draft_id, arguments.revision))
+        if isinstance(arguments, StopDraft):
+            return DraftObservation.model_validate({"draft": drafts.cancel(project_id, arguments.draft_id)})
     timeline = studio.timeline(project_id)
     return ProjectState.model_validate({
         **timeline, "title": project["title"], "clip_count": len(timeline["clips"]),
@@ -138,7 +228,8 @@ async def event_stream(
         records = await asyncio.to_thread(studio.events, project_id, watermark)
 
 
-def register_control_routes(app: FastAPI, studio: StudioService) -> None:
+def register_control_routes(app: FastAPI, studio: StudioService, drafts: ProductionDrafts | None = None) -> None:
+    tools = {**TOOLS, **PRODUCTION_TOOLS} if drafts is not None else TOOLS
     @app.get("/api/studio/control/tools")
     def list_tools(request: Request) -> dict[str, Any]:
         local_origin(request)
@@ -146,17 +237,18 @@ def register_control_routes(app: FastAPI, studio: StudioService) -> None:
             "version": 1,
             "tools": [{
                 "name": name, "description": tool.description,
-                "permission": "project:read", "preconditions": ["existing project"],
-                "timeout_seconds": CALL_TIMEOUT, "mutates": False,
+                "permission": "project:write" if tool.mutates else "project:read",
+                "preconditions": ["existing project"],
+                "timeout_seconds": None if tool.mutates else CALL_TIMEOUT, "mutates": tool.mutates,
                 "input_schema": tool.input.model_json_schema(),
                 "output_schema": tool.output.model_json_schema(),
-            } for name, tool in TOOLS.items()],
+            } for name, tool in tools.items()],
         }
 
     @app.post("/api/studio/projects/{project_id}/control/call")
     async def call(project_id: str, body: ToolCall, request: Request) -> dict[str, Any]:
         local_origin(request, json_post=True)
-        tool = TOOLS.get(body.name)
+        tool = tools.get(body.name)
         if tool is None:
             raise HTTPException(404, "Unknown Studio tool.")
         try:
@@ -166,10 +258,9 @@ def register_control_routes(app: FastAPI, studio: StudioService) -> None:
                 include_url=False, include_context=False, include_input=False,
             )) from error
         started = time.monotonic()
+        operation = asyncio.to_thread(_call, studio, project_id, arguments, drafts)
         try:
-            result = await asyncio.wait_for(
-                asyncio.to_thread(_call, studio, project_id, arguments), CALL_TIMEOUT,
-            )
+            result = await operation if tool.mutates else await asyncio.wait_for(operation, CALL_TIMEOUT)
         except TimeoutError as error:
             raise HTTPException(504, "Studio read exceeded its deadline.") from error
         return {

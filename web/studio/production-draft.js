@@ -274,6 +274,7 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
 
   return {
     updateSequence: controls,
+    refresh: load,
     setProject(next) {
       if (projectId === next) return;
       projectId = next;

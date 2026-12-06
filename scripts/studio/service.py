@@ -782,25 +782,23 @@ class StudioService:
 
     # -- Render -----------------------------------------------------------
 
-    def start_render(self, project_id: str) -> dict[str, Any]:
+    def start_render(self, project_id: str, *, expected_revision: int | None = None) -> dict[str, Any]:
         self._ensure_storage_ready()
-        project = self.get_project(project_id)
-        timeline_state = self.timeline(project_id)
-        duration_s = float(timeline_state.get("render_duration_s") or 0.0)
-        required = self.storage.estimate_render_bytes(
-            width=int(project["width"]),
-            height=int(project["height"]),
-            fps=int(project["fps"]),
-            duration_s=duration_s,
-        )
-        preflight = self.storage.preflight(required, category="renders")
-        if not preflight["ok"]:
-            raise StorageInsufficient(
-                "Render wegen zu wenig freiem Speicher nicht gestartet: "
-                + preflight["message"],
-                preflight,
-            )
         with self._lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            project = self.get_project(project_id)
+            timeline, revision = self._timeline(conn, project_id)
+            if expected_revision is not None and (expected_revision != revision or not timeline.clips):
+                raise StudioConflict("Render requires the latest revision of a nonempty timeline.")
+            required = self.storage.estimate_render_bytes(
+                width=project["width"], height=project["height"], fps=project["fps"],
+                duration_s=timeline.render_duration_frames() / project["fps"],
+            )
+            preflight = self.storage.preflight(required, category="renders")
+            if not preflight["ok"]:
+                raise StorageInsufficient(
+                    "Render wegen zu wenig freiem Speicher nicht gestartet: " + preflight["message"], preflight,
+                )
             running = conn.execute(
                 "SELECT id FROM renders WHERE project_id = ? AND status IN ('queued','running')",
                 (project_id,),
@@ -814,17 +812,19 @@ class StudioService:
             )
             self._event(conn, project_id, "editor", "render", "Timeline-Render in Warteschlange gestellt.")
             thread = threading.Thread(
-                target=self._render_worker, args=(render_id, project_id, project), daemon=True
+                target=self._render_worker, args=(render_id, project, timeline, revision), daemon=True
             )
             self._threads[render_id] = thread
             thread.start()
         return self.get_render(render_id)
 
-    def _render_worker(self, render_id: str, project_id: str, project: dict[str, Any]) -> None:
+    def _render_worker(
+        self, render_id: str, project: dict[str, Any], timeline: MultitrackTimelineEngine, revision: int,
+    ) -> None:
+        project_id = project["id"]
         try:
             with self._lock, self._connect() as conn:
                 conn.execute("UPDATE renders SET status = 'running' WHERE id = ?", (render_id,))
-                timeline, _ = self._timeline(conn, project_id)
             out = self.render_dir / f"{render_id}.mp4"
             meta = render_timeline(
                 timeline,
@@ -835,6 +835,8 @@ class StudioService:
                 fps=int(project["fps"]),
                 project_meta={"id": project_id, "title": project["title"]},
             )
+            meta["timeline_revision"] = revision
+            meta["project_updated_at"] = project["updated_at"]
             with self._lock, self._connect() as conn:
                 conn.execute(
                     "UPDATE renders SET status = 'done', path = ?, finished_at = ?, meta = ? WHERE id = ?",

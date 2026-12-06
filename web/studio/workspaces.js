@@ -9,7 +9,7 @@ const eventLabels = {
 };
 const eventTime = new Intl.DateTimeFormat([], { timeStyle: "medium" });
 
-export function createWorkspaces({ $, el, state, isRenderStale, fitProgramFrame, syncSequence, toast }) {
+export function createWorkspaces({ $, el, state, isRenderStale, fitProgramFrame, syncSequence, onProjectEvent, toast }) {
   const picker = $("workspaceMode");
   const activityList = $("activityList");
   const syncButton = $("activitySync");
@@ -42,6 +42,7 @@ export function createWorkspaces({ $, el, state, isRenderStale, fitProgramFrame,
     if (picker.value !== "live" || !projectId || stream) return;
     activityList.replaceChildren();
     setStatus("Connecting to project activity…");
+    const connectedAt = Date.now();
     const source = new EventSource(`/api/studio/projects/${encodeURIComponent(projectId)}/event-stream`);
     stream = source;
     let newestEvent = 0;
@@ -59,6 +60,7 @@ export function createWorkspaces({ $, el, state, isRenderStale, fitProgramFrame,
       newestEvent = event.id;
       activityList.prepend(renderEvent(event));
       if (activityList.childElementCount > MAX_EVENTS) activityList.lastElementChild.remove();
+      if (Date.parse(event.ts) >= connectedAt) onProjectEvent(event);
     });
   }
 

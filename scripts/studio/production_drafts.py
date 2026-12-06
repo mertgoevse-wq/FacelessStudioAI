@@ -393,6 +393,13 @@ class ProductionDrafts:
                 raise StudioConflict("Production draft not found for this sequence.")
             return self._public(row)
 
+    def storyboard(self, project_id: str, draft_id: str, revision: int) -> dict[str, int]:
+        draft = self.latest(project_id)
+        if not draft or draft["id"] != draft_id or draft["status"] != "done":
+            raise StudioConflict("The storyboard requires the latest completed production draft.")
+        shot_plan = next((item["text"] for item in draft["results"] if item["role"] == "cinematographer"), "")
+        return build_storyboard(self.studio, self.studio.get_project(project_id), shot_plan, revision)
+
 
 def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     @app.get("/api/studio/projects/{project_id}/production-draft")
@@ -413,12 +420,7 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     @app.post("/api/studio/projects/{project_id}/production-draft/{draft_id}/storyboard", status_code=201)
     def storyboard(project_id: str, draft_id: str, body: StoryboardRequest, request: Request) -> dict[str, Any]:
         local_origin(request, json_post=True)
-        draft = drafts.latest(project_id)
-        if not draft or draft["id"] != draft_id or draft["status"] != "done":
-            raise StudioConflict("The storyboard requires the latest completed production draft.")
-        shot_plan = next((item["text"] for item in draft["results"] if item["role"] == "cinematographer"), "")
-        project = drafts.studio.get_project(project_id)
-        return build_storyboard(drafts.studio, project, shot_plan, body.revision)
+        return drafts.storyboard(project_id, draft_id, body.revision)
 
     @app.post("/api/studio/google-flow/handoff")
     def google_flow_handoff(body: FlowHandoffRequest, request: Request) -> dict[str, Any]:
