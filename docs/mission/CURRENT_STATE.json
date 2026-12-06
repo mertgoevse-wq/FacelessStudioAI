@@ -8,19 +8,19 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "79385a1",
-    "last_stable_commit": "b199dc8",
-    "active_checkpoint": "storyboard-source-replacement",
+    "last_stable_commit": "71ebbff",
+    "active_checkpoint": "offline-motion-and-mcp-handoff",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
-      "remaining_300m_percent": 42,
-      "remaining_10080m_percent": 57,
+      "remaining_300m_percent": 10,
+      "remaining_10080m_percent": 52,
       "reset_300m_europe_berlin": "2026-12-06T17:17:27+01:00",
       "reset_10080m_europe_berlin": "2026-12-10T16:51:19+01:00",
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "b199dc8 is the stable baseline preceding visual source replacement. Use git log for the exact HEAD."
+    "head_note": "71ebbff is the stable baseline containing the offline visuals and stdio MCP. Use git log for the exact HEAD."
   },
   "crew_storyboard": {
     "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
@@ -31,7 +31,11 @@
     "control": "Separate local HTTP client verified crew, storyboard, versioned render and checks in the Chrome UI. Fixture exercised SSE-driven updates with no reload.",
     "control_evidence": "docs/mission/crew-control-live-2026-12-06.json",
     "replace_visual_evidence": "docs/mission/crew-replace-visual-2026-12-06.json",
-    "pending": "Authenticated Codex calls, generated footage and audio, packaged Windows QA"
+    "offline_visuals": "Generated two illustrations and two animated source clips locally. Browser fixture exported seven seconds. Live three-provider crew exported an eight-second film.",
+    "offline_sample": "docs/mission/crew-offline-demo-2026-12-06.mp4",
+    "mcp": "Claude Code connection and Codex App Server discovery verified with isolated Studio. Stdio project client also placed motion shots and downloaded the render.",
+    "mcp_evidence": "docs/mission/crew-mcp-motion-2026-12-06.json",
+    "pending": "Offline audio from crew draft, photorealistic generation, authenticated model turn over MCP, packaged Windows QA"
   },
   "codex_app_server": {
     "status": "PARTIAL",

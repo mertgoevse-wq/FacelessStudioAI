@@ -1,5 +1,37 @@
 # Next Checkpoint
 
+## Übergabe für Freebuff oder Claude Code · 06.12.2026
+
+Der Stand enthält **Offline illustrations**, **Offline motion preview** und
+eine projektgebundene MCP-Verbindung. Claude Code meldete die Verbindung als
+erreichbar. Codex App Server erkannte zehn Werkzeuge. Ein lokaler Stdio-
+Client verwendete einen gespeicherten Draft und renderte zwei animierte
+Einstellungen über MCP. Ein separater Live-Draft lief über NVIDIA NIM,
+Pollinations und Kilo. Sein lokaler Export ist 8 Sekunden lang.
+[MP4](crew-offline-demo-2026-12-06.mp4) ·
+[Live-Crew](crew-motion-live-2026-12-06.json) ·
+[MCP-Erkennung](crew-mcp-2026-12-06.json) ·
+[MCP-Render](crew-mcp-motion-2026-12-06.json) ·
+[Verbindungsanleitung](STUDIO_CONTROL.md)
+
+325 Tests bestanden, 7 abgewählt. Ruff und die JavaScript-Syntaxprüfungen
+waren sauber. Die offizielle Statusabfrage vor dem abschließenden Commit
+meldete 10 % im 300-Minuten-Fenster und 52 % im Wochenfenster.
+
+**Konkreter Folgeauftrag.** Aus einem fertigen Draft editierbaren Sprechertext
+anzeigen und mit der vorhandenen Windows-SAPI-Narration aus
+`scripts/production/render.py` als lokale Audiodatei erzeugen. Das Audio
+über den bestehenden Medienimport übernehmen. Die Platzierung auf der
+Tonspur soll Laufzeit und Bildschnitt erhalten und sich rückgängig machen
+lassen. Mit einem neuen Briefing Sprache per `ffprobe` sowie die Wiedergabe
+im Studio prüfen. Danach einen authentifizierten Modell-Turn über MCP testen.
+Ein solcher Turn lief im bisherigen MCP-Nachweis noch nicht.
+
+Die Werkzeuge für Bildaustausch, Revision, Render und Wiedergabe stehen in
+`scripts/studio/control.py`. Aktuellen Stand mit `git log -4 --oneline`
+prüfen, die Kontingente nach 300 und 10.080 Minuten abgleichen und lokal
+checkpointen. Keine Zugangsdaten aus dem Vault übernehmen.
+
 ## Eigene Offline-Shots · 06.12.2026
 
 Die Crew kann einen abgeschlossenen Shotplan in **Offline illustrations**

@@ -186,7 +186,7 @@ def generate_shot_visual(description: str, size: tuple[int, int], seed: str | in
     if min(size) < 1:
         raise ValueError("Shot visual size must be positive.")
     description = " ".join(description.casefold().split())
-    digest = hashlib.sha256(f"{seed}\0{description}".encode("utf-8")).digest()
+    digest = hashlib.sha256(f"{seed}\0{description}".encode()).digest()
     rng = random.Random(digest)
     scores = {name: len(pattern.findall(description)) for name, pattern in _SCENE_PATTERNS.items()}
     scene = max(scores, key=scores.__getitem__) if any(scores.values()) else "abstract"

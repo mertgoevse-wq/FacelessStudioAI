@@ -1,5 +1,6 @@
 from PIL import Image, ImageChops
 from studio.shot_visuals import generate_shot_visual
+from studio.storyboard import _shots
 
 
 def test_shot_visual_is_a_reproducible_full_canvas_png(tmp_path):
@@ -30,3 +31,8 @@ def test_shot_visual_varies_with_description_and_seed(tmp_path):
     with Image.open(scene) as original, Image.open(other_scene) as alternate, Image.open(other_seed) as variant:
         assert ImageChops.difference(original, alternate).getbbox() == (0, 0, *size)
         assert ImageChops.difference(original, variant).getbbox() == (0, 0, *size)
+
+
+def test_storyboard_keeps_numbered_shots_with_mixed_timing_formats():
+    plan = "Shot plan\n- **Shot 1:** [00:00–00:03] Coast\n* Shot 2 — [00:03–00:10] City\n3. 2,5 Sekunden – Ende"
+    assert [seconds for _, seconds in _shots(plan)] == [3.0, 7.0, 2.5]

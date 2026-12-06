@@ -13,8 +13,12 @@ from typing import Literal
 from PIL import Image, ImageDraw, ImageFont
 from studio.service import StudioConflict, StudioNotFound, StudioService
 
-SHOT = re.compile(r"^\s*(?:\*\*)?(?:shot\s+|szene\s+|einstellung\s+)?\d{1,2}[.):\-—–\s]+", re.IGNORECASE)
+SHOT = re.compile(
+    r"^\s*(?:[-*]\s+)?(?:\*\*)?(?:shot\s+|szene\s+|einstellung\s+)?\d{1,2}[.):\-—–\s]+",
+    re.IGNORECASE,
+)
 SECONDS = re.compile(r"(?<![\d:])(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|secs?|sek\.?|s)\b", re.IGNORECASE)
+TIMECODE_RANGE = re.compile(r"\b(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})\b")
 COLORS = ("#70D5CC", "#F5BE86", "#A9BBFA", "#EBADC8")
 StoryboardStyle = Literal["cards", "illustrated", "motion"]
 
@@ -32,8 +36,17 @@ def _shots(plan: str) -> list[tuple[str, float]]:
     for entry in entries[:8]:
         clean = " ".join(entry.replace("**", "").replace("`", "").split())
         if clean:
-            duration = SECONDS.search(clean[:120])
-            seconds = float(duration[1].replace(",", ".")) if duration else 4
+            timing = clean[:120]
+            duration = SECONDS.search(timing)
+            timecodes = TIMECODE_RANGE.search(timing)
+            seconds = 4.0
+            if duration:
+                seconds = float(duration[1].replace(",", "."))
+            elif timecodes:
+                start_m, start_s, end_m, end_s = map(int, timecodes.groups())
+                span = 60 * (end_m - start_m) + end_s - start_s
+                if 0 < span and 0 <= start_s < 60 and 0 <= end_s < 60:
+                    seconds = float(span)
             shots.append((clean, min(12, max(2, seconds))))
     return shots
 

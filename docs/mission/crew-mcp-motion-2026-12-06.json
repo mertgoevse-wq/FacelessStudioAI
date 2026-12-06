@@ -1,0 +1,10 @@
+{
+  "transport": "local stdio MCP to Studio runtime",
+  "motion_choice_discovered": true,
+  "existing_real_draft_reused": true,
+  "new_provider_calls": 0,
+  "shots": 2,
+  "duration_seconds": 8.0,
+  "scope_receipts_verified": true,
+  "render_download_verified": true
+}
