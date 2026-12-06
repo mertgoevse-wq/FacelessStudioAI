@@ -7,7 +7,7 @@ ausgeführten Läufen.
 ## Sprechertext, SAPI-Narration und MCP-Modell-Turn — 06.12.2026
 
 - `pytest tests -q -p no:cacheprovider`: **337 passed, 7 deselected** in
-  55,22 s (finaler Lauf nach den Audit-2-Fixes). Der erste Narration-Flow lief
+  54,72 s (finaler Lauf nach den Audit-2-Fixes und der Take-Benennung). Der erste Narration-Flow lief
   bei 334; drei Regressionstests kamen danach hinzu. Davon **12 fokussierte
   Narrationstests** in `tests/studio/test_narration.py`: Voiceover-Auswahl,
   Label-/Timecode- und Surrogat-Bereinigung, SAPI-Import, Trim auf den
@@ -16,7 +16,9 @@ ausgeführten Läufen.
   Control-Werkzeuge sowie die Ablehnung einer mehrdeutigen Route und einer
   abgeschnittenen Modellantwort. Ruff clean; `node --check` für `app.js`,
   `production-draft.js` und `workspaces.js` clean; der geteilte SAPI-Helfer
-  erzeugte eine 104.514-Byte-WAV.
+  erzeugte eine 104.514-Byte-WAV. Neue Takes tragen einen UTC-Zeitstempel im
+  Asset-Namen (`Narration <draft8> <stamp>.wav`); die Take-Zuordnung nutzt
+  weiterhin nur das Draft-Präfix.
 - **Neues Briefing, echte Crew:** `proj_59fbff6516e6`, erster Draft
   `c4a593b59ed04f10aa1b2ef1f4bbdabe` mit 5/5 Rollen über NVIDIA NIM und
   Pollinations, beide Paare überlappend, alle `cost_status=free`. Der finale

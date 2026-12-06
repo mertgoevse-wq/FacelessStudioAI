@@ -11,6 +11,8 @@ Ein Undo entfernt den ganzen Vorgang, ein Redo stellt ihn wieder her; eine
 neue Aufnahme ersetzt **alle bisherigen Takes dieses Drafts** in einem
 Snapshot, auch nach einem Undo und bei einem geteilten Clip. Der
 Narrator-Bereich gleicht Notiz und Button nach Undo/Redo mit der Timeline ab.
+Neue Takes tragen einen UTC-Zeitstempel im Asset-Namen, damit die Mediathek
+mehrere Aufnahmen unterscheiden kann.
 [Browsernachweis](narration-flow-2026-12-06.json) ·
 [Studio-Ansicht](narration-flow-2026-12-06.png) ·
 [Layout 3 Viewports](narration-layout-2026-12-06.json) ·
@@ -56,7 +58,8 @@ Eine externe MCP-Narration erschien ohne Reload. Eine externe Undo-Aktion
 tut es.
 
 **Tests:** 337 bestanden, 7 abgewählt; Ruff und alle drei JavaScript-Syntaxprüfungen
-clean. Feature-Commit `0dc8363`, Audit-Fixes `644bdc7` und `6a25095`; dieser
+clean. Feature-Commit `0dc8363`, Audit-Fixes `644bdc7`, `6a25095` und
+`b24dc78`; dieser
 Doku-Checkpoint folgt direkt darauf. Der laufende Server auf 127.0.0.1:8080
 (PID 33264) bedient den Stand mit Timeline-Revision 11. Der erneute Render
 `render_2c7b76611d` ist 391.651 Bytes groß und byte-identisch zum früheren

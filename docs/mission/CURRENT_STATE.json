@@ -8,7 +8,7 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "bc64e7a",
-    "last_stable_commit": "6a25095",
+    "last_stable_commit": "b24dc78",
     "active_checkpoint": "narration-sapi-and-mcp-model-turn",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
@@ -23,7 +23,7 @@
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "6a25095 is the audit-2 checkpoint on top of 644bdc7 and feature 0dc8363; this documentation commit follows it."
+    "head_note": "b24dc78 is the final audit-3 checkpoint on top of 6a25095, 644bdc7 and feature 0dc8363; this documentation commit follows it."
   },
   "crew_storyboard": {
     "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
@@ -201,7 +201,7 @@
     },
     "active_server": {
       "url": "http://127.0.0.1:8080",
-      "source_commit": "6a25095",
+      "source_commit": "b24dc78",
       "pid": 33264,
       "health": "HTTP 200; version 2.8.0 Signal; model-turn default 512; narration and event stream live",
       "role_matrix": "HTTP 200; 12 roles, 11 providers, 121303 assignments (unchanged by this feature)",
@@ -240,7 +240,8 @@
       "earlier_take": "After undo restores an earlier take, the panel says 'An earlier take is on the timeline...' and keeps Replace enabled; the API derives narration.clip_id as null when the latest take is off-timeline.",
       "sse": "Professional now opens the project event stream. An external MCP narration appeared without reload; an external editor undo required a reload, while the Studio's own redo/undo reconciled without reload.",
       "default_turn_evidence": "docs/mission/narration-mcp-default-2026-12-06.json",
-      "ui_reconcile_evidence": "docs/mission/narration-ui-reconcile-2026-12-06.json"
+      "ui_reconcile_evidence": "docs/mission/narration-ui-reconcile-2026-12-06.json",
+      "take_names": "New takes are named 'Narration <draft8> <UTC timestamp>.wav' so repeated sources are distinguishable; ownership still matches the draft prefix."
     },
     "mcp_model_turn": {
       "status": "PASS",
@@ -474,7 +475,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "337 passed, 7 deselected (final run 06.12.2026; 70.31 s). The first narration flow ran at 334 before the three audit regression tests.",
+    "full_suite": "337 passed, 7 deselected (final run 06.12.2026; 54.72 s). The first narration flow ran at 334 before the audit regression tests.",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
