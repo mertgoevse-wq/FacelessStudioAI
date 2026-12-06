@@ -6,13 +6,17 @@ ausgeführten Läufen.
 
 ## Sprechertext, SAPI-Narration und MCP-Modell-Turn — 06.12.2026
 
-- `pytest tests -q -p no:cacheprovider`: **334 passed, 7 deselected** in
-  55,34 s. Davon **9 fokussierte Narrationstests** in
-  `tests/studio/test_narration.py`: Voiceover-Auswahl, Label-/Timecode- und
-  Surrogat-Bereinigung, SAPI-Import, Trim auf den Bildschnitt, freie
-  Tonspur, Regeneration, stale Revision, fehlendes SAPI und die beiden
-  Control-Werkzeuge. Ruff clean; `node --check` für `app.js` und
-  `production-draft.js` clean.
+- `pytest tests -q -p no:cacheprovider`: **337 passed, 7 deselected** in
+  70,31 s (finaler Lauf nach den Audit-Fixes). Der erste Narration-Flow lief
+  bei 334; drei Regressionstests kamen danach hinzu. Davon **12 fokussierte
+  Narrationstests** in `tests/studio/test_narration.py`: Voiceover-Auswahl,
+  Label-/Timecode- und Surrogat-Bereinigung, SAPI-Import, Trim auf den
+  Bildschnitt, freie Tonspur, Regeneration, Regeneration nach Undo,
+  Ersetzen eines geteilten Takes, stale Revision, fehlendes SAPI, die beiden
+  Control-Werkzeuge sowie die Ablehnung einer mehrdeutigen Route und einer
+  abgeschnittenen Modellantwort. Ruff clean; `node --check` für `app.js` und
+  `production-draft.js` clean; der geteilte SAPI-Helfer erzeugte eine
+  104.514-Byte-WAV.
 - **Neues Briefing, echte Crew:** `proj_59fbff6516e6`, erster Draft
   `c4a593b59ed04f10aa1b2ef1f4bbdabe` mit 5/5 Rollen über NVIDIA NIM und
   Pollinations, beide Paare überlappend, alle `cost_status=free`. Der finale
@@ -46,11 +50,25 @@ ausgeführten Läufen.
   angepinnter Lauf landete bei anonymem Pollinations und ist nicht als
   authentifiziert gezählt. Eine ChatGPT/Codex-autorisierte Sitzung bleibt
   ohne echte Nutzerfreigabe ungeprüft.
+- **Audit-Regression, Undo → neue Ausgabe:** Take A, Take B, Undo, Take C
+  über den MCP-Stdio-Client auf `proj_9226b0bf5068` (Revisionen 6→7→8→9→10).
+  Nach C lag genau **ein** Audioclip auf der Tonspur, die vier Bildclips und
+  450 Frames blieben unverändert. Ein zweiter Test teilt einen Take und prüft,
+  dass beide Hälften ersetzt werden. [MCP-Narration](narration-mcp-receipt-2026-12-06.json)
+- **UI-Abgleich:** Im Browser bei 1280×720 zeigte Undo „Narration is not on
+  the timeline“ und **Generate local narration**; Redo zeigte wieder die
+  Platzierungsnotiz und **Replace local narration**. 0 Console-/Page-Errors.
+- **Finaler Render nach dem Audit:** Der Layout-Lauf machte den letzten Render
+  revisionsfremd. Ein neuer Render bei Revision 11 (`render_2c7b76611d`)
+  lieferte erneut 391.651 Bytes und denselben SHA256 wie der frühere
+  15-s-Render; unabhängiges `ffprobe` bestätigte je 15,0 s H.264 und AAC.
 - **Belege:** `docs/mission/narration-flow-2026-12-06.json`,
   `docs/mission/narration-flow-2026-12-06.png`,
   `docs/mission/narration-layout-2026-12-06.json`,
   `docs/mission/narration-mcp-2026-12-06.json`,
   `docs/mission/narration-mcp-2026-12-06.raw.jsonl`,
+  `docs/mission/narration-mcp-receipt-2026-12-06.json`,
+  `docs/mission/narration-mcp-receipt-2026-12-06.raw.jsonl`,
   `docs/mission/narration-draft-bakery-2026-12-06.json`.
 - **Harness-Korrekturen vor dem finalen Lauf:** eine Playwright-Frist war in
   Sekunden statt Millisekunden gesetzt, und die Clip-Dauer wurde gerundet

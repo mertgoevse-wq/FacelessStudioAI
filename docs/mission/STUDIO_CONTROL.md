@@ -54,14 +54,18 @@ Die Synthese läuft über Windows SAPI (pyttsx3) auf diesem Rechner. Die
 WAV-Datei geht durch den normalen Medienimport, wird per `ffprobe`
 gemessen und auf einer freien Tonspur von Frame 0 bis höchstens zur
 gerenderten Sequenzlänge platziert. Bildclips, Schnitte und Laufzeit
-bleiben unverändert. Eine erneute Ausgabe ersetzt den vorherigen Take;
-ein Undo entfernt die gesamte Platzierung.
+bleiben unverändert. Eine erneute Ausgabe ersetzt **alle bisherigen Takes
+dieses Drafts** in einem Snapshot, auch einen per Undo wiederhergestellten
+Take und beide Hälften eines geteilten Clips; ein Undo entfernt die gesamte
+Platzierung. Die Antwort meldet zusätzlich `created_track`.
 
 `studio.model_turn` führt einen kurzen Prompt über die strikte
 0-EUR-Runtime aus. `prompt` ist auf 600 Zeichen begrenzt, `role` und
 `max_tokens` sind optional. Mit `provider_id` wird die Route an genau
 einen verbundenen Provider gebunden, etwa `nvidia_nim` mit dem
-DPAPI-Schlüssel. Der Aufruf protokolliert nur Provider und Modell als
+DPAPI-Schlüssel. `role` und `provider_id` sind gegenseitig ausschließend;
+eine Antwort mit `finish_reason=length` gilt als abgeschnitten und wird
+abgelehnt. Der Aufruf protokolliert nur Provider und Modell als
 Projektereignis, nicht den Prompt.
 
 In **Live Cinema** aktualisieren die Projektereignisse Crew, Timeline und
@@ -87,6 +91,11 @@ $project = "proj_0123456789ab"
 claude mcp add --transport stdio faceless-studio -- $python $bridge --project-id $project
 codex mcp add faceless-studio -- $python $bridge --project-id $project
 ```
+
+Der Stdio-Lauf hat `studio_narrate_draft` auf einem Projekt mit vier
+Bildclips geprüft: Take A, Take B, Undo, Take C. Nach C lag genau ein
+Audioclip auf der Tonspur; die vier Bildclips und 450 Frames blieben
+unverändert. [MCP-Narration](narration-mcp-receipt-2026-12-06.json)
 
 Jeder Bridge-Prozess ist auf ein Projekt und einen Loopback-Port festgelegt.
 Er liest den letzten Studio-Port aus der `launcher.log` des Datenverzeichnisses.

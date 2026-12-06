@@ -1,481 +1,511 @@
-{
-  "product": "Faceless Studio AI",
-  "version": "2.8.0",
-  "checkpoint": "2026-12-06",
-  "session": {
-    "engineer": "Codex",
-    "git_policy": "local commits only, no push",
-    "external_cost_eur": 0,
-    "branch": "master",
-    "baseline_commit": "bc64e7a",
-    "last_stable_commit": "0dc8363",
-    "active_checkpoint": "narration-sapi-and-mcp-model-turn",
-    "resume": "docs/mission/NEXT_CHECKPOINT.md",
-    "quota": {
-      "source": "official Codex host usage",
-      "status": "UNKNOWN",
-      "checked_at": "2026-12-06T14:20:00+01:00",
-      "last_known": {
-        "remaining_300m_percent": 8,
-        "remaining_10080m_percent": 52,
-        "recorded_at": "2026-12-06T12:00:00+01:00"
-      },
-      "use_lowest_relevant_remaining_percent": true,
-      "stop_at_remaining_percent": 8
-    },
-    "head_note": "0dc8363 is the verified narration and MCP feature checkpoint. This documentation commit follows it."
-  },
-  "crew_storyboard": {
-    "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
-    "live": "NVIDIA NIM, Pollinations and Kilo completed five roles; 15-second H.264 storyboard measured and played next to AURA ONE",
-    "providers": "OpenRouter free router responded through the Studio runtime at zero reported cost. Direct OVHcloud anonymous PONG succeeded; later Studio probes returned HTTP 429.",
-    "fixture": "Chromium tested templates, cancelling, result navigation, storyboard placement, MP4 download, persisted reload and assisted Flow clipboard/popup with intercepted destination.",
-    "evidence": "docs/mission/crew-live-2026-12-06.json",
-    "control": "Separate local HTTP client verified crew, storyboard, versioned render and checks in the Chrome UI. Fixture exercised SSE-driven updates with no reload.",
-    "control_evidence": "docs/mission/crew-control-live-2026-12-06.json",
-    "replace_visual_evidence": "docs/mission/crew-replace-visual-2026-12-06.json",
-    "offline_visuals": "Generated two illustrations and two animated source clips locally. Browser fixture exported seven seconds. Live three-provider crew exported an eight-second film.",
-    "offline_sample": "docs/mission/crew-offline-demo-2026-12-06.mp4",
-    "mcp": "Claude Code connection and Codex App Server discovery verified with an isolated Studio. Stdio project client placed motion shots and downloaded the render. The same bridge now executed a provider-pinned, credential-backed NVIDIA NIM model turn (PONG, cost free).",
-    "mcp_evidence": "docs/mission/crew-mcp-motion-2026-12-06.json",
-    "pending": "Photorealistic generation and packaged Windows QA; a ChatGPT/Codex-authorized turn needs real user consent.",
-    "mcp_model_turn_evidence": "docs/mission/narration-mcp-2026-12-06.json"
-  },
-  "codex_app_server": {
-    "status": "PARTIAL",
-    "verified_on_windows": "Studio Provider Hub starts installed Codex over stdio, initializes, reads account status, starts a read-only ephemeral thread, observes thread/started, unsubscribes, and cleans its temporary profile.",
-    "account": "No account in the isolated probe profile",
-    "pending": "Use the Studio ChatGPT credential for production sessions, model inference, tools and live events",
-    "evidence": "docs/mission/cinema-director-codex-session.png"
-  },
-  "chatgpt_account": {
-    "status": "PARTIAL",
-    "implementation": "Dynamic OAuth registration and reauthorization with PKCE and loopback; RS256, issuer, audience, expiry and nonce checks; DPAPI storage, refresh rotation, revocation and account-specific model discovery.",
-    "verified": "Browser UI and local authorization guards in the installed runtime. OAuth exchange, signed ID-token validation, persistence, refresh, model response and revocation exercised against mocked OpenAI responses.",
-    "pending": "Real user consent, live model discovery, inference and authenticated Codex session",
-    "evidence": "docs/mission/cinema-director-chatgpt.png"
-  },
-  "launcher": {
-    "canonical": "desktop_launcher.py",
-    "wrapper": "Start-Studio.ps1",
-    "removed_duplicates": [
-      "Start-Studio.bat",
-      "scripts/desktop_shell.py"
-    ]
-  },
-  "studio": {
-    "timeline_history": "50 persisted undo snapshots per sequence; redo, stale revision and missing-media guards verified",
-    "control_protocol": {
-      "version": 1,
-      "tools": [
-        "studio.get_state",
-        "studio.observe",
-        "studio.verify_action"
-      ],
-      "transport": "loopback REST, Server-Sent Events with resume cursor",
-      "evidence": "docs/mission/STUDIO_CONTROL.md"
-    },
-    "backend": "FastAPI + SQLite (data/studio.db)",
-    "projects_persisted": true,
-    "timeline_ops": [
-      "add_clip",
-      "add_track",
-      "delete",
-      "delete_asset",
-      "gain",
-      "gain_db",
-      "import_asset",
-      "move",
-      "rename",
-      "source_in",
-      "split",
-      "transition",
-      "trim",
-      "upload",
-      "validate"
-    ],
-    "timeline_render": "real FFmpeg multitrack render: imported video/audio, source-window audio delay, dissolve with ripple, gain, source-in, overlays, stills, poster, plan JSON",
-    "agents": "Live Cinema shows recorded sequence edits, render events and real project-scoped preproduction calls. Draft tasks are routed through the catalog role matrix: the runtime tries up to four free/local provider targets for the requested role before falling back to the normal free route. Sequential is the server default; the optional parallel crew starts writer and researcher together, then shot plan and sound, then QA.",
-    "workspaces": {
-      "status": "PARTIAL",
-      "professional": "Existing editable timeline and inspector",
-      "simple": "Local sequence creation, media import, timeline assembly, render and download",
-      "live": "Project-scoped sequence and production events, explicit sequence sync, persisted draft results and stop after the current request; optional parallel crew is available, agent cursors remain pending",
-      "monitor": "Fullscreen via the browser fullscreen API",
-      "visual_evidence": "docs/mission/VISUAL_QA.md"
-    },
-    "frontend": "web/studio NLE workspace; Playwright harness passed at 1280x720, 1366x768 and 1920x1080 with clip drag/trim/split/undo/redo/reload, workspaces, real render/download/fullscreen at 1280 and synthetic real-media drop; no console/page errors; tracked harness scripts/qa/studio_ui_check.py",
-    "storage": {
-      "manager": "scripts/storage/manager.py",
-      "categories": 10,
-      "config": "data/storage.json (created on first save)",
-      "preflight": "HTTP 507 before render/declared upload when free space minus reserve is insufficient; 411 without Content-Length; 409 for a body exceeding the declared length and until restart after path changes",
-      "cleanup": "previews/proxies/temp only below <root>/.faceless-studio/cache or in a marked empty external cache; markers are invalid under the root and root changes that would place a marked cache under the root are rejected; assets/renders/exports/models/training untouched",
-      "ui": "Provider Hub -> Storage & Performance, 1280x720 runtime check",
-      "last_safe_cleanup": {
-        "date": "2026-12-05",
-        "free_before_gb": 18,
-        "free_after_gb": 19,
-        "removed": [
-          ".tmp/cinema-director-qa QA media/profile (partial; running AURA QA window locks ~17 MB)",
-          ".tmp QA data/fixtures/screenshots staging",
-          ".tmp pytest basetemp",
-          "__pycache__",
-          ".pytest_cache where removable",
-          ".ruff_cache",
-          "root temporary OmniRoute/NVIDIA helper files"
-        ],
-        "kept": [
-          "dist release artifacts",
-          "artifacts",
-          "data",
-          ".venv",
-          "real studio database"
-        ],
-        "incident": "The cleanup also removed five AURA QA assets and the original render from .tmp/cinema-director-qa/production. They were reconstructed from the surviving final by re-cutting source clips; the new render is not byte-identical to the lost original.",
-        "repaired": "Durable copies are in artifacts/productions/aura_one_qa_repair/ (five assets, reconstructed render, QA DBs, SHA256SUMS.txt); the live copies remain under .tmp/cinema-director-qa/production/ and return HTTP 200."
-      }
-    },
-    "ui_qa_2026_12_05": {
-      "status": "PASS",
-      "harness": "scripts/qa/studio_ui_check.py",
-      "server": "current source on 127.0.0.1:8080 (PID 32188), real data directory; fixture media imported for the run",
-      "viewports": [
-        "1280x720",
-        "1366x768",
-        "1920x1080"
-      ],
-      "checks": [
-        "layout",
-        "drag",
-        "trim",
-        "split",
-        "undo/redo",
-        "reload persistence",
-        "synthetic real-MP4 drop",
-        "Simple workspace",
-        "Live workspace",
-        "render/download/fullscreen at 1280x720"
-      ],
-      "browser_errors": 0,
-      "result": "docs/mission/ui-qa-2026-12-05-8080/ui_check.json",
-      "screenshots": "docs/mission/ui-qa-2026-12-05-8080/",
-      "visual_review": "docs/mission/UI_QA_2026-12-05.md",
-      "harness_note": "Fresh rerun after fixture isolation: QA_Drop uploads from earlier viewports are excluded from the fixture selection, so every viewport starts from fixture_red, fixture_blue and fixture_green.",
-      "base": "http://127.0.0.1:8080",
-      "live_8080": "Three viewport runs against the live 8080 source: all passed with 0 failures, 0 console errors and 0 page errors. At 1280x720 the harness rendered, downloaded and entered/exited fullscreen.",
-      "server_pid": 32188,
-      "source_commit": "f9c0abe"
-    },
-    "role_execution": {
-      "status": "PASS",
-      "role_schema_version": "3",
-      "providers_with_roles": 11,
-      "catalog_assignments": 121303,
-      "free_or_local_routes_per_draft_role": 3,
-      "route_order": "selected free model first; crew slots rotate the first two eligible free routes so paired tasks use different providers; NVIDIA NIM then Pollinations in the live run",
-      "live_check": "six draft roles (writer, director, researcher, sound, cinematographer, qa) returned PONG via NVIDIA NIM nemotron-3.5-lightning-30b-a3b with role_applied=true and role_fallback=false",
-      "evidence": "docs/mission/role-routing-live-2026-12-05.json",
-      "live_parallel_check": "Two consecutive final tracked live drafts on PID 32188 completed: 5/5 roles each, exact NVIDIA NIM + Pollinations pair, both crew pairs overlapping, persisted, all cost_status=free, no reported cost.",
-      "live_parallel_draft_id": "183bd31615ba43a1923141aa8c238cab",
-      "live_parallel_project": "proj_5bafdba376e6",
-      "live_parallel_evidence": "docs/mission/live-parallel-draft-2026-12-05.json",
-      "live_parallel_failure": "The earlier failed attempt and the diagnostic failed attempt are documented separately. The camera task produced an incomplete/empty role answer; the runtime now rejects empty or length-truncated answers and tries the next validated free target. Two subsequent tracked runs passed all five roles.",
-      "route_contract": "ROLE_TARGET_SLOTS lives in scripts/providers/roles.py; service.role_routes filters automatic_allowed (free/local), rotates the eligible routes by crew slot, and returns the ordered contract. runtime revalidates each target through the shared _target path and rejects empty/length responses before trying the next free target.",
-      "live_parallel_repro_evidence": "docs/mission/live-parallel-draft-repro-2026-12-05.json",
-      "live_parallel_stability_evidence": "docs/mission/live-parallel-draft-stability-2026-12-05.json"
-    },
-    "google_flow": {
-      "status": "ASSISTED_HANDOFF_IMPLEMENTED",
-      "route": "POST /api/studio/google-flow/handoff",
-      "ui": "web/studio production draft panel, button \"Open Flow (assisted)\"",
-      "behavior": "validates the brief locally, prepares a prompt, copies it and opens https://labs.google/fx/tools/flow in a new tab; sign-in and generation remain manual",
-      "not_claimed": "no Google Flow agent API, no account automation, no generated Flow video",
-      "test": "tests/studio/test_production_drafts.py::test_google_flow_handoff_is_explicitly_assisted",
-      "browser_check": "Final PID 32188 Playwright run via scripts/qa/casting_flow_check.py: 11 provider cards, 91 role chips, 100 assignment rows; Flow returned HTTP 200, copied a prompt containing the brief to the clipboard, and opened a popup at https://flow.google.com/. No console or page errors.",
-      "browser_evidence": "docs/mission/casting-flow-8080-2026-12-05.json",
-      "screenshot": "docs/mission/casting-flow-8080-2026-12-05.png",
-      "verifier": "scripts/qa/casting_flow_check.py",
-      "server_pid": 32188,
-      "source_commit": "f9c0abe"
-    },
-    "active_server": {
-      "url": "http://127.0.0.1:8080",
-      "source_commit": "0dc8363",
-      "pid": 28720,
-      "health": "HTTP 200; version 2.8.0 Signal",
-      "role_matrix": "HTTP 200; 12 roles, 11 providers, 121303 assignments (unchanged by this feature)",
-      "flow_handoff": "assisted/manual unchanged",
-      "restart": "Restarted after each source change; final process serves the narration and MCP feature commit."
-    },
-    "narration": {
-      "status": "PASS",
-      "route": "POST production-draft narration, UI narrator panel, studio.narrate_draft",
-      "flow": "Completed writer voiceover -> editable text -> Windows SAPI (pyttsx3) WAV -> normal media import -> free audio track at frame 0, trimmed to the rendered sequence length",
-      "project": "proj_59fbff6516e6",
-      "draft": "d0b3acb32d1f4ba7a7bc3c1e45a41c26",
-      "default_text": "Warm light rests on the loaf; flour dust lifts as the shutter opens.",
-      "edited_text": "Warm light on the scored loaf. Flour dust rises as Hearth opens its shutter.",
-      "asset": "asset_4be4b30471d6",
-      "clip": "96ddfa7c-fdbf-416b-875a-a2ec421cb492",
-      "duration_s": 6.632472,
-      "duration_frames": 198,
-      "sequence_frames": 450,
-      "picture_preserved": true,
-      "undo_redo": "one undo removes the placement, one redo restores it",
-      "render": "15.0 s H.264 + AAC, 391651 bytes, sha256 ef2b41d8a93590f728edb4ac6e50874e2e6f6928d216e91423bb9ef985cbb031",
-      "browser_evidence": "docs/mission/narration-flow-2026-12-06.json",
-      "screenshot": "docs/mission/narration-flow-2026-12-06.png",
-      "layout_evidence": "docs/mission/narration-layout-2026-12-06.json",
-      "qa_harness": "scripts/qa/narration_flow_check.py and scripts/qa/narration_layout_check.py",
-      "not_claimed": "The PC's default SAPI voice is used; no voice picker, loudness normalization or music ducking yet."
-    },
-    "mcp_model_turn": {
-      "status": "PASS",
-      "transport": "stdio JSON-RPC via scripts/studio_control_mcp.py",
-      "protocol_version": "2025-11-25",
-      "tool_count": 12,
-      "prompt": "Answer with exactly one word: PONG",
-      "provider": "nvidia_nim",
-      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
-      "reply": "PONG",
-      "cost_status": "free",
-      "latency_ms": 1767.4414000939578,
-      "credential_note": "Pinned NVIDIA NIM route read its key from the Windows DPAPI vault.",
-      "evidence": "docs/mission/narration-mcp-2026-12-06.json",
-      "raw": "docs/mission/narration-mcp-2026-12-06.raw.jsonl",
-      "not_claimed": "A ChatGPT/Codex-authorized account turn remains unexercised without real user consent."
-    }
-  },
-  "providers": {
-    "latest_live_2026_12_05": {
-      "omniroute": {
-        "status": "PARTIAL",
-        "base_url": "http://localhost:20128/v1",
-        "catalog_entries": 16971,
-        "inference": "catalog-only until free upstream routing can be verified",
-        "evidence": "docs/mission/omniroute-live-2026-12-05.json"
-      },
-      "nvidia_nemotron": {
-        "status": "PASS",
-        "catalog": "authenticated HTTP 200 after key rotation",
-        "inference": "HTTP 200 and PONG for Ultra, Lightning and Bolt; responses omit cost data",
-        "scheduler_local_rpm": 40,
-        "evidence": "docs/mission/nvidia-nemotron-retest-2026-12-05.json"
-      }
-    },
-    "authorized": 9,
-    "credentials_imported": 9,
-    "chat_ok_observed": [
-      "groq",
-      "kilo",
-      "literouter",
-      "llm7",
-      "nvidia_nim"
-    ],
-    "blocked_observed": {
-      "openrouter": "402 credits",
-      "unorouter": "403 consent required",
-      "nara": "402",
-      "mistral": "429 rate limit"
-    },
-    "nvidia_40_rpm": "local scheduler default; provider limit not live-verified",
-    "kilo_free": {
-      "base_url": "https://ai-gateway.kilo.ai/api/v1",
-      "model": "kilo-auto/free",
-      "alias": "kc/kilo-auto/free -> kilo-auto/free",
-      "anonymous": true,
-      "catalog_models": 468,
-      "anonymous_free_models": 16,
-      "observed_reply": "PONG",
-      "resolved_model": "reflection/beam-contributor",
-      "latency_ms": 1408.5,
-      "streaming": "SSE 200, 8 Events (start/meta/delta/done), PONG, 85 Tokens, 944.7 ms, cost=0",
-      "structured_output": "json_object 200, {\"status\":\"ok\",\"provider\":\"kilo\"}, 127 Tokens, 1094.8 ms, cost=0",
-      "alias_live_check": "kc/kilo-auto/free -> 401 PAID_MODEL_AUTH_REQUIRED; wird vor dem Request normalisiert",
-      "paid_guard": "anonyme Auswahl bezahlter Modelle -> lokale 401, kein Request",
-      "http_402": "offiziell: insufficient balance für bezahlte Modelle; Free-Route antwortet 200",
-      "runtime_policy": "one ProviderRuntime path for chat, inference, streaming, structured output and capability probes; streaming shares budget/rate/circuit/concurrency, no retry after visible tokens",
-      "rate_limit": "200 requests/hour/IP (official)",
-      "cost_policy": "strict 0-EUR: free/local allowed; known paid always blocked; unknown price blocked unless a deliberate per-provider opt-in is stored; automatic fallbacks only free/local",
-      "unknown_price_opt_in": "providers.extra.allow_unknown_price via PUT /api/providers/{id}/cost-policy; never used for automatic fallback",
-      "capability_probe": "batch endpoint tests representative models for text and json_object, persists supported/unsupported/unverified and evidence; discovery preserves results",
-      "capability_sample_2026_12_05": {
-        "tested_models": 8,
-        "of_discovered": 16,
-        "text_supported": 6,
-        "json_supported": 5,
-        "text_unsupported": 1,
-        "text_unverified": 1,
-        "unsupported_model": "scaledown/toolcall:free (HTTP 400: requires non-empty tools array; JSON also tested and failed)",
-        "evidence": "docs/mission/kilo-free-capability-sample-2026-12-05.json",
-        "json_unverified": 2,
-        "notes": "Baidu 429 during this run -> unverified; tinsel text supported but JSON ended in length -> unverified; scaledown requires tools -> unsupported",
-        "unverified_models": [
-          "baidu/ernie-5.5-flash-preview:free (text 429; both capabilities unverified)",
-          "stealth/tinsel-alpha (text supported; JSON ended in length at max_tokens=256 -> JSON unverified)"
-        ]
-      },
-      "capability_ui": "Model cards show Free/Lokal/Preis unbekannt and Text/JSON/Stream status; summary includes JSON unbestimmt and Kostenpolicy gesperrt; 1280x720 capture docs/mission/kilo-free-capabilities-1280.png; no console/page errors",
-      "actual_cost_guard": "Every non-stream response and stream done usage is checked for gateway-reported cost; top-level cost and nested cost_details are aggregated by maximum. Any cost > 0 is persisted as observed_cost_usd, the model is blocked as paid for future calls, and discovery preserves that observation across catalog refresh and restart."
-    },
-    "champion_runtime": {
-      "version": 1,
-      "strategy": "verified",
-      "max_attempts": 2,
-      "evidence": [
-        "artifacts/evidence/runtime/runtime_wiring_20261204T201252Z.json",
-        "artifacts/evidence/runtime/runtime_wiring_20261204T201258Z.json"
-      ]
-    }
-  },
-  "media": {
-    "aura_one_director_cut": {
-      "status": "PARTIAL_REPAIR",
-      "duration_s": 16.708,
-      "resolution": "1080x1920",
-      "fps": 24,
-      "audio": "mono AAC, 96 kHz, -20.0 LUFS integrated, -10.4 dBFS true peak",
-      "source": "ImageGen still animated as four shots in FFmpeg with local synthesized audio",
-      "evidence": "docs/mission/AURA_ONE.md",
-      "sha256": "4a03088bb6bb46e16d81f171fe3e4485c5479c81ea49dd226ade7ec3f6f5f9f4",
-      "repair": "Durable reconstruction in artifacts/productions/aura_one_qa_repair/. The reconstructed render is byte-identical to the surviving final artifacts/productions/aura_one_commercial.mp4, not to the lost original d5e13... (3,505,101 bytes). Live assets and render remain under .tmp/cinema-director-qa/production/.",
-      "original_sha256_lost": "d5e13db0da0f17fb6691799d9a26b656cc2bc8656bd7f89a6ec8ace1cd25130b",
-      "durable_copy": "artifacts/productions/aura_one_qa_repair/"
-    },
-    "effects": {
-      "count": 21,
-      "previews": "artifacts/effects/previews"
-    },
-    "templates": {
-      "count": 6,
-      "contact_sheet": "artifacts/templates/contact_sheet.png",
-      "prompt_gallery": "6 prompt templates in artifacts/templates/prompts.json, merged into /api/templates and shown with copy support in web/templates; clipboard copy verified at 1280x720"
-    },
-    "productions": [
-      {
-        "file": "aura_one_commercial.mp4",
-        "duration_s": 16.708,
-        "resolution": "1080x1920",
-        "lufs": -20.0,
-        "sha256": "4a03088bb6bb46e16d81f171fe3e4485c5479c81ea49dd226ade7ec3f6f5f9f4",
-        "repair": "PARTIAL_REPAIR",
-        "audio": "mono AAC, -20.0 LUFS integrated, -10.4 dBFS true peak",
-        "durable_copy": "artifacts/productions/aura_one_qa_repair/renders/render_3654545b83.mp4"
-      },
-      {
-        "file": "what_if_slow_earth.mp4",
-        "duration_s": 120.208,
-        "resolution": "1080x1920",
-        "lufs": -16.3,
-        "rea_shots": 6
-      }
-    ],
-    "ai_video_generation": false,
-    "social_reel_test_2026_12_05": {
-      "file": "docs/mission/social-reel-test-2026-12-05.mp4",
-      "sha256": "d52f7b7d6896e670dd2a5437f23a8be55360bdc8eb114c3383e74028431d1ecf",
-      "duration_s": 8.0,
-      "resolution": "1080x1920",
-      "fps": 30,
-      "audio_integrated_lufs": -13.9,
-      "audio_true_peak_dbfs": -4.2,
-      "contact_sheet": "docs/mission/social-reel-contact.png",
-      "evidence": "docs/mission/social-reel-test-2026-12-05.json",
-      "note": "Title card rendered in headless Chromium and assembled with FFmpeg; audio from local AURA commercial, loudness-normalized. Static product-template section, not a generative AI video."
-    }
-  },
-  "rea": {
-    "analyses": [
-      "aura_one_commercial",
-      "what_if_slow_earth"
-    ],
-    "upstream_integration": "pinned submodules; Windows read_order path bug fixed by in-memory studio shim; art_motion validates 0 errors; 12/18 clean, 5 warnings-only, 1 real upstream error; local studio_render_receipt capsule generated and validated 0/0",
-    "pins": {
-      "rea-video": "601e82b76234690de3101fcf8d43d01956cea1e3",
-      "capsule-cinema": "5cae00e854a6b7940a6f0a172c7e5232dc9285ae",
-      "videomd": "1.2.0"
-    },
-    "video_md": "v1 export/import/validation with videomd==1.2.0; native export 6 shots, 0 errors",
-    "reference_studio": {
-      "mode": "Offline pinned upstream subprocess in the source runtime",
-      "verified": "Studio entry, direct media import, two shots on a real clip, two media players, report images, unpacked ZIP validation, persisted analysis, and draft prefill",
-      "external_provider_calls": 0,
-      "native_window_interaction": "Not exercised for this change",
-      "evidence": "docs/mission/rea-browser-2026-12-06.json",
-      "screenshot": "docs/mission/rea-browser-2026-12-06.png",
-      "pending": "Export a new film from a reference-derived draft; enable the upstream worker in the packaged Windows release"
-    }
-  },
-  "learning": {
-    "gym_tasks": 12,
-    "verified_success_rate": 1.0,
-    "direct_success_rate": 0.8333,
-    "demos_input": 40,
-    "demos_validated": 28,
-    "demos_rejected": 12,
-    "champion": {
-      "version": 1,
-      "strategy": "verified"
-    },
-    "fine_tuning": "not performed"
-  },
-  "release": {
-    "status": "clean git-archive build verified; checksums OK; portable real-media smoke passed; isolated 16/16 setup/uninstall and direct silent run passed, licenses/SBOM installed",
-    "signed": false,
-    "requires": [
-      "Microsoft Edge",
-      "FFmpeg/FFprobe in PATH"
-    ],
-    "setup_interactive_test": "isolated script cycle 16/16 and direct silent run without elevation; interactive double-click dialogs not performed",
-    "authoritative_metadata": "dist/BUILD_MANIFEST.json and dist/SHA256SUMS.txt; release docs do not embed self-referential hashes"
-  },
-  "tests": {
-    "known_green": [
-      "tests/providers",
-      "tests/timeline",
-      "tests/studio",
-      "tests/test_gym.py",
-      "tests/test_rea_shot_analysis.py"
-    ],
-    "full_suite": "334 passed, 7 deselected (pytest tests -q -p no:cacheprovider, 06.12.2026; 55.34 s)",
-    "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
-    "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
-    "capture_suite": "opt-in; runs without completion (network); not counted as passed",
-    "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
-    "storage_suite": "18 manager + 8 API tests",
-    "kilo_suite": "Kilo/Policy/Runtime tests in tests/providers; live anonymous PONG, SSE, JSON and 8-model capability sample",
-    "qa_harness": "studio_ui_check.py against live 8080: 3/3 viewports passed, 0 console/page errors, real-MP4 drops; results docs/mission/ui-qa-2026-12-05-8080/ui_check.json",
-    "role_routing_live": "6/6 draft roles resolved through the real ProviderRuntime and NVIDIA NIM; role_applied=true, role_fallback=false; evidence docs/mission/role-routing-live-2026-12-05.json",
-    "live_parallel_providers": "2/2 concurrent real free provider calls returned PONG; not a full draft; evidence docs/mission/live-parallel-providers-2026-12-05.json",
-    "live_parallel_draft": "Two consecutive final tracked live crew drafts on PID 32188 with --expect-providers nvidia_nim,pollinations: 5/5 roles each, exact pair, overlapping pairs, persisted, all cost_status=free; evidence live-parallel-draft-repro-2026-12-05.json and live-parallel-draft-stability-2026-12-05.json.",
-    "tracked_live_qa": "scripts/qa/live_crew_draft.py: HTTP-only, discovers no secrets, creates a project, runs a parallel draft and checks persistence, role application, overlap, free cost status and optionally the exact provider pair.",
-    "tracked_casting_qa": "scripts/qa/casting_flow_check.py waits for #role-assignments .role-row, asserts 11 cards / 91 chips / 100 rows, then validates the assisted Flow clipboard and popup with no console/page errors.",
-    "narration_suite": "9 focused narration tests passed (text extraction, SAPI import, trim, free track, regeneration, stale revision, missing SAPI, control tools)",
-    "narration_browser": "1280x720 UI flow passed: default script shown, edited, SAPI WAV 6.632472 s, 198-frame clip, picture 450 frames unchanged, undo/redo, 15 s H.264+AAC render, playback advanced to 1.456862 s with 41590 decoded audio bytes; 0 console/page errors",
-    "narration_layout": "Narrator panel passed at 1280x720, 1366x768 and 1920x1080 with no page overflow and 0 console/page errors",
-    "mcp_model_turn": "12 tools discovered; studio.model_turn pinned to nvidia_nim returned PONG in 1767 ms at cost_status=free"
-  },
-  "open_limitations": [
-    "Real generative video, 4K, character continuity, music not implemented",
-    "Only dissolve transition; no keyframes/color grading/audio ducking",
-    "Capsule provider generation not run; local package generation validated",
-    "5 upstream capsules warn; x_lai_animal_fable has a real capability error",
-    "No OS-level computer use or human takeover",
-    "Unsigned builds; interactive installer dialogs not exercised",
-    "Build is reproducibly executable, not byte-identical",
-    "Storage paths on external drives and restart remount only tested with mocked disk measurements, not a physical SSD",
-    "Capability sample covers 8/16 discovered Kilo models; the other 8 remain unverified until probed",
-    "scaledown/toolcall:free is a tools-only endpoint and is honestly marked unsupported for plain chat/JSON",
-    "stealth/tinsel-alpha text is supported; only its JSON probe ended in length and is unverified; baidu text got 429 and is unverified",
-    "AURA QA media is a partial reconstruction, not byte-identical to the deleted original; the original d5e13... render was not recovered.",
-    "The social reel is an FFmpeg/browser-assembled local test, not generative video; its visual source section is static. The AAC track was measured with FFmpeg silencedetect (-50 dB, 0.5 s) with no silence interval and astats RMS -12.8 dBFS.",
-    "Google Flow remains an assisted/manual handoff; no account automation or Flow video is claimed. The AURA original render remains unrecoverable.",
-    "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two subsequent live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable.",
-    "Native Microsoft Edge app-window launch was attempted twice with an isolated profile and remote debugging; Edge exited immediately without a window (exit 0, no process). The successful UI/casting evidence is from Chromium, not a native Edge app window.",
-    "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two final live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable.",
-    "Narration uses the machine's default Windows SAPI voice; there is no voice picker, loudness normalization, music ducking or automatic ambient bed yet.",
-    "The MCP model turn used the NVIDIA NIM DPAPI credential. A ChatGPT/Codex-authorized account turn is still unexercised because no real user consent was given."
-  ],
-  "codename": "Signal"
-}
+{
+  "product": "Faceless Studio AI",
+  "version": "2.8.0",
+  "checkpoint": "2026-12-06",
+  "session": {
+    "engineer": "Codex",
+    "git_policy": "local commits only, no push",
+    "external_cost_eur": 0,
+    "branch": "master",
+    "baseline_commit": "bc64e7a",
+    "last_stable_commit": "644bdc7",
+    "active_checkpoint": "narration-sapi-and-mcp-model-turn",
+    "resume": "docs/mission/NEXT_CHECKPOINT.md",
+    "quota": {
+      "source": "official Codex host usage",
+      "status": "UNKNOWN",
+      "checked_at": "2026-12-06T14:20:00+01:00",
+      "last_known": {
+        "remaining_300m_percent": 8,
+        "remaining_10080m_percent": 52,
+        "recorded_at": "2026-12-06T12:00:00+01:00"
+      },
+      "use_lowest_relevant_remaining_percent": true,
+      "stop_at_remaining_percent": 8
+    },
+    "head_note": "644bdc7 is the narration audit-fix checkpoint on top of feature 0dc8363; this documentation commit follows it."
+  },
+  "crew_storyboard": {
+    "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
+    "live": "NVIDIA NIM, Pollinations and Kilo completed five roles; 15-second H.264 storyboard measured and played next to AURA ONE",
+    "providers": "OpenRouter free router responded through the Studio runtime at zero reported cost. Direct OVHcloud anonymous PONG succeeded; later Studio probes returned HTTP 429.",
+    "fixture": "Chromium tested templates, cancelling, result navigation, storyboard placement, MP4 download, persisted reload and assisted Flow clipboard/popup with intercepted destination.",
+    "evidence": "docs/mission/crew-live-2026-12-06.json",
+    "control": "Separate local HTTP client verified crew, storyboard, versioned render and checks in the Chrome UI. Fixture exercised SSE-driven updates with no reload.",
+    "control_evidence": "docs/mission/crew-control-live-2026-12-06.json",
+    "replace_visual_evidence": "docs/mission/crew-replace-visual-2026-12-06.json",
+    "offline_visuals": "Generated two illustrations and two animated source clips locally. Browser fixture exported seven seconds. Live three-provider crew exported an eight-second film.",
+    "offline_sample": "docs/mission/crew-offline-demo-2026-12-06.mp4",
+    "mcp": "Claude Code connection and Codex App Server discovery verified with an isolated Studio. Stdio project client placed motion shots and downloaded the render. The same bridge now executed a provider-pinned, credential-backed NVIDIA NIM model turn (PONG, cost free).",
+    "mcp_evidence": "docs/mission/crew-mcp-motion-2026-12-06.json",
+    "pending": "Photorealistic generation and packaged Windows QA; a ChatGPT/Codex-authorized turn needs real user consent.",
+    "mcp_model_turn_evidence": "docs/mission/narration-mcp-2026-12-06.json"
+  },
+  "codex_app_server": {
+    "status": "PARTIAL",
+    "verified_on_windows": "Studio Provider Hub starts installed Codex over stdio, initializes, reads account status, starts a read-only ephemeral thread, observes thread/started, unsubscribes, and cleans its temporary profile.",
+    "account": "No account in the isolated probe profile",
+    "pending": "Use the Studio ChatGPT credential for production sessions, model inference, tools and live events",
+    "evidence": "docs/mission/cinema-director-codex-session.png"
+  },
+  "chatgpt_account": {
+    "status": "PARTIAL",
+    "implementation": "Dynamic OAuth registration and reauthorization with PKCE and loopback; RS256, issuer, audience, expiry and nonce checks; DPAPI storage, refresh rotation, revocation and account-specific model discovery.",
+    "verified": "Browser UI and local authorization guards in the installed runtime. OAuth exchange, signed ID-token validation, persistence, refresh, model response and revocation exercised against mocked OpenAI responses.",
+    "pending": "Real user consent, live model discovery, inference and authenticated Codex session",
+    "evidence": "docs/mission/cinema-director-chatgpt.png"
+  },
+  "launcher": {
+    "canonical": "desktop_launcher.py",
+    "wrapper": "Start-Studio.ps1",
+    "removed_duplicates": [
+      "Start-Studio.bat",
+      "scripts/desktop_shell.py"
+    ]
+  },
+  "studio": {
+    "timeline_history": "50 persisted undo snapshots per sequence; redo, stale revision and missing-media guards verified",
+    "control_protocol": {
+      "version": 1,
+      "tools": [
+        "studio.get_state",
+        "studio.observe",
+        "studio.verify_action"
+      ],
+      "transport": "loopback REST, Server-Sent Events with resume cursor",
+      "evidence": "docs/mission/STUDIO_CONTROL.md"
+    },
+    "backend": "FastAPI + SQLite (data/studio.db)",
+    "projects_persisted": true,
+    "timeline_ops": [
+      "add_clip",
+      "add_track",
+      "delete",
+      "delete_asset",
+      "gain",
+      "gain_db",
+      "import_asset",
+      "move",
+      "rename",
+      "source_in",
+      "split",
+      "transition",
+      "trim",
+      "upload",
+      "validate"
+    ],
+    "timeline_render": "real FFmpeg multitrack render: imported video/audio, source-window audio delay, dissolve with ripple, gain, source-in, overlays, stills, poster, plan JSON",
+    "agents": "Live Cinema shows recorded sequence edits, render events and real project-scoped preproduction calls. Draft tasks are routed through the catalog role matrix: the runtime tries up to four free/local provider targets for the requested role before falling back to the normal free route. Sequential is the server default; the optional parallel crew starts writer and researcher together, then shot plan and sound, then QA.",
+    "workspaces": {
+      "status": "PARTIAL",
+      "professional": "Existing editable timeline and inspector",
+      "simple": "Local sequence creation, media import, timeline assembly, render and download",
+      "live": "Project-scoped sequence and production events, explicit sequence sync, persisted draft results and stop after the current request; optional parallel crew is available, agent cursors remain pending",
+      "monitor": "Fullscreen via the browser fullscreen API",
+      "visual_evidence": "docs/mission/VISUAL_QA.md"
+    },
+    "frontend": "web/studio NLE workspace; Playwright harness passed at 1280x720, 1366x768 and 1920x1080 with clip drag/trim/split/undo/redo/reload, workspaces, real render/download/fullscreen at 1280 and synthetic real-media drop; no console/page errors; tracked harness scripts/qa/studio_ui_check.py",
+    "storage": {
+      "manager": "scripts/storage/manager.py",
+      "categories": 10,
+      "config": "data/storage.json (created on first save)",
+      "preflight": "HTTP 507 before render/declared upload when free space minus reserve is insufficient; 411 without Content-Length; 409 for a body exceeding the declared length and until restart after path changes",
+      "cleanup": "previews/proxies/temp only below <root>/.faceless-studio/cache or in a marked empty external cache; markers are invalid under the root and root changes that would place a marked cache under the root are rejected; assets/renders/exports/models/training untouched",
+      "ui": "Provider Hub -> Storage & Performance, 1280x720 runtime check",
+      "last_safe_cleanup": {
+        "date": "2026-12-05",
+        "free_before_gb": 18,
+        "free_after_gb": 19,
+        "removed": [
+          ".tmp/cinema-director-qa QA media/profile (partial; running AURA QA window locks ~17 MB)",
+          ".tmp QA data/fixtures/screenshots staging",
+          ".tmp pytest basetemp",
+          "__pycache__",
+          ".pytest_cache where removable",
+          ".ruff_cache",
+          "root temporary OmniRoute/NVIDIA helper files"
+        ],
+        "kept": [
+          "dist release artifacts",
+          "artifacts",
+          "data",
+          ".venv",
+          "real studio database"
+        ],
+        "incident": "The cleanup also removed five AURA QA assets and the original render from .tmp/cinema-director-qa/production. They were reconstructed from the surviving final by re-cutting source clips; the new render is not byte-identical to the lost original.",
+        "repaired": "Durable copies are in artifacts/productions/aura_one_qa_repair/ (five assets, reconstructed render, QA DBs, SHA256SUMS.txt); the live copies remain under .tmp/cinema-director-qa/production/ and return HTTP 200."
+      }
+    },
+    "ui_qa_2026_12_05": {
+      "status": "PASS",
+      "harness": "scripts/qa/studio_ui_check.py",
+      "server": "current source on 127.0.0.1:8080 (PID 32188), real data directory; fixture media imported for the run",
+      "viewports": [
+        "1280x720",
+        "1366x768",
+        "1920x1080"
+      ],
+      "checks": [
+        "layout",
+        "drag",
+        "trim",
+        "split",
+        "undo/redo",
+        "reload persistence",
+        "synthetic real-MP4 drop",
+        "Simple workspace",
+        "Live workspace",
+        "render/download/fullscreen at 1280x720"
+      ],
+      "browser_errors": 0,
+      "result": "docs/mission/ui-qa-2026-12-05-8080/ui_check.json",
+      "screenshots": "docs/mission/ui-qa-2026-12-05-8080/",
+      "visual_review": "docs/mission/UI_QA_2026-12-05.md",
+      "harness_note": "Fresh rerun after fixture isolation: QA_Drop uploads from earlier viewports are excluded from the fixture selection, so every viewport starts from fixture_red, fixture_blue and fixture_green.",
+      "base": "http://127.0.0.1:8080",
+      "live_8080": "Three viewport runs against the live 8080 source: all passed with 0 failures, 0 console errors and 0 page errors. At 1280x720 the harness rendered, downloaded and entered/exited fullscreen.",
+      "server_pid": 32188,
+      "source_commit": "f9c0abe"
+    },
+    "role_execution": {
+      "status": "PASS",
+      "role_schema_version": "3",
+      "providers_with_roles": 11,
+      "catalog_assignments": 121303,
+      "free_or_local_routes_per_draft_role": 3,
+      "route_order": "selected free model first; crew slots rotate the first two eligible free routes so paired tasks use different providers; NVIDIA NIM then Pollinations in the live run",
+      "live_check": "six draft roles (writer, director, researcher, sound, cinematographer, qa) returned PONG via NVIDIA NIM nemotron-3.5-lightning-30b-a3b with role_applied=true and role_fallback=false",
+      "evidence": "docs/mission/role-routing-live-2026-12-05.json",
+      "live_parallel_check": "Two consecutive final tracked live drafts on PID 32188 completed: 5/5 roles each, exact NVIDIA NIM + Pollinations pair, both crew pairs overlapping, persisted, all cost_status=free, no reported cost.",
+      "live_parallel_draft_id": "183bd31615ba43a1923141aa8c238cab",
+      "live_parallel_project": "proj_5bafdba376e6",
+      "live_parallel_evidence": "docs/mission/live-parallel-draft-2026-12-05.json",
+      "live_parallel_failure": "The earlier failed attempt and the diagnostic failed attempt are documented separately. The camera task produced an incomplete/empty role answer; the runtime now rejects empty or length-truncated answers and tries the next validated free target. Two subsequent tracked runs passed all five roles.",
+      "route_contract": "ROLE_TARGET_SLOTS lives in scripts/providers/roles.py; service.role_routes filters automatic_allowed (free/local), rotates the eligible routes by crew slot, and returns the ordered contract. runtime revalidates each target through the shared _target path and rejects empty/length responses before trying the next free target.",
+      "live_parallel_repro_evidence": "docs/mission/live-parallel-draft-repro-2026-12-05.json",
+      "live_parallel_stability_evidence": "docs/mission/live-parallel-draft-stability-2026-12-05.json"
+    },
+    "google_flow": {
+      "status": "ASSISTED_HANDOFF_IMPLEMENTED",
+      "route": "POST /api/studio/google-flow/handoff",
+      "ui": "web/studio production draft panel, button \"Open Flow (assisted)\"",
+      "behavior": "validates the brief locally, prepares a prompt, copies it and opens https://labs.google/fx/tools/flow in a new tab; sign-in and generation remain manual",
+      "not_claimed": "no Google Flow agent API, no account automation, no generated Flow video",
+      "test": "tests/studio/test_production_drafts.py::test_google_flow_handoff_is_explicitly_assisted",
+      "browser_check": "Final PID 32188 Playwright run via scripts/qa/casting_flow_check.py: 11 provider cards, 91 role chips, 100 assignment rows; Flow returned HTTP 200, copied a prompt containing the brief to the clipboard, and opened a popup at https://flow.google.com/. No console or page errors.",
+      "browser_evidence": "docs/mission/casting-flow-8080-2026-12-05.json",
+      "screenshot": "docs/mission/casting-flow-8080-2026-12-05.png",
+      "verifier": "scripts/qa/casting_flow_check.py",
+      "server_pid": 32188,
+      "source_commit": "f9c0abe"
+    },
+    "active_server": {
+      "url": "http://127.0.0.1:8080",
+      "source_commit": "644bdc7",
+      "pid": 12832,
+      "health": "HTTP 200; version 2.8.0 Signal; 12 control tools with created_track and draft.narration",
+      "role_matrix": "HTTP 200; 12 roles, 11 providers, 121303 assignments (unchanged by this feature)",
+      "flow_handoff": "assisted/manual unchanged",
+      "restart": "Restarted after each source change; final process serves the narration and MCP feature commit."
+    },
+    "narration": {
+      "status": "PASS",
+      "route": "POST production-draft narration, UI narrator panel, studio.narrate_draft",
+      "flow": "Completed writer voiceover -> editable text -> Windows SAPI (pyttsx3) WAV -> normal media import -> free audio track at frame 0, trimmed to the rendered sequence length",
+      "project": "proj_59fbff6516e6",
+      "draft": "d0b3acb32d1f4ba7a7bc3c1e45a41c26",
+      "default_text": "Warm light rests on the loaf; flour dust lifts as the shutter opens.",
+      "edited_text": "Warm light on the scored loaf. Flour dust rises as Hearth opens its shutter.",
+      "asset": "asset_4be4b30471d6",
+      "clip": "96ddfa7c-fdbf-416b-875a-a2ec421cb492",
+      "duration_s": 6.632472,
+      "duration_frames": 198,
+      "sequence_frames": 450,
+      "picture_preserved": true,
+      "undo_redo": "one undo removes the placement, one redo restores it",
+      "render": "15.0 s H.264 + AAC, 391651 bytes, sha256 ef2b41d8a93590f728edb4ac6e50874e2e6f6928d216e91423bb9ef985cbb031",
+      "browser_evidence": "docs/mission/narration-flow-2026-12-06.json",
+      "screenshot": "docs/mission/narration-flow-2026-12-06.png",
+      "layout_evidence": "docs/mission/narration-layout-2026-12-06.json",
+      "qa_harness": "scripts/qa/narration_flow_check.py and scripts/qa/narration_layout_check.py",
+      "not_claimed": "The PC's default SAPI voice is used; no voice picker, loudness normalization or music ducking yet.",
+      "takes": "Every earlier take of the same draft is removed by asset ownership in one snapshot, including a take restored by Undo and both halves of a split take.",
+      "regeneration_after_undo": "PASS via MCP: A -> B -> undo -> C left exactly one audio clip (asset_dfe8edb813ba).",
+      "mcp_tool": "studio_narrate_draft exercised over stdio MCP on proj_9226b0bf5068; 12 tools; revisions 6->7->8->9->10.",
+      "layout_reconcile": "Undo changed the note to 'not on the timeline' and the button to Generate; redo restored the placed note and Replace label; 0 console/page errors.",
+      "final_render": "render_2c7b76611d at revision 11: 15.0 s H.264 + AAC, 391651 bytes, same SHA256 ef2b41d8a93590f728edb4ac6e50874e2e6f6928d216e91423bb9ef985cbb031; independent ffprobe confirms both 15.0 s streams.",
+      "trim_live_proof": "The live audio is shorter than the picture; the trim-to-picture branch is covered by focused tests, not by a live longer-than-picture take.",
+      "mcp_receipt": "docs/mission/narration-mcp-receipt-2026-12-06.json"
+    },
+    "mcp_model_turn": {
+      "status": "PASS",
+      "transport": "stdio JSON-RPC via scripts/studio_control_mcp.py",
+      "protocol_version": "2025-11-25",
+      "tool_count": 12,
+      "prompt": "Answer with exactly one word: PONG",
+      "provider": "nvidia_nim",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "reply": "PONG",
+      "cost_status": "free",
+      "latency_ms": 1767.4414000939578,
+      "credential_note": "Pinned NVIDIA NIM route read its key from the Windows DPAPI vault.",
+      "evidence": "docs/mission/narration-mcp-2026-12-06.json",
+      "raw": "docs/mission/narration-mcp-2026-12-06.raw.jsonl",
+      "not_claimed": "A ChatGPT/Codex-authorized account turn remains unexercised without real user consent.",
+      "guards": "role and provider_id are mutually exclusive; finish_reason=length is rejected as truncated."
+    },
+    "mcp_narration": {
+      "status": "PASS",
+      "tool": "studio_narrate_draft",
+      "transport": "stdio JSON-RPC",
+      "project": "proj_9226b0bf5068",
+      "revisions": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "after_audio_clips": 1,
+      "after_picture_clips": 4,
+      "after_duration_frames": 450,
+      "evidence": "docs/mission/narration-mcp-receipt-2026-12-06.json",
+      "raw": "docs/mission/narration-mcp-receipt-2026-12-06.raw.jsonl"
+    }
+  },
+  "providers": {
+    "latest_live_2026_12_05": {
+      "omniroute": {
+        "status": "PARTIAL",
+        "base_url": "http://localhost:20128/v1",
+        "catalog_entries": 16971,
+        "inference": "catalog-only until free upstream routing can be verified",
+        "evidence": "docs/mission/omniroute-live-2026-12-05.json"
+      },
+      "nvidia_nemotron": {
+        "status": "PASS",
+        "catalog": "authenticated HTTP 200 after key rotation",
+        "inference": "HTTP 200 and PONG for Ultra, Lightning and Bolt; responses omit cost data",
+        "scheduler_local_rpm": 40,
+        "evidence": "docs/mission/nvidia-nemotron-retest-2026-12-05.json"
+      }
+    },
+    "authorized": 9,
+    "credentials_imported": 9,
+    "chat_ok_observed": [
+      "groq",
+      "kilo",
+      "literouter",
+      "llm7",
+      "nvidia_nim"
+    ],
+    "blocked_observed": {
+      "openrouter": "402 credits",
+      "unorouter": "403 consent required",
+      "nara": "402",
+      "mistral": "429 rate limit"
+    },
+    "nvidia_40_rpm": "local scheduler default; provider limit not live-verified",
+    "kilo_free": {
+      "base_url": "https://ai-gateway.kilo.ai/api/v1",
+      "model": "kilo-auto/free",
+      "alias": "kc/kilo-auto/free -> kilo-auto/free",
+      "anonymous": true,
+      "catalog_models": 468,
+      "anonymous_free_models": 16,
+      "observed_reply": "PONG",
+      "resolved_model": "reflection/beam-contributor",
+      "latency_ms": 1408.5,
+      "streaming": "SSE 200, 8 Events (start/meta/delta/done), PONG, 85 Tokens, 944.7 ms, cost=0",
+      "structured_output": "json_object 200, {\"status\":\"ok\",\"provider\":\"kilo\"}, 127 Tokens, 1094.8 ms, cost=0",
+      "alias_live_check": "kc/kilo-auto/free -> 401 PAID_MODEL_AUTH_REQUIRED; wird vor dem Request normalisiert",
+      "paid_guard": "anonyme Auswahl bezahlter Modelle -> lokale 401, kein Request",
+      "http_402": "offiziell: insufficient balance für bezahlte Modelle; Free-Route antwortet 200",
+      "runtime_policy": "one ProviderRuntime path for chat, inference, streaming, structured output and capability probes; streaming shares budget/rate/circuit/concurrency, no retry after visible tokens",
+      "rate_limit": "200 requests/hour/IP (official)",
+      "cost_policy": "strict 0-EUR: free/local allowed; known paid always blocked; unknown price blocked unless a deliberate per-provider opt-in is stored; automatic fallbacks only free/local",
+      "unknown_price_opt_in": "providers.extra.allow_unknown_price via PUT /api/providers/{id}/cost-policy; never used for automatic fallback",
+      "capability_probe": "batch endpoint tests representative models for text and json_object, persists supported/unsupported/unverified and evidence; discovery preserves results",
+      "capability_sample_2026_12_05": {
+        "tested_models": 8,
+        "of_discovered": 16,
+        "text_supported": 6,
+        "json_supported": 5,
+        "text_unsupported": 1,
+        "text_unverified": 1,
+        "unsupported_model": "scaledown/toolcall:free (HTTP 400: requires non-empty tools array; JSON also tested and failed)",
+        "evidence": "docs/mission/kilo-free-capability-sample-2026-12-05.json",
+        "json_unverified": 2,
+        "notes": "Baidu 429 during this run -> unverified; tinsel text supported but JSON ended in length -> unverified; scaledown requires tools -> unsupported",
+        "unverified_models": [
+          "baidu/ernie-5.5-flash-preview:free (text 429; both capabilities unverified)",
+          "stealth/tinsel-alpha (text supported; JSON ended in length at max_tokens=256 -> JSON unverified)"
+        ]
+      },
+      "capability_ui": "Model cards show Free/Lokal/Preis unbekannt and Text/JSON/Stream status; summary includes JSON unbestimmt and Kostenpolicy gesperrt; 1280x720 capture docs/mission/kilo-free-capabilities-1280.png; no console/page errors",
+      "actual_cost_guard": "Every non-stream response and stream done usage is checked for gateway-reported cost; top-level cost and nested cost_details are aggregated by maximum. Any cost > 0 is persisted as observed_cost_usd, the model is blocked as paid for future calls, and discovery preserves that observation across catalog refresh and restart."
+    },
+    "champion_runtime": {
+      "version": 1,
+      "strategy": "verified",
+      "max_attempts": 2,
+      "evidence": [
+        "artifacts/evidence/runtime/runtime_wiring_20261204T201252Z.json",
+        "artifacts/evidence/runtime/runtime_wiring_20261204T201258Z.json"
+      ]
+    }
+  },
+  "media": {
+    "aura_one_director_cut": {
+      "status": "PARTIAL_REPAIR",
+      "duration_s": 16.708,
+      "resolution": "1080x1920",
+      "fps": 24,
+      "audio": "mono AAC, 96 kHz, -20.0 LUFS integrated, -10.4 dBFS true peak",
+      "source": "ImageGen still animated as four shots in FFmpeg with local synthesized audio",
+      "evidence": "docs/mission/AURA_ONE.md",
+      "sha256": "4a03088bb6bb46e16d81f171fe3e4485c5479c81ea49dd226ade7ec3f6f5f9f4",
+      "repair": "Durable reconstruction in artifacts/productions/aura_one_qa_repair/. The reconstructed render is byte-identical to the surviving final artifacts/productions/aura_one_commercial.mp4, not to the lost original d5e13... (3,505,101 bytes). Live assets and render remain under .tmp/cinema-director-qa/production/.",
+      "original_sha256_lost": "d5e13db0da0f17fb6691799d9a26b656cc2bc8656bd7f89a6ec8ace1cd25130b",
+      "durable_copy": "artifacts/productions/aura_one_qa_repair/"
+    },
+    "effects": {
+      "count": 21,
+      "previews": "artifacts/effects/previews"
+    },
+    "templates": {
+      "count": 6,
+      "contact_sheet": "artifacts/templates/contact_sheet.png",
+      "prompt_gallery": "6 prompt templates in artifacts/templates/prompts.json, merged into /api/templates and shown with copy support in web/templates; clipboard copy verified at 1280x720"
+    },
+    "productions": [
+      {
+        "file": "aura_one_commercial.mp4",
+        "duration_s": 16.708,
+        "resolution": "1080x1920",
+        "lufs": -20.0,
+        "sha256": "4a03088bb6bb46e16d81f171fe3e4485c5479c81ea49dd226ade7ec3f6f5f9f4",
+        "repair": "PARTIAL_REPAIR",
+        "audio": "mono AAC, -20.0 LUFS integrated, -10.4 dBFS true peak",
+        "durable_copy": "artifacts/productions/aura_one_qa_repair/renders/render_3654545b83.mp4"
+      },
+      {
+        "file": "what_if_slow_earth.mp4",
+        "duration_s": 120.208,
+        "resolution": "1080x1920",
+        "lufs": -16.3,
+        "rea_shots": 6
+      }
+    ],
+    "ai_video_generation": false,
+    "social_reel_test_2026_12_05": {
+      "file": "docs/mission/social-reel-test-2026-12-05.mp4",
+      "sha256": "d52f7b7d6896e670dd2a5437f23a8be55360bdc8eb114c3383e74028431d1ecf",
+      "duration_s": 8.0,
+      "resolution": "1080x1920",
+      "fps": 30,
+      "audio_integrated_lufs": -13.9,
+      "audio_true_peak_dbfs": -4.2,
+      "contact_sheet": "docs/mission/social-reel-contact.png",
+      "evidence": "docs/mission/social-reel-test-2026-12-05.json",
+      "note": "Title card rendered in headless Chromium and assembled with FFmpeg; audio from local AURA commercial, loudness-normalized. Static product-template section, not a generative AI video."
+    }
+  },
+  "rea": {
+    "analyses": [
+      "aura_one_commercial",
+      "what_if_slow_earth"
+    ],
+    "upstream_integration": "pinned submodules; Windows read_order path bug fixed by in-memory studio shim; art_motion validates 0 errors; 12/18 clean, 5 warnings-only, 1 real upstream error; local studio_render_receipt capsule generated and validated 0/0",
+    "pins": {
+      "rea-video": "601e82b76234690de3101fcf8d43d01956cea1e3",
+      "capsule-cinema": "5cae00e854a6b7940a6f0a172c7e5232dc9285ae",
+      "videomd": "1.2.0"
+    },
+    "video_md": "v1 export/import/validation with videomd==1.2.0; native export 6 shots, 0 errors",
+    "reference_studio": {
+      "mode": "Offline pinned upstream subprocess in the source runtime",
+      "verified": "Studio entry, direct media import, two shots on a real clip, two media players, report images, unpacked ZIP validation, persisted analysis, and draft prefill",
+      "external_provider_calls": 0,
+      "native_window_interaction": "Not exercised for this change",
+      "evidence": "docs/mission/rea-browser-2026-12-06.json",
+      "screenshot": "docs/mission/rea-browser-2026-12-06.png",
+      "pending": "Export a new film from a reference-derived draft; enable the upstream worker in the packaged Windows release"
+    }
+  },
+  "learning": {
+    "gym_tasks": 12,
+    "verified_success_rate": 1.0,
+    "direct_success_rate": 0.8333,
+    "demos_input": 40,
+    "demos_validated": 28,
+    "demos_rejected": 12,
+    "champion": {
+      "version": 1,
+      "strategy": "verified"
+    },
+    "fine_tuning": "not performed"
+  },
+  "release": {
+    "status": "clean git-archive build verified; checksums OK; portable real-media smoke passed; isolated 16/16 setup/uninstall and direct silent run passed, licenses/SBOM installed",
+    "signed": false,
+    "requires": [
+      "Microsoft Edge",
+      "FFmpeg/FFprobe in PATH"
+    ],
+    "setup_interactive_test": "isolated script cycle 16/16 and direct silent run without elevation; interactive double-click dialogs not performed",
+    "authoritative_metadata": "dist/BUILD_MANIFEST.json and dist/SHA256SUMS.txt; release docs do not embed self-referential hashes"
+  },
+  "tests": {
+    "known_green": [
+      "tests/providers",
+      "tests/timeline",
+      "tests/studio",
+      "tests/test_gym.py",
+      "tests/test_rea_shot_analysis.py"
+    ],
+    "full_suite": "337 passed, 7 deselected (final run 06.12.2026; 70.31 s). The first narration flow ran at 334 before the three audit regression tests.",
+    "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
+    "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
+    "capture_suite": "opt-in; runs without completion (network); not counted as passed",
+    "focused_suite": "41 passed (studio/media/build/capsule; earlier baseline)",
+    "storage_suite": "18 manager + 8 API tests",
+    "kilo_suite": "Kilo/Policy/Runtime tests in tests/providers; live anonymous PONG, SSE, JSON and 8-model capability sample",
+    "qa_harness": "studio_ui_check.py against live 8080: 3/3 viewports passed, 0 console/page errors, real-MP4 drops; results docs/mission/ui-qa-2026-12-05-8080/ui_check.json",
+    "role_routing_live": "6/6 draft roles resolved through the real ProviderRuntime and NVIDIA NIM; role_applied=true, role_fallback=false; evidence docs/mission/role-routing-live-2026-12-05.json",
+    "live_parallel_providers": "2/2 concurrent real free provider calls returned PONG; not a full draft; evidence docs/mission/live-parallel-providers-2026-12-05.json",
+    "live_parallel_draft": "Two consecutive final tracked live crew drafts on PID 32188 with --expect-providers nvidia_nim,pollinations: 5/5 roles each, exact pair, overlapping pairs, persisted, all cost_status=free; evidence live-parallel-draft-repro-2026-12-05.json and live-parallel-draft-stability-2026-12-05.json.",
+    "tracked_live_qa": "scripts/qa/live_crew_draft.py: HTTP-only, discovers no secrets, creates a project, runs a parallel draft and checks persistence, role application, overlap, free cost status and optionally the exact provider pair.",
+    "tracked_casting_qa": "scripts/qa/casting_flow_check.py waits for #role-assignments .role-row, asserts 11 cards / 91 chips / 100 rows, then validates the assisted Flow clipboard and popup with no console/page errors.",
+    "narration_suite": "12 focused narration tests passed: text extraction, SAPI import, trim, free track, regeneration, regeneration after undo, split-take replacement, stale revision, missing SAPI, control tools, ambiguous route and truncated model answer.",
+    "narration_browser": "1280x720 UI flow passed: default script shown, edited, SAPI WAV 6.632472 s, 198-frame clip, picture 450 frames unchanged, undo/redo, 15 s H.264+AAC render, playback advanced to 1.456862 s with 41590 decoded audio bytes; 0 console/page errors",
+    "narration_layout": "Narrator panel passed at 1280x720, 1366x768 and 1920x1080 with no page overflow and 0 console/page errors",
+    "mcp_model_turn": "12 tools discovered; studio.model_turn pinned to nvidia_nim returned PONG in 1767 ms at cost_status=free",
+    "narration_regression": "PASS: undo then regenerate leaves one audio clip; a split take is fully replaced; the narrator note and button reconcile after undo/redo.",
+    "narration_final_render": "render_2c7b76611d, timeline revision 11, 391651 bytes, SHA256 ef2b41d8a93590f728edb4ac6e50874e2e6f6928d216e91423bb9ef985cbb031, ffprobe 15.0 s H.264 + 15.0 s AAC.",
+    "mcp_narration": "studio_narrate_draft via stdio MCP: A/B/undo/C, exactly one take after C, picture 4 clips and 450 frames unchanged."
+  },
+  "open_limitations": [
+    "Real generative video, 4K, character continuity, music not implemented",
+    "Only dissolve transition; no keyframes/color grading/audio ducking",
+    "Capsule provider generation not run; local package generation validated",
+    "5 upstream capsules warn; x_lai_animal_fable has a real capability error",
+    "No OS-level computer use or human takeover",
+    "Unsigned builds; interactive installer dialogs not exercised",
+    "Build is reproducibly executable, not byte-identical",
+    "Storage paths on external drives and restart remount only tested with mocked disk measurements, not a physical SSD",
+    "Capability sample covers 8/16 discovered Kilo models; the other 8 remain unverified until probed",
+    "scaledown/toolcall:free is a tools-only endpoint and is honestly marked unsupported for plain chat/JSON",
+    "stealth/tinsel-alpha text is supported; only its JSON probe ended in length and is unverified; baidu text got 429 and is unverified",
+    "AURA QA media is a partial reconstruction, not byte-identical to the deleted original; the original d5e13... render was not recovered.",
+    "The social reel is an FFmpeg/browser-assembled local test, not generative video; its visual source section is static. The AAC track was measured with FFmpeg silencedetect (-50 dB, 0.5 s) with no silence interval and astats RMS -12.8 dBFS.",
+    "Google Flow remains an assisted/manual handoff; no account automation or Flow video is claimed. The AURA original render remains unrecoverable.",
+    "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two subsequent live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable.",
+    "Native Microsoft Edge app-window launch was attempted twice with an isolated profile and remote debugging; Edge exited immediately without a window (exit 0, no process). The successful UI/casting evidence is from Chromium, not a native Edge app window.",
+    "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two final live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable.",
+    "Narration uses the machine's default Windows SAPI voice; there is no voice picker, loudness normalization, music ducking or automatic ambient bed yet.",
+    "The MCP model turn used the NVIDIA NIM DPAPI credential. A ChatGPT/Codex-authorized account turn is still unexercised because no real user consent was given.",
+    "The live narration is shorter than the picture; only focused tests exercise the trim-to-picture branch with a longer take."
+  ],
+  "codename": "Signal"
+}
