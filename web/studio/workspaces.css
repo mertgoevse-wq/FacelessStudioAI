@@ -148,6 +148,19 @@
 .crew-result:focus-visible { outline: 1px solid var(--accent); }
 .crew-storyboard { display: grid; justify-items: start; gap: 5px; margin: 0 0 12px; }
 .crew-storyboard select { max-width: 100%; }
+.crew-storyboard textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-deep);
+  color: var(--text);
+  font: inherit;
+}
+.crew-storyboard textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .draft-result { padding: 10px 0; border-top: 1px solid var(--line); }
 .draft-result summary { cursor: pointer; font-weight: 600; }
 .draft-result p { white-space: pre-wrap; overflow-wrap: anywhere; }

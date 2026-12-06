@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import json
 import logging
+import tempfile
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from contextlib import closing
+from contextlib import closing, suppress
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -16,7 +19,15 @@ from integrations.local_request import local_origin
 from providers.base import ProviderError, reported_cost
 from providers.runtime import ProviderRuntime
 from pydantic import BaseModel, Field
-from studio.service import StudioConflict, StudioService, _now
+from studio import narration
+from studio.narration import (
+    DEFAULT_RATE,
+    MAX_NARRATION_CHARS,
+    NarrationError,
+    clean_script,
+    narrator_text,
+)
+from studio.service import StudioConflict, StudioNotFound, StudioService, _now
 from studio.storyboard import StoryboardStyle, build_storyboard
 
 ACTIVE = {"queued", "running", "cancelling"}
@@ -76,16 +87,33 @@ class StoryboardRequest(BaseModel):
     style: StoryboardStyle = "cards"
 
 
+class NarrationRequest(BaseModel):
+    revision: int = Field(ge=1)
+    text: str = Field(default="", max_length=MAX_NARRATION_CHARS)
+    voice: str | None = Field(default=None, max_length=120)
+    rate: int = Field(default=DEFAULT_RATE, ge=80, le=320)
+
+
 class ProductionDrafts:
-    def __init__(self, studio: StudioService, runtime: ProviderRuntime) -> None:
+    def __init__(
+        self, studio: StudioService, runtime: ProviderRuntime,
+        *, narrator: Callable[..., None] | None = None,
+    ) -> None:
         self.studio = studio
         self.runtime = runtime
+        self.narrator = narrator or narration.synthesize
 
     @staticmethod
     def _public(row: Any) -> dict[str, Any]:
         data = dict(row)
         data.pop("lease_until", None)
         data["results"] = json.loads(data["results"])
+        data["narration"] = {
+            "text": data.pop("narration_text", None) or narrator_text(data),
+            "asset_id": data.pop("narration_asset_id", None),
+            "clip_id": data.pop("narration_clip_id", None),
+            "created_at": data.pop("narration_created_at", None),
+        }
         completed = {item["role"] for item in data["results"]}
         data["parallel"] = bool(data["parallel"] or completed.intersection({"researcher", "sound"}))
         groups = PARALLEL_GROUPS if data["parallel"] else tuple((task,) for task in TASKS)
@@ -394,6 +422,61 @@ class ProductionDrafts:
                 raise StudioConflict("Production draft not found for this sequence.")
             return self._public(row)
 
+    def narration(
+        self, project_id: str, draft_id: str, *, text: str = "", revision: int,
+        voice: str | None = None, rate: int = DEFAULT_RATE,
+    ) -> dict[str, Any]:
+        """Synthesize edited narrator text locally and place it on the timeline.
+
+        The WAV is produced by Windows SAPI on this machine and enters the
+        timeline through the normal media import (ffprobe metadata, asset row,
+        revision-checked placement, one undo snapshot). No provider is called.
+        """
+        draft = self.latest(project_id)
+        if not draft or draft["id"] != draft_id or draft["status"] != "done":
+            raise StudioConflict("Narration requires the latest completed production draft.")
+        script = clean_script(text) or draft["narration"]["text"]
+        if len(script) < 3:
+            raise StudioConflict("Enter narrator text before generating audio.")
+        if len(script) > MAX_NARRATION_CHARS:
+            raise StudioConflict(f"Narrator text is limited to {MAX_NARRATION_CHARS} characters.")
+        with tempfile.NamedTemporaryFile(
+            prefix="fs_narration_", suffix=".wav", dir=self.studio.media_dir, delete=False,
+        ) as handle:
+            output = Path(handle.name)
+        asset: dict[str, Any] | None = None
+        try:
+            try:
+                self.narrator(script, output, voice=voice, rate=rate)
+            except NarrationError as error:
+                raise StudioConflict(str(error)) from error
+            if not output.is_file() or output.stat().st_size <= 1024:
+                raise StudioConflict("Local SAPI narration produced no usable audio on this machine.")
+            asset = self.studio.import_asset(output, f"Narration {draft_id[:8]}.wav")
+        finally:
+            output.unlink(missing_ok=True)
+        try:
+            placement = self.studio.place_narration(
+                project_id, asset["asset_id"], revision,
+                replace_clip_id=draft["narration"]["clip_id"],
+            )
+        except Exception:
+            with suppress(StudioConflict, StudioNotFound, OSError):
+                self.studio.delete_asset(asset["asset_id"])
+            raise
+        with closing(self.studio._connect()) as conn, conn:
+            conn.execute(
+                "UPDATE production_drafts SET narration_text = ?, narration_asset_id = ?, "
+                "narration_clip_id = ?, narration_created_at = ? WHERE id = ?",
+                (script, asset["asset_id"], placement["clip_id"], _now(), draft_id),
+            )
+            self.studio._event(
+                conn, project_id, "narrator", "narration_ready",
+                f"Local SAPI narration placed on the audio track "
+                f"({placement['duration_frames']} frames).",
+            )
+        return {"text": script, "asset": asset, **placement, "draft": self.latest(project_id)}
+
     def storyboard(
         self, project_id: str, draft_id: str, revision: int, *, style: StoryboardStyle = "cards",
     ) -> dict[str, int]:
@@ -421,6 +504,14 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     def cancel(project_id: str, draft_id: str, request: Request) -> dict[str, Any]:
         local_origin(request, json_post=True)
         return {"draft": drafts.cancel(project_id, draft_id)}
+
+    @app.post("/api/studio/projects/{project_id}/production-draft/{draft_id}/narration", status_code=201)
+    def narration(project_id: str, draft_id: str, body: NarrationRequest, request: Request) -> dict[str, Any]:
+        local_origin(request, json_post=True)
+        return drafts.narration(
+            project_id, draft_id, text=body.text, revision=body.revision,
+            voice=body.voice, rate=body.rate,
+        )
 
     @app.post("/api/studio/projects/{project_id}/production-draft/{draft_id}/storyboard", status_code=201)
     def storyboard(project_id: str, draft_id: str, body: StoryboardRequest, request: Request) -> dict[str, Any]:

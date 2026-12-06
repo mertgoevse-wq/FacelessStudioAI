@@ -1,0 +1,222 @@
+{
+  "checked_at": "2026-12-06T12:57:01.029765+00:00",
+  "base_url": "http://127.0.0.1:8080",
+  "project": {
+    "id": "proj_59fbff6516e6",
+    "title": "Narration Flow Bakery 06.12"
+  },
+  "started_at": "2026-12-06T12:55:44.507023+00:00",
+  "brief": "A 15-second dawn bakery vignette for a fictional neighbourhood bakery called Hearth. Show flour dust in warm light, one scored loaf and a shutter opening. Keep the voiceover calm and under 30 words. No invented claims, prices or statistics. Vertical 9:16, natural sound, one restrained title card.",
+  "draft": {
+    "id": "c4a593b59ed04f10aa1b2ef1f4bbdabe",
+    "project_id": "proj_59fbff6516e6",
+    "brief": "A 15-second dawn bakery vignette for a fictional neighbourhood bakery called Hearth. Show flour dust in warm light, one scored loaf and a shutter opening. Keep the voiceover calm and under 30 words. No invented claims, prices or statistics. Vertical 9:16, natural sound, one restrained title card.",
+    "status": "done",
+    "current_role": null,
+    "created_at": "2026-12-06T12:55:44.519344+00:00",
+    "updated_at": "2026-12-06T12:57:00.258247+00:00",
+    "results": [
+      {
+        "role": "writer",
+        "text": "[0:00-0:04] Warm golden light drifts across settling flour dust, particles catching the dawn.  \n[0:04-0:09] A single scored loaf rests on a wooden peel, crust glowing softly.  \n[0:09-0:13] A wooden shutter lifts gracefully, revealing the quiet street beyond.  \n[0:13-0:15] Hold on minimal typography: HEARTH, fading with the light.\n\nVoiceover (11 words, calm, 15s):  \n“Dawn light moves through flour dust. Hearth opens, quiet and warm.”\n\nNatural sound: distant birds, soft air. No music. One restrained title card: Hearth.",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-06T12:55:44.543750+00:00",
+        "finished_at": "2026-12-06T12:55:58.808773+00:00",
+        "latency_ms": 13848.880599951372,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "researcher",
+        "text": "**Audience**\n- Neighbourhood bakery regulars and nearby residents; the scene should feel intimate, unhurried and rooted in the morning ritual.\n- Lead with tactile visuals, not claims: flour, crust, light and the shop opening.\n\n**Format & edit**\n- Vertical 9:16, 1080×1920, 30 fps; 15 seconds = 450 frames.\n- One continuous-feeling sequence: dawn light catches flour dust; close detail of a single scored loaf; shutter rises. Use gentle cuts or a slow push, with natural bakery/street sound.\n- Keep the restrained title card to **“Hearth”**; no price, offer or product assertions.\n- Calm voiceover, under 30 words. Suggested: **“Morning finds its way in. At Hearth, the day begins.”** (10 words)\n\n**Visual references**\n1. **Darden Studio — Tartine Bakery photography**: warm, tactile bread close-ups; reference for crust and flour texture. Use as a lighting/composition cue, not as a claim about Hearth.\n2. **Kinfolk — bakery and café films/editorials**: quiet pacing, natural light and uncluttered framing; useful for the restrained dawn mood.\n3. **The Bear, Season 1 — opening bakery/prep imagery**: close, sensory food details and practical ambient sound; borrow intimacy, not its frantic pace.",
+        "provider_id": "pollinations",
+        "model_id": "openai-fast",
+        "resolved_model": "gpt-6-luna-classic",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          },
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "Vom Anbieter dokumentierte kostenlose Modell-ID.",
+        "started_at": "2026-12-06T12:55:44.544135+00:00",
+        "finished_at": "2026-12-06T12:55:50.165610+00:00",
+        "latency_ms": 5202.856499934569,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "cinematographer",
+        "text": "1. 0:00–0:04 – Framing: Extreme close-up of settling flour dust filling the vertical frame. Movement: Camera static; light drifts across particles. Lighting: Warm golden directional key, east-facing dawn. Practical asset/Ref: Fine flour dust on neutral surface.  \n2. 0:04–0:09 – Framing: Medium close-up of a single scored loaf on a wooden peel, crust centered. Movement: None; subtle depth soften. Lighting: Soft warm rim on crust, low side-fill. Practical asset/Ref: Hand-scored loaf, untreated wood peel.  \n3. 0:09–0:13 – Framing: Vertical pull-up as a wooden shutter rises from frame bottom. Movement: Slow upward camera/shutter movement. Lighting: Warm daylight filling frame as shutter opens. Practical asset/Ref: Reclaimed wood shutter, hinges, street glimpsed beyond.  \n4. 0:13–0:15 – Framing: Minimal center-aligned typography: HEARTH. Movement: Hold. Lighting: Fading warm glow, transition to darkness. Practical asset/Ref: Clean sans-serif “HEARTH” title card, opacity fade.",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-06T12:55:58.830541+00:00",
+        "finished_at": "2026-12-06T12:56:16.917981+00:00",
+        "latency_ms": 17715.55319998879,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "sound",
+        "text": "**Sound & Music Direction — Hearth (15s, 9:16, 30 fps)**\n\n**Ambience**  \nLayer three beds at low gain: (1) Room tone — quiet bakery hum (fridge, distant mixer) 0:00–0:15. (2) Dawn exterior — sparse birds, light wind through shutter gap 0:00–0:13. (3) Foley accents — flour settling (0:01), peel wood creak (0:05), shutter chain rattle & thud (0:09–0:12). All mono, panned center; high-pass 80 Hz.\n\n**Voice Treatment**  \nMale/female, 30s, close-mic (large-diaphragm, 6–8 in). Chain: HPF 100 Hz → gentle de-esser → 2:1 optical compression (–2 dB GR) → subtle saturation (tube emu, 5 %) → brickwall –1 dBTP. Target –16 LUFS integrated. Sync to picture; leave 300 ms pre-roll silence.\n\n**Music Energy Curve (Minimal Harmonic Bed)**  \n0:00–0:04 **Emergence** — Single bowed crotale + warm sine pad (–36 dBFS), swells with light.  \n0:04–0:09 **Stillness** — Pad holds; add faint hammered dulcimer note on loaf reveal.  \n0:09–0:13 **Opening** — Pad opens filter (200 Hz → 4 kHz), birds rise.  \n0:13–0:15 **Fade** — Pad decays 3 s; final crotale ring under title card.\n\n**Mix Notes**  \n1. Duck ambience –3 dB under VO words; snap back in 150 ms gaps.  \n2. Shutter thud peaks –6 dBTP; verify no sub build-up on phone speakers.  \n3. Master –14 LUFS / –1 dBTP; deliver 48 kHz/24-bit WAV + 128 kbps AAC for platform.",
+        "provider_id": "kilo",
+        "model_id": "kilo-auto/free",
+        "resolved_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          },
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "Vom Anbieter dokumentierte kostenlose Modell-ID.",
+        "started_at": "2026-12-06T12:55:58.830862+00:00",
+        "finished_at": "2026-12-06T12:56:32.227466+00:00",
+        "latency_ms": 32828.026100061834,
+        "reported_cost_usd": 0.0
+      },
+      {
+        "role": "qa",
+        "text": "Review against brief:  \n1. **VO Timing**: Writer’s 11-word VO lacks start/end markers relative to 15s/450 frames. Correction: Assign VO to 0:00–0:05 under drifting flour dust, or trim to a 3–4s bookend; verify calm pace aligns with picture cuts.  \n2. **Title Card**: ‘HEARTH’ appears at 0:13–0:15, but brief calls for “one restrained title card” with no tagline. Correction: Confirm ‘HEARTH’ is the sole card, center-aligned, fade-in at 0:13, fade-out by 0:15. No suffix, pricing, or statistics.  \n3. **Third-Party References**: Researcher lists Darden Studio, Kinfolk, The Bear as visual cues. Correction: Remove from deliverable or annotate “mood board only”; brief prohibits invented claims, and real-bakery references risk brand implication.  \n4. **Asset Verification**: Cinematographer/sound drafts specify flour, wood peel, reclaimed shutter, and specific foley. Correction: Verify all assets are shot in 1080×1920 vertical frame; if sourced, confirm royalty-clear status and that natural sound matches visible actions (birds during shutter open, flour settle on cut, peel creak on placement).  \n5. **Natural Sound Scope**: Sound draft adds ambient beds not explicitly in the visual description. Correction: Restrict to diegetic sources: distant birds (0:09–0:13), flour settling (0:01), peel wood creak (0:05), shutter chain rattle/thud (0:09–0:12). Remove non-matching beds.",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-06T12:56:32.242713+00:00",
+        "finished_at": "2026-12-06T12:57:00.250871+00:00",
+        "latency_ms": 27748.31890000496,
+        "reported_cost_usd": null
+      }
+    ],
+    "error": null,
+    "parallel": true,
+    "narration": {
+      "text": "[] Warm golden light drifts across settling flour dust, particles catching the dawn.\n[] A single scored loaf rests on a wooden peel, crust glowing softly.\n[] A wooden shutter lifts gracefully, revealing the quiet street beyond.\n[] Hold on minimal typography: HEARTH, fading with the light.\n“Dawn light moves through flour dust. Hearth opens, quiet and warm.”\n\nNatural sound: distant birds, soft air. No music. One restrained title card: Hearth.",
+      "asset_id": null,
+      "clip_id": null,
+      "created_at": null
+    },
+    "crew": [
+      {
+        "role": "writer",
+        "status": "done"
+      },
+      {
+        "role": "researcher",
+        "status": "done"
+      },
+      {
+        "role": "cinematographer",
+        "status": "done"
+      },
+      {
+        "role": "sound",
+        "status": "done"
+      },
+      {
+        "role": "qa",
+        "status": "done"
+      }
+    ]
+  },
+  "roles": [
+    "cinematographer",
+    "qa",
+    "researcher",
+    "sound",
+    "writer"
+  ],
+  "providers": [
+    "kilo",
+    "nvidia_nim",
+    "pollinations"
+  ],
+  "expected_providers": [],
+  "checks": {
+    "completed": true,
+    "persisted": true,
+    "five_roles": true,
+    "two_providers": true,
+    "all_role_applied": true,
+    "no_role_fallback": true,
+    "all_cost_status_free": true,
+    "no_reported_cost": true,
+    "writer_researcher_overlap": true,
+    "cinematographer_sound_overlap": true
+  },
+  "passed": true
+}

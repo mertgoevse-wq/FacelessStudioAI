@@ -412,6 +412,13 @@
             <button type="button" class="btn small" id="draftStoryboard">Build storyboard</button>
             <p class="crew-note" id="draftStoryboardNote">Place editable shot cards on an empty timeline.</p>
           </div>
+          <div class="crew-storyboard" id="draftNarrationPanel" hidden>
+            <label class="field" for="draftNarrationText">Narrator script</label>
+            <textarea id="draftNarrationText" rows="6" maxlength="4000"
+              placeholder="Edit the writer's script before local narration"></textarea>
+            <button type="button" class="btn small" id="draftNarrate">Generate local narration</button>
+            <p class="crew-note" id="draftNarrationNote">Windows SAPI reads this script locally and places it on the audio track.</p>
+          </div>
           <div id="draftResults"></div>
         </div>
       </aside>

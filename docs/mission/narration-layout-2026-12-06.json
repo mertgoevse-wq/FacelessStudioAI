@@ -1,0 +1,54 @@
+{
+  "checked_at": "2026-12-06T13:04:46.135450+00:00",
+  "base": "http://127.0.0.1:8080",
+  "project_id": "proj_59fbff6516e6",
+  "title": "Narration Flow Bakery 06.12",
+  "viewports": [
+    {
+      "viewport": "1280x720",
+      "status": "PASS",
+      "geometry": {
+        "panelWidth": 279,
+        "asideWidth": 312,
+        "textWidth": 279,
+        "buttonWidth": 140.578125,
+        "textEditable": true,
+        "overflow": false,
+        "panelVisible": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "viewport": "1366x768",
+      "status": "PASS",
+      "geometry": {
+        "panelWidth": 279,
+        "asideWidth": 312,
+        "textWidth": 279,
+        "buttonWidth": 140.578125,
+        "textEditable": true,
+        "overflow": false,
+        "panelVisible": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "viewport": "1920x1080",
+      "status": "PASS",
+      "geometry": {
+        "panelWidth": 303,
+        "asideWidth": 336,
+        "textWidth": 303,
+        "buttonWidth": 140.578125,
+        "textEditable": true,
+        "overflow": false,
+        "panelVisible": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    }
+  ],
+  "status": "PASS"
+}

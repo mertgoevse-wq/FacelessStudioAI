@@ -1,0 +1,41 @@
+{
+  "checked_at": "2026-12-06T13:02:47.587586+00:00",
+  "transport": "stdio JSON-RPC, scripts/studio_control_mcp.py",
+  "base": "http://127.0.0.1:8080",
+  "project_id": "proj_59fbff6516e6",
+  "protocol_version": "2025-11-25",
+  "server": {
+    "name": "faceless-studio",
+    "version": "1.0.0"
+  },
+  "tools": [
+    "studio_draft_status",
+    "studio_get_state",
+    "studio_model_turn",
+    "studio_narrate_draft",
+    "studio_observe",
+    "studio_place_storyboard",
+    "studio_render_status",
+    "studio_replace_visual",
+    "studio_start_draft",
+    "studio_start_render",
+    "studio_stop_draft",
+    "studio_verify_action"
+  ],
+  "tool_count": 12,
+  "model_turn": {
+    "tool": "studio.model_turn",
+    "prompt": "Answer with exactly one word: PONG",
+    "provider_id": "nvidia_nim",
+    "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "text": "PONG",
+    "cost_status": "free",
+    "role": null,
+    "role_applied": false,
+    "latency_ms": 1767.4414000939578,
+    "elapsed_ms": 1857.839
+  },
+  "credential_note": "The pinned NVIDIA NIM route read its key from the Windows DPAPI vault. The turn is credential-backed, not an anonymous request. No key, token or prompt-side secret is stored in this evidence. A ChatGPT/Codex-authorized model turn remains unexercised because no real account consent was given in this session.",
+  "status": "PASS"
+}

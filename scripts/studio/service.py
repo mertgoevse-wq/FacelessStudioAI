@@ -84,7 +84,11 @@ CREATE TABLE IF NOT EXISTS production_drafts (
     updated_at TEXT NOT NULL,
     lease_until REAL NOT NULL,
     results TEXT NOT NULL DEFAULT '[]',
-    error TEXT
+    error TEXT,
+    narration_text TEXT,
+    narration_asset_id TEXT,
+    narration_clip_id TEXT,
+    narration_created_at TEXT
 );
 CREATE INDEX IF NOT EXISTS draft_project ON production_drafts(project_id, created_at);
 CREATE TABLE IF NOT EXISTS renders (
@@ -236,6 +240,9 @@ class StudioService:
             columns = {row["name"] for row in conn.execute("PRAGMA table_info(production_drafts)")}
             if "parallel" not in columns:
                 conn.execute("ALTER TABLE production_drafts ADD COLUMN parallel INTEGER NOT NULL DEFAULT 0")
+            for column in ("narration_text", "narration_asset_id", "narration_clip_id", "narration_created_at"):
+                if column not in columns:
+                    conn.execute(f"ALTER TABLE production_drafts ADD COLUMN {column} TEXT")
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, check_same_thread=False, timeout=10)
@@ -663,6 +670,71 @@ class StudioService:
                 f"In-Point {source_in_frame}, {gain_db:+.1f} dB).",
             )
         return {"clip_id": clip_id, "revision": revision + 1}
+
+    def place_narration(
+        self, project_id: str, asset_id: str, expected_revision: int,
+        *, replace_clip_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Place narration on an audio track without changing picture or runtime.
+
+        The clip starts at frame zero and is trimmed to the rendered sequence
+        length, so existing cuts and the export runtime stay untouched. Track
+        creation and insertion share one history snapshot: one Undo removes
+        the whole narration placement.
+        """
+        project = self.get_project(project_id)
+        asset = self._asset_row(asset_id)
+        if asset["kind"] != "audio":
+            raise StudioConflict("Narration needs an imported audio asset.")
+        fps = int(project["fps"])
+        with self._lock, self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            timeline, revision = self._timeline(conn, project_id)
+            if revision != expected_revision:
+                raise StudioConflict("The sequence changed. Load its latest revision and retry.")
+            asset_frames = math.floor(float(asset["duration_s"]) * fps + 1e-6)
+            sequence_frames = timeline.render_duration_frames() or timeline.total_frames()
+            duration = asset_frames if sequence_frames <= 0 else min(asset_frames, sequence_frames)
+            if duration <= 0:
+                raise StudioConflict("The narration is shorter than one frame at this frame rate.")
+            if replace_clip_id and replace_clip_id in timeline.clips:
+                previous = timeline.clips[replace_clip_id]
+                if timeline.tracks[previous["track_id"]]["track_type"] == "audio":
+                    # Regeneration replaces the studio's own previous narration
+                    # in the same snapshot, so one Undo restores it.
+                    timeline.remove_clip(replace_clip_id)
+
+            def free(track: dict[str, Any]) -> bool:
+                for clip_id in track["clips"]:
+                    clip = timeline.clips.get(clip_id)
+                    if clip is None:
+                        continue
+                    if clip["start_frame"] < duration and clip["start_frame"] + clip["duration_frames"] > 0:
+                        return False
+                return True
+
+            audio_tracks = [item for item in timeline.tracks.values() if item["track_type"] == "audio"]
+            track = next((item for item in audio_tracks if free(item)), None)
+            created_track = track is None
+            if track is None:
+                track_id = timeline.add_track("audio", f"A{len(audio_tracks) + 1} — Narration")
+            else:
+                track_id = track["track_id"]
+            clip_id = timeline.insert_clip(track_id, asset_id, 0, duration)
+            self._save(
+                conn, project_id, timeline, revision, "narrator",
+                f"Narration placed on the audio track (0–{duration} Frames, "
+                f"{asset_frames - duration} Frames an den Bildschnitt angepasst).",
+            )
+        return {
+            "revision": revision + 1,
+            "clip_id": clip_id,
+            "track_id": track_id,
+            "created_track": created_track,
+            "duration_frames": duration,
+            "trimmed_frames": max(0, asset_frames - duration),
+            "sequence_frames": sequence_frames,
+        }
 
     def place_storyboard(self, project_id: str, expected_revision: int, shots: list[tuple[str, int]]) -> dict[str, int]:
         with self._lock, self._connect() as conn:

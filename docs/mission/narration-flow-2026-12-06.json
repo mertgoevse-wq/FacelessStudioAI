@@ -1,0 +1,212 @@
+{
+  "checked_at": "2026-12-06T13:00:51.544523+00:00",
+  "base": "http://127.0.0.1:8080",
+  "project_id": "proj_59fbff6516e6",
+  "draft_id": "d0b3acb32d1f4ba7a7bc3c1e45a41c26",
+  "viewport": "1280x720",
+  "default_narrator_text": "Warm light rests on the loaf; flour dust lifts as the shutter opens.",
+  "edited_narrator_text": "Warm light on the scored loaf. Flour dust rises as Hearth opens its shutter.",
+  "picture_signature": {
+    "4e447df5-1959-4b24-a957-2b2124b9a342": [
+      0,
+      120,
+      "f310eba8-31a1-4743-a486-53b438060c9b"
+    ],
+    "f2be7041-8487-4bc2-8b93-1f4e1b770fa9": [
+      120,
+      150,
+      "f310eba8-31a1-4743-a486-53b438060c9b"
+    ],
+    "8d9749a6-ca83-4c81-9432-803e9c19e3bc": [
+      270,
+      120,
+      "f310eba8-31a1-4743-a486-53b438060c9b"
+    ],
+    "a8ef04ed-c4ce-434b-8458-414606840eb9": [
+      390,
+      60,
+      "f310eba8-31a1-4743-a486-53b438060c9b"
+    ]
+  },
+  "sequence_frames_before": 450,
+  "revision_before": 6,
+  "default_text_shown": "Warm light rests on the loaf; flour dust lifts as the shutter opens.",
+  "ui_note": "Narration placed on the audio track 0–6.60s. Undo removes it in one step.",
+  "narration_clip": {
+    "clip_id": "96ddfa7c-fdbf-416b-875a-a2ec421cb492",
+    "asset_id": "asset_4be4b30471d6",
+    "start_frame": 0,
+    "duration_frames": 198,
+    "asset_duration_s": 6.6325,
+    "url": "/studio-assets/asset_4be4b30471d6.wav"
+  },
+  "revision_after_placement": 7,
+  "ffprobe": {
+    "duration_s": "6.632472",
+    "codec_type": "audio",
+    "codec_name": "pcm_s16le",
+    "url": "http://127.0.0.1:8080/studio-assets/asset_4be4b30471d6.wav"
+  },
+  "undo_revision": 8,
+  "undo_restored_pictures": true,
+  "redo_revision": 9,
+  "render_badge": "MEASURED",
+  "playback": {
+    "currentTime": 1.456862,
+    "paused": false,
+    "duration": 15,
+    "audioBytes": 41590
+  },
+  "render_meta": {
+    "path": "C:/Users/Win11 Pro/Projects/FacelessStudioAI/data/renders/render_a869179cf0.mp4",
+    "duration_s": 15.0,
+    "size_bytes": 391651,
+    "sha256": "ef2b41d8a93590f728edb4ac6e50874e2e6f6928d216e91423bb9ef985cbb031",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "audio": true,
+    "clips": 5,
+    "video_clips": 4,
+    "audio_clips": 1,
+    "transitions": 0,
+    "collapsed_frames": 0,
+    "gains_db": [
+      0.0
+    ],
+    "track_stats": {
+      "f310eba8-31a1-4743-a486-53b438060c9b": {
+        "segments": 4,
+        "frames": 450
+      }
+    },
+    "plan": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "total_frames": 450,
+      "source_frames": 450,
+      "collapsed_frames": 0,
+      "duration_s": 15.0,
+      "clips": [
+        {
+          "clip_id": "4e447df5-1959-4b24-a957-2b2124b9a342",
+          "asset_id": "asset_967ca100ee19",
+          "asset_name": "Storyboard shot 01.png",
+          "asset_kind": "image",
+          "track_id": "f310eba8-31a1-4743-a486-53b438060c9b",
+          "start_frame": 0,
+          "duration_frames": 120,
+          "source_in_frame": 0,
+          "gain_db": 0.0
+        },
+        {
+          "clip_id": "f2be7041-8487-4bc2-8b93-1f4e1b770fa9",
+          "asset_id": "asset_a41692a49cc0",
+          "asset_name": "Storyboard shot 02.png",
+          "asset_kind": "image",
+          "track_id": "f310eba8-31a1-4743-a486-53b438060c9b",
+          "start_frame": 120,
+          "duration_frames": 150,
+          "source_in_frame": 0,
+          "gain_db": 0.0
+        },
+        {
+          "clip_id": "8d9749a6-ca83-4c81-9432-803e9c19e3bc",
+          "asset_id": "asset_97127fe3d88d",
+          "asset_name": "Storyboard shot 03.png",
+          "asset_kind": "image",
+          "track_id": "f310eba8-31a1-4743-a486-53b438060c9b",
+          "start_frame": 270,
+          "duration_frames": 120,
+          "source_in_frame": 0,
+          "gain_db": 0.0
+        },
+        {
+          "clip_id": "a8ef04ed-c4ce-434b-8458-414606840eb9",
+          "asset_id": "asset_b6e0565c206b",
+          "asset_name": "Storyboard shot 04.png",
+          "asset_kind": "image",
+          "track_id": "f310eba8-31a1-4743-a486-53b438060c9b",
+          "start_frame": 390,
+          "duration_frames": 60,
+          "source_in_frame": 0,
+          "gain_db": 0.0
+        },
+        {
+          "clip_id": "96ddfa7c-fdbf-416b-875a-a2ec421cb492",
+          "asset_id": "asset_4be4b30471d6",
+          "asset_name": "Narration d0b3acb3.wav",
+          "asset_kind": "audio",
+          "track_id": "d9ddce49-2ada-49d8-aa7c-91ca8be5a0bc",
+          "start_frame": 0,
+          "duration_frames": 198,
+          "source_in_frame": 0,
+          "gain_db": 0.0
+        }
+      ],
+      "transitions": [],
+      "video_segments": {
+        "f310eba8-31a1-4743-a486-53b438060c9b": [
+          {
+            "kind": "clip",
+            "output_start": 0,
+            "frames": 120,
+            "clip_id": "4e447df5-1959-4b24-a957-2b2124b9a342",
+            "second_clip_id": null,
+            "source_in_frame": 0
+          },
+          {
+            "kind": "clip",
+            "output_start": 120,
+            "frames": 150,
+            "clip_id": "f2be7041-8487-4bc2-8b93-1f4e1b770fa9",
+            "second_clip_id": null,
+            "source_in_frame": 0
+          },
+          {
+            "kind": "clip",
+            "output_start": 270,
+            "frames": 120,
+            "clip_id": "8d9749a6-ca83-4c81-9432-803e9c19e3bc",
+            "second_clip_id": null,
+            "source_in_frame": 0
+          },
+          {
+            "kind": "clip",
+            "output_start": 390,
+            "frames": 60,
+            "clip_id": "a8ef04ed-c4ce-434b-8458-414606840eb9",
+            "second_clip_id": null,
+            "source_in_frame": 0
+          }
+        ]
+      },
+      "audio_segments": [
+        {
+          "kind": "clip",
+          "output_start": 0,
+          "frames": 198,
+          "clip_id": "96ddfa7c-fdbf-416b-875a-a2ec421cb492",
+          "gain_db": 0.0
+        }
+      ],
+      "has_audio": true,
+      "project": {
+        "id": "proj_59fbff6516e6",
+        "title": "Narration Flow Bakery 06.12"
+      }
+    },
+    "plan_file": "render_a869179cf0.plan.json",
+    "poster_file": "render_a869179cf0.jpg",
+    "note": "Echter FFmpeg-Timeline-Render mit Medienclips, Gain und gerendertem Dissolve; keine KI-Generierung.",
+    "timeline_revision": 9,
+    "project_updated_at": "2026-12-06T13:00:53.667531+00:00"
+  },
+  "screenshot": "docs\\mission\\narration-flow-2026-12-06.png",
+  "console_errors": [],
+  "page_errors": [],
+  "status": "PASS"
+}

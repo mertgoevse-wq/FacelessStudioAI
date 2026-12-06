@@ -1,0 +1,222 @@
+{
+  "checked_at": "2026-12-06T12:50:25.346469+00:00",
+  "base_url": "http://127.0.0.1:8080",
+  "project": {
+    "id": "proj_9226b0bf5068",
+    "title": "Narration Handoff 06.12"
+  },
+  "started_at": "2026-12-06T12:49:18.895789+00:00",
+  "brief": "A 15-second night-train vignette for a fictional sleeper service called Nightline. Show rain on the window, a folded blanket and one passing platform light. Keep the voiceover calm and under 40 words. No invented claims, prices or statistics. Vertical 9:16, natural sound, one restrained title card.",
+  "draft": {
+    "id": "6472119dba424f9c9363eb2d631af97c",
+    "project_id": "proj_9226b0bf5068",
+    "brief": "A 15-second night-train vignette for a fictional sleeper service called Nightline. Show rain on the window, a folded blanket and one passing platform light. Keep the voiceover calm and under 40 words. No invented claims, prices or statistics. Vertical 9:16, natural sound, one restrained title card.",
+    "status": "done",
+    "current_role": null,
+    "created_at": "2026-12-06T12:49:18.941585+00:00",
+    "updated_at": "2026-12-06T12:50:24.518323+00:00",
+    "results": [
+      {
+        "role": "writer",
+        "text": "Voiceover (12 words):\nRain streaks the glass. A blanket lies folded. A platform light passes.\n\nTitle card:\nNightline",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-06T12:49:18.964890+00:00",
+        "finished_at": "2026-12-06T12:49:35.309986+00:00",
+        "latency_ms": 15882.776099955663,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "researcher",
+        "text": "**Audience**\n- Likely viewers: people drawn to quiet travel imagery, overnight journeys and reflective, low-key brand films.\n- Aim for calm and atmosphere, not a hard sell. Keep Nightline clearly fictional; don’t imply routes, amenities or service availability.\n\n**Format & timing**\n- Master: 1080×1920, vertical 9:16, 30 fps; 15 seconds = 450 frames.\n- Build a simple visual progression: rain on window → folded blanket → one passing platform light → restrained Nightline title card.\n- Keep the voiceover calm and below 40 words; leave room for natural sound, such as rain and carriage ambience. Avoid adding sounds that suggest unshown events.\n- Use minimal on-screen copy: “Nightline” is enough. Check title safe areas and legibility on a phone.\n\n**Visual references**\n1. *In the Mood for Love* (2000), train sequences — intimate framing, reflections and warm light against darkness.\n2. *The Darjeeling Limited* (2007), train interiors — composed details and a gentle sense of motion.\n3. *Paterson* (2016), bus-window scenes — understated observation, passing light and naturalistic pacing.\n\nUse these as mood and composition references, not as sources for product claims.",
+        "provider_id": "pollinations",
+        "model_id": "openai-fast",
+        "resolved_model": "gpt-6-luna-classic",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          },
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "Vom Anbieter dokumentierte kostenlose Modell-ID.",
+        "started_at": "2026-12-06T12:49:18.965315+00:00",
+        "finished_at": "2026-12-06T12:49:24.340998+00:00",
+        "latency_ms": 4913.327599992044,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "cinematographer",
+        "text": "**Shot Plan (15s, 1080×1920, 30 fps = 450 frames)**\n\n1. **120 frames (4.0s)** – Close-up of rain-laden glass, upper two‑thirds of frame. Subtle left‑to‑right drift simulates train motion. Dim interior side‑light, rain cool‑gloss reflection. *Asset/Reference: “In the Mood for Love” train‑window reflections mood.* Voiceover: “Rain streaks the glass.”\n\n2. **120 frames (4.0s)** – Folded blanket centered in lower third, texture visible. Gentle sway shift suggests carriage motion. Warm low‑key berth light, soft shadows contrast darkness. *Asset/Reference: “The Darjeeling Limited” interior detail composition.* Voiceover: “A blanket lies folded.”\n\n3. **120 frames (4.0s)** – Window pane; passing platform light enters as a diagonal streak moving right‑to‑left. Brief warm glow against cold glass. *Asset/Reference: “Paterson” bus‑window passing‑light observation.* Voiceover: “A platform light passes.”\n\n4. **90 frames (3.0s)** – Centered “Nightline” title card, phone‑safe typography (48pt white/light gray, safe area observed). Hold on minimal illuminated text dark background. *Asset/Reference: restrained per brief.* Natural sound continues (rain fade‑out).\n\nTotal: 450 frames / 15 seconds. Natural sound: rain, faint carriage ambience throughout; no added unshown events.",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-06T12:49:35.333543+00:00",
+        "finished_at": "2026-12-06T12:49:59.561214+00:00",
+        "latency_ms": 23843.185600009747,
+        "reported_cost_usd": null
+      },
+      {
+        "role": "sound",
+        "text": "**Sound & Music Direction — Nightline (15s vertical)**\n\n**Ambience**  \nLayer three stems: (1) steady rain-on-glass — high-frequency hiss with occasional droplet impacts, (2) low carriage rumble — 40–80 Hz sustain, subtle Doppler sway, (3) single platform-light whoosh — 1.5 s broadband sweep, panned L→R to match visual. All stems loopable; no brakes, horns, or station PA.\n\n**Voice Treatment**  \nRecord close, cardioid, −3 dBFS peak. Apply: high-pass 120 Hz, 2:1 soft compression (−3 dB GR), gentle de-esser 5–8 kHz. Add 12 ms pre-delay, 1.8 s dark plate reverb (15 % wet) to sit behind rain. Normalize to −16 LUFS integrated.\n\n**Music Energy Curve**  \n0–3 s: silence (rain only).  \n3–6 s: sparse piano motif (two notes, felt-hammer, 60 bpm) enters under blanket shot — velocity 45, no sustain pedal.  \n6–10 s: add warm synth pad (LPF 800 Hz, slow attack) as light passes; swell 3 dB.  \n10–15 s: pad decays; piano repeats motif once, reverberant tail under title card. Total music < 12 s, no melodic resolution.\n\n**Mix Notes**  \n1. Duck ambience −4 dB only during VO words; instant return.  \n2. Hard-limit master at −1 dBFS true peak; target −14 LUFS for mobile playback.  \n3. Mono-compatibility check: fold to mono — rain width collapses but VO and piano remain centered and intelligible.",
+        "provider_id": "kilo",
+        "model_id": "kilo-auto/free",
+        "resolved_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          },
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "Vom Anbieter dokumentierte kostenlose Modell-ID.",
+        "started_at": "2026-12-06T12:49:35.333879+00:00",
+        "finished_at": "2026-12-06T12:49:55.146136+00:00",
+        "latency_ms": 19227.132600033656,
+        "reported_cost_usd": 0.0
+      },
+      {
+        "role": "qa",
+        "text": "Review against brief:\n\n1. **Unsupported claims**: Film references (“In the Mood for Love,” etc.) are mood inspiration only. Do not use copyrighted footage as production assets; specify original sources for rain, blanket, and platform light.\n\n2. **Mismatched timing**: VO (12 words) spans shots 1–3 (12s), leaving shot 4 (3s) silent. Confirm if VO should underlap the title card or if the 3s gap is intentional; adjust mix/ducking and reverb tail accordingly.\n\n3. **Continuity risk**: Rain on window (shot 1) must transition logically to blanket (shot 2) and passing light (shot 3). Maintain consistent window frame/rain positioning or establish a clear time/space cut between shots 1 and 3 to avoid jarring geometry shifts.\n\n4. **Missing assets**: No concrete specifications for rain footage, blanket texture/prop, platform light source, or window rig. Provide an asset list (stock, practical, CGI) to match the 15s vertical format and ensure 9:16 legibility.\n\n5. **Title card**: “Nightline” only is correct; verify 48pt typography meets safe-area guidelines for phone playback and that no additional copy appears.\n\nTotal: 5 concrete notes.",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "role_applied": true,
+        "role_fallback": false,
+        "routing_targets": [
+          {
+            "provider_id": "nvidia_nim",
+            "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+          },
+          {
+            "provider_id": "pollinations",
+            "model": "openai-fast"
+          },
+          {
+            "provider_id": "kilo",
+            "model": "kilo-auto/free"
+          }
+        ],
+        "cost_status": "free",
+        "cost_evidence": "NVIDIA Build dokumentiert einen kostenlosen Prototyp-Endpunkt: https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/build",
+        "started_at": "2026-12-06T12:49:59.577168+00:00",
+        "finished_at": "2026-12-06T12:50:24.508688+00:00",
+        "latency_ms": 24587.62070001103,
+        "reported_cost_usd": null
+      }
+    ],
+    "error": null,
+    "parallel": true,
+    "narration": {
+      "text": "Voiceover (12 words):\nRain streaks the glass. A blanket lies folded. A platform light passes.\n\nTitle card:\nNightline",
+      "asset_id": null,
+      "clip_id": null,
+      "created_at": null
+    },
+    "crew": [
+      {
+        "role": "writer",
+        "status": "done"
+      },
+      {
+        "role": "researcher",
+        "status": "done"
+      },
+      {
+        "role": "cinematographer",
+        "status": "done"
+      },
+      {
+        "role": "sound",
+        "status": "done"
+      },
+      {
+        "role": "qa",
+        "status": "done"
+      }
+    ]
+  },
+  "roles": [
+    "cinematographer",
+    "qa",
+    "researcher",
+    "sound",
+    "writer"
+  ],
+  "providers": [
+    "kilo",
+    "nvidia_nim",
+    "pollinations"
+  ],
+  "expected_providers": [],
+  "checks": {
+    "completed": true,
+    "persisted": true,
+    "five_roles": true,
+    "two_providers": true,
+    "all_role_applied": true,
+    "no_role_fallback": true,
+    "all_cost_status_free": true,
+    "no_reported_cost": true,
+    "writer_researcher_overlap": true,
+    "cinematographer_sound_overlap": true
+  },
+  "passed": true
+}

@@ -38,12 +38,17 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   const storyboardNote = $("draftStoryboardNote");
   const results = $("draftResults");
   const status = $("draftStatus");
+  const narrationPanel = $("draftNarrationPanel");
+  const narrationText = $("draftNarrationText");
+  const narrate = $("draftNarrate");
+  const narrationNote = $("draftNarrationNote");
   let projectId = null;
   let draft = null;
   let actionInFlight = false;
   let request = null;
   let timer = null;
   let crewKey = "";
+  let narrationDraftId = null;
 
   function endpoint(id) {
     return `/api/studio/projects/${encodeURIComponent(id)}/production-draft`;
@@ -65,6 +70,10 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     storyboardNote.textContent = timeline?.clips.length
       ? "Render the sequence or clear the timeline to build a new storyboard."
       : STORYBOARD_STYLES[storyboardStyle.value][0];
+    narrationPanel.hidden = draft?.status !== "done";
+    narrationText.disabled = actionInFlight;
+    narrate.disabled = !projectId || actionInFlight || draft?.status !== "done"
+      || timeline?.project_id !== projectId || !narrationText.value.trim();
   }
 
   function renderCrew() {
@@ -125,6 +134,11 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
         );
         return detail;
       }));
+    }
+    if ((draft?.id ?? null) !== narrationDraftId) {
+      narrationDraftId = draft?.id ?? null;
+      narrationText.value = draft?.narration?.text || "";
+      narrationNote.textContent = "Windows SAPI reads this script locally and places it on the audio track.";
     }
     renderCrew();
     controls();
@@ -231,6 +245,37 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     }
   }
 
+  async function generateNarration() {
+    if (!draft || narrate.disabled) return;
+    const id = projectId;
+    const text = narrationText.value.trim();
+    const timeline = getTimeline();
+    if (!timeline || timeline.project_id !== id) return;
+    actionInFlight = true;
+    controls();
+    narrationNote.textContent = "Synthesizing with Windows SAPI and importing the audio…";
+    try {
+      const created = await api(`${endpoint(id)}/${encodeURIComponent(draft.id)}/narration`, {
+        method: "POST",
+        body: JSON.stringify({ text, revision: timeline.revision }),
+      });
+      if (id !== projectId) return;
+      await refreshTimeline(id);
+      const current = getTimeline();
+      const seconds = (created.duration_frames / (current?.fps || timeline.fps || 30)).toFixed(2);
+      narrationNote.textContent = created.trimmed_frames
+        ? `Narration placed 0–${seconds}s and trimmed to the picture length (${created.trimmed_frames} frames removed).`
+        : `Narration placed on the audio track 0–${seconds}s. Undo removes it in one step.`;
+      render(created.draft);
+    } catch (error) {
+      if (id === projectId) narrationNote.textContent = `Narration unavailable · ${error.message}`;
+    } finally {
+      actionInFlight = false;
+      controls();
+      if (id !== projectId) void load();
+    }
+  }
+
   async function placeStoryboard() {
     if (storyboard.disabled || !draft) return;
     const id = projectId;
@@ -265,6 +310,8 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     if (draft) void action(`/${encodeURIComponent(draft.id)}/cancel`, {});
   });
   flow?.addEventListener("click", () => void handoffToFlow());
+  narrate.addEventListener("click", () => void generateNarration());
+  narrationText.addEventListener("input", controls);
   storyboard.addEventListener("click", () => void placeStoryboard());
   storyboardStyle.addEventListener("change", controls);
   parallel.addEventListener("change", renderCrew);
@@ -292,6 +339,8 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
       request = null;
       brief.value = "";
       flowPrompt.hidden = true;
+      narrationDraftId = null;
+      narrationText.value = "";
       render(null);
       void load();
     },

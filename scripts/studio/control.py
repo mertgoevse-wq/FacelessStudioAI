@@ -6,15 +6,18 @@ import asyncio
 import time
 import uuid
 from collections.abc import AsyncIterator
+from contextlib import closing
 from dataclasses import dataclass
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from integrations.local_request import local_origin
+from providers.base import ProviderError
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from studio.narration import DEFAULT_RATE, MAX_NARRATION_CHARS
 from studio.production_drafts import ProductionDrafts
-from studio.service import StudioService
+from studio.service import StudioConflict, StudioService
 from studio.storyboard import StoryboardStyle
 
 CALL_TIMEOUT = 10
@@ -92,6 +95,13 @@ class StartDraft(NoArguments):
     parallel: bool = True
 
 
+class ModelTurn(NoArguments):
+    prompt: str = Field(min_length=1, max_length=600)
+    role: str | None = Field(default=None, pattern=r"^[a-z_]{2,40}$")
+    provider_id: str | None = Field(default=None, pattern=r"^[a-z0-9_]{2,40}$")
+    max_tokens: int = Field(default=64, ge=1, le=2048)
+
+
 class StopDraft(NoArguments):
     draft_id: str = Field(pattern=r"^[0-9a-f]{32}$")
 
@@ -123,6 +133,37 @@ class DraftState(BaseModel):
 
 class DraftObservation(BaseModel):
     draft: DraftState | None
+
+
+class NarrateDraft(NoArguments):
+    draft_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    revision: int = Field(ge=1)
+    text: str = Field(default="", max_length=MAX_NARRATION_CHARS)
+    voice: str | None = Field(default=None, max_length=120)
+    rate: int = Field(default=DEFAULT_RATE, ge=80, le=320)
+
+
+class NarrationResult(BaseModel):
+    text: str
+    asset: dict[str, Any]
+    clip_id: str
+    track_id: str
+    revision: int
+    duration_frames: int
+    trimmed_frames: int
+    sequence_frames: int
+    draft: DraftState
+
+
+class ModelTurnResult(BaseModel):
+    text: str
+    provider_id: str
+    model_id: str
+    resolved_model: str | None = None
+    role: str | None = None
+    role_applied: bool = False
+    cost_status: str | None = None
+    latency_ms: float | None = None
 
 
 class StoryboardPlacement(BaseModel):
@@ -184,12 +225,56 @@ TOOLS = {
 PRODUCTION_TOOLS = {
     "studio.draft_status": Tool("Read the latest crew, states and saved results.", DraftStatusRequest, DraftObservation),
     "studio.start_draft": Tool("Start preproduction using free or local text models.", StartDraft, DraftObservation, True),
+    "studio.narrate_draft": Tool(
+        "Generate Windows SAPI narration from editable draft text and place it on the audio track.",
+        NarrateDraft, NarrationResult, True,
+    ),
+    "studio.model_turn": Tool(
+        "Run one short prompt through the configured free or local model route, "
+        "optionally pinned to one provider.",
+        ModelTurn, ModelTurnResult, True,
+    ),
     "studio.stop_draft": Tool("Stop the specified crew after its in-flight operations.", StopDraft, DraftObservation, True),
     "studio.place_storyboard": Tool("Place shot cards or offline illustrations from a completed draft on an empty timeline.", PlaceStoryboard, StoryboardPlacement, True),
     "studio.start_render": Tool("Queue a local render for the given timeline revision.", StartRender, RenderObservation, True),
     "studio.render_status": Tool("Read the latest local render and its preview URL.", RenderStatusRequest, RenderObservation),
     "studio.replace_visual": Tool("Replace a clip's visual source while keeping its timing.", ReplaceVisual, ReplacedClip, True),
 }
+
+
+def _model_turn(
+    studio: StudioService, drafts: ProductionDrafts, project_id: str, arguments: ModelTurn,
+) -> ModelTurnResult:
+    try:
+        if arguments.provider_id:
+            response = drafts.runtime.chat(
+                arguments.prompt, provider_ids=[arguments.provider_id],
+                max_tokens=arguments.max_tokens,
+            )
+        else:
+            response = drafts.runtime.chat(
+                arguments.prompt, role=arguments.role, max_tokens=arguments.max_tokens,
+            )
+    except ProviderError as error:
+        raise StudioConflict(f"Model turn failed: {type(error).__name__}.") from error
+    text = str(response.get("text") or "").strip()
+    if not text:
+        raise StudioConflict("The model route returned an empty answer.")
+    routing = response.get("routing") or {}
+    provider_id = str(routing.get("provider_id") or "unknown")
+    model_id = str(response.get("model_id") or "unknown")
+    with closing(studio._connect()) as conn, conn:
+        studio._event(conn, project_id, "agent", "model_turn", f"Model turn via {provider_id} / {model_id}.")
+    return ModelTurnResult(
+        text=text,
+        provider_id=provider_id,
+        model_id=model_id,
+        resolved_model=response.get("resolved_model"),
+        role=None if arguments.provider_id else arguments.role,
+        role_applied=bool(routing.get("role_applied")),
+        cost_status=response.get("cost_status"),
+        latency_ms=response.get("latency_ms"),
+    )
 
 
 def _call(
@@ -220,6 +305,13 @@ def _call(
         if isinstance(arguments, StartDraft):
             draft = drafts.start(project_id, arguments.brief, parallel=arguments.parallel)
             return DraftObservation.model_validate({"draft": draft})
+        if isinstance(arguments, ModelTurn):
+            return _model_turn(studio, drafts, project_id, arguments)
+        if isinstance(arguments, NarrateDraft):
+            return NarrationResult.model_validate(drafts.narration(
+                project_id, arguments.draft_id, text=arguments.text,
+                revision=arguments.revision, voice=arguments.voice, rate=arguments.rate,
+            ))
         if isinstance(arguments, PlaceStoryboard):
             return StoryboardPlacement.model_validate(drafts.storyboard(
                 project_id, arguments.draft_id, arguments.revision, style=arguments.style,
