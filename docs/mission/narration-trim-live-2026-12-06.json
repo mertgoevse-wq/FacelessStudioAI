@@ -1,0 +1,55 @@
+{
+  "checked_at": "2026-12-06T13:36:21.357575+00:00",
+  "project_id": "proj_9226b0bf5068",
+  "draft_id": "7357e4a6776f426499720e305082706b",
+  "transport": "stdio JSON-RPC",
+  "protocol_version": "2025-11-25",
+  "tool_count": 12,
+  "tool": "studio_narrate_draft",
+  "text_words": 74,
+  "before": {
+    "revision": 10,
+    "duration_frames": 450,
+    "render_duration_frames": 450,
+    "picture_clips": 4,
+    "audio_clips": [
+      {
+        "clip_id": "adceb8aa-3678-4790-afef-604aa247cf34",
+        "asset_id": "asset_dfe8edb813ba",
+        "name": "Narration 7357e4a6.wav",
+        "duration_frames": 115,
+        "asset_duration_s": 3.8587
+      }
+    ]
+  },
+  "placement": {
+    "revision": 11,
+    "duration_frames": 450,
+    "sequence_frames": 450,
+    "trimmed_frames": 549,
+    "asset_id": "asset_cbccad02e713",
+    "asset_duration_s": 33.3002,
+    "clip_id": "f0f2fd6c-101d-492d-9162-263c60ad446f"
+  },
+  "after": {
+    "revision": 11,
+    "duration_frames": 450,
+    "render_duration_frames": 450,
+    "picture_clips": 4,
+    "audio_clips": [
+      {
+        "clip_id": "f0f2fd6c-101d-492d-9162-263c60ad446f",
+        "asset_id": "asset_cbccad02e713",
+        "name": "Narration 7357e4a6.wav",
+        "duration_frames": 450,
+        "asset_duration_s": 33.3002
+      }
+    ]
+  },
+  "checks": {
+    "live_take_longer_than_picture": true,
+    "trimmed_to_picture": true,
+    "picture_clips_unchanged": true,
+    "runtime_unchanged": true
+  }
+}

@@ -230,6 +230,9 @@ def test_regeneration_after_undo_removes_every_previous_take(tmp_path):
     assert undo.status_code == 200, undo.text
     restored = [item for item in studio.timeline(project)["clips"] if item["asset"]["kind"] == "audio"]
     assert [item["clip_id"] for item in restored] == [first["clip_id"]]
+    metadata = client.get(f"/api/studio/projects/{project}/production-draft").json()["draft"]["narration"]
+    assert metadata["asset_id"] == second["asset"]["asset_id"]
+    assert metadata["clip_id"] is None
 
     third = client.post(
         path, json={"revision": studio.timeline(project)["revision"], "text": "Third take after undo."},
@@ -239,6 +242,8 @@ def test_regeneration_after_undo_removes_every_previous_take(tmp_path):
     audio = [item for item in studio.timeline(project)["clips"] if item["asset"]["kind"] == "audio"]
     assert [item["clip_id"] for item in audio] == [third["clip_id"]]
     assert [item["start_frame"] for item in audio] == [0]
+    metadata = client.get(f"/api/studio/projects/{project}/production-draft").json()["draft"]["narration"]
+    assert metadata["clip_id"] == third["clip_id"]
 
 
 def test_regeneration_removes_split_halves_of_the_previous_take(tmp_path):
@@ -293,6 +298,7 @@ def test_control_exposes_narration_and_a_short_model_turn(tmp_path):
     assert tools["studio.narrate_draft"]["permission"] == "project:write"
     assert tools["studio.model_turn"]["permission"] == "project:write"
     assert "prompt" in tools["studio.model_turn"]["input_schema"]["properties"]
+    assert tools["studio.model_turn"]["input_schema"]["properties"]["max_tokens"]["default"] == 512
 
     route = f"/api/studio/projects/{project}/control/call"
     response = client.post(route, json={
@@ -315,6 +321,13 @@ def test_control_exposes_narration_and_a_short_model_turn(tmp_path):
     pinned_result = pinned.json()["result"]
     assert pinned_result["provider_id"] == "nvidia_nim"
     assert pinned_result["role"] is None
+
+    default = client.post(route, json={
+        "name": "studio.model_turn", "arguments": {"prompt": "Reply with PONG."},
+    })
+    assert default.status_code == 200, default.text
+    assert default.json()["result"]["text"] == "A steady wide shot."
+    assert default.json()["result"]["provider_id"] == "fixture"
 
 
 def test_model_turn_rejects_an_ambiguous_route_and_a_truncated_answer(tmp_path):

@@ -175,7 +175,25 @@ class ProductionDrafts:
                 row = conn.execute("SELECT * FROM production_drafts WHERE id = ?", (row["id"],)).fetchone()
                 self._expire(conn, row)
                 row = conn.execute("SELECT * FROM production_drafts WHERE id = ?", (row["id"],)).fetchone()
-            return self._public(row)
+            payload = self._public(row)
+        return self._sync_narration_clip(project_id, payload)
+
+    def _sync_narration_clip(self, project_id: str, draft: dict[str, Any]) -> dict[str, Any]:
+        """Expose the clip only while the latest take is on the timeline.
+
+        Undo can restore an earlier take or remove the latest one. The draft
+        keeps the latest take's asset and text, but a clip id that no longer
+        exists would be misleading; derive it from the timeline instead.
+        """
+        asset_id = draft["narration"].get("asset_id")
+        if not asset_id:
+            return draft
+        clips = [
+            clip["clip_id"] for clip in self.studio.timeline(project_id)["clips"]
+            if clip["asset_id"] == asset_id
+        ]
+        draft["narration"]["clip_id"] = clips[0] if clips else None
+        return draft
 
     def start(self, project_id: str, brief: str, *, parallel: bool = False) -> dict[str, Any]:
         project = self.studio.get_project(project_id)

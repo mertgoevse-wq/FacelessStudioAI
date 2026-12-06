@@ -39,7 +39,7 @@ export function createWorkspaces({ $, el, state, isRenderStale, fitProgramFrame,
   }
 
   function connect() {
-    if (picker.value !== "live" || !projectId || stream) return;
+    if (!projectId || stream) return;
     activityList.replaceChildren();
     setStatus("Connecting to project activity…");
     const connectedAt = Date.now();
@@ -106,8 +106,7 @@ export function createWorkspaces({ $, el, state, isRenderStale, fitProgramFrame,
     document.querySelector(".inspector").hidden = picker.value === "simple";
     $("activityPanel").hidden = picker.value !== "live";
     $("productionGuide").hidden = picker.value !== "simple";
-    if (picker.value === "live") connect();
-    else disconnect();
+    connect();
     fitProgramFrame();
   }
 

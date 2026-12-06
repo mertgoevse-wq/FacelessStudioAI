@@ -141,6 +141,9 @@ class Bridge:
         timeout = 60 if item["mutates"] else 15
         if item["name"] == "studio.place_storyboard" and arguments.get("style") == "motion":
             timeout = 300
+        if item["name"] == "studio.narrate_draft":
+            # SAPI can take minutes for the 4,000-character API limit.
+            timeout = 300
         payload = self.request(
             "POST", f"/api/studio/projects/{self.project_id}/control/call",
             body={"name": item["name"], "arguments": arguments}, timeout=timeout,

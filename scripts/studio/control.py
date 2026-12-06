@@ -99,7 +99,7 @@ class ModelTurn(NoArguments):
     prompt: str = Field(min_length=1, max_length=600)
     role: str | None = Field(default=None, pattern=r"^[a-z_]{2,40}$")
     provider_id: str | None = Field(default=None, pattern=r"^[a-z0-9_]{2,40}$")
-    max_tokens: int = Field(default=64, ge=1, le=2048)
+    max_tokens: int = Field(default=512, ge=1, le=2048)
 
     @model_validator(mode="after")
     def _one_route(self) -> ModelTurn:

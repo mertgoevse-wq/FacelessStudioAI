@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-06T13:35:19.779098+00:00",
+  "project_id": "proj_9226b0bf5068",
+  "transport": "stdio JSON-RPC",
+  "protocol_version": "2025-11-25",
+  "tool_count": 12,
+  "tool": "studio_model_turn",
+  "arguments": {
+    "prompt": "Answer with exactly one word: PONG",
+    "provider_id": "nvidia_nim"
+  },
+  "default_max_tokens": 512,
+  "text": "PONG",
+  "provider_id": "nvidia_nim",
+  "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "resolved_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "cost_status": "free",
+  "role": null,
+  "reported_latency_ms": 2985.7149000745267,
+  "wrapper_elapsed_ms": 3093.91
+}

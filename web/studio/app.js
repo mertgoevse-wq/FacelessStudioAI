@@ -2,8 +2,8 @@
    Every value shown here comes from SQLite, ffprobe or the render receipt.
    No simulated progress, no placeholder clips, no invented measurements. */
 
-import { createWorkspaces } from "./workspaces.js?v=5";
-import { createProductionDraft } from "./production-draft.js?v=6";
+import { createWorkspaces } from "./workspaces.js?v=6";
+import { createProductionDraft } from "./production-draft.js?v=7";
 
 const state = {
   project: null,

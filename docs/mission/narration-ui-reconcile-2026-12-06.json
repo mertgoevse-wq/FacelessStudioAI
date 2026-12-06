@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-12-06T13:41:00+00:00",
+  "project_id": "proj_9226b0bf5068",
+  "project_title": "Narration Handoff 06.12",
+  "workspace": "professional",
+  "event_stream": {
+    "request": "GET /api/studio/projects/proj_9226b0bf5068/event-stream",
+    "status": 200,
+    "transport": "EventSource",
+    "note": "The Professional workspace now opens the project stream; previously it connected only in Live Cinema."
+  },
+  "external_placement": {
+    "via": "stdio MCP studio_narrate_draft",
+    "revision": 11,
+    "audio_frames": 450,
+    "asset_id": "asset_cbccad02e713",
+    "page_updated_without_reload": true,
+    "note": "Narration is on the audio track. Generate again to replace every earlier take in one step.",
+    "button": "Replace local narration"
+  },
+  "external_undo": {
+    "via": "HTTP POST /timeline/history",
+    "revision": 12,
+    "audio_frames": 115,
+    "page_updated_without_reload": false,
+    "reason": "Editor revision events are intentionally not auto-reloaded; the stream still received them."
+  },
+  "reloaded_earlier_take": {
+    "audio_frames": 115,
+    "note": "An earlier take is on the timeline. Generate again to replace it with this script.",
+    "button": "Replace local narration"
+  },
+  "ui_redo": {
+    "revision": 13,
+    "audio_frames": 450,
+    "note": "Narration is on the audio track. Generate again to replace every earlier take in one step.",
+    "button": "Replace local narration",
+    "without_reload": true
+  },
+  "ui_undo_to_earlier_take": {
+    "revision": 14,
+    "audio_frames": 115,
+    "note": "An earlier take is on the timeline. Generate again to replace it with this script.",
+    "button": "Replace local narration",
+    "without_reload": true
+  },
+  "console_errors": [],
+  "page_errors": []
+}

@@ -56,12 +56,13 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     return `/api/studio/projects/${encodeURIComponent(id)}/production-draft`;
   }
 
-  function narrationPlaced() {
+  function narrationTake() {
     const timeline = getTimeline();
-    if (!draft?.id || !timeline) return false;
+    if (!draft?.id || !timeline) return null;
     const prefix = `Narration ${draft.id.slice(0, 8)}`;
-    return timeline.clips.some((clip) =>
-      clip.asset?.kind === "audio" && (clip.asset.name || "").startsWith(prefix));
+    const clip = timeline.clips.find((item) =>
+      item.asset?.kind === "audio" && (item.asset.name || "").startsWith(prefix));
+    return clip?.asset?.asset_id || null;
   }
 
   function controls() {
@@ -84,18 +85,24 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     narrationText.disabled = actionInFlight;
     narrate.disabled = !projectId || actionInFlight || draft?.status !== "done"
       || timeline?.project_id !== projectId || !narrationText.value.trim();
-    const placed = narrationPlaced();
+    const placedAsset = narrationTake();
+    const placed = Boolean(placedAsset);
+    const earlier = Boolean(
+      placed && draft?.narration?.asset_id && placedAsset !== draft.narration.asset_id,
+    );
     narrate.textContent = placed ? "Replace local narration" : "Generate local narration";
     if (narrationStatus && timeline?.revision === narrationStatusRevision) {
       narrationNote.textContent = narrationStatus;
     } else {
       narrationStatus = "";
       narrationStatusRevision = null;
-      narrationNote.textContent = placed
-        ? "Narration is on the audio track. Generate again to replace every earlier take in one step."
-        : draft?.narration?.asset_id
-          ? "Narration is not on the timeline. Generate it again to place a fresh take."
-          : "Windows SAPI reads this script locally and places it on the audio track.";
+      narrationNote.textContent = earlier
+        ? "An earlier take is on the timeline. Generate again to replace it with this script."
+        : placed
+          ? "Narration is on the audio track. Generate again to replace every earlier take in one step."
+          : draft?.narration?.asset_id
+            ? "Narration is not on the timeline. Generate it again to place a fresh take."
+            : "Windows SAPI reads this script locally and places it on the audio track.";
     }
   }
 
