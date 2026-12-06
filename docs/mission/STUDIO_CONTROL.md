@@ -57,20 +57,25 @@ gerenderten Sequenzlänge platziert. Bildclips, Schnitte und Laufzeit
 bleiben unverändert. Eine erneute Ausgabe ersetzt **alle bisherigen Takes
 dieses Drafts** in einem Snapshot, auch einen per Undo wiederhergestellten
 Take und beide Hälften eines geteilten Clips; ein Undo entfernt die gesamte
-Platzierung. Die Antwort meldet zusätzlich `created_track`.
+Platzierung. Die Antwort meldet zusätzlich `created_track`. Liegt nach einem
+Undo ein älterer Take auf der Spur, meldet der Narrator-Bereich „An earlier
+take is on the timeline…“, und `draft.narration.clip_id` ist `null`, solange
+der neueste Take nicht auf der Timeline liegt.
 
 `studio.model_turn` führt einen kurzen Prompt über die strikte
-0-EUR-Runtime aus. `prompt` ist auf 600 Zeichen begrenzt, `role` und
-`max_tokens` sind optional. Mit `provider_id` wird die Route an genau
+0-EUR-Runtime aus. `prompt` ist auf 600 Zeichen begrenzt; `role` ist
+optional, `max_tokens` hat den Default **512**. Mit `provider_id` wird die Route an genau
 einen verbundenen Provider gebunden, etwa `nvidia_nim` mit dem
 DPAPI-Schlüssel. `role` und `provider_id` sind gegenseitig ausschließend;
 eine Antwort mit `finish_reason=length` gilt als abgeschnitten und wird
 abgelehnt. Der Aufruf protokolliert nur Provider und Modell als
 Projektereignis, nicht den Prompt.
 
-In **Live Cinema** aktualisieren die Projektereignisse Crew, Timeline und
-Programmmonitor auch dann, wenn ein separater lokaler Client die Aktion
-auslöst. Die Werkzeugliste enthält die JSON-Schemata für alle Aufrufe.
+Die Projektereignisse halten Crew, Timeline und Programmmonitor in **allen
+Arbeitsbereichen** aktuell, auch wenn ein separater lokaler Client die
+Aktion auslöst. Eine externe Undo-Aktion (`editor`) lädt die offene Seite
+bewusst nicht neu; die eigene Undo/Redo-Schaltfläche tut es. Die
+Werkzeugliste enthält die JSON-Schemata für alle Aufrufe.
 
 Für den Stream kann der Client mit `since_id` oder dem Browser-Header
 `Last-Event-ID` fortsetzen. Ohne Cursor liefert der Stream bis zu 100
@@ -108,8 +113,9 @@ Der MCP-Katalog übernimmt die Studio-Schemata. MCP verwendet Namen wie
 Ergebnis mit dem Studio-Beleg. Die Beobachtung verwendet `studio_observe`
 mit dem jeweiligen Cursor.
 
-Für `studio_place_storyboard` mit `style: motion` wartet die Bridge bis zu
-300 Sekunden. Bei Codex unter `[mcp_servers.faceless-studio]` in der
+Für `studio_place_storyboard` mit `style: motion` und für
+`studio_narrate_draft` wartet die Bridge bis zu 300 Sekunden; eine lange
+SAPI-Aufnahme kann die frühere 60-Sekunden-Frist überschreiten. Bei Codex unter `[mcp_servers.faceless-studio]` in der
 `config.toml` dafür `tool_timeout_sec = 330` setzen. Bei einer kürzeren
 benutzerdefinierten Claude-Frist den `timeout`-Wert des Servers in Millisekunden
 entsprechend erhöhen. [Claude Code MCP](https://code.claude.com/docs/en/mcp#time-limits-on-mcp-tool-calls) ·

@@ -7,16 +7,16 @@ ausgeführten Läufen.
 ## Sprechertext, SAPI-Narration und MCP-Modell-Turn — 06.12.2026
 
 - `pytest tests -q -p no:cacheprovider`: **337 passed, 7 deselected** in
-  70,31 s (finaler Lauf nach den Audit-Fixes). Der erste Narration-Flow lief
+  55,22 s (finaler Lauf nach den Audit-2-Fixes). Der erste Narration-Flow lief
   bei 334; drei Regressionstests kamen danach hinzu. Davon **12 fokussierte
   Narrationstests** in `tests/studio/test_narration.py`: Voiceover-Auswahl,
   Label-/Timecode- und Surrogat-Bereinigung, SAPI-Import, Trim auf den
   Bildschnitt, freie Tonspur, Regeneration, Regeneration nach Undo,
   Ersetzen eines geteilten Takes, stale Revision, fehlendes SAPI, die beiden
   Control-Werkzeuge sowie die Ablehnung einer mehrdeutigen Route und einer
-  abgeschnittenen Modellantwort. Ruff clean; `node --check` für `app.js` und
-  `production-draft.js` clean; der geteilte SAPI-Helfer erzeugte eine
-  104.514-Byte-WAV.
+  abgeschnittenen Modellantwort. Ruff clean; `node --check` für `app.js`,
+  `production-draft.js` und `workspaces.js` clean; der geteilte SAPI-Helfer
+  erzeugte eine 104.514-Byte-WAV.
 - **Neues Briefing, echte Crew:** `proj_59fbff6516e6`, erster Draft
   `c4a593b59ed04f10aa1b2ef1f4bbdabe` mit 5/5 Rollen über NVIDIA NIM und
   Pollinations, beide Paare überlappend, alle `cost_status=free`. Der finale
@@ -46,18 +46,29 @@ ausgeführten Läufen.
   Textfeld und 0 Console-/Page-Errors.
 - **MCP-Modell-Turn:** Der Stdio-Bridge-Katalog meldete 12 Werkzeuge.
   `studio.model_turn` mit `provider_id=nvidia_nim` und dem DPAPI-Schlüssel
-  antwortete **PONG** in 1.767 ms mit `cost_status=free`. Ein nicht
-  angepinnter Lauf landete bei anonymem Pollinations und ist nicht als
-  authentifiziert gezählt. Eine ChatGPT/Codex-autorisierte Sitzung bleibt
-  ohne echte Nutzerfreigabe ungeprüft.
+  antwortete **PONG** in 1.767 ms mit `cost_status=free`. Der ausgeschriebene
+  Default von **512** Tokens wurde ohne eigene `max_tokens`-Angabe erneut
+  live geprüft: PONG in 2,986 s, ebenfalls frei. Ein nicht angepinnter Lauf
+  landete bei anonymem Pollinations und ist nicht als authentifiziert
+  gezählt. Eine ChatGPT/Codex-autorisierte Sitzung bleibt ohne echte
+  Nutzerfreigabe ungeprüft.
 - **Audit-Regression, Undo → neue Ausgabe:** Take A, Take B, Undo, Take C
   über den MCP-Stdio-Client auf `proj_9226b0bf5068` (Revisionen 6→7→8→9→10).
   Nach C lag genau **ein** Audioclip auf der Tonspur, die vier Bildclips und
   450 Frames blieben unverändert. Ein zweiter Test teilt einen Take und prüft,
   dass beide Hälften ersetzt werden. [MCP-Narration](narration-mcp-receipt-2026-12-06.json)
+- **Live-Trim:** Ein 74-Wörter-Take über MCP erzeugte ein 33,3002 s langes
+  Asset und wurde live auf **450 Frames** gekürzt (549 Frames entfernt); die
+  vier Bildclips und 450 Frames blieben unverändert.
+  [Live-Trim](narration-trim-live-2026-12-06.json)
 - **UI-Abgleich:** Im Browser bei 1280×720 zeigte Undo „Narration is not on
   the timeline“ und **Generate local narration**; Redo zeigte wieder die
   Platzierungsnotiz und **Replace local narration**. 0 Console-/Page-Errors.
+  Im Professional-Bereich lief der Project-Event-Stream; eine externe
+  MCP-Narration erschien ohne Reload. Nach Undo auf einen älteren Take zeigte
+  die Seite „An earlier take is on the timeline“ und **Replace**; die eigene
+  Redo/Undo-Folge wechselte ohne Reload zwischen 450 und 115 Frames.
+  [UI-Beleg](narration-ui-reconcile-2026-12-06.json)
 - **Finaler Render nach dem Audit:** Der Layout-Lauf machte den letzten Render
   revisionsfremd. Ein neuer Render bei Revision 11 (`render_2c7b76611d`)
   lieferte erneut 391.651 Bytes und denselben SHA256 wie der frühere
@@ -69,6 +80,11 @@ ausgeführten Läufen.
   `docs/mission/narration-mcp-2026-12-06.raw.jsonl`,
   `docs/mission/narration-mcp-receipt-2026-12-06.json`,
   `docs/mission/narration-mcp-receipt-2026-12-06.raw.jsonl`,
+  `docs/mission/narration-mcp-default-2026-12-06.json`,
+  `docs/mission/narration-mcp-default-2026-12-06.raw.jsonl`,
+  `docs/mission/narration-trim-live-2026-12-06.json`,
+  `docs/mission/narration-trim-live-2026-12-06.raw.jsonl`,
+  `docs/mission/narration-ui-reconcile-2026-12-06.json`,
   `docs/mission/narration-draft-bakery-2026-12-06.json`.
 - **Harness-Korrekturen vor dem finalen Lauf:** eine Playwright-Frist war in
   Sekunden statt Millisekunden gesetzt, und die Clip-Dauer wurde gerundet

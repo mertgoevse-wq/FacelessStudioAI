@@ -13,7 +13,8 @@ Snapshot, auch nach einem Undo und bei einem geteilten Clip. Der
 Narrator-Bereich gleicht Notiz und Button nach Undo/Redo mit der Timeline ab.
 [Browsernachweis](narration-flow-2026-12-06.json) ·
 [Studio-Ansicht](narration-flow-2026-12-06.png) ·
-[Layout 3 Viewports](narration-layout-2026-12-06.json)
+[Layout 3 Viewports](narration-layout-2026-12-06.json) ·
+[Undo/Redo-Abgleich](narration-ui-reconcile-2026-12-06.json)
 
 Der finale Lauf nutzte das neue Bäckerei-Briefing
 `proj_59fbff6516e6` / Draft `d0b3acb32d1f4ba7a7bc3c1e45a41c26`. Der
@@ -26,27 +27,38 @@ Page-Errors. Der Narrator-Bereich bestand zusätzlich bei 1280×720,
 
 **MCP-Modell-Turn:** Die Stdio-Bridge meldet 12 Werkzeuge. Ein echter,
 angepinnter Turn über NVIDIA NIM (DPAPI-Schlüssel) antwortete **PONG** in
-1,77 s mit `cost_status=free`. Ein nicht angepinnter Lauf ging an anonymes
+1,77 s mit `cost_status=free`. Der ausgeschriebene Default von **512**
+Tokens wurde ohne eigene `max_tokens`-Angabe erneut live geprüft: PONG in
+2,99 s, ebenfalls frei. Ein nicht angepinnter Lauf ging an anonymes
 Pollinations und zählt nicht als authentifiziert. Eine
 ChatGPT/Codex-autorisierte Sitzung wurde nicht behauptet, weil dafür keine
-echte Nutzerfreigabe vorliegt. [MCP-Beleg](narration-mcp-2026-12-06.json)
+echte Nutzerfreigabe vorliegt. [MCP-Beleg](narration-mcp-2026-12-06.json) ·
+[Default-Turn](narration-mcp-default-2026-12-06.json)
 
 **MCP-Narration:** `studio_narrate_draft` wurde auf einem zweiten Projekt
 mit vier Bildclips über Stdio ausgeführt: Take A, Take B, Undo, Take C.
 Nach C lag genau ein Audioclip auf der Tonspur; die vier Bildclips und
-450 Frames blieben unverändert. [MCP-Narration](narration-mcp-receipt-2026-12-06.json)
+450 Frames blieben unverändert. Ein 74-Wörter-Take war als Asset 33,30 s
+lang und wurde live auf **450 Frames** gekürzt (549 Frames entfernt). Die
+Bridge wartet für Narration bis zu 300 s. [MCP-Narration](narration-mcp-receipt-2026-12-06.json) ·
+[Live-Trim](narration-trim-live-2026-12-06.json)
 
 **Audit-Fix:** Der erste unabhängige Audit reproduzierte zwei Stimmen nach
 Undo und erneuter Ausgabe. Die Takes werden jetzt über ihre Narration-Assets
 dem Draft zugeordnet und alle im selben Snapshot entfernt; ein geteilter
 Take wird vollständig ersetzt. Der Narrator-Bereich zeigt nach Undo
 „nicht auf der Timeline“ und bietet wieder **Generate** an, nach Redo wieder
-**Replace**.
+**Replace**. Wird ein älterer Take wiederhergestellt, meldet er „An earlier
+take is on the timeline…“ und lässt **Replace** aktiv; `narration.clip_id`
+ist dann `null`. Der Project-Event-Stream läuft jetzt auch in Professional:
+Eine externe MCP-Narration erschien ohne Reload. Eine externe Undo-Aktion
+(`editor`) lädt bewusst nicht neu; die Studio-eigene Undo/Redo-Schaltfläche
+tut es.
 
-**Tests:** 337 bestanden, 7 abgewählt; Ruff und beide JavaScript-Syntaxprüfungen
-clean. Feature-Commit `0dc8363`, Audit-Fix `644bdc7`; dieser Doku-Checkpoint
-folgt direkt darauf. Der laufende Server auf 127.0.0.1:8080 (PID 12832)
-bedient den Stand mit Timeline-Revision 11. Der erneute Render
+**Tests:** 337 bestanden, 7 abgewählt; Ruff und alle drei JavaScript-Syntaxprüfungen
+clean. Feature-Commit `0dc8363`, Audit-Fixes `644bdc7` und `6a25095`; dieser
+Doku-Checkpoint folgt direkt darauf. Der laufende Server auf 127.0.0.1:8080
+(PID 33264) bedient den Stand mit Timeline-Revision 11. Der erneute Render
 `render_2c7b76611d` ist 391.651 Bytes groß und byte-identisch zum früheren
 15-s-Render (gleicher SHA256).
 Die offizielle Codex-Kontingentabfrage war in dieser Sitzung nicht verfügbar;

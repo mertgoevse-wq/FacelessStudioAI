@@ -8,7 +8,7 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "bc64e7a",
-    "last_stable_commit": "644bdc7",
+    "last_stable_commit": "6a25095",
     "active_checkpoint": "narration-sapi-and-mcp-model-turn",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
@@ -23,7 +23,7 @@
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "644bdc7 is the narration audit-fix checkpoint on top of feature 0dc8363; this documentation commit follows it."
+    "head_note": "6a25095 is the audit-2 checkpoint on top of 644bdc7 and feature 0dc8363; this documentation commit follows it."
   },
   "crew_storyboard": {
     "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
@@ -201,9 +201,9 @@
     },
     "active_server": {
       "url": "http://127.0.0.1:8080",
-      "source_commit": "644bdc7",
-      "pid": 12832,
-      "health": "HTTP 200; version 2.8.0 Signal; 12 control tools with created_track and draft.narration",
+      "source_commit": "6a25095",
+      "pid": 33264,
+      "health": "HTTP 200; version 2.8.0 Signal; model-turn default 512; narration and event stream live",
       "role_matrix": "HTTP 200; 12 roles, 11 providers, 121303 assignments (unchanged by this feature)",
       "flow_handoff": "assisted/manual unchanged",
       "restart": "Restarted after each source change; final process serves the narration and MCP feature commit."
@@ -234,8 +234,13 @@
       "mcp_tool": "studio_narrate_draft exercised over stdio MCP on proj_9226b0bf5068; 12 tools; revisions 6->7->8->9->10.",
       "layout_reconcile": "Undo changed the note to 'not on the timeline' and the button to Generate; redo restored the placed note and Replace label; 0 console/page errors.",
       "final_render": "render_2c7b76611d at revision 11: 15.0 s H.264 + AAC, 391651 bytes, same SHA256 ef2b41d8a93590f728edb4ac6e50874e2e6f6928d216e91423bb9ef985cbb031; independent ffprobe confirms both 15.0 s streams.",
-      "trim_live_proof": "The live audio is shorter than the picture; the trim-to-picture branch is covered by focused tests, not by a live longer-than-picture take.",
-      "mcp_receipt": "docs/mission/narration-mcp-receipt-2026-12-06.json"
+      "trim_live_proof": "PASS with a live longer-than-picture take; see narration-trim-live-2026-12-06.json.",
+      "mcp_receipt": "docs/mission/narration-mcp-receipt-2026-12-06.json",
+      "live_trim": "74-word take via MCP: asset 33.3002 s, placed as 450 frames, 549 frames trimmed; four picture clips and 450-frame runtime unchanged.",
+      "earlier_take": "After undo restores an earlier take, the panel says 'An earlier take is on the timeline...' and keeps Replace enabled; the API derives narration.clip_id as null when the latest take is off-timeline.",
+      "sse": "Professional now opens the project event stream. An external MCP narration appeared without reload; an external editor undo required a reload, while the Studio's own redo/undo reconciled without reload.",
+      "default_turn_evidence": "docs/mission/narration-mcp-default-2026-12-06.json",
+      "ui_reconcile_evidence": "docs/mission/narration-ui-reconcile-2026-12-06.json"
     },
     "mcp_model_turn": {
       "status": "PASS",
@@ -252,7 +257,10 @@
       "evidence": "docs/mission/narration-mcp-2026-12-06.json",
       "raw": "docs/mission/narration-mcp-2026-12-06.raw.jsonl",
       "not_claimed": "A ChatGPT/Codex-authorized account turn remains unexercised without real user consent.",
-      "guards": "role and provider_id are mutually exclusive; finish_reason=length is rejected as truncated."
+      "guards": "role and provider_id are mutually exclusive; finish_reason=length is rejected as truncated.",
+      "default_max_tokens": 512,
+      "default_live_turn": "Prompt 'Answer with exactly one word: PONG' with no max_tokens returned PONG in 2.986 s, cost_status=free, model nvidia/nemotron-3.5-lightning-30b-a3b.",
+      "default_evidence": "docs/mission/narration-mcp-default-2026-12-06.json"
     },
     "mcp_narration": {
       "status": "PASS",
@@ -270,7 +278,9 @@
       "after_picture_clips": 4,
       "after_duration_frames": 450,
       "evidence": "docs/mission/narration-mcp-receipt-2026-12-06.json",
-      "raw": "docs/mission/narration-mcp-receipt-2026-12-06.raw.jsonl"
+      "raw": "docs/mission/narration-mcp-receipt-2026-12-06.raw.jsonl",
+      "timeout_s": 300,
+      "live_trim": "33.3002 s asset placed as 450 frames; 549 frames trimmed."
     }
   },
   "providers": {
@@ -483,7 +493,10 @@
     "mcp_model_turn": "12 tools discovered; studio.model_turn pinned to nvidia_nim returned PONG in 1767 ms at cost_status=free",
     "narration_regression": "PASS: undo then regenerate leaves one audio clip; a split take is fully replaced; the narrator note and button reconcile after undo/redo.",
     "narration_final_render": "render_2c7b76611d, timeline revision 11, 391651 bytes, SHA256 ef2b41d8a93590f728edb4ac6e50874e2e6f6928d216e91423bb9ef985cbb031, ffprobe 15.0 s H.264 + 15.0 s AAC.",
-    "mcp_narration": "studio_narrate_draft via stdio MCP: A/B/undo/C, exactly one take after C, picture 4 clips and 450 frames unchanged."
+    "mcp_narration": "studio_narrate_draft via stdio MCP: A/B/undo/C, exactly one take after C, picture 4 clips and 450 frames unchanged.",
+    "narration_live_trim": "PASS: 74-word MCP take, asset 33.3002 s, 450-frame placement, 549 frames trimmed, picture 4/450 unchanged.",
+    "mcp_default_turn": "PASS: no max_tokens supplied, advertised default 512, NVIDIA NIM PONG, cost free, 2.986 s.",
+    "narration_earlier_take": "PASS: Professional event stream; external placement without reload; UI redo/undo to earlier take without reload; clip_id null for off-timeline latest take."
   },
   "open_limitations": [
     "Real generative video, 4K, character continuity, music not implemented",
@@ -505,7 +518,7 @@
     "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two final live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable.",
     "Narration uses the machine's default Windows SAPI voice; there is no voice picker, loudness normalization, music ducking or automatic ambient bed yet.",
     "The MCP model turn used the NVIDIA NIM DPAPI credential. A ChatGPT/Codex-authorized account turn is still unexercised because no real user consent was given.",
-    "The live narration is shorter than the picture; only focused tests exercise the trim-to-picture branch with a longer take."
+    "An external editor undo does not auto-reload the open Professional page; the Studio's own undo/redo does. External agent revisions do refresh."
   ],
   "codename": "Signal"
 }
