@@ -17,7 +17,7 @@ from providers.base import ProviderError, reported_cost
 from providers.runtime import ProviderRuntime
 from pydantic import BaseModel, Field
 from studio.service import StudioConflict, StudioService, _now
-from studio.storyboard import build_storyboard
+from studio.storyboard import StoryboardStyle, build_storyboard
 
 ACTIVE = {"queued", "running", "cancelling"}
 LEASE_SECONDS = 900
@@ -73,6 +73,7 @@ class FlowHandoffRequest(BaseModel):
 
 class StoryboardRequest(BaseModel):
     revision: int = Field(ge=1)
+    style: StoryboardStyle = "cards"
 
 
 class ProductionDrafts:
@@ -393,12 +394,16 @@ class ProductionDrafts:
                 raise StudioConflict("Production draft not found for this sequence.")
             return self._public(row)
 
-    def storyboard(self, project_id: str, draft_id: str, revision: int) -> dict[str, int]:
+    def storyboard(
+        self, project_id: str, draft_id: str, revision: int, *, style: StoryboardStyle = "cards",
+    ) -> dict[str, int]:
         draft = self.latest(project_id)
         if not draft or draft["id"] != draft_id or draft["status"] != "done":
             raise StudioConflict("The storyboard requires the latest completed production draft.")
         shot_plan = next((item["text"] for item in draft["results"] if item["role"] == "cinematographer"), "")
-        return build_storyboard(self.studio, self.studio.get_project(project_id), shot_plan, revision)
+        return build_storyboard(
+            self.studio, self.studio.get_project(project_id), shot_plan, revision, style=style, brief=draft["brief"],
+        )
 
 
 def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
@@ -420,7 +425,7 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     @app.post("/api/studio/projects/{project_id}/production-draft/{draft_id}/storyboard", status_code=201)
     def storyboard(project_id: str, draft_id: str, body: StoryboardRequest, request: Request) -> dict[str, Any]:
         local_origin(request, json_post=True)
-        return drafts.storyboard(project_id, draft_id, body.revision)
+        return drafts.storyboard(project_id, draft_id, body.revision, style=body.style)
 
     @app.post("/api/studio/google-flow/handoff")
     def google_flow_handoff(body: FlowHandoffRequest, request: Request) -> dict[str, Any]:

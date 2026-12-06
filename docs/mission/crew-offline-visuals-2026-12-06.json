@@ -1,0 +1,25 @@
+{
+  "provider": "deterministic text fixture",
+  "visual_generation": "offline Pillow and FFmpeg",
+  "browser": "Chromium 1366x920",
+  "checks": [
+    {
+      "mode": "illustrated",
+      "duration_seconds": 7,
+      "shots": 2,
+      "distinct_shot_hashes": true,
+      "kind": "image",
+      "mp4_served": true
+    },
+    {
+      "mode": "motion",
+      "duration_seconds": 7,
+      "shots": 2,
+      "distinct_shot_hashes": true,
+      "kind": "video",
+      "mp4_served": true,
+      "motion_frames_distinct": true
+    }
+  ],
+  "page_errors": []
+}

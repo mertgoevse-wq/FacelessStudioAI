@@ -25,6 +25,11 @@ Im Clip-Inspector tauscht **Replace picture** die Karte gegen ein importiertes
 Bild oder Video aus und behält die Schnittlänge.
 Über **REA** lässt sich der Export neben einer Referenz abspielen.
 
+Mit **Offline illustrations** und **Offline motion preview** erzeugt Studio
+aus einem Shotplan lokal stilisierte Bilder oder kurze stumme Clips. Die
+Clips kommen als einzelne Medien in die Timeline und lassen sich wie
+importierte Quellen austauschen.
+
 Für die lokale Videoanalyse mit rea-video zusätzlich
 `.\.venv\Scripts\python.exe -m pip install -r requirements-rea.txt` ausführen.
 Unter **REA** im Studio lässt sich ein Video importieren, untersuchen und als

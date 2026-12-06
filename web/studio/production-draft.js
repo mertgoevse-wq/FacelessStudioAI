@@ -16,6 +16,11 @@ const TEMPLATES = {
 const ROLE_STATUS = {
   ready: "Ready", waiting: "Queued", running: "Working", done: "Saved", stopped: "Stopped",
 };
+const STORYBOARD_STYLES = {
+  cards: ["Place editable shot cards on an empty timeline.", "Building storyboard…", "shot cards"],
+  illustrated: ["Generate a stylized still per shot on this device.", "Creating local illustrations…", "illustrated shots"],
+  motion: ["Animate local illustrations as silent clips.", "Rendering local motion shots…", "animated shots"],
+};
 
 export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline }) {
   const form = $("productionDraftForm");
@@ -28,6 +33,7 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   const template = $("draftTemplate");
   const crew = $("draftCrew");
   const storyboard = $("draftStoryboard");
+  const storyboardStyle = $("draftStoryboardStyle");
   const storyboardPanel = $("draftStoryboardPanel");
   const storyboardNote = $("draftStoryboardNote");
   const results = $("draftResults");
@@ -55,9 +61,10 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     const timeline = getTimeline();
     storyboardPanel.hidden = draft?.status !== "done";
     storyboard.disabled = actionInFlight || timeline?.project_id !== projectId || Boolean(timeline?.clips.length);
+    storyboardStyle.disabled = storyboard.disabled;
     storyboardNote.textContent = timeline?.clips.length
       ? "Render the sequence or clear the timeline to build a new storyboard."
-      : "Place editable shot cards on an empty timeline.";
+      : STORYBOARD_STYLES[storyboardStyle.value][0];
   }
 
   function renderCrew() {
@@ -228,17 +235,19 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     if (storyboard.disabled || !draft) return;
     const id = projectId;
     const revision = getTimeline().revision;
+    const style = storyboardStyle.value;
+    const [, pending, label] = STORYBOARD_STYLES[style];
     actionInFlight = true;
     controls();
-    status.textContent = "Building storyboard…";
+    status.textContent = pending;
     try {
       const placed = await api(`${endpoint(id)}/${encodeURIComponent(draft.id)}/storyboard`, {
         method: "POST",
-        body: JSON.stringify({ revision }),
+        body: JSON.stringify({ revision, style }),
       });
       if (id !== projectId) return;
       await refreshTimeline(id);
-      if (id === projectId) status.textContent = `${placed.shots} shot cards placed. Ready to render.`;
+      if (id === projectId) status.textContent = `${placed.shots} ${label} placed. Ready to render.`;
     } catch (error) {
       if (id === projectId) status.textContent = error.message;
     } finally {
@@ -257,6 +266,7 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   });
   flow?.addEventListener("click", () => void handoffToFlow());
   storyboard.addEventListener("click", () => void placeStoryboard());
+  storyboardStyle.addEventListener("change", controls);
   parallel.addEventListener("change", renderCrew);
   template.addEventListener("change", () => {
     const text = TEMPLATES[template.value];

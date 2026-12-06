@@ -1,0 +1,32 @@
+from PIL import Image, ImageChops
+from studio.shot_visuals import generate_shot_visual
+
+
+def test_shot_visual_is_a_reproducible_full_canvas_png(tmp_path):
+    first = tmp_path / "first.png"
+    second = tmp_path / "second.png"
+    size = (181, 320)
+
+    assert generate_shot_visual("Berglandschaft bei Sonnenaufgang", size, 1, first) == first
+    generate_shot_visual("Berglandschaft bei Sonnenaufgang", size, 1, second)
+
+    assert first.read_bytes() == second.read_bytes()
+    with Image.open(first) as image:
+        assert image.size == size
+        assert image.format == "PNG"
+        assert image.mode == "RGB"
+        assert image.getcolors(256) is None
+
+
+def test_shot_visual_varies_with_description_and_seed(tmp_path):
+    size = (320, 181)
+    scene = tmp_path / "scene.png"
+    other_scene = tmp_path / "other-scene.png"
+    other_seed = tmp_path / "other-seed.png"
+    generate_shot_visual("A mountain at sunrise", size, 1, scene)
+    generate_shot_visual("City skyline at dusk", size, 1, other_scene)
+    generate_shot_visual("A mountain at sunrise", size, 2, other_seed)
+
+    with Image.open(scene) as original, Image.open(other_scene) as alternate, Image.open(other_seed) as variant:
+        assert ImageChops.difference(original, alternate).getbbox() == (0, 0, *size)
+        assert ImageChops.difference(original, variant).getbbox() == (0, 0, *size)

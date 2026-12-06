@@ -15,6 +15,7 @@ from integrations.local_request import local_origin
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from studio.production_drafts import ProductionDrafts
 from studio.service import StudioService
+from studio.storyboard import StoryboardStyle
 
 CALL_TIMEOUT = 10
 STREAM_POLL_INTERVAL = 0.75
@@ -97,6 +98,7 @@ class StopDraft(NoArguments):
 
 class PlaceStoryboard(StopDraft):
     revision: int = Field(ge=1)
+    style: StoryboardStyle = "cards"
 
 
 class CrewMember(BaseModel):
@@ -183,7 +185,7 @@ PRODUCTION_TOOLS = {
     "studio.draft_status": Tool("Read the latest crew, states and saved results.", DraftStatusRequest, DraftObservation),
     "studio.start_draft": Tool("Start preproduction using free or local text models.", StartDraft, DraftObservation, True),
     "studio.stop_draft": Tool("Stop the specified crew after its in-flight operations.", StopDraft, DraftObservation, True),
-    "studio.place_storyboard": Tool("Place shot cards from a completed draft on an empty timeline.", PlaceStoryboard, StoryboardPlacement, True),
+    "studio.place_storyboard": Tool("Place shot cards or offline illustrations from a completed draft on an empty timeline.", PlaceStoryboard, StoryboardPlacement, True),
     "studio.start_render": Tool("Queue a local render for the given timeline revision.", StartRender, RenderObservation, True),
     "studio.render_status": Tool("Read the latest local render and its preview URL.", RenderStatusRequest, RenderObservation),
     "studio.replace_visual": Tool("Replace a clip's visual source while keeping its timing.", ReplaceVisual, ReplacedClip, True),
@@ -219,7 +221,9 @@ def _call(
             draft = drafts.start(project_id, arguments.brief, parallel=arguments.parallel)
             return DraftObservation.model_validate({"draft": draft})
         if isinstance(arguments, PlaceStoryboard):
-            return StoryboardPlacement.model_validate(drafts.storyboard(project_id, arguments.draft_id, arguments.revision))
+            return StoryboardPlacement.model_validate(drafts.storyboard(
+                project_id, arguments.draft_id, arguments.revision, style=arguments.style,
+            ))
         if isinstance(arguments, StopDraft):
             return DraftObservation.model_validate({"draft": drafts.cancel(project_id, arguments.draft_id)})
     timeline = studio.timeline(project_id)

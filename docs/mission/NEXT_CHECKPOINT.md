@@ -1,5 +1,28 @@
 # Next Checkpoint
 
+## Eigene Offline-Shots · 06.12.2026
+
+Die Crew kann einen abgeschlossenen Shotplan in **Offline illustrations**
+oder **Offline motion preview** umsetzen. Pillow erzeugt pro Shot eine
+reproduzierbare stilisierte Komposition. FFmpeg animiert sie optional als
+stumme Kamerafahrt. Studio importiert die Medien einzeln und setzt sie
+mit der geplanten Dauer in die Timeline. Die Textkarten bleiben auswählbar.
+
+Der Browserlauf renderte beide Modi mit zwei unterschiedlichen Szenen zum
+7-Sekunden-MP4. Die Kamerabewegung wurde anhand unterschiedlicher Frame-
+Hashes bestätigt. Der Textentwurf war dabei eine Fixture. Die Bild- und
+Videopipeline lief lokal und ohne Provider-Anfragen.
+[Browsernachweis](crew-offline-visuals-2026-12-06.json) ·
+[Studio-Ansicht](crew-offline-visuals-2026-12-06.png)
+
+**Nächster Schritt.** Die animierten Clips mit einem automatisch erzeugten
+Sprecher- oder Ambient-Track kombinieren. Für fotorealistische Shots eine
+separat bestätigte, kostenlose Bildroute ergänzen. Pollinations lieferte
+anonym nur einen reproduzierbaren Cache-Treffer, frische Anfragen scheiterten.
+Cloudflare Workers Free ist ein Kandidat mit Tageslimit und eingerichtetem
+Konto. [Pollinations-Status](https://github.com/pollinations/pollinations/issues/11603) ·
+[Cloudflare-Kontingent](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+
 ## Bildmaterial im Storyboard austauschen · 06.12.2026
 
 **Replace picture** im Clip-Inspector importiert oder wählt Bildmaterial

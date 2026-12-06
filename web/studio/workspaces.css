@@ -100,7 +100,7 @@
 .crew-heading h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.025em; }
 .crew-heading a { color: var(--accent); font-size: 11px; }
 .production-draft-form { display: grid; gap: 9px; }
-.production-draft-form select {
+.production-draft-form select, .crew-storyboard select {
   min-width: 0;
   padding: 7px 8px;
   border: 1px solid var(--line);
@@ -147,6 +147,7 @@
 .crew-result { padding: 3px; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 11px; cursor: pointer; }
 .crew-result:focus-visible { outline: 1px solid var(--accent); }
 .crew-storyboard { display: grid; justify-items: start; gap: 5px; margin: 0 0 12px; }
+.crew-storyboard select { max-width: 100%; }
 .draft-result { padding: 10px 0; border-top: 1px solid var(--line); }
 .draft-result summary { cursor: pointer; font-weight: 600; }
 .draft-result p { white-space: pre-wrap; overflow-wrap: anywhere; }

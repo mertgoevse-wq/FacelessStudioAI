@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceless Studio AI — Signal</title>
   <link rel="stylesheet" href="style.css?v=48">
-  <link rel="stylesheet" href="workspaces.css?v=8">
+  <link rel="stylesheet" href="workspaces.css?v=9">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true">
@@ -403,6 +403,12 @@
           <p id="draftStatus" class="crew-status" role="status">Ready for your brief</p>
           <ul id="draftCrew" class="crew-list" aria-label="Crew activity"></ul>
           <div class="crew-storyboard" id="draftStoryboardPanel" hidden>
+            <label class="field" for="draftStoryboardStyle">Storyboard style</label>
+            <select id="draftStoryboardStyle">
+              <option value="cards">Shot notes</option>
+              <option value="illustrated">Offline illustrations</option>
+              <option value="motion">Offline motion preview</option>
+            </select>
             <button type="button" class="btn small" id="draftStoryboard">Build storyboard</button>
             <p class="crew-note" id="draftStoryboardNote">Place editable shot cards on an empty timeline.</p>
           </div>
@@ -518,6 +524,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=61"></script>
+  <script type="module" src="app.js?v=62"></script>
 </body>
 </html>

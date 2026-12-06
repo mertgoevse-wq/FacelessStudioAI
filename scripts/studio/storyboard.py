@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import textwrap
 from contextlib import suppress
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Literal
 
 from PIL import Image, ImageDraw, ImageFont
 from studio.service import StudioConflict, StudioNotFound, StudioService
@@ -14,6 +16,7 @@ from studio.service import StudioConflict, StudioNotFound, StudioService
 SHOT = re.compile(r"^\s*(?:\*\*)?(?:shot\s+|szene\s+|einstellung\s+)?\d{1,2}[.):\-—–\s]+", re.IGNORECASE)
 SECONDS = re.compile(r"(?<![\d:])(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|secs?|sek\.?|s)\b", re.IGNORECASE)
 COLORS = ("#70D5CC", "#F5BE86", "#A9BBFA", "#EBADC8")
+StoryboardStyle = Literal["cards", "illustrated", "motion"]
 
 
 def _shots(plan: str) -> list[tuple[str, float]]:
@@ -35,10 +38,14 @@ def _shots(plan: str) -> list[tuple[str, float]]:
     return shots
 
 
-def _draw_card(path: Path, text: str, index: int, total: int, canvas: tuple[int, int]) -> None:
+def _preview_size(canvas: tuple[int, int]) -> tuple[int, int]:
     width, height = canvas
     scale = 1080 / max(width, height)
-    width, height = max(80, round(width * scale)), max(80, round(height * scale))
+    return max(80, round(width * scale)), max(80, round(height * scale))
+
+
+def _draw_card(path: Path, text: str, index: int, total: int, size: tuple[int, int]) -> None:
+    width, height = size
     accent = COLORS[(index - 1) % len(COLORS)]
     card = Image.new("RGB", (width, height), "#101922")
     draw = ImageDraw.Draw(card)
@@ -58,7 +65,37 @@ def _draw_card(path: Path, text: str, index: int, total: int, canvas: tuple[int,
     card.save(path)
 
 
-def build_storyboard(studio: StudioService, project: dict, shot_plan: str, revision: int) -> dict:
+def _animate_still(still: Path, output: Path, size: tuple[int, int], frames: int, fps: int, index: int) -> None:
+    width, height = (max(2, value // 2 * 2) for value in size)
+    span = max(1, frames - 1)
+    zoom = f"1.03+0.12*on/{span}" if index % 2 else f"1.15-0.12*on/{span}"
+    graph = (
+        f"scale={width * 2}:{height * 2}:flags=lanczos,"
+        f"zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s={width}x{height}:fps={fps}"
+    )
+    try:
+        subprocess.run(
+            [
+                "ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(still), "-vf", graph,
+                "-frames:v", str(frames), "-an", "-c:v", "libx264", "-preset", "veryfast",
+                "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output),
+            ],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=120,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise StudioConflict(f"Could not animate shot {index:02} with the local FFmpeg renderer.") from error
+
+
+def build_storyboard(
+    studio: StudioService,
+    project: dict,
+    shot_plan: str,
+    revision: int,
+    *,
+    style: StoryboardStyle = "cards",
+    brief: str = "",
+) -> dict:
     shots = _shots(shot_plan)
     if not shots:
         raise StudioConflict("The draft has no saved shot plan.")
@@ -66,15 +103,29 @@ def build_storyboard(studio: StudioService, project: dict, shot_plan: str, revis
     timeline = studio.timeline(project_id)
     if timeline["revision"] != revision or timeline["clips"]:
         raise StudioConflict("Open an empty sequence at its latest revision to build a storyboard.")
-    canvas = project["width"], project["height"]
+    size = _preview_size((project["width"], project["height"]))
+    if style == "motion":
+        size = tuple(max(80, round(value * 2 / 3)) for value in size)
+    fps = project["fps"]
     assets = []
     try:
         with TemporaryDirectory(prefix="studio-storyboard-") as directory:
             for index, (text, duration) in enumerate(shots, 1):
-                image = Path(directory) / f"Storyboard shot {index:02}.png"
-                _draw_card(image, text, index, len(shots), canvas)
-                asset = studio.import_asset(image, image.name)
-                assets.append((asset["asset_id"], round(duration * project["fps"])))
+                frames = round(duration * fps)
+                if style in {"illustrated", "motion"}:
+                    from studio.shot_visuals import generate_shot_visual
+
+                    image = Path(directory) / f"Illustrated shot {index:02}.png"
+                    generate_shot_visual(text, size, f"{brief}\0{index}\0{text}", image)
+                else:
+                    image = Path(directory) / f"Storyboard shot {index:02}.png"
+                    _draw_card(image, text, index, len(shots), size)
+                media = image
+                if style == "motion":
+                    media = Path(directory) / f"Animated shot {index:02}.mp4"
+                    _animate_still(image, media, size, frames, fps, index)
+                asset = studio.import_asset(media, media.name)
+                assets.append((asset["asset_id"], frames))
         return studio.place_storyboard(project_id, revision, assets)
     except Exception:
         for asset_id, _ in assets:
