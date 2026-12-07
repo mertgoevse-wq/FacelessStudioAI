@@ -382,7 +382,13 @@
               <option value="product">Product launch</option>
               <option value="explainer">Animated explainer</option>
               <option value="short">Short documentary</option>
+              <option value="train">Rainy train window · cinematic</option>
+              <option value="turntable">Product turntable · commercial</option>
             </select>
+            <div class="template-preview" id="templatePreview" hidden>
+              <img id="templatePreviewImage" alt="">
+              <span>Illustrative preview · <a href="https://github.com/watreesir/awesome-ai-video-prompts" target="_blank" rel="noopener">prompt inspiration</a></span>
+            </div>
             <textarea id="productionBrief" maxlength="4000" minlength="5" rows="5"
               placeholder="Describe the film, audience and visual direction" required></textarea>
             <label class="crew-mode">
@@ -429,7 +435,12 @@
             <label class="field" for="draftNarrationText">Narrator script</label>
             <textarea id="draftNarrationText" rows="6" maxlength="4000"
               placeholder="Edit the writer's script before local narration"></textarea>
+            <label class="field" for="draftVoice">Installed voice</label>
+            <select id="draftVoice"><option value="">Windows default</option></select>
+            <label class="field" for="draftVoiceRate">Speech rate</label>
+            <input id="draftVoiceRate" type="number" min="80" max="320" value="155">
             <button type="button" class="btn small" id="draftNarrate">Generate local narration</button>
+            <a class="btn small" href="https://elevenlabs.io/text-to-speech" target="_blank" rel="noopener">Open ElevenLabs</a>
             <p class="crew-note" id="draftNarrationNote">Windows SAPI reads this script locally and places it on the audio track.</p>
           </div>
           <div id="draftResults"></div>
@@ -555,6 +566,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=67"></script>
+  <script type="module" src="app.js?v=68"></script>
 </body>
 </html>

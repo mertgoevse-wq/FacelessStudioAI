@@ -1,5 +1,24 @@
 # Next Checkpoint
 
+## Voice, Vorlagen und nächste Integration · 07.12.2026
+
+Der Narrator zeigt installierte Windows-SAPI-Stimmen und ein einstellbares Tempo.
+Chromium wählte Microsoft Hedda, erzeugte mit Tempo 140 ein Audio-Asset und
+platzierte 80 Frames; das animierte Vorlagenbild lud. Die vollständige
+Testsuite meldete 341 bestanden und 7 abgewählt. [Browsernachweis](voice-qa-2026-12-07.json).
+Zwei eigene Vorlagen sind von einem verlinkten offenen Prompt-Repository inspiriert;
+die GIFs sind illustrative Beispiele, keine garantierten Resultate.
+ElevenLabs wurde recherchiert, eine Anbindung oder ein echter Account-Test fehlt.
+
+**Nächste Schritte:** ComfyUI auf dem Laptop installieren oder vorhandene Instanz
+ermitteln; `127.0.0.1:8188` war nicht erreichbar. Lokale Workflows ohne kostenpflichtige
+Partner-Nodes und Modellverfügbarkeit prüfen, einen sicheren Render- und Importpfad
+in Studio implementieren und mit echtem Lauf belegen. Die ChatGPT-Verbindung bietet
+bisher keine nachgewiesene direkte Codebearbeitung; vorhandene MCP-Fähigkeiten und
+authentifizierten Zugriff prüfen, bevor solche Rechte angeboten werden. ElevenLabs
+nur mit geprüftem kostenlosen Kontingent integrieren. Google Flow bleibt ein
+assistierter Übergabe-/Importablauf, keine vollautomatische Generierung.
+
 ## Ein-Prompt-Export, Google Flow und Modellkataloge · 07.12.2026
 
 **Live Cinema → Crew → Produce video** gilt für eine leere Timeline.

@@ -43,6 +43,33 @@ class NarrationError(RuntimeError):
     """Local speech synthesis did not produce a usable audio file."""
 
 
+def available_voices() -> list[dict[str, str]]:
+    """List actual installed SAPI voices for the narrator selector."""
+    import pyttsx3
+
+    com = None
+    try:
+        with suppress(ImportError):
+            import pythoncom
+
+            pythoncom.CoInitialize()
+            com = pythoncom
+        engine = pyttsx3.init()
+        try:
+            return [
+                {"id": voice.id, "name": voice.name}
+                for voice in engine.getProperty("voices")
+                if isinstance(voice.id, str) and len(voice.id) <= 120
+            ]
+        finally:
+            engine.stop()
+    except Exception as error:
+        raise NarrationError("Windows speech voices are unavailable.") from error
+    finally:
+        if com is not None:
+            com.CoUninitialize()
+
+
 def clean_script(text: str, limit: int = MAX_NARRATION_CHARS) -> str:
     """Turn a model script into plain spoken text without losing its wording."""
     text = _CONTROL.sub("", text.replace("\ufffd", ""))

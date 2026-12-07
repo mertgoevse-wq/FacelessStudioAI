@@ -1,0 +1,13 @@
+{
+  "browser": "Chromium 1366x920",
+  "voices": [
+    "Microsoft Hedda Desktop - German",
+    "Microsoft Zira Desktop - English (United States)"
+  ],
+  "selected": "Microsoft Hedda Desktop - German",
+  "rate": 140,
+  "narration_http": 201,
+  "duration_frames": 80,
+  "asset_kind": "audio",
+  "template_gif_loaded": true
+}

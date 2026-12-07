@@ -155,6 +155,9 @@
 .production-step[aria-current] { color: var(--accent); border-color: var(--accent); }
 .production-step[data-state="done"] { color: #7ac6a0; }
 .production-progress p { margin: 6px 0; font-size: 12px; }
+.template-preview { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 11px; }
+.template-preview img { width: 90px; height: 55px; object-fit: cover; border-radius: var(--radius); }
+.template-preview a { color: var(--accent); }
 .crew-storyboard textarea {
   box-sizing: border-box;
   width: 100%;

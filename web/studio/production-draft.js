@@ -12,6 +12,8 @@ const TEMPLATES = {
   product: "A 20-second product launch for [product] aimed at [audience]. Show its material and one useful detail in close-up. End on a clean product shot. Describe the format, sound and any claims that can be verified.",
   explainer: "A 60-second animated explainer about [topic] for [audience]. Open with a question, show one process visually and end with what the viewer can do next. Use a consistent visual style.",
   short: "A 45-second documentary about [subject] for [audience]. Open with a concrete scene, build around one verified fact and close on an image that carries the idea.",
+  train: "A cinematic view from inside a moving train. Rain trails across the window while distant lights drift past. Build depth through foreground droplets and soft background motion. Use a cool, restrained palette and a slow camera.",
+  turntable: "A premium product film featuring [product] on a slowly rotating dark surface. Outline its shape with a narrow rim light, add subtle atmospheric depth, and hold the final frame. No logos or unsupported claims.",
 };
 const ROLE_STATUS = {
   ready: "Ready", waiting: "Queued", running: "Working", done: "Saved", stopped: "Stopped",
@@ -45,6 +47,8 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   const status = $("draftStatus");
   const narrationPanel = $("draftNarrationPanel");
   const narrationText = $("draftNarrationText");
+  const narratorVoice = $("draftVoice");
+  const narratorRate = $("draftVoiceRate");
   const narrate = $("draftNarrate");
   const narrationNote = $("draftNarrationNote");
   let projectId = null;
@@ -345,7 +349,9 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     try {
       const created = await api(`${endpoint(id)}/${encodeURIComponent(draft.id)}/narration`, {
         method: "POST",
-        body: JSON.stringify({ text, revision: timeline.revision }),
+        body: JSON.stringify({
+          text, revision: timeline.revision, voice: narratorVoice.value || null, rate: Number(narratorRate.value),
+        }),
       });
       if (id !== projectId) return;
       await refreshTimeline(id);
@@ -412,6 +418,9 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   template.addEventListener("change", () => {
     const text = TEMPLATES[template.value];
     if (!text) return;
+    const preview = { train: "cinema.gif", turntable: "product.gif" }[template.value];
+    $("templatePreview").hidden = !preview;
+    if (preview) $("templatePreviewImage").src = `previews/${preview}`;
     const insertion = text + (brief.value ? "\n\n" : "");
     if (insertion.length + brief.value.length <= brief.maxLength) {
       brief.setRangeText(insertion, 0, 0, "select");
@@ -422,6 +431,11 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     brief.focus();
   });
   $("tab-btn-draft").addEventListener("click", load);
+  void api("/api/studio/narration/voices").then(({ voices }) => {
+    narratorVoice.append(...voices.map((voice) => new Option(voice.name, voice.id)));
+  }).catch(() => {
+    narrationNote.textContent = "Installed voices could not be loaded.";
+  });
 
   return {
     updateSequence: controls,

@@ -19,7 +19,7 @@ from integrations.local_request import local_origin
 from providers.base import ProviderError, reported_cost
 from providers.runtime import ProviderRuntime
 from pydantic import BaseModel, Field
-from studio import narration
+from studio import narration as narration_service
 from studio.narration import (
     DEFAULT_RATE,
     MAX_NARRATION_CHARS,
@@ -102,7 +102,7 @@ class ProductionDrafts:
     ) -> None:
         self.studio = studio
         self.runtime = runtime
-        self.narrator = narrator or narration.synthesize
+        self.narrator = narrator or narration_service.synthesize
 
     @staticmethod
     def _public(row: Any) -> dict[str, Any]:
@@ -552,6 +552,14 @@ class ProductionDrafts:
 
 
 def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
+    @app.get("/api/studio/narration/voices")
+    def narration_voices(request: Request) -> dict:
+        local_origin(request)
+        try:
+            return {"voices": narration_service.available_voices()}
+        except NarrationError as error:
+            raise StudioConflict(str(error)) from error
+
     @app.get("/api/studio/projects/{project_id}/production-draft")
     def latest(project_id: str, request: Request) -> dict[str, Any]:
         local_origin(request)

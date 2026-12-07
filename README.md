@@ -60,6 +60,7 @@ geprüftes VIDEO.md-Paket exportieren. Aus der Schnittfolge und eigenen
 | [Remotion](https://github.com/remotion-dev/remotion) | Bestehende TypeScript-Videokompositionen |
 | [Playwright Python](https://github.com/microsoft/playwright-python) | Studio-Interaktionstests |
 | [VIDEO.md-Paket](https://pypi.org/project/videomd/) | Validierung von Referenzanalysen |
+| [Awesome AI Video Prompts](https://github.com/watreesir/awesome-ai-video-prompts) | Inspiration für die Film- und Produktvorlagen |
 
 [Provider-Setup](docs/release/PROVIDER_SETUP.md) ·
 [Studio Control](docs/mission/STUDIO_CONTROL.md) ·

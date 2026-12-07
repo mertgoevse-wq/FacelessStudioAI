@@ -91,6 +91,14 @@ def done(client, path):
     raise AssertionError("Draft did not settle")
 
 
+def test_narration_voice_catalog_route(tmp_path, monkeypatch):
+    monkeypatch.setattr("studio.narration.available_voices", lambda: [{"id": "voice-id", "name": "Test voice"}])
+    client, _, _ = build(tmp_path, FixtureRuntime())
+    response = client.get("/api/studio/narration/voices")
+    assert response.status_code == 200
+    assert response.json()["voices"] == [{"id": "voice-id", "name": "Test voice"}]
+
+
 def test_google_flow_handoff_is_explicitly_assisted(tmp_path):
     runtime = FixtureRuntime()
     client, _project, _ = build(tmp_path, runtime)

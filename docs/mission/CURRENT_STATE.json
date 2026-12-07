@@ -9,13 +9,13 @@
     "branch": "master",
     "baseline_commit": "bc64e7a",
     "last_stable_commit": "ee6e334",
-    "active_checkpoint": "one-prompt-chatgpt-flow-roundtrip",
+    "active_checkpoint": "voice-selection-template-previews",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
       "status": "VERIFIED",
-      "remaining_300m_percent": 31,
-      "remaining_10080m_percent": 41,
+      "remaining_300m_percent": 13,
+      "remaining_10080m_percent": 38,
       "reset_300m_europe_berlin": "2026-12-07T18:32:09+01:00",
       "reset_10080m_europe_berlin": "2026-12-10T16:51:19+01:00",
       "use_lowest_relevant_remaining_percent": true,
@@ -25,7 +25,11 @@
   },
   "one_prompt_production": {
     "source_runtime": "http://127.0.0.1:8081/studio/",
-    "parallel_free_providers": ["nvidia_nim", "kilo", "pollinations"],
+    "parallel_free_providers": [
+      "nvidia_nim",
+      "kilo",
+      "pollinations"
+    ],
     "browser_live_evidence": "docs/mission/one-prompt-live-2026-12-07.json",
     "plan_writer_evidence": "docs/mission/chatgpt-writer-live-2026-12-07.json",
     "catalog_refresh": "docs/mission/connected-catalogs-2026-12-07.json",
@@ -529,5 +533,15 @@
     "The MCP model turn used the NVIDIA NIM DPAPI credential. A ChatGPT/Codex-authorized account turn is still unexercised because no real user consent was given.",
     "An external editor undo does not auto-reload the open Professional page; the Studio's own undo/redo does. External agent revisions do refresh."
   ],
-  "codename": "Signal"
+  "codename": "Signal",
+  "voice_and_templates": {
+    "status": "PARTIAL",
+    "local_voice": "Installed SAPI voices selectable with rate; Chromium exercised Microsoft Hedda, HTTP 201 and audio placed on timeline.",
+    "browser_evidence": "docs/mission/voice-qa-2026-12-07.json",
+    "templates": "Two original prompt templates inspired by the linked open-source prompt repository; GIFs illustrate style and are not generated outcomes.",
+    "elevenlabs": "Free tier researched; API integration and real account test still needed under zero-cost policy.",
+    "comfyui": "Not reachable on localhost:8188 at checkpoint; generation and Studio integration not implemented.",
+    "chatgpt_code_edit": "Existing Studio MCP offers production tools; direct code-edit capability in ChatGPT is not verified or implemented.",
+    "full_suite": "341 passed, 7 deselected"
+  }
 }
