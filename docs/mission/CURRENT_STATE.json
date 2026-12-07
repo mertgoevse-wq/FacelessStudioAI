@@ -9,13 +9,13 @@
     "branch": "master",
     "baseline_commit": "bc64e7a",
     "last_stable_commit": "ee6e334",
-    "active_checkpoint": "voice-selection-template-previews",
+    "active_checkpoint": "automatic-narration-truncation-guard",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
       "status": "VERIFIED",
-      "remaining_300m_percent": 13,
-      "remaining_10080m_percent": 38,
+      "remaining_300m_percent": 98,
+      "remaining_10080m_percent": 84,
       "reset_300m_europe_berlin": "2026-12-07T18:32:09+01:00",
       "reset_10080m_europe_berlin": "2026-12-10T16:51:19+01:00",
       "use_lowest_relevant_remaining_percent": true,
@@ -543,5 +543,11 @@
     "comfyui": "Not reachable on localhost:8188 at checkpoint; generation and Studio integration not implemented.",
     "chatgpt_code_edit": "Existing Studio MCP offers production tools; direct code-edit capability in ChatGPT is not verified or implemented.",
     "full_suite": "341 passed, 7 deselected"
+  },
+  "automatic_narration_guard": {
+    "status": "IMPLEMENTED",
+    "behavior": "Automatic production preserves the timeline and fails before rendering when narration was truncated; the existing UI displays the error and manual corrective steps.",
+    "verification": "Unit worker test and API fixture test; normal Crew panel opened in isolated browser. The truncated error state was not exercised in the browser.",
+    "pending": "Automatically fit narration and picture without degrading audio, then verify end to end with real provider and playback."
   }
 }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import time
+from unittest.mock import Mock
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -99,6 +100,24 @@ def test_narration_voice_catalog_route(tmp_path, monkeypatch):
     assert response.json()["voices"] == [{"id": "voice-id", "name": "Test voice"}]
 
 
+def test_automatic_production_does_not_render_truncated_narration():
+    studio = Mock()
+    drafts = Mock(studio=studio)
+    drafts.start.return_value = {"id": "draft"}
+    drafts.latest.return_value = {"id": "draft", "status": "done"}
+    drafts.storyboard.return_value = {"revision": 2}
+    drafts.narration.return_value = {"revision": 3, "trimmed_frames": 45}
+    runs = ProductionRuns(drafts)
+    runs._phase = Mock()
+
+    runs._worker("run", "project", "A brief film", 1, True, None)
+
+    studio.start_render.assert_not_called()
+    _, kwargs = runs._phase.call_args
+    assert "narration" in kwargs["error"].lower()
+    assert "45" in kwargs["error"]
+
+
 def test_google_flow_handoff_is_explicitly_assisted(tmp_path):
     runtime = FixtureRuntime()
     client, _project, _ = build(tmp_path, runtime)
@@ -144,6 +163,27 @@ def test_one_prompt_production_builds_and_exports_with_revision_guards(tmp_path)
     timeline = client.get(f"/api/studio/projects/{project}/timeline").json()
     assert len(timeline["clips"]) == 1
     assert timeline["clips"][0]["asset"]["kind"] == "video"
+
+
+def test_one_prompt_reports_truncated_voice_through_api(tmp_path, monkeypatch):
+    runtime = FixtureRuntime()
+    runtime.unblock.set()
+    client, project, _ = build(tmp_path, runtime)
+    client.patch(f"/api/studio/projects/{project}", json={"width": 320, "height": 180, "fps": 12})
+    monkeypatch.setattr(ProductionDrafts, "narration", lambda self, project_id, draft_id, *, revision: {
+        "revision": revision, "trimmed_frames": 45,
+    })
+    path = f"/api/studio/projects/{project}/production-run"
+    assert client.post(path, json={"brief": "Make an illustrated four-second movie", "revision": 1}).status_code == 202
+    for _ in range(160):
+        run = client.get(path).json()["run"]
+        if run["phase"] in {"done", "cancelled", "failed"}:
+            break
+        time.sleep(0.1)
+    assert run["phase"] == "failed"
+    assert "45 frames" in run["error"]
+    assert run["render_id"] is None
+    assert client.get(f"/api/studio/projects/{project}/timeline").json()["clips"]
 
 
 def test_draft_runs_sequenced_provider_tasks_and_saves_results(tmp_path):

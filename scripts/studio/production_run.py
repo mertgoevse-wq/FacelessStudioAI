@@ -153,6 +153,11 @@ class ProductionRuns:
                 self._phase(run_id, project_id, "narration", "Creating and placing local narration.")
                 placed = self.drafts.narration(project_id, draft_id, revision=revision)
                 revision = placed["revision"]
+                if placed["trimmed_frames"]:
+                    raise StudioConflict(
+                        f"Narration exceeds the picture by {placed['trimmed_frames']} frames and was trimmed. "
+                        "The timeline is saved: extend the picture or shorten the narration, then render manually."
+                    )
             render = self.studio.start_render(project_id, expected_revision=revision)
             render_id = render["id"]
             self._phase(run_id, project_id, "render", "Rendering the assembled film.", render_id=render_id)

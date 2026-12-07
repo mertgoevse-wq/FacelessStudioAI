@@ -1,5 +1,19 @@
 # Next Checkpoint
 
+## Qualitätskontrolle für automatische Sprechertexte · 07.12.2026
+
+Der Ein-Prompt-Lauf stoppt vor dem Rendern, wenn die lokale Narration länger
+als die Bildsequenz ist. Timeline und Sprecheraufnahme bleiben erhalten; die
+Fehlermeldung empfiehlt, Bilddauer zu verlängern oder Text zu kürzen und manuell
+zu rendern. Unit-Test und API-Fixture prüfen Fehlerstatus, Framezahl und erhaltene
+Timeline. Der Crew-Bereich wurde im isolierten Browser geöffnet; der konkrete
+Fehlerzustand wurde nicht im Browser durchgespielt.
+
+**Nächster Schritt:** Bilddauer und Sprechertext automatisch aufeinander abstimmen,
+ohne Sprache abzuschneiden oder bestehende Schnitte ungewollt zu verändern; danach
+mit echtem SAPI-Audio, Browser und MP4-Wiedergabe überprüfen. Die unten aufgeführten
+Aufgaben ComfyUI, ElevenLabs und Google Flow bleiben offen.
+
 ## Voice, Vorlagen und nächste Integration · 07.12.2026
 
 Der Narrator zeigt installierte Windows-SAPI-Stimmen und ein einstellbares Tempo.
