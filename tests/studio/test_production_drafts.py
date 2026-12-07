@@ -118,6 +118,26 @@ def test_automatic_production_does_not_render_truncated_narration():
     assert "45" in kwargs["error"]
 
 
+def test_script_mode_uses_the_supplied_script_for_narration():
+    studio = Mock()
+    drafts = Mock(studio=studio)
+    drafts.start.return_value = {"id": "draft"}
+    drafts.latest.return_value = {"id": "draft", "status": "done"}
+    drafts.storyboard.return_value = {"revision": 2}
+    drafts.narration.return_value = {"revision": 3, "trimmed_frames": 0}
+    studio.start_render.return_value = {"id": "render"}
+    studio.get_render.return_value = {"status": "done"}
+    runs = ProductionRuns(drafts)
+    runs._phase = Mock()
+    script = "A quiet dawn.\nThe city wakes."
+
+    runs._worker("run", "project", script, 1, True, None, "script")
+
+    assert script in drafts.start.call_args.args[1]
+    assert drafts.narration.call_args.kwargs["text"] == script
+    studio.start_render.assert_called_once()
+
+
 def test_google_flow_handoff_is_explicitly_assisted(tmp_path):
     runtime = FixtureRuntime()
     client, _project, _ = build(tmp_path, runtime)
@@ -184,6 +204,30 @@ def test_one_prompt_reports_truncated_voice_through_api(tmp_path, monkeypatch):
     assert "45 frames" in run["error"]
     assert run["render_id"] is None
     assert client.get(f"/api/studio/projects/{project}/timeline").json()["clips"]
+
+
+def test_script_mode_reaches_narration_via_api(tmp_path, monkeypatch):
+    runtime = FixtureRuntime()
+    runtime.unblock.set()
+    client, project, _ = build(tmp_path, runtime)
+    client.patch(f"/api/studio/projects/{project}", json={"width": 320, "height": 180, "fps": 12})
+    received = []
+
+    def fake_narration(self, project_id, draft_id, *, revision, text):
+        received.append(text)
+        return {"revision": revision, "trimmed_frames": 0}
+
+    monkeypatch.setattr(ProductionDrafts, "narration", fake_narration)
+    path = f"/api/studio/projects/{project}/production-run"
+    script = "A quiet dawn.\nThe city wakes."
+    assert client.post(path, json={"brief": script, "revision": 1, "input_mode": "script"}).status_code == 202
+    for _ in range(160):
+        run = client.get(path).json()["run"]
+        if run["phase"] in {"done", "cancelled", "failed"}:
+            break
+        time.sleep(0.1)
+    assert run["phase"] == "done", run
+    assert received == [script]
 
 
 def test_draft_runs_sequenced_provider_tasks_and_saves_results(tmp_path):

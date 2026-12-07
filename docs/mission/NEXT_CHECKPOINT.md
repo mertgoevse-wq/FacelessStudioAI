@@ -1,5 +1,24 @@
 # Next Checkpoint
 
+## Skript als Ausgangspunkt · 07.12.2026
+
+Im Crew-Bereich wählt **Treat input as narration script** für **Produce video**
+den Skriptmodus. Der Eingangstext wird an den lokalen Narrator weitergegeben;
+die parallel arbeitende Crew plant Bild und Ton dazu. Der Studio-Control-Aufruf
+`studio.produce_video` unterstützt ebenfalls `input_mode: script`. Bei der
+Sprachaufbereitung können Regie-Labels und Timecodes entfernt werden.
+
+Der HTTP-Fixture-Test prüft den Skriptfluss bis zur Narrator-Schnittstelle;
+die Stimme war dabei simuliert. Im isolierten Browser wurden Auswahl und
+Startknopf geprüft; ohne Provider zeigte Studio die erwartete Fehlermeldung.
+Kein Live-Provider-Lauf und kein realer Sprach- oder Flow-Export für dieses
+Feature. Bildmaterial bleibt lokal illustrierte Bewegung, keine Flow-Generierung.
+
+**Nächster Schritt:** SAPI-Dauer vor der Bildmontage messen und Aufnahmen
+passend anordnen; mit echtem Audio und exportiertem MP4 testen. Google Flow
+bleibt manuell assistiert; die dokumentierte Veo-API ist ein separater Google-Cloud-
+Dienst und ersetzt keinen Nachweis für Flow-Abokontingente oder kostenlose Nutzung.
+
 ## Qualitätskontrolle für automatische Sprechertexte · 07.12.2026
 
 Der Ein-Prompt-Lauf stoppt vor dem Rendern, wenn die lokale Narration länger

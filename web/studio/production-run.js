@@ -7,6 +7,7 @@ const terminal = new Set(["done", "failed", "cancelled"]);
 export function createProductionRun({ $, api, el, getTimeline, onReady, onActive }) {
   const start = $("produceFilm");
   const voice = $("produceNarration");
+  const scriptMode = $("produceScriptMode");
   const usePlan = $("producePlanWriter");
   const planOptions = $("productionPlanOptions");
   const planModel = $("productionPlanModel");
@@ -28,6 +29,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     start.disabled = active || !timeline || timeline.project_id !== projectId || Boolean(timeline.clips.length)
       || brief.value.trim().length < 5 || usePlan.checked && !planModel.value;
     voice.disabled = active;
+    scriptMode.disabled = active;
     usePlan.disabled = planModel.disabled = active;
     planOptions.hidden = !usePlan.checked;
     onActive(active);
@@ -84,6 +86,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
         method: "POST",
         body: JSON.stringify({
           brief: brief.value.trim(), revision, narration: voice.checked,
+          input_mode: scriptMode.checked ? "script" : "brief",
           chatgpt_writer: usePlan.checked ? planModel.value : null,
         }),
       });

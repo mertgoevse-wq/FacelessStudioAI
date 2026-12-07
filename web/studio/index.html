@@ -408,6 +408,8 @@
             </label>
           </form>
           <label class="crew-mode production-voice"><input type="checkbox" id="produceNarration" checked> Include local narration</label>
+          <label class="crew-mode production-voice"><input type="checkbox" id="produceScriptMode"> Treat input as narration script (automatic production)</label>
+          <p class="crew-note">Script mode uses your text for narration; the crew plans its visuals and sound. Stage labels and timecodes may be removed.</p>
           <label class="crew-mode production-voice"><input type="checkbox" id="producePlanWriter"> Use ChatGPT plan for writing</label>
           <div class="crew-storyboard" id="productionPlanOptions" hidden>
             <label class="field" for="productionPlanModel">Writer model</label>
@@ -566,6 +568,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=68"></script>
+  <script type="module" src="app.js?v=69"></script>
 </body>
 </html>

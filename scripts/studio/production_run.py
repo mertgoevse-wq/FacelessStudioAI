@@ -6,6 +6,7 @@ import threading
 import time
 import uuid
 from contextlib import closing
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from integrations.chatgpt_account import ChatGPTAccounts, OAuthError, PlanPrompt
@@ -27,6 +28,7 @@ class ProductionRequest(BaseModel):
     revision: int = Field(ge=1)
     narration: bool = True
     chatgpt_writer: str | None = Field(default=None, max_length=120, pattern=r"^[a-zA-Z0-9._-]+$")
+    input_mode: Literal["brief", "script"] = "brief"
 
 
 class ProductionRuns:
@@ -92,7 +94,7 @@ class ProductionRuns:
                 (run_id, project_id, body.narration, time.time() + LEASE_SECONDS, _now()),
             )
         threading.Thread(
-            target=self._worker, args=(run_id, project_id, brief, revision, body.narration, body.chatgpt_writer),
+            target=self._worker, args=(run_id, project_id, brief, revision, body.narration, body.chatgpt_writer, body.input_mode),
             name=f"studio-production-{run_id[:8]}", daemon=True,
         ).start()
         return self.latest(project_id)
@@ -126,11 +128,16 @@ class ProductionRuns:
 
     def _worker(
         self, run_id: str, project_id: str, brief: str, revision: int, narration: bool, plan_model: str | None,
+        input_mode: str = "brief",
     ) -> None:
         deadline = time.monotonic() + LEASE_SECONDS
         try:
             writer = (lambda prompt: self._plan_writer(plan_model, prompt)) if plan_model else None
-            draft = self.drafts.start(project_id, brief, parallel=True, writer=writer)
+            crew_brief = brief if input_mode == "brief" else (
+                "The following is the user's supplied narration script. Plan visuals and sound around it; "
+                "do not replace its intended spoken words.\n\n" + brief
+            )
+            draft = self.drafts.start(project_id, crew_brief, parallel=True, writer=writer)
             draft_id = draft["id"]
             self._phase(run_id, project_id, "crew", "The production crew is preparing the film.", draft_id=draft_id)
             while time.monotonic() < deadline:
@@ -151,7 +158,9 @@ class ProductionRuns:
             revision = placed["revision"]
             if narration:
                 self._phase(run_id, project_id, "narration", "Creating and placing local narration.")
-                placed = self.drafts.narration(project_id, draft_id, revision=revision)
+                placed = self.drafts.narration(
+                    project_id, draft_id, revision=revision, **({"text": brief} if input_mode == "script" else {}),
+                )
                 revision = placed["revision"]
                 if placed["trimmed_frames"]:
                     raise StudioConflict(

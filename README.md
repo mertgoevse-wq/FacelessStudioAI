@@ -22,6 +22,11 @@ leeren Sequenz öffnen. Studio teilt das Briefing auf fünf Rollen auf und
 setzt Shotplan, lokale Illustrationen, Kamerabewegung und auf Wunsch
 Windows-SAPI-Sprache zu einem MP4 zusammen. Die ChatGPT-Option nutzt für
 die Writer-Rolle einmalig das Kontingent des verknüpften Plans.
+Mit **Treat input as narration script** verwendet die automatische Produktion
+den eingegebenen Text als lokalen Sprechertext; die Crew plant Bild und Ton dazu.
+Regieanweisungen und Zeitmarken können bei der Sprachaufbereitung entfallen.
+Passt der Sprechertext nicht in die Bilddauer, stoppt der Export und die Timeline
+bleibt zur Korrektur erhalten.
 
 **Google Flow shots** kopiert Prompts aus dem Shotplan und öffnet die
 Google-Flow-Oberfläche. Dort Modell, Format und Guthaben prüfen, den

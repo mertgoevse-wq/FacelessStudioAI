@@ -9,13 +9,13 @@
     "branch": "master",
     "baseline_commit": "bc64e7a",
     "last_stable_commit": "ee6e334",
-    "active_checkpoint": "automatic-narration-truncation-guard",
+    "active_checkpoint": "script-input-production",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
       "status": "VERIFIED",
-      "remaining_300m_percent": 98,
-      "remaining_10080m_percent": 84,
+      "remaining_300m_percent": 94,
+      "remaining_10080m_percent": 83,
       "reset_300m_europe_berlin": "2026-12-07T18:32:09+01:00",
       "reset_10080m_europe_berlin": "2026-12-10T16:51:19+01:00",
       "use_lowest_relevant_remaining_percent": true,
@@ -549,5 +549,13 @@
     "behavior": "Automatic production preserves the timeline and fails before rendering when narration was truncated; the existing UI displays the error and manual corrective steps.",
     "verification": "Unit worker test and API fixture test; normal Crew panel opened in isolated browser. The truncated error state was not exercised in the browser.",
     "pending": "Automatically fit narration and picture without degrading audio, then verify end to end with real provider and playback."
+  },
+  "script_input": {
+    "status": "PARTIAL",
+    "implementation": "Automatic production accepts input_mode=script and sends the supplied text to local narration; parallel crew plans visuals and sound from the supplied script.",
+    "fixture": "Unit and HTTP API fixture verified script forwarding. Audio was mocked in the API fixture.",
+    "browser": "Isolated browser selected script mode and started a request; it displayed the expected no-free-provider message. No live provider or real speech was used in this browser test.",
+    "limits": "The local visual stage produces illustrated motion, not Google Flow video. Narration preprocessing removes some labels/timecodes. Long speech stops before rendering if it exceeds the image duration.",
+    "next": "Align picture duration with real narration and verify real audio and video; headless Flow is not integrated."
   }
 }
