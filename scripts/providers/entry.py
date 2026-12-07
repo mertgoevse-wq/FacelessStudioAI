@@ -22,7 +22,7 @@ from integrations.codex_app_server import register_codex_routes
 from integrations.reference_studio import ReferenceStudio, register_reference_routes
 from storage.manager import StorageManager
 from studio.api import register_studio_routes
-from studio.comfy import register_comfy_routes
+from studio.comfy import ComfyService, register_comfy_routes
 from studio.control import register_control_routes
 from studio.production_drafts import ProductionDrafts, register_draft_routes
 from studio.production_run import ProductionRuns, register_production_routes
@@ -79,12 +79,13 @@ def build_app(
     app.state.storage_manager = storage
     app.state.studio_service = studio
     register_studio_routes(app, studio, service, runtime)
-    drafts = ProductionDrafts(studio, runtime)
+    comfy = ComfyService(studio)
+    drafts = ProductionDrafts(studio, runtime, comfy=comfy)
     accounts = ChatGPTAccounts(store.db_path.with_suffix(".chatgpt.db"), secret_protector)
     runs = ProductionRuns(drafts, accounts)
-    register_control_routes(app, studio, drafts, runs)
+    register_control_routes(app, studio, drafts, runs, comfy)
     register_draft_routes(app, drafts)
-    register_comfy_routes(app, studio)
+    register_comfy_routes(app, comfy)
     register_production_routes(app, runs)
     register_upstream_routes(app, REA_DIR)
     register_reference_routes(app, ReferenceStudio(studio))

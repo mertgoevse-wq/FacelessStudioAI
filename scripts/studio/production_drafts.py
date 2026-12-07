@@ -20,6 +20,7 @@ from providers.base import ProviderError, reported_cost
 from providers.runtime import ProviderRuntime
 from pydantic import BaseModel, Field
 from studio import narration as narration_service
+from studio.comfy import ComfyService
 from studio.narration import (
     DEFAULT_RATE,
     MAX_NARRATION_CHARS,
@@ -86,6 +87,9 @@ class FlowHandoffRequest(BaseModel):
 class StoryboardRequest(BaseModel):
     revision: int = Field(ge=1)
     style: StoryboardStyle = "cards"
+    comfy_checkpoint: str | None = Field(default=None, max_length=255)
+    comfy_steps: int = Field(default=20, ge=1, le=60)
+    comfy_animate: bool = True
 
 
 class NarrationRequest(BaseModel):
@@ -98,11 +102,12 @@ class NarrationRequest(BaseModel):
 class ProductionDrafts:
     def __init__(
         self, studio: StudioService, runtime: ProviderRuntime,
-        *, narrator: Callable[..., None] | None = None,
+        *, narrator: Callable[..., None] | None = None, comfy: ComfyService | None = None,
     ) -> None:
         self.studio = studio
         self.runtime = runtime
         self.narrator = narrator or narration_service.synthesize
+        self.comfy = comfy
 
     @staticmethod
     def _public(row: Any) -> dict[str, Any]:
@@ -512,11 +517,19 @@ class ProductionDrafts:
 
     def storyboard(
         self, project_id: str, draft_id: str, revision: int, *, style: StoryboardStyle = "cards",
-    ) -> dict[str, int]:
+        comfy_checkpoint: str | None = None, comfy_steps: int = 20, comfy_animate: bool = True,
+    ) -> dict[str, Any]:
         draft = self.latest(project_id)
         if not draft or draft["id"] != draft_id or draft["status"] != "done":
             raise StudioConflict("The storyboard requires the latest completed production draft.")
         shot_plan = next((item["text"] for item in draft["results"] if item["role"] == "cinematographer"), "")
+        if style == "comfy":
+            if self.comfy is None:
+                raise StudioConflict("Local ComfyUI image generation is not configured in this Studio.")
+            return self.comfy.storyboard(
+                project_id, shot_plan, revision, brief=draft["brief"],
+                checkpoint=comfy_checkpoint or "", steps=comfy_steps, animate=comfy_animate,
+            )
         return build_storyboard(
             self.studio, self.studio.get_project(project_id), shot_plan, revision, style=style, brief=draft["brief"],
         )
@@ -586,7 +599,11 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     @app.post("/api/studio/projects/{project_id}/production-draft/{draft_id}/storyboard", status_code=201)
     def storyboard(project_id: str, draft_id: str, body: StoryboardRequest, request: Request) -> dict[str, Any]:
         local_origin(request, json_post=True)
-        return drafts.storyboard(project_id, draft_id, body.revision, style=body.style)
+        return drafts.storyboard(
+            project_id, draft_id, body.revision, style=body.style,
+            comfy_checkpoint=body.comfy_checkpoint, comfy_steps=body.comfy_steps,
+            comfy_animate=body.comfy_animate,
+        )
 
     @app.get("/api/studio/projects/{project_id}/production-draft/{draft_id}/flow-shots")
     def flow_shots(project_id: str, draft_id: str, request: Request) -> dict:

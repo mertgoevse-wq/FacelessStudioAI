@@ -15,6 +15,7 @@ from fastapi.responses import StreamingResponse
 from integrations.local_request import local_origin
 from providers.base import ProviderError
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from studio.comfy import ComfyService
 from studio.narration import DEFAULT_RATE, MAX_NARRATION_CHARS
 from studio.production_drafts import ProductionDrafts
 from studio.production_run import ProductionRequest, ProductionRuns
@@ -116,6 +117,59 @@ class StopDraft(NoArguments):
 class PlaceStoryboard(StopDraft):
     revision: int = Field(ge=1)
     style: StoryboardStyle = "cards"
+    comfy_checkpoint: str | None = Field(default=None, max_length=255)
+    comfy_steps: int = Field(default=20, ge=1, le=60)
+    comfy_animate: bool = True
+
+
+class ComfyStatusRequest(NoArguments):
+    pass
+
+
+class ComfyImageRequest(NoArguments):
+    prompt: str = Field(min_length=5, max_length=2000)
+    checkpoint: str = Field(min_length=1, max_length=255)
+    width: int = Field(default=512, ge=64, le=1536)
+    height: int = Field(default=512, ge=64, le=1536)
+    steps: int = Field(default=20, ge=1, le=60)
+
+
+class ComfyStoryboard(StopDraft):
+    revision: int = Field(ge=1)
+    checkpoint: str = Field(min_length=1, max_length=255)
+    steps: int = Field(default=20, ge=1, le=60)
+    animate: bool = True
+
+
+class ComfyQueue(BaseModel):
+    running: int = 0
+    pending: int = 0
+
+
+class ComfyStatusResult(BaseModel):
+    reachable: bool
+    base: str
+    version: str | None = None
+    device: str | None = None
+    checkpoints: list[str]
+    queue: ComfyQueue
+    desktop_installed: bool
+    desktop_path: str | None = None
+    models_dir: str | None = None
+    local_models: list[str]
+    hint: str
+
+
+class ComfyImageResult(BaseModel):
+    asset: dict[str, Any]
+    prompt_id: str
+    checkpoint: str
+    width: int
+    height: int
+    steps: int
+    seed: int
+    elapsed_s: float
+    label: str
 
 
 class CrewMember(BaseModel):
@@ -277,12 +331,30 @@ PRODUCTION_TOOLS = {
 }
 ONE_PROMPT_TOOLS = {
     "studio.produce_video": Tool(
-        "Start an illustrated local MP4 from one brief and an empty sequence.",
+        "Start a local MP4 from one brief and an empty sequence; image_style=comfy uses "
+        "a local ComfyUI checkpoint for one image per shot.",
         ProductionRequest, ProductionObservation, True,
     ),
     "studio.production_status": Tool(
         "Read the current one-prompt production stage and finished video URL.",
         ProductionStatusRequest, ProductionObservation,
+    ),
+}
+COMFY_TOOLS = {
+    "studio.comfy_status": Tool(
+        "Read the local ComfyUI server, installed checkpoints and queue without submitting work.",
+        ComfyStatusRequest, ComfyStatusResult,
+    ),
+    "studio.comfy_image": Tool(
+        "Generate one image with the local ComfyUI checkpoint and import it into the media bin.",
+        ComfyImageRequest, ComfyImageResult, True,
+    ),
+}
+COMFY_STORYBOARD_TOOL = {
+    "studio.comfy_storyboard": Tool(
+        "Generate one ComfyUI image per shot from the latest completed draft and place "
+        "the animated or still shots on an empty timeline.",
+        ComfyStoryboard, StoryboardPlacement, True,
     ),
 }
 
@@ -326,9 +398,24 @@ def _model_turn(
 
 def _call(
     studio: StudioService, project_id: str, arguments: BaseModel, drafts: ProductionDrafts | None,
-    runs: ProductionRuns | None,
+    runs: ProductionRuns | None, comfy: ComfyService | None = None,
 ) -> BaseModel:
     project = studio.get_project(project_id)
+    if comfy is not None:
+        if isinstance(arguments, ComfyStatusRequest):
+            return ComfyStatusResult.model_validate(comfy.status())
+        if isinstance(arguments, ComfyImageRequest):
+            return ComfyImageResult.model_validate(comfy.generate(
+                prompt=arguments.prompt, checkpoint=arguments.checkpoint,
+                width=arguments.width, height=arguments.height, steps=arguments.steps,
+                label="agent", project_id=project_id,
+            ))
+        if isinstance(arguments, ComfyStoryboard) and drafts is not None:
+            return StoryboardPlacement.model_validate(drafts.storyboard(
+                project_id, arguments.draft_id, arguments.revision, style="comfy",
+                comfy_checkpoint=arguments.checkpoint, comfy_steps=arguments.steps,
+                comfy_animate=arguments.animate,
+            ))
     if runs is not None:
         if isinstance(arguments, ProductionRequest):
             return ProductionObservation.model_validate({"run": runs.start(project_id, arguments)})
@@ -368,6 +455,8 @@ def _call(
         if isinstance(arguments, PlaceStoryboard):
             return StoryboardPlacement.model_validate(drafts.storyboard(
                 project_id, arguments.draft_id, arguments.revision, style=arguments.style,
+                comfy_checkpoint=arguments.comfy_checkpoint, comfy_steps=arguments.comfy_steps,
+                comfy_animate=arguments.comfy_animate,
             ))
         if isinstance(arguments, StopDraft):
             return DraftObservation.model_validate({"draft": drafts.cancel(project_id, arguments.draft_id)})
@@ -398,11 +487,16 @@ async def event_stream(
 
 
 def register_control_routes(
-    app: FastAPI, studio: StudioService, drafts: ProductionDrafts | None = None, runs: ProductionRuns | None = None,
+    app: FastAPI, studio: StudioService, drafts: ProductionDrafts | None = None,
+    runs: ProductionRuns | None = None, comfy: ComfyService | None = None,
 ) -> None:
     tools = {**TOOLS, **PRODUCTION_TOOLS} if drafts is not None else TOOLS
     if runs is not None:
         tools = {**tools, **ONE_PROMPT_TOOLS}
+    if comfy is not None:
+        tools = {**tools, **COMFY_TOOLS}
+        if drafts is not None:
+            tools = {**tools, **COMFY_STORYBOARD_TOOL}
     @app.get("/api/studio/control/tools")
     def list_tools(request: Request) -> dict[str, Any]:
         local_origin(request)
@@ -431,7 +525,7 @@ def register_control_routes(
                 include_url=False, include_context=False, include_input=False,
             )) from error
         started = time.monotonic()
-        operation = asyncio.to_thread(_call, studio, project_id, arguments, drafts, runs)
+        operation = asyncio.to_thread(_call, studio, project_id, arguments, drafts, runs, comfy)
         try:
             result = await operation if tool.mutates else await asyncio.wait_for(operation, CALL_TIMEOUT)
         except TimeoutError as error:

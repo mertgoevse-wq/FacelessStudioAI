@@ -52,6 +52,32 @@ create QA projects there.
   --out .tmp/qa
 ```
 
+## ComfyUI local image check
+
+`comfy_check.py` uses only the Studio HTTP API. It reads the ComfyUI status,
+creates a disposable project, submits one job with the first installed
+checkpoint, waits for the import and verifies the stored image with Pillow. It
+requires a running local ComfyUI with a checkpoint and a Studio process that
+points at the same server (`FACELESS_COMFY_URL`, default
+`http://127.0.0.1:8188`). Use an isolated data directory so the QA project and
+asset stay out of real data.
+
+```bash
+FACELESS_DATA_DIR="$(pwd)/.tmp/comfy_qa_data" STUDIO_PORT=8140 \
+  .venv/Scripts/python.exe -c "import sys; sys.path.insert(0,'scripts'); \
+  from providers.entry import build_app; import uvicorn; \
+  uvicorn.run(build_app(), host='127.0.0.1', port=8140, log_level='warning')"
+
+.venv/Scripts/python.exe scripts/qa/comfy_check.py \
+  --base http://127.0.0.1:8140 \
+  --out .tmp/comfy-check-$(date +%F).json
+```
+
+The output records the ComfyUI version, device, checkpoint, job time, requested
+size and the stored pixel size. A CPU-only run can take minutes per image. The
+harness does not start ComfyUI or download a model; select an installed,
+license-approved checkpoint in the Studio Crew panel first.
+
 Optional synthetic media drop (a real MP4 file is read locally and sent through
 a browser `DataTransfer`; this is not an OS Explorer drag):
 

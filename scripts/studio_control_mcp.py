@@ -139,8 +139,13 @@ class Bridge:
 
     def call(self, item: dict, arguments: dict) -> dict:
         timeout = 60 if item["mutates"] else 15
-        if item["name"] == "studio.place_storyboard" and arguments.get("style") == "motion":
-            timeout = 300
+        if item["name"] == "studio.place_storyboard" and arguments.get("style") in {"motion", "comfy"}:
+            timeout = 1800
+        if item["name"] == "studio.comfy_storyboard":
+            # One CPU image per shot can take minutes; the Studio enforces its own budget.
+            timeout = 1800
+        if item["name"] == "studio.comfy_image":
+            timeout = 1200
         if item["name"] == "studio.narrate_draft":
             # SAPI can take minutes for the 4,000-character API limit.
             timeout = 300

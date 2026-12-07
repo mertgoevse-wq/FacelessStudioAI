@@ -20,7 +20,7 @@ SHOT = re.compile(
 SECONDS = re.compile(r"(?<![\d:])(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|secs?|sek\.?|s)\b", re.IGNORECASE)
 TIMECODE_RANGE = re.compile(r"\b(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})\b")
 COLORS = ("#70D5CC", "#F5BE86", "#A9BBFA", "#EBADC8")
-StoryboardStyle = Literal["cards", "illustrated", "motion"]
+StoryboardStyle = Literal["cards", "illustrated", "motion", "comfy"]
 
 
 def storyboard_shots(plan: str) -> list[tuple[str, float]]:
@@ -109,6 +109,8 @@ def build_storyboard(
     style: StoryboardStyle = "cards",
     brief: str = "",
 ) -> dict:
+    if style == "comfy":
+        raise StudioConflict("ComfyUI storyboards need the local ComfyUI service.")
     shots = storyboard_shots(shot_plan)
     if not shots:
         raise StudioConflict("The draft has no saved shot plan.")

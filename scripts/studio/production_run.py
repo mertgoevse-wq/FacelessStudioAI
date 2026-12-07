@@ -29,6 +29,10 @@ class ProductionRequest(BaseModel):
     narration: bool = True
     chatgpt_writer: str | None = Field(default=None, max_length=120, pattern=r"^[a-zA-Z0-9._-]+$")
     input_mode: Literal["brief", "script"] = "brief"
+    image_style: Literal["motion", "illustrated", "cards", "comfy"] = "motion"
+    comfy_checkpoint: str | None = Field(default=None, max_length=255)
+    comfy_steps: int = Field(default=20, ge=1, le=60)
+    comfy_animate: bool = True
 
 
 class ProductionRuns:
@@ -70,6 +74,10 @@ class ProductionRuns:
             active = self.accounts.status()["active"] if self.accounts else None
             if not active or not active["plan_permission"]:
                 raise StudioConflict("Enable ChatGPT plan access in AI Accounts before using its writer.")
+        if body.image_style == "comfy":
+            if self.drafts.comfy is None:
+                raise StudioConflict("Local ComfyUI image generation is not configured in this Studio.")
+            self.drafts.comfy.require_ready(body.comfy_checkpoint)
         run_id = uuid.uuid4().hex
         with closing(self.studio._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
@@ -94,7 +102,12 @@ class ProductionRuns:
                 (run_id, project_id, body.narration, time.time() + LEASE_SECONDS, _now()),
             )
         threading.Thread(
-            target=self._worker, args=(run_id, project_id, brief, revision, body.narration, body.chatgpt_writer, body.input_mode),
+            target=self._worker,
+            args=(
+                run_id, project_id, brief, revision, body.narration, body.chatgpt_writer,
+                body.input_mode, body.image_style, body.comfy_checkpoint, body.comfy_steps,
+                body.comfy_animate,
+            ),
             name=f"studio-production-{run_id[:8]}", daemon=True,
         ).start()
         return self.latest(project_id)
@@ -128,7 +141,8 @@ class ProductionRuns:
 
     def _worker(
         self, run_id: str, project_id: str, brief: str, revision: int, narration: bool, plan_model: str | None,
-        input_mode: str = "brief",
+        input_mode: str = "brief", image_style: str = "motion",
+        comfy_checkpoint: str | None = None, comfy_steps: int = 20, comfy_animate: bool = True,
     ) -> None:
         deadline = time.monotonic() + LEASE_SECONDS
         try:
@@ -153,9 +167,26 @@ class ProductionRuns:
             if draft["status"] != "done":
                 raise StudioConflict(draft.get("error") or "The crew did not complete its draft.")
 
-            self._phase(run_id, project_id, "motion", "Generating illustrated motion shots locally.")
-            placed = self.drafts.storyboard(project_id, draft_id, revision, style="motion")
+            if image_style == "comfy":
+                self._phase(
+                    run_id, project_id, "motion",
+                    "Generating one ComfyUI image per shot locally; the first image can take minutes.",
+                )
+            elif image_style == "cards":
+                self._phase(run_id, project_id, "motion", "Placing editable shot cards locally.")
+            else:
+                self._phase(run_id, project_id, "motion", "Generating illustrated motion shots locally.")
+            placed = self.drafts.storyboard(
+                project_id, draft_id, revision, style=image_style,
+                comfy_checkpoint=comfy_checkpoint, comfy_steps=comfy_steps,
+                comfy_animate=comfy_animate,
+            )
             revision = placed["revision"]
+            if placed.get("warnings"):
+                self._phase(
+                    run_id, project_id, "motion",
+                    "ComfyUI kept some shots as stills: " + "; ".join(placed["warnings"])[:300],
+                )
             if narration:
                 self._phase(run_id, project_id, "narration", "Creating and placing local narration.")
                 placed = self.drafts.narration(
