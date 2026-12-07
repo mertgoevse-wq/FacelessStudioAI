@@ -1,5 +1,22 @@
 # Next Checkpoint
 
+## ComfyUI: lokales Bild · 07.12.2026
+
+Der Crew-Bereich kann Checkpoints eines lokalen ComfyUI auf Port 8188 abrufen
+und ein 512×512-Bild mit einem festen Workflow aus Standardknoten erzeugen. Das
+Bild wird als Quelle in die Mediathek importiert. Nur der lokale Server wird
+angesprochen; keine API-Nodes oder beliebigen Workflows werden eingereicht.
+
+Fixture: simulierter ComfyUI-Server prüfte Liste, Queue, Ergebnis und Import.
+Browser: **Find models** zeigte die tatsächliche Offline-Meldung. Ein echter
+Server war nicht erreichbar, daher keine echte Generierung oder Qualitätsmessung.
+Der Laptop meldete Intel Iris Xe, ca. 16,8 GB RAM und 31 GB freien Speicher.
+
+**Nächster Schritt:** ComfyUI und kompatiblen frei nutzbaren Checkpoint mit
+belegter Modelllizenz auf dem Laptop bereitstellen, dann einen echten Bildlauf
+und Import messen; danach Bilder für mehrere Shots in den automatischen
+Storyboard-/Renderpfad integrieren. Videoerzeugung ist noch nicht angebunden.
+
 ## Skript als Ausgangspunkt · 07.12.2026
 
 Im Crew-Bereich wählt **Treat input as narration script** für **Produce video**

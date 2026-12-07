@@ -5,6 +5,7 @@
 import { createWorkspaces } from "./workspaces.js?v=7";
 import { createProductionDraft } from "./production-draft.js?v=10";
 import { createProductionRun } from "./production-run.js?v=3";
+import { setupComfy } from "./comfy.js?v=1";
 
 const state = {
   project: null,
@@ -39,6 +40,7 @@ const productionRun = createProductionRun({
   $, api, el, getTimeline: () => state.timeline, onReady: reloadStoryboard,
   onActive: productionDraft.setProductionActive,
 });
+setupComfy({ $, api, onImported: loadAssets });
 
 async function reloadStoryboard(projectId) {
   await loadAssets();

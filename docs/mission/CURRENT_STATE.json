@@ -9,12 +9,12 @@
     "branch": "master",
     "baseline_commit": "bc64e7a",
     "last_stable_commit": "ee6e334",
-    "active_checkpoint": "script-input-production",
+    "active_checkpoint": "comfyui-local-image-integration",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
       "status": "VERIFIED",
-      "remaining_300m_percent": 94,
+      "remaining_300m_percent": 89,
       "remaining_10080m_percent": 83,
       "reset_300m_europe_berlin": "2026-12-07T18:32:09+01:00",
       "reset_10080m_europe_berlin": "2026-12-10T16:51:19+01:00",
@@ -557,5 +557,14 @@
     "browser": "Isolated browser selected script mode and started a request; it displayed the expected no-free-provider message. No live provider or real speech was used in this browser test.",
     "limits": "The local visual stage produces illustrated motion, not Google Flow video. Narration preprocessing removes some labels/timecodes. Long speech stops before rendering if it exceeds the image duration.",
     "next": "Align picture duration with real narration and verify real audio and video; headless Flow is not integrated."
+  },
+  "comfyui": {
+    "status": "PARTIAL",
+    "implementation": "Local-only ComfyUI checkpoint discovery and fixed built-in 512px image workflow with media-bin import; user starts the request in Crew.",
+    "fixture": "Mock ComfyUI HTTP service verified checkpoint list, queue, history, image import and missing-checkpoint rejection.",
+    "browser": "In isolated Studio, Find models showed the real unavailable-server message.",
+    "live": "No ComfyUI server was reachable at 127.0.0.1:8188; no real inference or model quality verified.",
+    "hardware": "Intel Iris Xe; system RAM 16.8 GB; free C drive approximately 31 GB at check.",
+    "limitations": "Still image only, compatible checkpoint must be installed separately, not yet integrated into automatic video production; a queued ComfyUI job may continue after timeout."
   }
 }

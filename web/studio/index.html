@@ -422,6 +422,15 @@
             <a class="btn small" id="productionDownload" download hidden>Download MP4</a>
           </section>
           <p id="draftStatus" class="crew-status" role="status">Ready for your brief</p>
+          <section class="crew-storyboard" aria-label="Local ComfyUI image">
+            <label class="field" for="comfyCheckpoint">Local ComfyUI checkpoint</label>
+            <select id="comfyCheckpoint"><option value="">Check local ComfyUI</option></select>
+            <div class="draft-actions">
+              <button type="button" class="btn small" id="comfyRefresh">Find models</button>
+              <button type="button" class="btn small" id="comfyGenerate" disabled>Generate image from brief</button>
+            </div>
+            <p class="crew-note" id="comfyStatus" role="status">Requires ComfyUI at localhost:8188 and a compatible Stable Diffusion checkpoint. Generates a 512 × 512 image in the media bin.</p>
+          </section>
           <ul id="draftCrew" class="crew-list" aria-label="Crew activity"></ul>
           <div class="crew-storyboard" id="draftStoryboardPanel" hidden>
             <label class="field" for="draftStoryboardStyle">Storyboard style</label>
@@ -568,6 +577,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=69"></script>
+  <script type="module" src="app.js?v=70"></script>
 </body>
 </html>

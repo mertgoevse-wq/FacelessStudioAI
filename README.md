@@ -46,6 +46,13 @@ aus einem Shotplan lokal stilisierte Bilder oder kurze stumme Clips. Die
 Clips kommen als einzelne Medien in die Timeline und lassen sich wie
 importierte Quellen austauschen.
 
+**Lokales ComfyUI-Bild:** Ein separat gestartetes ComfyUI auf `127.0.0.1:8188`
+mit einem kompatiblen Stable-Diffusion-Checkpoint kann im Crew-Bereich über
+**Find models** und **Generate image from brief** ein 512×512-Bild erzeugen.
+Studio importiert das Bild in die Mediathek; es kann zur Timeline hinzugefügt
+werden. Dieser Pfad erzeugt noch kein KI-Video und ist nicht Teil des
+automatischen Crew-Exports. Auf schwacher Hardware kann er lange dauern.
+
 Für die lokale Videoanalyse mit rea-video zusätzlich
 `.\.venv\Scripts\python.exe -m pip install -r requirements-rea.txt` ausführen.
 Unter **REA** im Studio lässt sich ein Video importieren, untersuchen und als
@@ -60,6 +67,7 @@ geprüftes VIDEO.md-Paket exportieren. Aus der Schnittfolge und eigenen
 | [rea-video](https://github.com/JuneYaooo/rea-video) | Gepinnte Referenzanalyse und VIDEO.md |
 | [Capsule Cinema](https://github.com/JuneYaooo/capsule-cinema) | Gepinnte Cinema-Capsules |
 | [OmniRoute](https://github.com/cheaper-inference/OmniRoute) | Lokaler Gateway-Katalog |
+| [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | Optionaler lokaler Bildgenerator |
 | [OpenAI Codex](https://github.com/openai/codex) | Optionaler lokaler App Server |
 | [FFmpeg](https://github.com/FFmpeg/FFmpeg) | Medienprüfung, Effekte und Export |
 | [Remotion](https://github.com/remotion-dev/remotion) | Bestehende TypeScript-Videokompositionen |
