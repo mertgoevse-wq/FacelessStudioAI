@@ -52,6 +52,39 @@ sind `brief`, die aktuelle `revision`, optional `narration` und optional
 diese Wahl nutzt die Crew ihre freien oder lokalen Routen. Der Status
 und die fertige MP4-Adresse kommen über `studio.production_status`.
 
+## Lokales ComfyUI
+
+Drei Werkzeuge sprechen ausschließlich ein lokales ComfyUI an. Die Basis-URL
+kommt aus `FACELESS_COMFY_URL` oder ist `http://127.0.0.1:8188`; andere Hosts
+werden abgelehnt. Studio reicht nur einen festen Graphen aus eingebauten
+Knoten ein (`CheckpointLoaderSimple`, `EmptyLatentImage`, `CLIPTextEncode`,
+`KSampler`, `VAEDecode`, `SaveImage`) und akzeptiert keinen vom Client
+übergebenen Workflow oder API-Knoten.
+
+| Werkzeug | Eingaben | Verhalten |
+|---|---|---|
+| `studio.comfy_status` | keine | Serverversion, Gerät, Checkpoints, Queue, Desktop-Installation und lokaler Modellordner; keine Generierung |
+| `studio.comfy_image` | `prompt`, `checkpoint`, optional `width`, `height`, `steps` | Ein Bild erzeugen, validieren und als Quelle importieren; blockiert bis zum Ergebnis |
+| `studio.comfy_storyboard` | `draft_id`, `revision`, `checkpoint`, optional `steps`, `animate` | Pro Shot des fertigen Drafts ein ComfyUI-Bild, optional als stille Kamerafahrt animiert, auf eine leere Timeline gelegt |
+
+`studio.comfy_image` und `studio.comfy_storyboard` sind schreibende
+Werkzeuge; die stdio-Bridge wartet dafür bis zu 1.200 bzw. 1.800 Sekunden.
+Ein CPU-Lauf mit wenigen Schritten dauert je Bild Minuten. `steps` ist auf
+60 begrenzt, die Bildkante auf 1.536 px; das Projektformat wird auf ein
+latent-kompatibles, höchstens 768 px langes Rechteck skaliert.
+
+Für eine Videoproduktion aus einem Briefing akzeptiert
+`studio.produce_video` zusätzlich `image_style: "comfy"` mit
+`comfy_checkpoint`, `comfy_steps` und `comfy_animate`. Vor dem Start prüft
+Studio, dass der Server erreichbar ist und den Checkpoint führt; sonst
+antwortet der Aufruf mit HTTP 409, ohne eine Crew zu starten.
+
+`studio.comfy_storyboard` erzeugt alle Bilder, bevor es die Timeline ändert.
+Scheitert ein Shot, entfernt Studio die bereits importierten Assets und die
+Timeline bleibt unverändert. Lässt sich ein Bild nicht animieren, bleibt
+der Shot als Standbild erhalten und die Antwort meldet den Grund unter
+`warnings`.
+
 `studio.narrate_draft` erzeugt aus einem fertigen Draft lokale Sprache.
 Der Aufruf übernimmt `draft_id`, die aktuelle `revision` und optional
 `text`, `voice` und `rate`. Ohne `text` wird der gespeicherte

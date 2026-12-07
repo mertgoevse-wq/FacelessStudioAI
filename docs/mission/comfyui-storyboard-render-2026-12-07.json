@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-07",
+  "kind": "live local model run; fixture crew draft",
+  "studio": {
+    "origin": "http://127.0.0.1:8140",
+    "project": "proj_43bd35c1f201",
+    "data_dir": ".tmp/comfy-ui-data",
+    "comfy_url": "http://127.0.0.1:8199"
+  },
+  "comfyui": {
+    "version": "0.47.0",
+    "device": "cpu",
+    "server": "separate .tmp/comfy-rig checkout, Python 3.14.7, torch 2.15.0+cpu",
+    "checkpoint": "v1-5-pruned-emaonly-fp16.safetensors",
+    "checkpoint_license": "CreativeML Open RAIL-M (from the safetensors metadata)",
+    "prompts_executed": 5,
+    "prompt_times_s": [188.57, 182.85, 150.72, 151.52, 138.57]
+  },
+  "agent_tools": {
+    "listed": [
+      "studio.comfy_status",
+      "studio.comfy_image",
+      "studio.comfy_storyboard"
+    ],
+    "status": {
+      "reachable": true,
+      "checkpoints": ["v1-5-pruned-emaonly-fp16.safetensors"]
+    },
+    "image": {
+      "asset_id": "asset_a97f937057b3",
+      "name": "ComfyUI agent 160526.png",
+      "pixels": [512, 512],
+      "bytes": 425897,
+      "sha256": "95391d00db7dc385d143103dadbcc810bbd9db37b2eee99c98c806d6a1f1c648",
+      "event_reported_elapsed_s": 155.9,
+      "note": "The test HTTP client timed out at 60 s, but the server-side control call continued and the event log plus imported asset prove completion."
+    },
+    "storyboard": {
+      "tool": "studio.comfy_storyboard",
+      "draft_id": "c0dec0dec0dec0dec0dec0dec0dec0de",
+      "draft_source": "fixture row inserted into the isolated Studio state DB; no text provider was used",
+      "revision_before": 1,
+      "revision_after": 2,
+      "shots": 2,
+      "steps": 6,
+      "animate": true,
+      "elapsed_ms": 301939.702,
+      "duration_frames": 210,
+      "images": [
+        {"asset_id": "asset_2e72a2601d9d", "name": "ComfyUI shot 01 160941.png", "bytes": 419165},
+        {"asset_id": "asset_58ba7f23ac6f", "name": "ComfyUI shot 02 161206.png", "bytes": 503665}
+      ],
+      "clips": [
+        {"asset_id": "asset_d2002415d8a7", "name": "ComfyUI motion 01.mp4", "start_frame": 0, "frames": 120, "bytes": 52025},
+        {"asset_id": "asset_b236d2cd6c1b", "name": "ComfyUI motion 02.mp4", "start_frame": 120, "frames": 90, "bytes": 85727}
+      ]
+    }
+  },
+  "render": {
+    "id": "render_fb153f72c2",
+    "status": "done",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration_s": 7.0,
+    "clips": 2,
+    "video_codec": "h264",
+    "audio": false,
+    "bytes": 1158107,
+    "sha256": "9a428179d17a904af4d984dc5031acbba799b71e6b11b3dc58c30392d651983e",
+    "path": ".tmp/comfy-ui-data/renders/render_fb153f72c2.mp4"
+  },
+  "browser": {
+    "url": "http://127.0.0.1:8140/studio/",
+    "checks": [
+      "Crew panel shows ONLINE with ComfyUI 0.47.0 and cpu",
+      "the only installed checkpoint is selected automatically",
+      "steps drop from 20 to 8 on a CPU device",
+      "Generate image from brief is enabled when the brief and checkpoint are present",
+      "Build storyboard is disabled once the timeline has clips; the note explains why",
+      "no console messages or page errors were recorded"
+    ],
+    "limitation": "Physical pointer and keyboard input did not reach the preview page in this harness; panel state was exercised with the page's own click handlers. The user-facing tab and button handlers are the same."
+  },
+  "suite": {
+    "pytest": "365 passed, 7 deselected in 94.11s",
+    "ruff": "All checks passed"
+  },
+  "limitations": [
+    "CPU inference is slow: 6 steps at 432x768 took roughly 150 s per image on this laptop.",
+    "SD 1.5 at 6 steps produces rough compositions; the render is a real model output, not a quality claim.",
+    "The crew draft was a fixture because the isolated Studio had no text provider.",
+    "ComfyUI Desktop itself was installed but never configured; the live run used an isolated ComfyUI checkout.",
+    "Still images with a local camera move; no AI video model is connected."
+  ]
+}

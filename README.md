@@ -46,12 +46,32 @@ aus einem Shotplan lokal stilisierte Bilder oder kurze stumme Clips. Die
 Clips kommen als einzelne Medien in die Timeline und lassen sich wie
 importierte Quellen austauschen.
 
-**Lokales ComfyUI-Bild:** Ein separat gestartetes ComfyUI auf `127.0.0.1:8188`
-mit einem kompatiblen Stable-Diffusion-Checkpoint kann im Crew-Bereich über
-**Find models** und **Generate image from brief** ein 512×512-Bild erzeugen.
-Studio importiert das Bild in die Mediathek; es kann zur Timeline hinzugefügt
-werden. Dieser Pfad erzeugt noch kein KI-Video und ist nicht Teil des
-automatischen Crew-Exports. Auf schwacher Hardware kann er lange dauern.
+**Lokales ComfyUI:** Ein lokales ComfyUI (Comfy Desktop oder ein eigener
+Server) auf `127.0.0.1:8188` kann Bilder für das Studio erzeugen. Ein anderer
+Loopback-Port lässt sich über `FACELESS_COMFY_URL` setzen. Der Crew-Bereich
+zeigt Serverstatus, Gerät, Queue und die installierten Checkpoints; ist Comfy
+Desktop installiert, aber nicht gestartet, bietet **Start ComfyUI** den
+Start der lokalen Anwendung an. **Generate image from brief** erzeugt ein
+Bild im Projektformat und legt es in der Mediathek ab; der Fortschritt wird
+über einen lokalen Auftrag verfolgt.
+
+Nach einem fertigen Crew-Draft erzeugt **Build storyboard → ComfyUI images**
+pro Shot ein Bild, animiert es lokal als stille Kamerafahrt und legt die
+editierbaren Clips in eine leere Sequenz. **Produce video** nutzt denselben
+Weg, wenn unter **Visuals** „ComfyUI images“ gewählt und ein Checkpoint
+markiert ist; vor dem Start prüft Studio Server und Modell. Agenten erreichen
+den Pfad über `studio.comfy_status`, `studio.comfy_image` und
+`studio.comfy_storyboard` (siehe [Studio Control](docs/mission/STUDIO_CONTROL.md)).
+
+Studio verwendet nur eingebaute ComfyUI-Knoten und einen festen Graphen;
+Checkpoint, Bildgröße, Schritte und Seed sind begrenzt. Auf einer CPU ohne
+Grafikkarte dauert ein Bild je nach Modell und Schrittzahl Minuten; das
+Crew-Panel setzt die Schritte dort einmalig auf 8 und wählt einen einzelnen
+installierten Checkpoint automatisch. Erzeugt
+werden Bilder mit lokaler Kameraanimation, kein generatives Video. Jeder
+Checkpoint bringt seine eigene Lizenz mit; Studio lädt keine Modelle herunter
+und prüft die Lizenz nicht für dich. Kompatible SD-1.5-/SDXL-Checkpoints
+liegen im `models/checkpoints`-Ordner des ComfyUI-Servers.
 
 Für die lokale Videoanalyse mit rea-video zusätzlich
 `.\.venv\Scripts\python.exe -m pip install -r requirements-rea.txt` ausführen.

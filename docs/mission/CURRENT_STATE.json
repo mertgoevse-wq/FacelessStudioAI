@@ -9,7 +9,7 @@
     "branch": "master",
     "baseline_commit": "bc64e7a",
     "last_stable_commit": "ee6e334",
-    "active_checkpoint": "comfyui-local-image-integration",
+    "active_checkpoint": "comfyui-agent-production-integration",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
@@ -33,7 +33,7 @@
     "browser_live_evidence": "docs/mission/one-prompt-live-2026-12-07.json",
     "plan_writer_evidence": "docs/mission/chatgpt-writer-live-2026-12-07.json",
     "catalog_refresh": "docs/mission/connected-catalogs-2026-12-07.json",
-    "full_suite": "340 passed, 7 deselected"
+    "full_suite": "365 passed, 7 deselected"
   },
   "crew_storyboard": {
     "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
@@ -487,7 +487,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "337 passed, 7 deselected (final run 06.12.2026; 54.72 s). The first narration flow ran at 334 before the audit regression tests.",
+    "full_suite": "365 passed, 7 deselected (final run 07.12.2026; 94.11 s). Includes 20 ComfyUI tests added with the agent/production integration.",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -540,9 +540,9 @@
     "browser_evidence": "docs/mission/voice-qa-2026-12-07.json",
     "templates": "Two original prompt templates inspired by the linked open-source prompt repository; GIFs illustrate style and are not generated outcomes.",
     "elevenlabs": "Free tier researched; API integration and real account test still needed under zero-cost policy.",
-    "comfyui": "Not reachable on localhost:8188 at checkpoint; generation and Studio integration not implemented.",
+    "comfyui": "Live local CPU run through the Studio job route and agent tools; 20 fixture tests, isolated browser check, real storyboard and 7-second MP4 render. See comfyui block.",
     "chatgpt_code_edit": "Existing Studio MCP offers production tools; direct code-edit capability in ChatGPT is not verified or implemented.",
-    "full_suite": "341 passed, 7 deselected"
+    "full_suite": "365 passed, 7 deselected"
   },
   "automatic_narration_guard": {
     "status": "IMPLEMENTED",
@@ -559,12 +559,31 @@
     "next": "Align picture duration with real narration and verify real audio and video; headless Flow is not integrated."
   },
   "comfyui": {
-    "status": "PARTIAL",
-    "implementation": "Local-only ComfyUI checkpoint discovery and fixed built-in 512px image workflow with media-bin import; user starts the request in Crew.",
-    "fixture": "Mock ComfyUI HTTP service verified checkpoint list, queue, history, image import and missing-checkpoint rejection.",
-    "browser": "In isolated Studio, Find models showed the real unavailable-server message.",
-    "live": "No ComfyUI server was reachable at 127.0.0.1:8188; no real inference or model quality verified.",
-    "hardware": "Intel Iris Xe; system RAM 16.8 GB; free C drive approximately 31 GB at check.",
-    "limitations": "Still image only, compatible checkpoint must be installed separately, not yet integrated into automatic video production; a queued ComfyUI job may continue after timeout."
+    "status": "LIVE_LOCAL_MODEL",
+    "implementation": "Loopback-only ComfyUI client with status/checkpoints, explicit Desktop launch, background jobs with queue/history polling, fixed built-in-node graph, media-bin import, per-shot storyboard with optional FFmpeg camera move, and one-prompt production image_style=comfy. Client-supplied workflows and API nodes are rejected.",
+    "routes": [
+      "GET /api/studio/comfy/status",
+      "GET /api/studio/comfy/checkpoints",
+      "POST /api/studio/comfy/launch",
+      "POST /api/studio/comfy/jobs",
+      "GET /api/studio/comfy/jobs/{id}",
+      "POST /api/studio/comfy/image"
+    ],
+    "agents": [
+      "studio.comfy_status",
+      "studio.comfy_image",
+      "studio.comfy_storyboard"
+    ],
+    "fixture": "tests/studio/test_comfy.py: 20 tests for status, queue, job phases, checkpoint limits, import, failure paths, storyboard placement and cleanup. Full suite 365 passed, 7 deselected in 94.11 s; Ruff clean.",
+    "live": "Isolated ComfyUI 0.47.0 on 127.0.0.1:8199 (separate .tmp checkout, Python 3.14.7, torch 2.15.0+cpu, SD 1.5 fp16, CreativeML Open RAIL-M). Studio job 512x512 at 8 steps took 187.52 s and imported 319,906 bytes. Agent image at 6 steps reported 155.9 s. Agent storyboard produced 2 shots at 432x768, 2 animated clips and 210 frames in 301.94 s; FFmpeg rendered 1080x1920 H.264, 7.0 s, 1,158,107 bytes. Five ComfyUI prompts executed.",
+    "browser": "Isolated Studio on 127.0.0.1:8140 showed ONLINE (0.47.0, cpu), auto-selected the single checkpoint, lowered steps to 8 on CPU, enabled image generation from the brief and disabled storyboard building on a non-empty timeline with an explanatory note. No console messages or page errors. Physical pointer/keyboard input did not reach the preview harness; state was exercised through the page handlers.",
+    "hardware": "Intel Core i5-1245U, 15.7 GB RAM, no CUDA GPU; C free 21.7 GB after the rig. CPU image time about 150 s at 432x768 and 6 steps.",
+    "evidence": [
+      "docs/mission/comfyui-live-2026-12-07.json",
+      "docs/mission/comfyui-storyboard-render-2026-12-07.json",
+      "scripts/qa/comfy_check.py"
+    ],
+    "limitations": "Comfy Desktop is installed but its first-run setup was never completed, so the live run used the disposable .tmp checkout. Still images with a local camera move, no AI video. SD 1.5 at 6 steps is compositionally rough. The fixture crew draft means the text/crew stage was not live. A full produce_video run with a free text provider and SAPI narration still needs a live test.",
+    "next": "Set up Comfy Desktop once or point FACELESS_COMFY_URL at a running server, configure a free text provider in an isolated run, then exercise studio.produce_video with image_style=comfy and local narration end to end on 4-8 shots."
   }
 }

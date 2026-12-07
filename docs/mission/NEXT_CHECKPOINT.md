@@ -1,6 +1,99 @@
 # Next Checkpoint
 
-## ComfyUI: lokales Bild · 07.12.2026
+## ComfyUI für Agenten und Produktion · 07.12.2026
+
+ComfyUI ist jetzt ein vollständiger lokaler Bildpfad im Studio, nicht nur eine
+Checkpoint-Abfrage. Der Client spricht ausschließlich Loopback-HTTP an, listet
+installierte Checkpoints, startet die installierte Comfy Desktop auf expliziten
+Klick, nimmt Bilder als Hintergrundjob an, pollt Queue und Historie und importiert
+das Ergebnis in die Mediathek. Ein fester Graph aus Standardknoten wird serverseitig
+gebaut; eigene Workflows, API-Nodes und Client-Graphen werden nie angenommen.
+
+- Routen: `GET /api/studio/comfy/status`, `GET /api/studio/comfy/checkpoints`,
+  `POST /api/studio/comfy/launch`, `POST /api/studio/comfy/jobs`,
+  `GET /api/studio/comfy/jobs/{id}`, `POST /api/studio/comfy/image`.
+- Agenten: `studio.comfy_status`, `studio.comfy_image` und
+  `studio.comfy_storyboard` erscheinen im Control-Katalog und in der MCP-Bridge.
+- Produktion: `studio.produce_video` akzeptiert `image_style=comfy` sowie
+  Checkpoint, Schritte und Animation; der Storyboard-Schritt erzeugt ein Bild
+  pro Shot, animiert es optional mit FFmpeg und platziert es auf einer leeren
+  Timeline. Bei einem Fehler werden importierte Assets aufgeräumt.
+- UI: Crew-Panel mit Status-Badge, Checkpoint, Schritten, Prüfen/Starten und
+  einem Testbild aus dem Briefing; Storyboard-Stil „ComfyUI images (local model)“
+  und Visuals-Auswahl in der automatischen Produktion. Auf CPU-Geräten setzt
+  das Panel die Schritte einmalig auf 8 und wählt einen einzelnen Checkpoint
+  automatisch; eine bewusste Änderung durch den Nutzer bleibt erhalten.
+
+### Echte Läufe
+
+Ein isoliertes ComfyUI 0.47.0 lag unter `.tmp/comfy-rig` (eigener Checkout,
+Python 3.14.7, Torch 2.15.0+cpu) auf `127.0.0.1:8199`. Verwendet wurde
+`v1-5-pruned-emaonly-fp16.safetensors` (2,0 GB, Metadaten: Stable Diffusion 1.5,
+CreativeML Open RAIL-M). Das Studio lief isoliert auf `127.0.0.1:8140` mit
+`FACELESS_COMFY_URL=http://127.0.0.1:8199`.
+
+- Einzelbild über die Studio-Jobroute: 512×512, 8 Schritte, **187,52 s**,
+  319.906 Bytes; gespeicherte Pixel 512×512. [Nachweis](comfyui-live-2026-12-07.json)
+- Agentenwerkzeug `studio.comfy_image`: 512×512, 6 Schritte, Event meldet
+  **155,9 s**, Asset `asset_a97f937057b3` (425.897 Bytes).
+- Agentenwerkzeug `studio.comfy_storyboard`: 2 Shots, 432×768, 6 Schritte,
+  **301,94 s**, 2 PNGs und 2 animierte MP4-Clips, 210 Frames auf der Timeline.
+- FFmpeg-Render: **1080×1920, 30 fps, 7,0 s, 2 Clips, H.264, 1.158.107 Bytes**,
+  SHA-256 `9a428179…651983e`; zwei extrahierte Frames zeigen echte ComfyUI-Bilder.
+  [Storyboard-, Agenten- und Render-Nachweis](comfyui-storyboard-render-2026-12-07.json)
+- ComfyUI führte fünf Prompts aus; das Serverlog meldet 188,57/182,85/150,72/
+  151,52/138,57 s. Der Lauf war CPU-only.
+
+Die Crew-Vorlage für den Storyboard-Lauf war eine Fixture-Zeile in der isolierten
+State-DB, weil dort kein Textprovider konfiguriert war. Das Modell, die Bilder,
+Animation und der Render sind echt; der Text-/Rollenlauf ist es nicht.
+
+### Tests und Browser
+
+`tests/studio/test_comfy.py` enthält 20 Tests für Status, Queue, Jobphasen,
+Checkpoint-Grenzen, Import, Fehler und Storyboard-Aufräumen. Die volle Suite
+meldete **365 passed, 7 deselected in 94,11 s**; Ruff meldete „All checks passed“.
+Das getrackte Werkzeug `scripts/qa/comfy_check.py` wiederholt den echten
+Bildlauf und schreibt Version, Gerät, Checkpoint, Dauer und Pixelgröße als JSON.
+
+Im isolierten Browser zeigte das Crew-Panel `ONLINE` mit ComfyUI 0.47.0 und cpu,
+wählte den einzigen Checkpoint automatisch, setzte die Schritte auf 8 und
+aktivierte „Generate image from brief“. Der Storyboard-Knopf war nach dem
+Platzieren der Clips deaktiviert und erklärte, dass eine leere Timeline nötig ist.
+Es gab keine Konsolenmeldungen oder Seitenfehler. Physische Pointer- und
+Tastatureingaben erreichten die Vorschau in dieser Sitzung nicht; die
+Zustandswechsel wurden über dieselben Seiten-Handler ausgelöst, die ein Klick
+verwendet.
+
+### Grenzen
+
+- Comfy Desktop 1.2.4 ist installiert, wurde aber nie durch den Erststart-Assistenten
+eingerichtet. Der echte Lauf nutzt deshalb den separaten `.tmp`-Checkout; die
+Desktop-Exe wird nur auf ausdrücklichen Klick gestartet.
+- CPU-Inferenz ist langsam (ca. 150 s pro 432×768-Bild bei 6 Schritten). SD 1.5
+bei 6 Schritten liefert grobe Kompositionen; das ist ein echter Modelllauf, keine
+Qualitätszusage.
+- Es entstehen Stillbilder mit lokaler Kamerafahrt, kein KI-Video. Ein AI-Video-
+Modell ist nicht angebunden.
+- Der automatische Komplettlauf mit freiem Textprovider, SAPI-Narration und
+`image_style=comfy` wurde nicht live ausgeführt; die Verdrahtung ist durch
+Fixtures abgedeckt.
+
+**Nächster Schritt:** Comfy Desktop einmal einrichten oder `FACELESS_COMFY_URL`
+auf einen laufenden Server zeigen, dann mit einem konfigurierten freien
+Textprovider `studio.produce_video` mit `image_style=comfy` und lokaler Narration
+end-to-end messen (4–8 Shots, Zeitbudget, Ton-Bild-Abgleich).
+
+Verwendete Repositories/Modelle:
+[ComfyUI](https://github.com/Comfy-Org/ComfyUI),
+[SD-1.5-Archiv](https://huggingface.co/Comfy-Org/stable-diffusion-v1-5-archive),
+[CreativeML-Open-RAIL-M-Lizenz](https://huggingface.co/spaces/CompVis/stable-diffusion-license).
+
+## ComfyUI: lokales Bild · 07.12.2026 — überholt
+
+> Überholt durch den Abschnitt „ComfyUI für Agenten und Produktion“: Es gibt
+> inzwischen echte Modellläufe, Agentenwerkzeuge, Storyboard-Platzierung und
+> einen Render. Der folgende Text beschreibt den früheren Zwischenstand.
 
 Der Crew-Bereich kann Checkpoints eines lokalen ComfyUI auf Port 8188 abrufen
 und ein 512×512-Bild mit einem festen Workflow aus Standardknoten erzeugen. Das
