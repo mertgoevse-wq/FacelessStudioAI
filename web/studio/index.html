@@ -410,6 +410,14 @@
           <label class="crew-mode production-voice"><input type="checkbox" id="produceNarration" checked> Include local narration</label>
           <label class="crew-mode production-voice"><input type="checkbox" id="produceScriptMode"> Treat input as narration script (automatic production)</label>
           <p class="crew-note">Script mode uses your text for narration; the crew plans its visuals and sound. Stage labels and timecodes may be removed.</p>
+          <label class="crew-mode production-voice">Visuals
+            <select id="produceVisualStyle">
+              <option value="motion">Local illustrated motion</option>
+              <option value="comfy">ComfyUI images (local checkpoint)</option>
+              <option value="cards">Shot notes</option>
+            </select>
+          </label>
+          <p class="crew-note" id="produceVisualNote">Illustrated motion needs no model. ComfyUI images use the checkpoint selected below for every shot.</p>
           <label class="crew-mode production-voice"><input type="checkbox" id="producePlanWriter"> Use ChatGPT plan for writing</label>
           <div class="crew-storyboard" id="productionPlanOptions" hidden>
             <label class="field" for="productionPlanModel">Writer model</label>
@@ -422,14 +430,22 @@
             <a class="btn small" id="productionDownload" download hidden>Download MP4</a>
           </section>
           <p id="draftStatus" class="crew-status" role="status">Ready for your brief</p>
-          <section class="crew-storyboard" aria-label="Local ComfyUI image">
-            <label class="field" for="comfyCheckpoint">Local ComfyUI checkpoint</label>
+          <section class="crew-storyboard comfy-panel" aria-label="Local ComfyUI image generation">
+            <div class="crew-subhead">
+              <label class="field" for="comfyCheckpoint">Local ComfyUI checkpoint</label>
+              <span class="badge warn" id="comfyBadge">UNCHECKED</span>
+            </div>
             <select id="comfyCheckpoint"><option value="">Check local ComfyUI</option></select>
+            <div class="comfy-quality">
+              <label for="comfySteps">Steps</label>
+              <input id="comfySteps" type="number" min="4" max="60" value="20">
+            </div>
             <div class="draft-actions">
-              <button type="button" class="btn small" id="comfyRefresh">Find models</button>
+              <button type="button" class="btn small" id="comfyRefresh">Check ComfyUI</button>
+              <button type="button" class="btn small" id="comfyLaunch" hidden>Start ComfyUI</button>
               <button type="button" class="btn small" id="comfyGenerate" disabled>Generate image from brief</button>
             </div>
-            <p class="crew-note" id="comfyStatus" role="status">Requires ComfyUI at localhost:8188 and a compatible Stable Diffusion checkpoint. Generates a 512 × 512 image in the media bin.</p>
+            <p class="crew-note" id="comfyStatus" role="status">Local ComfyUI on 127.0.0.1:8188. Images and animated shot clips stay in this Studio.</p>
           </section>
           <ul id="draftCrew" class="crew-list" aria-label="Crew activity"></ul>
           <div class="crew-storyboard" id="draftStoryboardPanel" hidden>
@@ -438,6 +454,7 @@
               <option value="cards">Shot notes</option>
               <option value="illustrated">Offline illustrations</option>
               <option value="motion">Offline motion preview</option>
+              <option value="comfy">ComfyUI images (local model)</option>
             </select>
             <button type="button" class="btn small" id="draftStoryboard">Build storyboard</button>
             <p class="crew-note" id="draftStoryboardNote">Place editable shot cards on an empty timeline.</p>
@@ -577,6 +594,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=70"></script>
+  <script type="module" src="app.js?v=71"></script>
 </body>
 </html>

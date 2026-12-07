@@ -22,6 +22,7 @@ const STORYBOARD_STYLES = {
   cards: ["Place editable shot cards on an empty timeline.", "Building storyboard…", "shot cards"],
   illustrated: ["Generate a stylized still per shot on this device.", "Creating local illustrations…", "illustrated shots"],
   motion: ["Animate local illustrations as silent clips.", "Rendering local motion shots…", "animated shots"],
+  comfy: ["Generate one ComfyUI image per shot, then animate locally.", "Generating ComfyUI shot images; the first image can take minutes…", "ComfyUI shots"],
 };
 
 export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline }) {
@@ -88,11 +89,19 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     flowShotsPanel.hidden = draft?.status !== "done";
     const timeline = getTimeline();
     storyboardPanel.hidden = draft?.status !== "done";
-    storyboard.disabled = actionInFlight || productionActive || timeline?.project_id !== projectId || Boolean(timeline?.clips.length);
-    storyboardStyle.disabled = storyboard.disabled;
+    const comfyStyle = storyboardStyle.value === "comfy";
+    const comfyCheckpoint = $("comfyCheckpoint")?.value || "";
+    storyboard.disabled = actionInFlight || productionActive || timeline?.project_id !== projectId
+      || Boolean(timeline?.clips.length) || (comfyStyle && !comfyCheckpoint);
+    storyboardStyle.disabled = actionInFlight || productionActive
+      || timeline?.project_id !== projectId || Boolean(timeline?.clips.length);
     storyboardNote.textContent = timeline?.clips.length
       ? "Render the sequence or clear the timeline to build a new storyboard."
-      : STORYBOARD_STYLES[storyboardStyle.value][0];
+      : comfyStyle && !comfyCheckpoint
+        ? "Select a ComfyUI checkpoint above before generating shot images."
+        : comfyStyle
+          ? `One local image per shot with ${comfyCheckpoint} at ${Number($("comfySteps")?.value) || 20} steps, then a local camera move.`
+          : STORYBOARD_STYLES[storyboardStyle.value][0];
     narrationPanel.hidden = draft?.status !== "done";
     narrationText.disabled = actionInFlight;
     narrate.disabled = !projectId || actionInFlight || productionActive || draft?.status !== "done"
@@ -388,11 +397,20 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     try {
       const placed = await api(`${endpoint(id)}/${encodeURIComponent(draft.id)}/storyboard`, {
         method: "POST",
-        body: JSON.stringify({ revision, style }),
+        body: JSON.stringify({
+          revision,
+          style,
+          ...(style === "comfy" ? {
+            comfy_checkpoint: $("comfyCheckpoint").value,
+            comfy_steps: Number($("comfySteps").value) || 20,
+            comfy_animate: true,
+          } : {}),
+        }),
       });
       if (id !== projectId) return;
       await refreshTimeline(id);
-      if (id === projectId) status.textContent = `${placed.shots} ${label} placed. Ready to render.`;
+      const warning = placed.warnings?.length ? ` ${placed.warnings[0]}` : "";
+      if (id === projectId) status.textContent = `${placed.shots} ${label} placed.${warning} Ready to render.`;
     } catch (error) {
       if (id === projectId) status.textContent = error.message;
     } finally {
@@ -415,6 +433,9 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   storyboard.addEventListener("click", () => void placeStoryboard());
   storyboardStyle.addEventListener("change", controls);
   parallel.addEventListener("change", renderCrew);
+  document.addEventListener("comfy-status", controls);
+  $("comfyCheckpoint").addEventListener("change", controls);
+  $("comfySteps").addEventListener("input", controls);
   template.addEventListener("change", () => {
     const text = TEMPLATES[template.value];
     if (!text) return;

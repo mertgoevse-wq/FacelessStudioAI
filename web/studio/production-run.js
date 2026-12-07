@@ -1,13 +1,19 @@
-const stages = [
-  ["crew", "Parallel crew"], ["motion", "Illustrated motion"],
-  ["narration", "Local voice"], ["render", "MP4 export"],
-];
 const terminal = new Set(["done", "failed", "cancelled"]);
+function stages(visualStyle) {
+  return [
+    ["crew", "Parallel crew"],
+    ["motion", visualStyle === "comfy" ? "ComfyUI images"
+      : visualStyle === "cards" ? "Shot cards" : "Illustrated motion"],
+    ["narration", "Local voice"], ["render", "MP4 export"],
+  ];
+}
 
 export function createProductionRun({ $, api, el, getTimeline, onReady, onActive }) {
   const start = $("produceFilm");
   const voice = $("produceNarration");
   const scriptMode = $("produceScriptMode");
+  const visualStyle = $("produceVisualStyle");
+  const visualNote = $("produceVisualNote");
   const usePlan = $("producePlanWriter");
   const planOptions = $("productionPlanOptions");
   const planModel = $("productionPlanModel");
@@ -26,15 +32,27 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   function display() {
     const active = Boolean(starting || run && !terminal.has(run.phase));
     const timeline = getTimeline();
+    const comfy = visualStyle.value === "comfy";
+    const checkpoint = $("comfyCheckpoint")?.value || "";
+    const steps = Number($("comfySteps")?.value) || 20;
     start.disabled = active || !timeline || timeline.project_id !== projectId || Boolean(timeline.clips.length)
-      || brief.value.trim().length < 5 || usePlan.checked && !planModel.value;
+      || brief.value.trim().length < 5 || (usePlan.checked && !planModel.value)
+      || (comfy && !checkpoint);
     voice.disabled = active;
     scriptMode.disabled = active;
+    visualStyle.disabled = active;
     usePlan.disabled = planModel.disabled = active;
     planOptions.hidden = !usePlan.checked;
+    visualNote.textContent = comfy
+      ? checkpoint
+        ? `One ComfyUI image per shot with ${checkpoint} at ${steps} steps. Runs locally and can take several minutes.`
+        : "Select a ComfyUI checkpoint in the Crew panel before producing with ComfyUI."
+      : visualStyle.value === "cards"
+        ? "Editable shot cards are placed without image generation."
+        : "Illustrated motion is generated locally without a model.";
     onActive(active);
     progress.hidden = !run;
-    const activeStages = stages.filter(([id]) => id !== "narration" || run?.narration !== false);
+    const activeStages = stages(visualStyle.value).filter(([id]) => id !== "narration" || run?.narration !== false);
     const current = activeStages.findIndex(([id]) => id === run?.phase);
     list.replaceChildren(...activeStages.map(([id, name], index) => {
       const step = el("li", "production-step", name);
@@ -88,6 +106,12 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
           brief: brief.value.trim(), revision, narration: voice.checked,
           input_mode: scriptMode.checked ? "script" : "brief",
           chatgpt_writer: usePlan.checked ? planModel.value : null,
+          image_style: visualStyle.value,
+          ...(visualStyle.value === "comfy" ? {
+            comfy_checkpoint: $("comfyCheckpoint").value,
+            comfy_steps: Number($("comfySteps").value) || 20,
+            comfy_animate: true,
+          } : {}),
         }),
       });
       if (id === projectId) run = response.run;
@@ -118,6 +142,10 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     }
   });
   brief.addEventListener("input", display);
+  visualStyle.addEventListener("change", display);
+  document.addEventListener("comfy-status", display);
+  $("comfyCheckpoint").addEventListener("change", display);
+  $("comfySteps").addEventListener("input", display);
   return {
     display,
     refresh: poll,

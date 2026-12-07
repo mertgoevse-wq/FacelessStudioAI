@@ -2,10 +2,10 @@
    Every value shown here comes from SQLite, ffprobe or the render receipt.
    No simulated progress, no placeholder clips, no invented measurements. */
 
-import { createWorkspaces } from "./workspaces.js?v=7";
-import { createProductionDraft } from "./production-draft.js?v=10";
-import { createProductionRun } from "./production-run.js?v=3";
-import { setupComfy } from "./comfy.js?v=1";
+import { createWorkspaces } from "./workspaces.js?v=8";
+import { createProductionDraft } from "./production-draft.js?v=11";
+import { createProductionRun } from "./production-run.js?v=4";
+import { setupComfy } from "./comfy.js?v=3";
 
 const state = {
   project: null,
@@ -40,7 +40,7 @@ const productionRun = createProductionRun({
   $, api, el, getTimeline: () => state.timeline, onReady: reloadStoryboard,
   onActive: productionDraft.setProductionActive,
 });
-setupComfy({ $, api, onImported: loadAssets });
+setupComfy({ $, api, onImported: loadAssets, getProject: () => state.project });
 
 async function reloadStoryboard(projectId) {
   await loadAssets();
