@@ -17,6 +17,17 @@ Ein frischer Checkout benötigt die Pakete aus `requirements.txt`.
 FFmpeg und FFprobe müssen im PATH liegen. Die KI-Verbindungen sind
 im Studio über **AI Accounts** erreichbar.
 
+Für einen ersten Film **Live Cinema → Crew → Produce video** auf einer
+leeren Sequenz öffnen. Studio teilt das Briefing auf fünf Rollen auf und
+setzt Shotplan, lokale Illustrationen, Kamerabewegung und auf Wunsch
+Windows-SAPI-Sprache zu einem MP4 zusammen. Die ChatGPT-Option nutzt für
+die Writer-Rolle einmalig das Kontingent des verknüpften Plans.
+
+**Google Flow shots** kopiert Prompts aus dem Shotplan und öffnet die
+Google-Flow-Oberfläche. Dort Modell, Format und Guthaben prüfen, den
+fertigen Clip herunterladen und über **Import generated clip** als Quelle
+für die Timeline übernehmen. [Google Flow](https://flow.google.com/)
+
 Unter **Live Cinema → Crew** kannst du mit einem Briefing oder einer
 Prompt-Vorlage starten. Die Oberfläche zeigt laufende Rollen und ihre
 gespeicherten Ergebnisse. **Build storyboard** legt aus dem Shotplan

@@ -486,6 +486,11 @@
           </div>
           <p id="chatgpt-notice" class="empty" role="status" hidden></p>
           <ul id="chatgpt-model-list" hidden aria-label="Verfügbare ChatGPT-Modelle"></ul>
+          <div class="actions" id="chatgpt-plan-test" hidden>
+            <label for="chatgpt-plan-model">ChatGPT-Planmodell</label>
+            <select id="chatgpt-plan-model"></select>
+            <button type="button" class="secondary" id="chatgpt-plan-run">Plan-Inferenz testen</button>
+          </div>
         </div>
         <h3>Codex App Server</h3>
         <p>Der Verbindungstest startet den lokalen Codex App Server mit einem temporären Profil.</p>
@@ -595,6 +600,7 @@
           <button id="discover-btn" type="button" class="secondary" disabled>
             Modelle laden
           </button>
+          <button id="refresh-all-catalogs" type="button" class="secondary">Verbundene Kataloge aktualisieren</button>
           <button id="test-btn" type="button" class="secondary" disabled>
             Inferenztest
           </button>
@@ -626,7 +632,14 @@
           <div id="model-summary" class="meta model-summary"></div>
           <label for="model-filter">Modelle filtern</label>
           <input id="model-filter" type="search" placeholder="Modell-ID, z. B. nemotron" autocomplete="off">
+          <label for="model-prefix" id="model-prefix-label" hidden>OmniRoute-Modellgruppe</label>
+          <select id="model-prefix" hidden></select>
           <div id="models-list" class="models"></div>
+          <div class="actions" id="model-paging" hidden>
+            <button type="button" id="models-back" class="secondary">Zurück</button>
+            <output id="model-page-label"></output>
+            <button type="button" id="models-next" class="secondary">Weiter</button>
+          </div>
           <div class="actions" id="select-actions" hidden>
             <button id="select-btn" type="button">
               Ausgewähltes Modell übernehmen
@@ -687,7 +700,7 @@
       </section>
     </main>
 
-    <script type="module" src="chatgpt-account.js"></script>
+    <script type="module" src="chatgpt-account.js?v=2"></script>
     <script>
       "use strict";
 
@@ -720,6 +733,10 @@
       const modelSummary = $("model-summary");
       const modelsList = $("models-list");
       const modelFilter = $("model-filter");
+      const modelPrefix = $("model-prefix");
+      let modelPage = 0;
+      let groupedModels = null;
+      let groupedProvider = null;
       const selectActions = $("select-actions");
       const selectBtn = $("select-btn");
       const presetNote = $("preset-note");
@@ -1266,6 +1283,7 @@
           api("GET", `/api/providers/${provider.provider_id}`),
           api("GET", `/api/providers/${provider.provider_id}/models`),
         ]);
+        if (activeProvider()?.provider_id !== provider.provider_id) return;
         state.discoveredModels = modelsData.models || [];
         if (providerData.provider.selected_model) {
           setStep(6, "done");
@@ -1400,6 +1418,7 @@
             "POST",
             `/api/providers/${provider.provider_id}/discover`,
           );
+          if (activeProvider()?.provider_id !== provider.provider_id) return;
           state.discoveredModels = data.models;
           setStep(5, "done");
           log(`${data.models.length} Modelle gefunden.`);
@@ -1410,6 +1429,34 @@
           setProviderHealth(provider.provider_id, "unavailable", error.message);
           log(`Discovery-Fehler: ${error.message}`);
           throw error;
+        }
+      }
+
+      async function refreshAllCatalogs() {
+        const button = $("refresh-all-catalogs");
+        button.disabled = true;
+        const providers = state.providers.filter((provider) => provider.has_credential);
+        const results = [];
+        try {
+          for (let index = 0; index < providers.length; index += 3) {
+            const batch = await Promise.all(providers.slice(index, index + 3).map(async (provider) => {
+              try {
+                const data = await api("POST", `/api/providers/${encodeURIComponent(provider.provider_id)}/discover`);
+                return `${provider.display_name}: ${data.models.length} Modelle`;
+              } catch (error) {
+                return `${provider.display_name}: Aktualisierung fehlgeschlagen (${error.message})`;
+              }
+            }));
+            results.push(...batch);
+          }
+          await refreshProviders();
+          await refreshModels();
+          const accountModels = $("chatgpt-models");
+          if (!accountModels.closest("[hidden]") && !accountModels.disabled) accountModels.click();
+          showResult(results.join("\n") || "Keine verbundenen Anbieter für die Aktualisierung.");
+          for (const result of results) log(result);
+        } finally {
+          button.disabled = false;
         }
       }
 
@@ -1460,16 +1507,42 @@
         modelsList.innerHTML = "";
         const provider = activeProvider();
         const models = state.discoveredModels;
+        const gateway = provider?.provider_id === "omniroute";
+        if (models !== groupedModels || provider?.provider_id !== groupedProvider) {
+          const previous = groupedProvider === provider?.provider_id ? modelPrefix.value : "";
+          groupedModels = models;
+          groupedProvider = provider?.provider_id;
+          modelPage = 0;
+          const namespaces = new Map();
+          if (gateway) for (const model of models) {
+            const prefix = model.model_id.includes("/") ? model.model_id.split("/", 1)[0] : "Ohne Präfix";
+            namespaces.set(prefix, (namespaces.get(prefix) || 0) + 1);
+          }
+          modelPrefix.replaceChildren(new Option("Alle Modellgruppen", ""), ...Array.from(namespaces)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([prefix, count]) => new Option(`${prefix} (${count})`, prefix)));
+          if (namespaces.has(previous)) modelPrefix.value = previous;
+        }
+        modelPrefix.hidden = $("model-prefix-label").hidden = !gateway;
         if (!models.length) {
           selectActions.hidden = true;
+          $("model-paging").hidden = true;
           modelSummary.textContent = provider
             ? "Keine Modelle gespeichert — Discovery ausführen."
             : "";
           return;
         }
         const filter = modelFilter.value.trim().toLowerCase();
-        const matches = models.filter((model) => model.model_id.toLowerCase().includes(filter));
-        const displayed = matches.slice(0, 80);
+        const prefix = gateway ? modelPrefix.value : "";
+        const matches = models.filter((model) => model.model_id.toLowerCase().includes(filter)
+          && (!prefix || (prefix === "Ohne Präfix" ? !model.model_id.includes("/") : model.model_id.startsWith(`${prefix}/`))));
+        const pages = Math.max(1, Math.ceil(matches.length / 80));
+        modelPage = Math.min(modelPage, pages - 1);
+        const displayed = matches.slice(modelPage * 80, (modelPage + 1) * 80);
+        $("model-paging").hidden = pages <= 1;
+        $("models-back").disabled = modelPage === 0;
+        $("models-next").disabled = modelPage >= pages - 1;
+        $("model-page-label").textContent = `Seite ${modelPage + 1} von ${pages}`;
         for (const model of displayed) {
           const label = document.createElement("label");
           label.className = "model-option";
@@ -1889,7 +1962,11 @@
       }
 
       presetSelect.addEventListener("change", updatePresetNote);
-      modelFilter.addEventListener("input", renderModels);
+      modelFilter.addEventListener("input", () => { modelPage = 0; renderModels(); });
+      modelPrefix.addEventListener("change", () => { modelPage = 0; renderModels(); });
+      $("models-back").addEventListener("click", () => { modelPage -= 1; renderModels(); });
+      $("models-next").addEventListener("click", () => { modelPage += 1; renderModels(); });
+      $("refresh-all-catalogs").addEventListener("click", () => refreshAllCatalogs().catch((error) => showResult(error.message, true)));
       connectBtn.addEventListener("click", connectProvider);
       $("storage-save").addEventListener("click", saveStorage);
       $("storage-refresh").addEventListener("click", loadStorage);
@@ -1900,14 +1977,7 @@
         cleanupStorage(["temp"]),
       );
       healthBtn.addEventListener("click", () => runHealth().catch(() => {}));
-      discoverBtn.addEventListener("click", () => {
-        const providerId = activeProvider()?.provider_id;
-        runDiscovery()
-          .then(() => {
-            if (!["omniroute", "nvidia_nim"].includes(providerId)) return runInferenceTest();
-          })
-          .catch(() => {});
-      });
+      discoverBtn.addEventListener("click", () => runDiscovery().catch(() => {}));
       testBtn.addEventListener("click", runInferenceTest);
       streamBtn.addEventListener("click", runStreamTest);
       structuredBtn.addEventListener("click", runStructuredTest);

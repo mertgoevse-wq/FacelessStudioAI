@@ -71,6 +71,15 @@ def oauth(tmp_path):
                 {"slug": "example", "display_name": "Example", "visibility": "list"},
                 {"slug": "hidden", "display_name": "Hidden", "visibility": "hidden"},
             ]})
+        if request.url.path == "/v1/responses":
+            body = json.loads(request.content)
+            assert request.headers["Authorization"] == "Bearer access-fixture"
+            assert body["stream"] is True and body["store"] is False
+            assert body["model"] == "example" and body["input"][0]["content"] == "Reply with PONG"
+            return httpx.Response(200, text=(
+                'data: {"type":"response.output_text.delta","delta":"PONG"}\n\n'
+                'data: {"type":"response.completed","response":{"usage":{"input_tokens":4,"output_tokens":1}}}\n\n'
+            ))
         if request.url.path.endswith("/oauth/revoke"):
             assert parse_qs(request.content.decode())["token_type_hint"] == ["refresh_token"]
             return httpx.Response(200)
@@ -134,6 +143,19 @@ def test_official_chatgpt_flow_persists_identity_and_rotates_refresh_token(oauth
     assert reconnect["client_id"] == [CLIENT_ID]
     assert reconnect["ext_agent_host_id"] == query["ext_agent_host_id"]
     assert "agent_name_hint" not in reconnect
+
+
+def test_chatgpt_plan_inference_requires_visible_model_and_uses_stream(oauth):
+    local_client, browser, events, _options, _db = oauth
+    client = local_client()
+    assert complete(client, begin(client, browser)).status_code == 303
+    assert client.post("/api/chatgpt/prompt", json={"model": "hidden", "prompt": "Reply with PONG"}).status_code == 422
+    reply = client.post("/api/chatgpt/prompt", json={"model": "example", "prompt": "Reply with PONG"})
+    assert reply.status_code == 200
+    result = reply.json()
+    assert result["billing"] == "chatgpt_plan" and result["text"] == "PONG"
+    assert result["usage"] == {"input_tokens": 4, "output_tokens": 1}
+    assert sum(request.url.path == "/v1/responses" for request in events) == 1
 
 
 def test_auth_rejects_bad_state_and_nonce(oauth):

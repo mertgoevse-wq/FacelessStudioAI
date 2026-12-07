@@ -1,0 +1,34 @@
+{
+  "source": "User-visible Google Flow output, downloaded in Chrome",
+  "flow_model": "Omni 1.2 Flash",
+  "ui_selected_duration_s": 3,
+  "ui_selected_resolution": "720p",
+  "flow_credits_displayed_for_submission": 9,
+  "payment_purchase_made": false,
+  "original": {
+    "duration_s": 3.029333,
+    "size_bytes": 1824062,
+    "codec": "h264",
+    "width": 720,
+    "height": 1280,
+    "fps": "24/1",
+    "audio": true
+  },
+  "original_sha256": "c944a51999dc97aeea4c0e383edbbc4fb2c92660fbb2904a0e9900b1e85d0388",
+  "asset_probe_matches": true,
+  "studio_render": {
+    "duration_s": 3.0,
+    "size_bytes": 556413,
+    "codec": "h264",
+    "width": 720,
+    "height": 1280,
+    "fps": "24/1",
+    "audio": true
+  },
+  "revision": 2,
+  "clip_count": 1,
+  "download_verified": true,
+  "studio_monitor_played": true,
+  "studio_monitor_video_width": 720,
+  "page_errors": []
+}

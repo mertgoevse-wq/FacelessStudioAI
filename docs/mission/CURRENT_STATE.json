@@ -1,29 +1,35 @@
 {
   "product": "Faceless Studio AI",
   "version": "2.8.0",
-  "checkpoint": "2026-12-06",
+  "checkpoint": "2026-12-07",
   "session": {
     "engineer": "Codex",
     "git_policy": "local commits only, no push",
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "bc64e7a",
-    "last_stable_commit": "b24dc78",
-    "active_checkpoint": "narration-sapi-and-mcp-model-turn",
+    "last_stable_commit": "ee6e334",
+    "active_checkpoint": "one-prompt-chatgpt-flow-roundtrip",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
-      "status": "UNKNOWN",
-      "checked_at": "2026-12-06T14:20:00+01:00",
-      "last_known": {
-        "remaining_300m_percent": 8,
-        "remaining_10080m_percent": 52,
-        "recorded_at": "2026-12-06T12:00:00+01:00"
-      },
+      "status": "VERIFIED",
+      "remaining_300m_percent": 31,
+      "remaining_10080m_percent": 41,
+      "reset_300m_europe_berlin": "2026-12-07T18:32:09+01:00",
+      "reset_10080m_europe_berlin": "2026-12-10T16:51:19+01:00",
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "b24dc78 is the final audit-3 checkpoint on top of 6a25095, 644bdc7 and feature 0dc8363; this documentation commit follows it."
+    "head_note": "ee6e334 was the stable baseline before one-prompt production, ChatGPT plan inference and the real Flow round trip. Use git log for the latest checkpoint."
+  },
+  "one_prompt_production": {
+    "source_runtime": "http://127.0.0.1:8081/studio/",
+    "parallel_free_providers": ["nvidia_nim", "kilo", "pollinations"],
+    "browser_live_evidence": "docs/mission/one-prompt-live-2026-12-07.json",
+    "plan_writer_evidence": "docs/mission/chatgpt-writer-live-2026-12-07.json",
+    "catalog_refresh": "docs/mission/connected-catalogs-2026-12-07.json",
+    "full_suite": "340 passed, 7 deselected"
   },
   "crew_storyboard": {
     "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
@@ -49,11 +55,11 @@
     "evidence": "docs/mission/cinema-director-codex-session.png"
   },
   "chatgpt_account": {
-    "status": "PARTIAL",
-    "implementation": "Dynamic OAuth registration and reauthorization with PKCE and loopback; RS256, issuer, audience, expiry and nonce checks; DPAPI storage, refresh rotation, revocation and account-specific model discovery.",
-    "verified": "Browser UI and local authorization guards in the installed runtime. OAuth exchange, signed ID-token validation, persistence, refresh, model response and revocation exercised against mocked OpenAI responses.",
-    "pending": "Real user consent, live model discovery, inference and authenticated Codex session",
-    "evidence": "docs/mission/cinema-director-chatgpt.png"
+    "status": "LIVE_PLAN_INFERENCE",
+    "implementation": "DPAPI OAuth sign-in, model list, streamed public Responses API, opt-in writer in a one-prompt production.",
+    "verified": "Eight account-specific models; real PONG from GPT-6.2-Sol at 20 reported tokens; GPT-6.2-Sol also served as writer in an 8-second render.",
+    "pending": "Authenticated Codex App Server session",
+    "evidence": "docs/mission/studio-account-flow-2026-12-07.json"
   },
   "launcher": {
     "canonical": "desktop_launcher.py",
@@ -186,11 +192,13 @@
       "live_parallel_stability_evidence": "docs/mission/live-parallel-draft-stability-2026-12-05.json"
     },
     "google_flow": {
-      "status": "ASSISTED_HANDOFF_IMPLEMENTED",
+      "status": "LIVE_ASSISTED_ROUNDTRIP_VERIFIED",
       "route": "POST /api/studio/google-flow/handoff",
       "ui": "web/studio production draft panel, button \"Open Flow (assisted)\"",
       "behavior": "validates the brief locally, prepares a prompt, copies it and opens https://labs.google/fx/tools/flow in a new tab; sign-in and generation remain manual",
-      "not_claimed": "no Google Flow agent API, no account automation, no generated Flow video",
+      "live_roundtrip": "Google Flow Omni 1.2 Flash at 720p, vertical, three seconds, nine credits displayed, native Chrome generation and download, matching Studio import, render and program-monitor playback.",
+      "live_roundtrip_evidence": "docs/mission/flow-roundtrip-2026-12-07.json",
+      "pending": "Persistent character across distinct shots and unattended hosted generation",
       "test": "tests/studio/test_production_drafts.py::test_google_flow_handoff_is_explicitly_assisted",
       "browser_check": "Final PID 32188 Playwright run via scripts/qa/casting_flow_check.py: 11 provider cards, 91 role chips, 100 assignment rows; Flow returned HTTP 200, copied a prompt containing the brief to the clipboard, and opened a popup at https://flow.google.com/. No console or page errors.",
       "browser_evidence": "docs/mission/casting-flow-8080-2026-12-05.json",

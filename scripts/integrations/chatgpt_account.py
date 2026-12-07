@@ -59,6 +59,11 @@ class LoginRequest(BaseModel):
     account_id: str | None = Field(default=None, max_length=40)
 
 
+class PlanPrompt(BaseModel):
+    model: str = Field(min_length=1, max_length=120, pattern=r"^[a-zA-Z0-9._-]+$")
+    prompt: str = Field(min_length=1, max_length=8000)
+
+
 def _plan_permission(record: dict[str, Any]) -> bool:
     return PLAN_SCOPES.issubset(record.get("scopes", []))
 
@@ -261,7 +266,7 @@ class ChatGPTAccounts:
                     active = summary
             return {"active": active, "accounts": accounts, "login_status": self.login_status}
 
-    def models(self) -> list[dict[str, str]]:
+    def _plan_token(self) -> str:
         with self._records(write=True) as storage:
             record = storage["accounts"].get(storage["active"])
             if not record or not _plan_permission(record):
@@ -277,6 +282,12 @@ class ChatGPTAccounts:
             access_token = record["access_token"] if _plan_permission(record) else None
         if access_token is None:
             raise HTTPException(403, "OpenAI hat die Berechtigung zur ChatGPT-Plan-Nutzung entzogen.")
+        return access_token
+
+    def models(self) -> list[dict[str, str]]:
+        return self._models(self._plan_token())
+
+    def _models(self, access_token: str) -> list[dict[str, str]]:
         response = self._request("GET", f"{RESOURCE}/models", token=access_token)
         if response.status_code in (401, 403):
             raise OAuthError("OpenAI hat den Modellzugriff abgelehnt. Prüfe die Kontofreigabe.")
@@ -292,6 +303,55 @@ class ChatGPTAccounts:
             for model in models if isinstance(model, dict) and model.get("visibility") == "list"
             and isinstance(model.get("slug"), str) and isinstance(model.get("display_name"), str)
         ]
+
+    def prompt(self, body: PlanPrompt, *, output_limit: int = 256) -> dict[str, Any]:
+        token = self._plan_token()
+        if body.model not in {model["slug"] for model in self._models(token)}:
+            raise HTTPException(422, "Wähle ein freigegebenes Modell aus diesem ChatGPT-Konto.")
+        payload = {
+            "model": body.model, "input": [{"role": "user", "content": body.prompt}],
+            "store": False, "stream": True, "max_output_tokens": output_limit,
+        }
+        parts: list[str] = []
+        started = time.monotonic()
+        with (
+            httpx.Client(timeout=45, trust_env=False, transport=self.transport) as client,
+            client.stream(
+                "POST", f"{RESOURCE}/responses", json=payload, headers={"Authorization": f"Bearer {token}"},
+            ) as response,
+        ):
+            if response.status_code in (401, 403):
+                raise HTTPException(403, "Die ChatGPT-Plan-Inferenz wurde für dieses Konto abgelehnt.")
+            if response.status_code == 429:
+                raise HTTPException(429, "ChatGPT-Nutzungslimit erreicht.")
+            if response.is_error:
+                raise HTTPException(response.status_code, "Der ChatGPT-Plan hat die Modellanfrage abgelehnt.")
+            for line in response.iter_lines():
+                if not line.startswith("data: ") or line == "data: [DONE]":
+                    continue
+                event = json.loads(line[6:])
+                kind = event.get("type")
+                if kind == "response.output_text.delta":
+                    value = event.get("delta")
+                    if isinstance(value, str):
+                        parts.append(value)
+                elif kind == "response.completed":
+                    text = "".join(parts).strip()
+                    if not text:
+                        break
+                    document = event.get("response") or {}
+                    usage = document.get("usage") or {}
+                    return {
+                        "model": body.model, "text": text, "billing": "chatgpt_plan",
+                        "latency_ms": round((time.monotonic() - started) * 1000),
+                        "usage": {
+                            key: usage[key] for key in ("input_tokens", "output_tokens", "total_tokens")
+                            if isinstance(usage.get(key), int)
+                        },
+                    }
+                elif kind in {"error", "response.failed", "response.incomplete"}:
+                    break
+        raise OAuthError("Der ChatGPT-Plan hat keine vollständige Textantwort geliefert.")
 
     def logout(self) -> bool:
         with self.lock, self._records(write=True) as storage:
@@ -375,5 +435,15 @@ def register_chatgpt_routes(app: FastAPI, accounts: ChatGPTAccounts) -> None:
         local_origin(request, json_post=True)
         try:
             return {"revoked": accounts.logout()}
+        except (OSError, ProtectError, sqlite3.Error) as exc:
+            raise HTTPException(503, "Der lokale Kontospeicher ist nicht verfügbar.") from exc
+
+    @app.post("/api/chatgpt/prompt")
+    def prompt(body: PlanPrompt, request: Request) -> JSONResponse:
+        local_origin(request, json_post=True)
+        try:
+            return JSONResponse(accounts.prompt(body), headers={"Cache-Control": "no-store"})
+        except (httpx.HTTPError, ValueError) as exc:
+            raise HTTPException(502, "Die ChatGPT-Plan-Anfrage wurde nicht abgeschlossen.") from exc
         except (OSError, ProtectError, sqlite3.Error) as exc:
             raise HTTPException(503, "Der lokale Kontospeicher ist nicht verfügbar.") from exc

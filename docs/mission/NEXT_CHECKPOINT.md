@@ -1,5 +1,55 @@
 # Next Checkpoint
 
+## Ein-Prompt-Export, Google Flow und Modellkataloge · 07.12.2026
+
+**Live Cinema → Crew → Produce video** gilt für eine leere Timeline.
+Fünf Rollen planen parallel, Studio importiert animierte Einstellungen,
+platziert optional SAPI-Sprechertext und rendert. „Blue hour“ lief über
+NVIDIA NIM, Kilo und Pollinations und ergab **8 s H.264 mit Audio**. Abruf,
+Download und Reload wurden im Browser geprüft. Die lokale Steuerung
+bietet den gleichen Ablauf als `studio.produce_video` und
+`studio.production_status`.
+[Ein-Prompt-Nachweis](one-prompt-live-2026-12-07.json)
+
+Der Lauf „Paper leaves“ mit der ausdrücklich gewählten ChatGPT-Option
+setzte GPT-6.2-Sol als Writer ein und nutzte NVIDIA NIM und Kilo für die
+anderen Rollen. Resultat **8 s, drei Clips einschließlich Sprecherstimme**.
+Ein vorheriger Lauf mit nur zwei freien Routen brach beim Sound ab. Die
+Rollenwahl kann jetzt bei Bedarf ein weiteres kostenloses Modell desselben
+Providers versuchen.
+[Plan-Crew-Nachweis](chatgpt-writer-live-2026-12-07.json)
+
+**Google Flow wurde im angemeldeten Chrome-Fenster bedient.** Omni 1.2
+Flash erzeugte einen vertikalen Clip bei 720p. Die Oberfläche zeigte vor
+dem Einreichen **9 Guthabenpunkte** für eine Variante mit 3 Sekunden an.
+Der Download maß **3,029333 s, 720 × 1280, 24 fps, H.264 mit Audio**. Der
+Studio-Import stimmte per SHA-256 mit der Quelldatei überein. Studio
+renderte **3,000 s** und spielte das Ergebnis im Monitor ab. Der
+Shot-Handoff aus der Crew bereitet Einzelprompts vor. Generierung und
+Download laufen in der Flow-Oberfläche.
+[Messnachweis](flow-roundtrip-2026-12-07.json) ·
+[Studio-Export](flow-lantern-studio-2026-12-07.mp4)
+
+**Kataloge und Konto.** Im verbundenen Profil wurden Groq, NVIDIA NIM,
+OmniRoute, Pollinations und UnoRouter aktualisiert. OmniRoute meldete
+**16.732** sichtbare Modelle in 72 Präfixgruppen, darunter **11 Antigravity**.
+Die Kataloganzeige bleibt von der Inferenzfreigabe getrennt. ChatGPT
+meldete **8** Modelle. GPT-6.2-Sol beantwortete den UI-Test über den
+verknüpften Plan mit PONG in **1.353 ms**, gemeldet wurden **20 Tokens**.
+[Katalognachweis](connected-catalogs-2026-12-07.json) ·
+[Kontonachweis](studio-account-flow-2026-12-07.json) ·
+[OpenAI Responses API für Plan-Nutzung](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference)
+
+Der aktuelle Quellruntime wurde auf `http://127.0.0.1:8081/studio/` mit
+dem verbundenen Studio-Profil geprüft. **340 Tests bestanden, 7 abgewählt**.
+Ruff und JavaScript-Syntaxprüfungen liefen ohne Fehler.
+
+**Nächster Schritt.** Den Import eines Flow-Clips aus dem Shot-Handoff
+direkt mit einem ausgewählten Timeline-Clip verknüpfen und konsistente
+Figuren mit einem zweiten Shot im selben Flow-Projekt verifizieren.
+OmniRoute-Inferenz kann ergänzt werden, sobald ein konkreter, durchgängig
+kostenloser Upstream mit belastbarem Nachweis konfiguriert ist.
+
 ## Sprechertext, SAPI-Narration und MCP-Modell-Turn · 06.12.2026
 
 Ein abgeschlossener Draft zeigt seinen Writer-Voiceover als **editierbaren

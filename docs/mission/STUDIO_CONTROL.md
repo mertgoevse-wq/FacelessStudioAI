@@ -46,6 +46,12 @@ Ein lokaler Client kann diese Reihenfolge verwenden.
 einer Bildspur aus. Clip-ID, Timeline-Start, Dauer und Übergänge bleiben
 erhalten. Zulässige Medien stammen aus der lokalen Studiomediathek.
 
+`studio.produce_video` bündelt den Ablauf für eine leere Sequenz. Eingaben
+sind `brief`, die aktuelle `revision`, optional `narration` und optional
+`chatgpt_writer` als Modell-Slug eines freigegebenen ChatGPT-Kontos. Ohne
+diese Wahl nutzt die Crew ihre freien oder lokalen Routen. Der Status
+und die fertige MP4-Adresse kommen über `studio.production_status`.
+
 `studio.narrate_draft` erzeugt aus einem fertigen Draft lokale Sprache.
 Der Aufruf übernimmt `draft_id`, die aktuelle `revision` und optional
 `text`, `voice` und `rate`. Ohne `text` wird der gespeicherte

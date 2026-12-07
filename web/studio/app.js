@@ -2,8 +2,9 @@
    Every value shown here comes from SQLite, ffprobe or the render receipt.
    No simulated progress, no placeholder clips, no invented measurements. */
 
-import { createWorkspaces } from "./workspaces.js?v=6";
-import { createProductionDraft } from "./production-draft.js?v=7";
+import { createWorkspaces } from "./workspaces.js?v=7";
+import { createProductionDraft } from "./production-draft.js?v=9";
+import { createProductionRun } from "./production-run.js?v=2";
 
 const state = {
   project: null,
@@ -34,6 +35,10 @@ const workspaces = createWorkspaces({
 const productionDraft = createProductionDraft({
   $, api, el, getTimeline: () => state.timeline, refreshTimeline: reloadStoryboard,
 });
+const productionRun = createProductionRun({
+  $, api, el, getTimeline: () => state.timeline, onReady: reloadStoryboard,
+  onActive: productionDraft.setProductionActive,
+});
 
 async function reloadStoryboard(projectId) {
   await loadAssets();
@@ -47,7 +52,9 @@ async function reloadStoryboard(projectId) {
 
 function onProjectEvent(event) {
   if (event.project_id !== state.project?.id) return;
-  if (event.kind.startsWith("draft_") || event.kind === "narration_ready") {
+  if (event.kind === "production_stage") {
+    void productionRun.refresh();
+  } else if (event.kind.startsWith("draft_") || event.kind === "narration_ready") {
     void productionDraft.refresh();
   } else if (event.kind === "revision" && ["cinematographer", "agent", "narrator"].includes(event.agent)) {
     void reloadStoryboard(event.project_id).catch((error) => toast(error.message, true));
@@ -265,6 +272,7 @@ async function openProject(projectId) {
   state.latestRender = null;
   workspaces.update();
   productionDraft.setProject(project.id);
+  productionRun.setProject(project.id);
   $("projectMenu").hidden = true;
   setMonitorEmpty();
   await Promise.all([loadTimeline(true), loadRevisions(), loadLatestRender(), loadAssets()]);
@@ -325,6 +333,7 @@ async function loadTimeline(resetZoom = false) {
   const timeline = await api(`/api/studio/projects/${projectId}/timeline`);
   if (state.project.id !== projectId) return;
   state.timeline = timeline;
+  productionRun.display();
   productionDraft.updateSequence();
   updateHistoryControls();
   if (state.selectedClipId && !clipById(state.selectedClipId)) state.selectedClipId = null;

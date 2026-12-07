@@ -28,11 +28,12 @@ from studio.narration import (
     narrator_text,
 )
 from studio.service import StudioConflict, StudioNotFound, StudioService, _now
-from studio.storyboard import StoryboardStyle, build_storyboard
+from studio.storyboard import StoryboardStyle, build_storyboard, storyboard_shots
 
 ACTIVE = {"queued", "running", "cancelling"}
 LEASE_SECONDS = 900
 LOGGER = logging.getLogger(__name__)
+CrewWriter = Callable[[str], dict[str, Any]]
 TASKS = (
     ("writer", (
         "Write a concise opening hook and a timed voiceover or title-card script. "
@@ -195,7 +196,9 @@ class ProductionDrafts:
         draft["narration"]["clip_id"] = clips[0] if clips else None
         return draft
 
-    def start(self, project_id: str, brief: str, *, parallel: bool = False) -> dict[str, Any]:
+    def start(
+        self, project_id: str, brief: str, *, parallel: bool = False, writer: CrewWriter | None = None,
+    ) -> dict[str, Any]:
         project = self.studio.get_project(project_id)
         if len(brief.strip()) < 5:
             raise StudioConflict("Enter a production brief before starting a draft.")
@@ -223,7 +226,7 @@ class ProductionDrafts:
                 "SELECT * FROM production_drafts WHERE id = ?", (draft_id,),
             ).fetchone())
         threading.Thread(
-            target=self._run, args=(draft_id, project, brief.strip(), parallel),
+            target=self._run, args=(draft_id, project, brief.strip(), parallel, writer),
             name=f"draft-{draft_id[:8]}", daemon=True,
         ).start()
         return draft
@@ -251,10 +254,11 @@ class ProductionDrafts:
             return status == "running"
 
     def _run(
-        self, draft_id: str, project: dict[str, Any], brief: str, parallel: bool = False
+        self, draft_id: str, project: dict[str, Any], brief: str, parallel: bool = False,
+        writer: CrewWriter | None = None,
     ) -> None:
         if parallel:
-            self._run_parallel(draft_id, project, brief)
+            self._run_parallel(draft_id, project, brief, writer)
             return
         project_id = project["id"]
         results: list[dict[str, Any]] = []
@@ -312,7 +316,7 @@ class ProductionDrafts:
 
     def _execute_task(
         self, role: str, instruction: str, project: dict[str, Any], brief: str,
-        context: list[dict[str, Any]],
+        context: list[dict[str, Any]], writer: CrewWriter | None = None,
     ) -> dict[str, Any]:
         prompt = (
             f"{instruction}\nSequence canvas: {project['width']}×{project['height']}, {project['fps']} fps."
@@ -322,7 +326,9 @@ class ProductionDrafts:
         for completed in context:
             prompt += f"\n\n{completed['role']} draft:\n{completed['text']}"
         started = _now()
-        response = self.runtime.chat(prompt, role=role, max_tokens=4096)
+        response = writer(prompt) if role == "writer" and writer else self.runtime.chat(
+            prompt, role=role, max_tokens=4096,
+        )
         return self._task_result(role, response, started)
 
     @staticmethod
@@ -348,7 +354,9 @@ class ProductionDrafts:
             "reported_cost_usd": reported_cost(response.get("usage")),
         }
 
-    def _run_parallel(self, draft_id: str, project: dict[str, Any], brief: str) -> None:
+    def _run_parallel(
+        self, draft_id: str, project: dict[str, Any], brief: str, writer: CrewWriter | None = None,
+    ) -> None:
         project_id = project["id"]
         results: list[dict[str, Any]] = []
         role = "producer"
@@ -375,7 +383,7 @@ class ProductionDrafts:
                 with ThreadPoolExecutor(max_workers=len(group)) as pool:
                     futures = {
                         pool.submit(
-                            self._execute_task, item_role, instruction, project, brief, context
+                            self._execute_task, item_role, instruction, project, brief, context, writer,
                         ): item_role
                         for item_role, instruction in group
                     }
@@ -513,6 +521,35 @@ class ProductionDrafts:
             self.studio, self.studio.get_project(project_id), shot_plan, revision, style=style, brief=draft["brief"],
         )
 
+    def flow_shots(self, project_id: str, draft_id: str) -> dict:
+        draft = self.latest(project_id)
+        if not draft or draft["id"] != draft_id or draft["status"] != "done":
+            raise StudioConflict("Prepare a completed crew draft before exporting individual Flow prompts.")
+        project = self.studio.get_project(project_id)
+        aspect = project["width"] / project["height"]
+        format_name = "9:16" if aspect < .85 else "16:9" if aspect > 1.17 else "1:1"
+        plan = next((item["text"] for item in draft["results"] if item["role"] == "cinematographer"), "")
+        shots = [
+            {
+                "number": index,
+                "target_seconds": duration,
+                "prompt": (
+                    f"Create one cinematic shot in Google Flow. Target {duration:g} seconds, {format_name}. "
+                    "Use the same subject, wardrobe and visual palette as the other shots in this production. "
+                    "Use the provided reference character or ingredient if available. "
+                    "Keep the camera direction and key action explicit. Avoid unrequested typography or logos.\n\n"
+                    f"Production brief:\n{draft['brief']}\n\nShot {index}:\n{text}"
+                ),
+            }
+            for index, (text, duration) in enumerate(storyboard_shots(plan), 1)
+        ]
+        return {
+            "mode": "assisted",
+            "url": "https://flow.google.com/",
+            "format": format_name,
+            "shots": shots,
+        }
+
 
 def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     @app.get("/api/studio/projects/{project_id}/production-draft")
@@ -542,6 +579,11 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     def storyboard(project_id: str, draft_id: str, body: StoryboardRequest, request: Request) -> dict[str, Any]:
         local_origin(request, json_post=True)
         return drafts.storyboard(project_id, draft_id, body.revision, style=body.style)
+
+    @app.get("/api/studio/projects/{project_id}/production-draft/{draft_id}/flow-shots")
+    def flow_shots(project_id: str, draft_id: str, request: Request) -> dict:
+        local_origin(request)
+        return drafts.flow_shots(project_id, draft_id)
 
     @app.post("/api/studio/google-flow/handoff")
     def google_flow_handoff(body: FlowHandoffRequest, request: Request) -> dict[str, Any]:

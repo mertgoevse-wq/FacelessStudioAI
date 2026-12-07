@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceless Studio AI — Signal</title>
   <link rel="stylesheet" href="style.css?v=48">
-  <link rel="stylesheet" href="workspaces.css?v=9">
+  <link rel="stylesheet" href="workspaces.css?v=10">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true">
@@ -391,7 +391,8 @@
             </label>
             <p class="crew-note">Sends the brief and draft context to configured free or local text models.</p>
             <div class="draft-actions">
-              <button type="submit" class="btn small accent" id="draftStart" disabled>Start crew</button>
+              <button type="button" class="btn small accent" id="produceFilm" disabled>Produce video</button>
+              <button type="submit" class="btn small" id="draftStart" disabled>Start crew</button>
               <button type="button" class="btn small" id="draftCancel" hidden>Stop after request</button>
               <button type="button" class="btn small" id="draftFlow" disabled>Open Flow (assisted)</button>
             </div>
@@ -400,6 +401,18 @@
               <textarea rows="4" readonly></textarea>
             </label>
           </form>
+          <label class="crew-mode production-voice"><input type="checkbox" id="produceNarration" checked> Include local narration</label>
+          <label class="crew-mode production-voice"><input type="checkbox" id="producePlanWriter"> Use ChatGPT plan for writing</label>
+          <div class="crew-storyboard" id="productionPlanOptions" hidden>
+            <label class="field" for="productionPlanModel">Writer model</label>
+            <select id="productionPlanModel"></select>
+            <p class="crew-note" id="productionPlanNote" role="status">Uses the linked account’s allowance for one role.</p>
+          </div>
+          <section class="production-progress" id="productionProgress" aria-label="Automatic production" hidden>
+            <ol id="productionStages"></ol>
+            <p id="productionStatus" role="status"></p>
+            <a class="btn small" id="productionDownload" download hidden>Download MP4</a>
+          </section>
           <p id="draftStatus" class="crew-status" role="status">Ready for your brief</p>
           <ul id="draftCrew" class="crew-list" aria-label="Crew activity"></ul>
           <div class="crew-storyboard" id="draftStoryboardPanel" hidden>
@@ -420,6 +433,17 @@
             <p class="crew-note" id="draftNarrationNote">Windows SAPI reads this script locally and places it on the audio track.</p>
           </div>
           <div id="draftResults"></div>
+          <section class="crew-storyboard" id="flowShotsPanel" aria-label="Google Flow shot handoff" hidden>
+            <label class="field" for="flowShot">Google Flow shots</label>
+            <button type="button" class="btn small" id="loadFlowShots">Prepare shot prompts</button>
+            <select id="flowShot" hidden></select>
+            <textarea id="flowShotText" aria-label="Prepared shot prompt" rows="5" readonly hidden></textarea>
+            <div class="draft-actions">
+              <button type="button" class="btn small" id="openFlowShot" hidden>Copy shot and open Flow</button>
+              <button type="button" class="btn small" id="importFlowShot">Import generated clip</button>
+            </div>
+            <p class="crew-note" id="flowShotsNote" role="status">Generate in your Flow account, then download and import the result here.</p>
+          </section>
         </div>
       </aside>
 
@@ -531,6 +555,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=63"></script>
+  <script type="module" src="app.js?v=67"></script>
 </body>
 </html>

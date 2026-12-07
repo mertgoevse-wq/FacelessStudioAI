@@ -617,9 +617,10 @@ class ProviderService:
         preset = PRESETS.get(provider["preset_id"])
         available = [m.model_id for m in models]
         preferred = preset.preferred_model if preset else None
-        if provider_id == "omniroute" and provider.get("selected_model") in available:
-            preferred = provider["selected_model"]
-        selected = preferred if preferred in available else (available[0] if available else None)
+        previous = provider.get("selected_model")
+        selected = next((model for model in (previous, preferred) if model in available), None)
+        if selected is None and available:
+            selected = available[0]
         if selected:
             self.store.set_selected_model(provider_id, selected)
         self.store.append_event(provider_id, "discover", f"{len(models)} Modelle gefunden")

@@ -222,18 +222,18 @@ class ProviderRuntime:
 
     def _role_targets(
         self, role: str
-    ) -> tuple[list[tuple[str, str]], dict[str, CostDecision]]:
+    ) -> tuple[list[tuple[str, str]], dict[tuple[str, str], CostDecision]]:
         """Löst eine Studio-Rolle in höchstens vier kostenlose Ziele auf.
 
         Die Rollenmatrix ist nur der Katalog. Jeder Kandidat durchläuft hier
         dieselbe Kosten-, Auth- und Modellprüfung wie ein normaler Aufruf.
         """
         targets: list[tuple[str, str]] = []
-        decisions: dict[str, CostDecision] = {}
+        alternates: list[tuple[str, str]] = []
+        decisions: dict[tuple[str, str], CostDecision] = {}
+        providers: set[str] = set()
         for route in self.service.role_routes(role):
             provider_id = route["provider_id"]
-            if provider_id in decisions:
-                continue
             try:
                 provider_id, model, decision = self._target(
                     provider_id, model_id=route["model_id"], automatic=True
@@ -245,11 +245,18 @@ class ProviderRuntime:
                 NoModelSelectedError,
             ):
                 continue
-            targets.append((provider_id, model))
-            decisions[provider_id] = decision
+            target = provider_id, model
+            if target in decisions:
+                continue
+            decisions[target] = decision
+            if provider_id in providers:
+                alternates.append(target)
+            else:
+                providers.add(provider_id)
+                targets.append(target)
             if len(targets) >= 4:
                 break
-        return targets, decisions
+        return (targets + alternates)[:4], decisions
 
     def has_free_route(self) -> bool:
         targets, _ = self._targets()
@@ -545,8 +552,10 @@ class ProviderRuntime:
             raise ValueError("provider_ids und role dürfen nicht kombiniert werden.")
         role_applied = False
         role_fallback = False
+        role_decisions: dict[tuple[str, str], CostDecision] = {}
+        decisions: dict[str, CostDecision] = {}
         if role:
-            targets, decisions = self._role_targets(role)
+            targets, role_decisions = self._role_targets(role)
             if targets:
                 role_applied = True
             else:
@@ -571,7 +580,7 @@ class ProviderRuntime:
             ) if role else None,
         )
         elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
-        decision = decisions[routing["provider_id"]]
+        decision = role_decisions[(routing["provider_id"], routing["model"])] if role_applied else decisions[routing["provider_id"]]
         self._enforce_actual_cost(
             routing["provider_id"], routing["model"], decision, result.usage
         )

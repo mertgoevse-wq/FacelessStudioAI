@@ -6,6 +6,7 @@ const eventLabels = {
   draft_queued: "Draft", draft_done: "Draft", draft_failed: "Draft",
   draft_task_started: "Agent task", draft_task_done: "Agent task",
   draft_cancelling: "Draft", draft_cancelled: "Draft",
+  production_stage: "Production", narration_ready: "Narration",
 };
 const eventTime = new Intl.DateTimeFormat([], { timeStyle: "medium" });
 

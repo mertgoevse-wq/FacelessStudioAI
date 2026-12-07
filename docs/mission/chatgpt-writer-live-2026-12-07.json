@@ -1,0 +1,58 @@
+{
+  "workflow": "One-prompt with opted-in plan writer over live Studio control",
+  "phases_observed": [
+    "queued",
+    "crew",
+    "motion",
+    "render",
+    "done"
+  ],
+  "phase": "done",
+  "error": null,
+  "roles": [
+    {
+      "role": "writer",
+      "provider_id": "chatgpt_plan",
+      "model_id": "gpt-6.2-sol",
+      "cost_status": "chatgpt_plan",
+      "started_at": "2026-12-07T12:58:25.890695+00:00",
+      "finished_at": "2026-12-07T12:58:31.634998+00:00"
+    },
+    {
+      "role": "researcher",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "cost_status": "free",
+      "started_at": "2026-12-07T12:58:25.891210+00:00",
+      "finished_at": "2026-12-07T12:58:52.136101+00:00"
+    },
+    {
+      "role": "cinematographer",
+      "provider_id": "kilo",
+      "model_id": "kilo-auto/free",
+      "cost_status": "free",
+      "started_at": "2026-12-07T12:58:52.171668+00:00",
+      "finished_at": "2026-12-07T12:59:01.650503+00:00"
+    },
+    {
+      "role": "sound",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "cost_status": "free",
+      "started_at": "2026-12-07T12:58:52.172056+00:00",
+      "finished_at": "2026-12-07T12:59:20.178564+00:00"
+    },
+    {
+      "role": "qa",
+      "provider_id": "kilo",
+      "model_id": "kilo-auto/free",
+      "cost_status": "free",
+      "started_at": "2026-12-07T12:59:20.252433+00:00",
+      "finished_at": "2026-12-07T12:59:40.471435+00:00"
+    }
+  ],
+  "duration_s": 8.0,
+  "audio": true,
+  "clips": 3,
+  "download": true
+}

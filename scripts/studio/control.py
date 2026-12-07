@@ -17,6 +17,7 @@ from providers.base import ProviderError
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from studio.narration import DEFAULT_RATE, MAX_NARRATION_CHARS
 from studio.production_drafts import ProductionDrafts
+from studio.production_run import ProductionRequest, ProductionRuns
 from studio.service import StudioConflict, StudioService
 from studio.storyboard import StoryboardStyle
 
@@ -195,6 +196,25 @@ class RenderStatusRequest(NoArguments):
     pass
 
 
+class ProductionStatusRequest(NoArguments):
+    pass
+
+
+class ProductionState(BaseModel):
+    id: str
+    phase: str
+    narration: bool
+    draft_id: str | None
+    render_id: str | None
+    error: str | None
+    video_url: str | None = None
+    duration_s: float | None = None
+
+
+class ProductionObservation(BaseModel):
+    run: ProductionState | None
+
+
 class ReplaceVisual(NoArguments):
     clip_id: str = Field(min_length=1, max_length=80)
     asset_id: str = Field(pattern=r"^asset_[0-9a-f]{12}$")
@@ -255,6 +275,16 @@ PRODUCTION_TOOLS = {
     "studio.render_status": Tool("Read the latest local render and its preview URL.", RenderStatusRequest, RenderObservation),
     "studio.replace_visual": Tool("Replace a clip's visual source while keeping its timing.", ReplaceVisual, ReplacedClip, True),
 }
+ONE_PROMPT_TOOLS = {
+    "studio.produce_video": Tool(
+        "Start an illustrated local MP4 from one brief and an empty sequence.",
+        ProductionRequest, ProductionObservation, True,
+    ),
+    "studio.production_status": Tool(
+        "Read the current one-prompt production stage and finished video URL.",
+        ProductionStatusRequest, ProductionObservation,
+    ),
+}
 
 
 def _model_turn(
@@ -296,8 +326,14 @@ def _model_turn(
 
 def _call(
     studio: StudioService, project_id: str, arguments: BaseModel, drafts: ProductionDrafts | None,
+    runs: ProductionRuns | None,
 ) -> BaseModel:
     project = studio.get_project(project_id)
+    if runs is not None:
+        if isinstance(arguments, ProductionRequest):
+            return ProductionObservation.model_validate({"run": runs.start(project_id, arguments)})
+        if isinstance(arguments, ProductionStatusRequest):
+            return ProductionObservation.model_validate({"run": runs.latest(project_id)})
     if isinstance(arguments, Cursor):
         events = studio.events(project_id, arguments.since_id)
         next_cursor = events[-1]["id"] if events else arguments.since_id
@@ -361,8 +397,12 @@ async def event_stream(
         records = await asyncio.to_thread(studio.events, project_id, watermark)
 
 
-def register_control_routes(app: FastAPI, studio: StudioService, drafts: ProductionDrafts | None = None) -> None:
+def register_control_routes(
+    app: FastAPI, studio: StudioService, drafts: ProductionDrafts | None = None, runs: ProductionRuns | None = None,
+) -> None:
     tools = {**TOOLS, **PRODUCTION_TOOLS} if drafts is not None else TOOLS
+    if runs is not None:
+        tools = {**tools, **ONE_PROMPT_TOOLS}
     @app.get("/api/studio/control/tools")
     def list_tools(request: Request) -> dict[str, Any]:
         local_origin(request)
@@ -391,7 +431,7 @@ def register_control_routes(app: FastAPI, studio: StudioService, drafts: Product
                 include_url=False, include_context=False, include_input=False,
             )) from error
         started = time.monotonic()
-        operation = asyncio.to_thread(_call, studio, project_id, arguments, drafts)
+        operation = asyncio.to_thread(_call, studio, project_id, arguments, drafts, runs)
         try:
             result = await operation if tool.mutates else await asyncio.wait_for(operation, CALL_TIMEOUT)
         except TimeoutError as error:

@@ -91,6 +91,18 @@ CREATE TABLE IF NOT EXISTS production_drafts (
     narration_created_at TEXT
 );
 CREATE INDEX IF NOT EXISTS draft_project ON production_drafts(project_id, created_at);
+CREATE TABLE IF NOT EXISTS production_runs (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    phase TEXT NOT NULL,
+    narration INTEGER NOT NULL,
+    draft_id TEXT,
+    render_id TEXT,
+    error TEXT,
+    expires_at REAL NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS production_runs_project ON production_runs(project_id, created_at);
 CREATE TABLE IF NOT EXISTS renders (
     id TEXT PRIMARY KEY,
     project_id TEXT NOT NULL,

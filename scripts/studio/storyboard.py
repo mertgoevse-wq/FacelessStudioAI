@@ -23,7 +23,7 @@ COLORS = ("#70D5CC", "#F5BE86", "#A9BBFA", "#EBADC8")
 StoryboardStyle = Literal["cards", "illustrated", "motion"]
 
 
-def _shots(plan: str) -> list[tuple[str, float]]:
+def storyboard_shots(plan: str) -> list[tuple[str, float]]:
     entries: list[str] = []
     for line in plan.splitlines():
         if match := SHOT.match(line):
@@ -109,7 +109,7 @@ def build_storyboard(
     style: StoryboardStyle = "cards",
     brief: str = "",
 ) -> dict:
-    shots = _shots(shot_plan)
+    shots = storyboard_shots(shot_plan)
     if not shots:
         raise StudioConflict("The draft has no saved shot plan.")
     project_id = project["id"]

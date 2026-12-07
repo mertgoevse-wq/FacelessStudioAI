@@ -148,6 +148,13 @@
 .crew-result:focus-visible { outline: 1px solid var(--accent); }
 .crew-storyboard { display: grid; justify-items: start; gap: 5px; margin: 0 0 12px; }
 .crew-storyboard select { max-width: 100%; }
+.production-voice { margin: 8px 0; }
+.production-progress { border: 1px solid var(--line); padding: 8px; border-radius: var(--radius); }
+.production-progress ol { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.production-step { font-size: 11px; color: var(--dim); padding: 3px 6px; border-radius: var(--radius); border: 1px solid var(--line); }
+.production-step[aria-current] { color: var(--accent); border-color: var(--accent); }
+.production-step[data-state="done"] { color: #7ac6a0; }
+.production-progress p { margin: 6px 0; font-size: 12px; }
 .crew-storyboard textarea {
   box-sizing: border-box;
   width: 100%;

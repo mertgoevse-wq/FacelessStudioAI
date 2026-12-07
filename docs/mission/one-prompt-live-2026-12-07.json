@@ -1,0 +1,58 @@
+{
+  "workflow": "One browser click after one prompt",
+  "phases_observed": [
+    "crew",
+    "motion",
+    "narration",
+    "render",
+    "done"
+  ],
+  "roles": [
+    {
+      "role": "writer",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "cost_status": "free",
+      "started_at": "2026-12-07T12:40:47.236278+00:00",
+      "finished_at": "2026-12-07T12:40:56.045792+00:00"
+    },
+    {
+      "role": "researcher",
+      "provider_id": "kilo",
+      "model_id": "kilo-auto/free",
+      "cost_status": "free",
+      "started_at": "2026-12-07T12:40:47.237738+00:00",
+      "finished_at": "2026-12-07T12:41:28.881616+00:00"
+    },
+    {
+      "role": "cinematographer",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "cost_status": "free",
+      "started_at": "2026-12-07T12:41:28.902276+00:00",
+      "finished_at": "2026-12-07T12:41:56.662841+00:00"
+    },
+    {
+      "role": "sound",
+      "provider_id": "pollinations",
+      "model_id": "openai-fast",
+      "cost_status": "free",
+      "started_at": "2026-12-07T12:41:28.902665+00:00",
+      "finished_at": "2026-12-07T12:41:34.447486+00:00"
+    },
+    {
+      "role": "qa",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "cost_status": "free",
+      "started_at": "2026-12-07T12:41:56.680603+00:00",
+      "finished_at": "2026-12-07T12:42:14.515621+00:00"
+    }
+  ],
+  "duration_s": 8.0,
+  "audio": true,
+  "clips": 3,
+  "download": true,
+  "reload_persistence": true,
+  "page_errors": []
+}

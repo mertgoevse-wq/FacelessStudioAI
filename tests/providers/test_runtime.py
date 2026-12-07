@@ -440,6 +440,25 @@ def test_runtime_chat_reports_role_fallback_without_a_free_role_route(tmp_path):
     assert result["routing"]["role_fallback"] is True
 
 
+def test_role_retries_another_verified_model_from_the_same_provider(tmp_path):
+    class SameProviderModels(FlakyAdapter):
+        def list_models(self):
+            return [
+                ModelInfo(name, metadata={"pricing": {"prompt": "0", "completion": "0"}})
+                for name in ("test/first", "test/second")
+            ]
+
+        def chat(self, **kwargs):
+            if kwargs["model"] == "test/first":
+                return ChatResult(text="", finish_reason="length")
+            return ChatResult(text="PONG", finish_reason="stop")
+
+    _service, runtime = build_runtime(tmp_path, SameProviderModels(), CHAMPION_VERIFIED)
+    result = runtime.chat("ping", role="writer")
+    assert result["text"] == "PONG" and result["routing"]["model"] == "test/second"
+    assert result["routing"]["attempted"][0]["model"] == "test/first"
+
+
 def test_crew_role_slots_distribute_free_routes_without_paid_targets(tmp_path):
     adapter = FlakyAdapter(failures=0)
     store = SQLiteStore(tmp_path / "studio.db")

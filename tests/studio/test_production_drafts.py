@@ -21,6 +21,7 @@ from studio.production_drafts import (
     ProductionDrafts,
     register_draft_routes,
 )
+from studio.production_run import ProductionRuns, register_production_routes
 from studio.service import StudioService
 
 
@@ -73,7 +74,9 @@ def build(tmp_path, runtime):
     studio = StudioService(tmp_path / "studio.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders")
     app = FastAPI()
     register_studio_routes(app, studio)
-    register_draft_routes(app, ProductionDrafts(studio, runtime))
+    drafts = ProductionDrafts(studio, runtime)
+    register_draft_routes(app, drafts)
+    register_production_routes(app, ProductionRuns(drafts))
     project = studio.create_project("AURA")["id"]
     unrelated = studio.create_project("Other")["id"]
     return TestClient(app, base_url="http://127.0.0.1:8137"), project, unrelated
@@ -107,6 +110,34 @@ def test_google_flow_handoff_is_explicitly_assisted(tmp_path):
     assert runtime.prompts == []
 
 
+def test_one_prompt_production_builds_and_exports_with_revision_guards(tmp_path):
+    runtime = FixtureRuntime()
+    client, project, unrelated = build(tmp_path, runtime)
+    assert client.patch(f"/api/studio/projects/{project}", json={"width": 320, "height": 180, "fps": 12}).status_code == 200
+    path = f"/api/studio/projects/{project}/production-run"
+    args = {"brief": "Make an illustrated four-second movie", "revision": 1, "narration": False}
+    assert client.post(path, json={**args, "revision": 3}).status_code == 409
+    response = client.post(path, json=args)
+    assert response.status_code == 202
+    try:
+        assert client.post(path, json=args).status_code == 409
+        assert client.get(path.replace(project, unrelated)).json() == {"run": None}
+    finally:
+        runtime.unblock.set()
+    for _ in range(160):
+        run = client.get(path).json()["run"]
+        if run["phase"] in {"done", "cancelled", "failed"}:
+            break
+        time.sleep(0.1)
+    assert run["phase"] == "done", run
+    assert run["duration_s"] == 4
+    assert run["video_url"].endswith(".mp4")
+    assert run["narration"] is False
+    timeline = client.get(f"/api/studio/projects/{project}/timeline").json()
+    assert len(timeline["clips"]) == 1
+    assert timeline["clips"][0]["asset"]["kind"] == "video"
+
+
 def test_draft_runs_sequenced_provider_tasks_and_saves_results(tmp_path):
     runtime = FixtureRuntime()
     client, project, other = build(tmp_path, runtime)
@@ -125,6 +156,14 @@ def test_draft_runs_sequenced_provider_tasks_and_saves_results(tmp_path):
     assert all(item["role_applied"] and not item["role_fallback"] for item in draft["results"])
     assert runtime.roles == ["writer", "cinematographer", "qa"]
     assert [item["resolved_model"] for item in draft["results"]] == ["test/actual"] * 3
+    flow = client.get(f"{path}/{draft['id']}/flow-shots")
+    assert flow.status_code == 200
+    package = flow.json()
+    assert package["mode"] == "assisted" and package["format"] == "16:9"
+    assert package["url"] == "https://flow.google.com/"
+    assert package["shots"][0]["target_seconds"] == 4
+    assert "Shot 1:" in package["shots"][0]["prompt"]
+    assert client.get(f"{path.replace(project, other)}/{draft['id']}/flow-shots").status_code == 409
     assert "Result 1" in runtime.prompts[1]
     assert "Result 2" in runtime.prompts[2]
     events = client.get(f"/api/studio/projects/{project}/events").json()["events"]

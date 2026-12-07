@@ -1,0 +1,59 @@
+{
+  "studio_port": 57560,
+  "providers": [
+    {
+      "provider": "groq",
+      "http_status": 200,
+      "models": 11,
+      "cost_status": {
+        "unknown": 3,
+        "paid": 8
+      },
+      "selection_preserved": true
+    },
+    {
+      "provider": "nvidia_nim",
+      "http_status": 200,
+      "models": 32,
+      "cost_status": {
+        "unknown": 29,
+        "free": 3
+      },
+      "selection_preserved": true
+    },
+    {
+      "provider": "omniroute",
+      "http_status": 200,
+      "models": 16732,
+      "cost_status": {
+        "unknown": 16459,
+        "paid": 273
+      },
+      "prefixes": 72,
+      "antigravity": 11,
+      "selection_preserved": true
+    },
+    {
+      "provider": "pollinations",
+      "http_status": 200,
+      "models": 1,
+      "cost_status": {
+        "free": 1
+      },
+      "selection_preserved": true
+    },
+    {
+      "provider": "unorouter",
+      "http_status": 200,
+      "models": 323,
+      "cost_status": {
+        "unknown": 323
+      },
+      "selection_preserved": true
+    }
+  ],
+  "chatgpt": {
+    "status": 200,
+    "model_count": 8
+  }
+}

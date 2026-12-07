@@ -1,0 +1,23 @@
+{
+  "plan": {
+    "http_status": 200,
+    "model": "gpt-6.2-sol",
+    "pong": true,
+    "billing": "chatgpt_plan",
+    "latency_ms": 1353,
+    "usage": {
+      "input_tokens": 14,
+      "output_tokens": 6,
+      "total_tokens": 20
+    }
+  },
+  "omniroute_catalog": 16732,
+  "antigravity_filter": 11,
+  "catalog_pagination": true,
+  "flow_shot_prompt": true,
+  "flow_site_opened": true,
+  "flow_clipboard_verified": true,
+  "import_test_source": "local fixture MP4",
+  "flow_generation_exercised": false,
+  "page_errors": []
+}

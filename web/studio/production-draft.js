@@ -30,6 +30,11 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   const parallel = $("draftParallel");
   const flow = $("draftFlow");
   const flowPrompt = $("draftFlowPrompt");
+  const flowShotsPanel = $("flowShotsPanel");
+  const flowShot = $("flowShot");
+  const flowShotText = $("flowShotText");
+  const openFlowShot = $("openFlowShot");
+  const flowShotsNote = $("flowShotsNote");
   const template = $("draftTemplate");
   const crew = $("draftCrew");
   const storyboard = $("draftStoryboard");
@@ -45,12 +50,14 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   let projectId = null;
   let draft = null;
   let actionInFlight = false;
+  let productionActive = false;
   let request = null;
   let timer = null;
   let crewKey = "";
   let narrationDraftId = null;
   let narrationStatus = "";
   let narrationStatusRevision = null;
+  let flowShots = null;
 
   function endpoint(id) {
     return `/api/studio/projects/${encodeURIComponent(id)}/production-draft`;
@@ -67,23 +74,24 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
 
   function controls() {
     const active = ACTIVE.has(draft?.status);
-    start.disabled = !projectId || active || actionInFlight;
+    start.disabled = !projectId || active || actionInFlight || productionActive;
     brief.disabled = !projectId || active;
     template.disabled = brief.disabled;
     parallel.disabled = !projectId || active || actionInFlight;
     cancel.hidden = !active;
     cancel.disabled = actionInFlight || draft?.status === "cancelling";
     if (flow) flow.disabled = !projectId || actionInFlight;
+    flowShotsPanel.hidden = draft?.status !== "done";
     const timeline = getTimeline();
     storyboardPanel.hidden = draft?.status !== "done";
-    storyboard.disabled = actionInFlight || timeline?.project_id !== projectId || Boolean(timeline?.clips.length);
+    storyboard.disabled = actionInFlight || productionActive || timeline?.project_id !== projectId || Boolean(timeline?.clips.length);
     storyboardStyle.disabled = storyboard.disabled;
     storyboardNote.textContent = timeline?.clips.length
       ? "Render the sequence or clear the timeline to build a new storyboard."
       : STORYBOARD_STYLES[storyboardStyle.value][0];
     narrationPanel.hidden = draft?.status !== "done";
     narrationText.disabled = actionInFlight;
-    narrate.disabled = !projectId || actionInFlight || draft?.status !== "done"
+    narrate.disabled = !projectId || actionInFlight || productionActive || draft?.status !== "done"
       || timeline?.project_id !== projectId || !narrationText.value.trim();
     const placedAsset = narrationTake();
     const placed = Boolean(placedAsset);
@@ -137,6 +145,11 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   function render(next) {
     const previous = draft;
     draft = next;
+    if (previous?.id !== draft?.id) {
+      flowShots = null;
+      flowShot.hidden = flowShotText.hidden = openFlowShot.hidden = true;
+      flowShotsNote.textContent = "Generate in your Flow account, then download and import the result here.";
+    }
     const messages = {
       queued: "Draft is queued.",
       running: (draft?.crew ?? []).some((item) => item.status === "running")
@@ -251,6 +264,51 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
       if (id !== projectId || ACTIVE.has(draft?.status)) void load();
     }
   }
+
+  function showFlowShot() {
+    const item = flowShots?.shots[Number(flowShot.value)];
+    flowShotText.value = item?.prompt || "";
+    flowShotText.hidden = openFlowShot.hidden = !item;
+  }
+
+  $("loadFlowShots").addEventListener("click", async (event) => {
+    if (!draft || draft.status !== "done") return;
+    const id = projectId;
+    const draftId = draft.id;
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const prepared = await api(`${endpoint(id)}/${encodeURIComponent(draftId)}/flow-shots`);
+      if (projectId !== id || draft?.id !== draftId) return;
+      flowShots = prepared;
+      flowShot.replaceChildren(...prepared.shots.map((item, index) =>
+        new Option(`Shot ${item.number} · ${item.target_seconds} s`, String(index)),
+      ));
+      flowShot.hidden = !prepared.shots.length;
+      showFlowShot();
+      flowShotsNote.textContent = prepared.shots.length
+        ? `${prepared.shots.length} prompts · ${prepared.format}. Select the actual model and duration in Flow.`
+        : "The crew did not save a usable shot plan.";
+    } catch (error) {
+      if (projectId === id && draft?.id === draftId) flowShotsNote.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  flowShot.addEventListener("change", showFlowShot);
+  openFlowShot.addEventListener("click", async () => {
+    if (!flowShots || !flowShotText.value) return;
+    const url = flowShots.url;
+    const win = window.open("about:blank", "_blank");
+    const copied = await copyText(flowShotText.value);
+    if (win) {
+      win.opener = null;
+      win.location.href = url;
+    }
+    flowShotsNote.textContent = copied ? "Shot prompt copied." : "Select and copy the prompt above.";
+    if (!win) flowShotsNote.textContent += " Open flow.google.com in your signed-in browser.";
+  });
+  $("importFlowShot").addEventListener("click", () => $("fileInput").click());
 
   async function action(path, payload) {
     if (!projectId || actionInFlight) return;
@@ -367,6 +425,11 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
 
   return {
     updateSequence: controls,
+    setProductionActive(active) {
+      if (productionActive === active) return;
+      productionActive = active;
+      controls();
+    },
     refresh: load,
     setProject(next) {
       if (projectId === next) return;

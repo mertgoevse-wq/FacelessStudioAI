@@ -5,6 +5,9 @@ const cancel = $("chatgpt-cancel");
 const models = $("chatgpt-models");
 const logout = $("chatgpt-logout");
 const modelList = $("chatgpt-model-list");
+const planTest = $("chatgpt-plan-test");
+const planModel = $("chatgpt-plan-model");
+const planRun = $("chatgpt-plan-run");
 let actionPending = false;
 let awaiting = false;
 let activeId = null;
@@ -33,6 +36,8 @@ function showNotice(message) {
 function clearModels() {
   modelList.replaceChildren();
   modelList.hidden = true;
+  planTest.hidden = true;
+  planModel.replaceChildren();
 }
 
 function setControls() {
@@ -128,11 +133,29 @@ models.addEventListener("click", async () => {
       modelList.append(item);
     }
     modelList.hidden = !result.models.length;
+    planModel.replaceChildren(...result.models.map((model) => new Option(model.display_name, model.slug)));
+    planTest.hidden = !result.models.length;
     showNotice(result.models.length ? "" : "Dieses Konto meldet keine sichtbaren Modelle.");
   } catch (error) {
     if (activeId === requestedFor) showNotice(error.message);
   } finally {
     models.disabled = false;
+  }
+});
+
+planRun.addEventListener("click", async () => {
+  const requestedFor = activeId;
+  if (!requestedFor || !planModel.value) return;
+  planRun.disabled = true;
+  showNotice("Eine Anfrage über dein ChatGPT-Plan-Kontingent läuft …");
+  try {
+    const result = await request("prompt", { model: planModel.value, prompt: "Reply with only the word PONG." });
+    if (activeId !== requestedFor) return;
+    showNotice(`${result.model} · ${result.latency_ms} ms · Antwort: ${result.text}`);
+  } catch (error) {
+    if (activeId === requestedFor) showNotice(error.message);
+  } finally {
+    planRun.disabled = false;
   }
 });
 
