@@ -9,7 +9,7 @@ import threading
 from unittest.mock import Mock
 
 import pytest
-from studio import code_film, film_qc, film_style
+from studio import code_film, film_qc, film_style, open_generative
 from studio.comfy_video import (
     LTX_CLASSES,
     WAN_CLASSES,
@@ -200,6 +200,29 @@ def test_draft_storyboard_dispatches_ltx_to_video_service():
     assert kwargs["engine"] == "ltx"
     assert kwargs["look_key"] == "felt-storybook"
     assert kwargs["width"] == 768 and kwargs["height"] == 432
+
+
+def test_draft_storyboard_dispatches_open_generative(monkeypatch):
+    studio = Mock()
+    studio.get_project.return_value = {"width": 640, "height": 360, "fps": 24}
+    drafts = ProductionDrafts(studio, Mock(), video=Mock())
+    drafts.latest = Mock(return_value={
+        "id": "draft", "status": "done", "brief": "A short film",
+        "results": [{"role": "cinematographer", "text": "Shot 01: A paper lighthouse."}],
+    })
+    film = Mock(return_value={"revision": 2})
+    monkeypatch.setattr(open_generative, "render_storyboard", film)
+
+    placed = drafts.storyboard(
+        "project", "draft", 1, style="open-generative", film_look="noir-stage",
+    )
+
+    assert placed["provenance"] == {
+        "engine": "open-generative", "look": "noir-stage", "quality": None, "seed": 2026,
+    }
+    kwargs = film.call_args.kwargs
+    assert kwargs["look_key"] == "noir-stage"
+    assert kwargs["width"] == 640 and kwargs["fps"] == 24
 
 
 def test_audit_fails_when_requested_audio_is_missing(tmp_path):

@@ -18,7 +18,6 @@ from typing import Any
 
 PREFIX = "chatterbox:"
 VOICE_ID = f"{PREFIX}local"
-OUTPUT_RATE = 24000
 REQUIRED = ("t3_cfg.safetensors", "s3gen.safetensors", "ve.safetensors", "tokenizer.json")
 
 
@@ -87,6 +86,7 @@ def voice() -> dict[str, str]:
 
 
 def synthesize(text: str, output: str | Path, *, rate: int = 155) -> None:
+    del rate  # kept for the shared narrator signature
     if not engine_available():
         raise ChatterboxError(status()["reason"] or "Chatterbox is unavailable.")
     try:

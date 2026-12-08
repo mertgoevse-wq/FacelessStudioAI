@@ -20,7 +20,7 @@ from integrations.local_request import local_origin
 from providers.base import ProviderError, reported_cost
 from providers.runtime import ProviderRuntime
 from pydantic import BaseModel, Field
-from studio import chatterbox_voice, code_film, film_style
+from studio import chatterbox_voice, code_film, film_style, open_generative
 from studio import narration as narration_service
 from studio.comfy import ComfyService
 from studio.comfy_video import ComfyVideoService
@@ -595,7 +595,7 @@ class ProductionDrafts:
             raise StudioConflict("The storyboard requires the latest completed production draft.")
         shot_plan = next((item["text"] for item in draft["results"] if item["role"] == "cinematographer"), "")
         project = self.studio.get_project(project_id)
-        if style in {"code", "ltx", "wan"}:
+        if style in {"code", "ltx", "wan", "open-generative"}:
             try:
                 film_style.require(film_look)
             except ValueError as error:
@@ -622,11 +622,17 @@ class ProductionDrafts:
                 width=project["width"], height=project["height"], fps=project["fps"],
                 look_key=film_look, seed=2026,
             )
+        elif style == "open-generative":
+            result = open_generative.render_storyboard(
+                self.studio, project_id, shot_plan, revision,
+                width=project["width"], height=project["height"], fps=project["fps"],
+                look_key=film_look, seed=2026, on_event=on_event,
+            )
         else:
             result = build_storyboard(
                 self.studio, project, shot_plan, revision, style=style, brief=draft["brief"],
             )
-        if style in {"code", "ltx", "wan"}:
+        if style in {"code", "ltx", "wan", "open-generative"}:
             result["provenance"] = {
                 "engine": style,
                 "look": film_look,

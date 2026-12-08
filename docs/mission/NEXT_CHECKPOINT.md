@@ -67,9 +67,12 @@ Render-Qualität; `/api/studio/film/engines` nennt für LTX/Wan den konkret
 fehlenden Checkpoint. ComfyUI 0.47.0 läuft auf `127.0.0.1:8199`, hat die
 Video-Nodes, aber nur den SD-1.5-Checkpoint; UNET- und CLIP-Listen sind leer.
 Die Unslop-Prüfung fiel von 13 auf 1 Befund (echte Upload-Animation mit
-Reduced-Motion-Fallback). Vollständige Suite: **425 passed, 7 deselected**;
-darunter 22 Film-Stack-Tests inklusive eines Regressionstests, der einen
-zweiten Start nach Lease-Ablauf ablehnt, solange der erste Worker-Thread lebt.
+Reduced-Motion-Fallback). Vollständige Suite: **435 passed, 7 deselected**;
+darunter Film-Stack-, Fixture-HTTP-, Browser- und optionale-Engine-Tests sowie
+ein Regressionstest, der einen zweiten Start nach Lease-Ablauf ablehnt,
+solange der erste Worker-Thread lebt. Auf GitHub ist `master` committet und
+gepusht (`c1004d4`); das Werbe-MP4 liegt als bewusste Ausnahme von der
+MP4-Ignore-Regel im Repository.
 
 **Nächster konkreter Schritt.** Zuerst Speicher und GPU prüfen und
 entscheiden, ob ein LTX- oder Wan-Checkpoint lokal Platz hat. Nur dann ein
@@ -80,8 +83,8 @@ Crew-Produktion mit Code film und manueller Sichtprüfung von mindestens zwei
 Shots; bisher gibt es kein menschliches Seh- oder Hörurteil.
 
 **Grenzen.** Kein fotorealistisches Higgsfield-Ergebnis auf dieser Hardware,
-keine Modellgewichte gebündelt, kein Push. Die alten 8080-Server- und
-Narration-Checkpoints bleiben unverändert.
+keine Modellgewichte gebündelt; der Push ist erfolgt. Die alten 8080-Server-
+und Narration-Checkpoints bleiben unverändert.
 
 ## Neurale lokale Sprecherstimme · 08.12.2026
 

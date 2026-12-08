@@ -222,9 +222,11 @@ def _sapi_voice_for(text: str) -> str | None:
 
 def default_voice(text: str = "") -> str | None:
     """Pick the best installed voice for the script's language."""
-    if chatterbox_voice.engine_available():
-        return chatterbox_voice.VOICE_ID
     language = detect_language(text)
+    # The installed base Chatterbox voice is English; do not route a German
+    # advert to it just because the package happens to be present.
+    if chatterbox_voice.engine_available() and language in {"", "en"}:
+        return chatterbox_voice.VOICE_ID
     installed = speech.installed()
     if installed:
         match = next((item for item in installed if language and item.language == language), None)
@@ -292,6 +294,7 @@ def synthesize(
     if chosen.startswith(chatterbox_voice.PREFIX):
         try:
             chatterbox_voice.synthesize(script, target, rate=rate)
+            speech.master_in_place(target)
             engine = "chatterbox"
         except chatterbox_voice.ChatterboxError as error:
             if voice:

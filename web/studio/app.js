@@ -4,7 +4,7 @@
 
 import { createWorkspaces } from "./workspaces.js?v=8";
 import { createProductionDraft } from "./production-draft.js?v=17";
-import { createProductionRun } from "./production-run.js?v=9";
+import { createProductionRun } from "./production-run.js?v=10";
 import { setupComfy } from "./comfy.js?v=4";
 
 const state = {

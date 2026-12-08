@@ -1,16 +1,19 @@
 const terminal = new Set(["done", "failed", "cancelled"]);
-const FILM = new Set(["auto", "code", "ltx", "wan"]);
+const FILM = new Set(["auto", "code", "ltx", "wan", "open-generative"]);
 const ENGINE_LABELS = {
   auto: "Auto local film", code: "Code film", ltx: "LTX-Video", wan: "Wan2.1",
+  "open-generative": "Open Generative AI (Wan2GP)",
   comfy: "ComfyUI images", motion: "Illustrated motion", cards: "Shot cards",
 };
 const QUALITY_NOTE = {
   code: "Preview renders 480 px frames on the local GPU; Standard and Final take longer.",
   ltx: "The selected LTX-Video checkpoint runs on the local ComfyUI server.",
   wan: "The selected Wan2.1 model runs on the local ComfyUI server.",
+  "open-generative": "One shot per local Wan2GP MCP job; the model stays on the GPU machine.",
 };
 function stages(visualStyle) {
   const motion = visualStyle === "auto" ? "Auto local film"
+    : visualStyle === "open-generative" ? "Wan2GP shots"
     : FILM.has(visualStyle)
     ? visualStyle === "code" ? "Code film" : `${visualStyle.toUpperCase()} shots`
     : visualStyle === "comfy" ? "ComfyUI images"
@@ -60,7 +63,9 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
 
   function filmNote(style, engine) {
     if (style === "auto") {
-      return "Picks the best installed local engine (code film on this machine), then uses the selected look and quality.";
+      const candidate = ["code", "open-generative", "ltx", "wan"]
+        .map((key) => engineFor(key)).find((item) => item?.available);
+      return `Picks the best installed local engine${candidate ? ` (currently ${candidate.label})` : ""}, then uses the selected look and quality.`;
     }
     if (!engine) return engineError
       ? "Could not read the local film engines. Check the Studio server, then reload."
@@ -69,6 +74,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     if (style === "code") {
       return `Renders every frame on the local GPU with the ${lookLabel()} look. ${QUALITY_NOTE.code}`;
     }
+    if (style === "open-generative") return QUALITY_NOTE[style];
     const model = engine.models?.[0] ? ` Model: ${engine.models[0]}.` : "";
     return `${engine.label} through ${engine.comfy}. ${QUALITY_NOTE[style]}${model}`;
   }

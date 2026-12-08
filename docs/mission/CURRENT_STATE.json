@@ -619,9 +619,10 @@
     "licenses": "piper-tts is GPL-3.0; Thorsten dataset CC0 but weights are fine-tuned from the research-only Lessac Blizzard 2013 voice; English uses public-domain LJSpeech. Models are local-only and not redistributed."
   },
   "film_stack": {
-    "status": "PASS_LOCAL_CODE_FILM_AND_FIXTURE; LTX_WAN_SCHEMA_CHECKED_NO_MODELS",
+    "status": "PASS_LOCAL_CODE_FILM_AND_FIXTURE; LTX_WAN_CHECKED_NO_MODELS; WAN2GP_MCP_WIRED_NO_SERVER",
     "engines": [
       "code",
+      "open-generative",
       "ltx",
       "wan"
     ],
@@ -676,8 +677,8 @@
     "ui": {
       "server": "http://127.0.0.1:8142/studio/",
       "engine_endpoint": "HTTP 200",
-      "verified": "Code film available; LTX/Wan name the missing model; five looks; quality hidden outside code film; provenance persisted; no console errors",
-      "selector": "Auto, code film, LTX-Video, Wan2.1, illustrated motion, ComfyUI images, shot notes"
+      "verified": "Code film available; LTX/Wan/Open Generative AI name their local blocker; five looks; quality hidden outside code film; provenance persisted; a real browser run and reload passed",
+      "selector": "Auto, code film, Open Generative AI/Wan2GP, LTX-Video, Wan2.1, illustrated motion, ComfyUI images, shot notes"
     },
     "unslop": {
       "detector": "node vendor/unslop-anything/detect.js web/studio --platform web --json",
@@ -692,10 +693,10 @@
         "reduced-motion fallback"
       ]
     },
-    "tests": "432 passed, 7 deselected (74.78 s); includes fixture HTTP, optional engines, shared look config, code-film tail",
+    "tests": "435 passed, 7 deselected (99.84 s); includes fixture HTTP, real browser production, Wan2GP MCP, optional engines, shared looks and code-film tail",
     "limitations": [
       "no human visual/listening review of the advert",
-      "LTX/Wan not generated; no checkpoint and no CUDA",
+      "LTX/Wan and Wan2GP not generated; no checkpoints/model server and no CUDA",
       "preview advert source is 480x270 upscaled to 1280x720",
       "Chatterbox/OpenWhispr/Open Generative AI adapters are present but their local models/servers are absent"
     ],
@@ -707,7 +708,7 @@
       "docs/release/THIRD_PARTY_LICENSES.txt"
     ],
     "shared_look_source": "scripts/studio/film_looks.json (read by film_style.py and code_film_scene.mjs)",
-    "auto_routing": "code -> available LTX/Wan -> illustrated motion; API default stays motion, UI default is auto",
+    "auto_routing": "code -> available local Wan2GP MCP -> available LTX/Wan -> illustrated motion; API default stays motion, UI default is auto",
     "advert_video": {
       "file": "artifacts/productions/faceless-studio-advert.mp4",
       "evidence": "artifacts/productions/faceless-studio-advert.evidence.json",
@@ -724,18 +725,18 @@
       "limits": "preview source 480x270 upscaled; no ElevenLabs/Chatterbox; no human review"
     },
     "optional_engines": {
-      "chatterbox": "adapter installed; model/package missing; automatic preference when available",
+      "chatterbox": "adapter installed; model/package missing; automatic only for English scripts, German stays Piper",
       "openwhispr": "/api/studio/dictation/status and transcribe; local faster-whisper model required",
-      "open_generative_ai": "/api/studio/open-generative/status; local Wan2GP MCP only, paid cloud disabled"
+      "open_generative_ai": "MCP v1 handshake, t2v_1.3B availability, generate/poll/download, storyboard branch and auto routing implemented; no local server/model; paid MuAPI disabled"
     },
     "fixture_run": {
-      "test": "tests/studio/test_production_fixture.py",
+      "test": "tests/studio/test_production_fixture.py + tests/studio/test_production_ui.py",
       "flags": [
         "FACELESS_FIXTURE_CREW=1",
         "FACELESS_STUB_CODE_FILM=1",
         "FACELESS_FIXTURE_FAIL=1"
       ],
-      "verified": "HTTP provenance, reload and failed terminal phase without providers"
+      "verified": "HTTP provenance/reload/failure and a real Playwright UI production with reload"
     },
     "checkpoint_review": {
       "wan": "Wan2.1 T2V 1.3B, Apache-2.0, diffusion 2.84 GB plus encoder/VAE",

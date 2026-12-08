@@ -189,14 +189,17 @@ geladen.
   Paper diorama zurückzufallen.
 - **Auto-Engine.** Die Crew-Ansicht sendet standardmäßig `auto`.
   `ProductionRuns` wählt der Reihe nach Code film, einen verfügbaren lokalen
-  LTX-/Wan-Graphen und sonst illustrierte Motion; die gewählte Engine steht
-  danach als Provenance im Lauf. Der API-Default bleibt `motion`, damit
-  bestehende Aufrufer nicht ungefragt einen teuren Render starten.
+  Wan2GP-MCP-Endpunkt, einen verfügbaren LTX-/Wan-Graphen und sonst
+  illustrierte Motion; die gewählte Engine steht danach als Provenance im
+  Lauf. Der API-Default bleibt `motion`, damit bestehende Aufrufer nicht
+  ungefragt einen teuren Render starten.
 - **Chatterbox.** `chatterbox_voice.py` spricht nur ein lokales, per
   `FACELESS_CHATTERBOX_DIR` benanntes Modell an. Es lädt nie automatisch
   Gewichte. Ist Chatterbox installiert und das Modell vorhanden, wird
-  `chatterbox:local` zur bevorzugten Stimme; sonst bleiben Piper und SAPI
-  unverändert. `requirements-chatterbox.txt` nennt Torch und die
+  `chatterbox:local` nur für englische Skripte zur bevorzugten Stimme; die
+  deutsche Werbestimme bleibt bei Piper, weil die installierbare
+  Basisvariante englisch ist. Die Ausgabe wird wie Piper auf Broadcast-Pegel
+  gemastert. `requirements-chatterbox.txt` nennt Torch und die
   Python-3.11/3.12-Einschränkung.
 - **OpenWhispr.** `/api/studio/dictation/status` und
   `/api/studio/dictation/transcribe` sind lokal-origin-geschützt. Der
@@ -204,15 +207,22 @@ geladen.
   bereitgestellten Modell (`FACELESS_WHISPER_MODEL`); die Cloud-API wird nur
   als Status gemeldet, nie automatisch aufgerufen.
 - **Open Generative AI.** Der lokale Wan2GP-MCP-Endpunkt
-  (`FACELESS_OPEN_GENERATIVE_MCP`, Default `127.0.0.1:7866/mcp`) wird über
-  `tools/list` geprüft. MuAPI und andere bezahlte Cloud-Routen sind bewusst
-  nicht verdrahtet. Ohne lokalen Wan2GP-Server meldet der Status den
-  konkreten Blocker.
+  (`FACELESS_OPEN_GENERATIVE_MCP`, Default `127.0.0.1:7866/mcp`) spricht den
+  MCP-v1-Handshake (`initialize`, `notifications/initialized`, `tools/list`),
+  prüft `wangp_get_model_availability` für `t2v_1.3B`, startet
+  `wangp_generate`, pollt `wangp_get_job` und lädt den Clip über
+  `wangp_create_gallery_download`. Ein eigener Storyboard-Zweig importiert die
+  Clips, und `auto` wählt den Endpunkt vor LTX/Wan. MuAPI und andere bezahlte
+  Cloud-Routen sind bewusst nicht verdrahtet; ohne lokalen Wan2GP-Server
+  meldet der Status den konkreten Blocker. Der Fake-MCP-Test prüft den
+  kompletten Handshake inklusive Download.
 - **Deterministischer Lauf.** `FACELESS_FIXTURE_CREW=1` ersetzt die
   Provider-Crew durch fünf feste Rollen; `FACELESS_STUB_CODE_FILM=1` ersetzt
   den Renderer durch farbige FFmpeg-Clips; `FACELESS_FIXTURE_FAIL=1` erzwingt
   den Fehlerpfad. Der HTTP-Test prüft Provenance, Reload und Fehlerstatus
-  ohne echte Provider.
+  ohne echte Provider; ein Playwright-Test bedient zusätzlich die echte
+  Crew-Ansicht, startet die Produktion und prüft die Provenance nach einem
+  Browser-Reload.
 
 ## Checkpoint-Prüfung (08.12.2026)
 

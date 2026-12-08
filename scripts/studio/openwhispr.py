@@ -32,12 +32,17 @@ def _desktop_executable() -> str:
     return ""
 
 
+REQUIRED_MODEL_FILES = ("model.bin", "config.json", "tokenizer.json")
+
+
 def model_path() -> Path | None:
     raw = os.environ.get("FACELESS_WHISPER_MODEL", "").strip()
     if not raw:
         return None
     path = Path(raw).expanduser()
-    return path if path.exists() else None
+    if not path.is_dir():
+        return None
+    return path if all((path / name).is_file() for name in REQUIRED_MODEL_FILES) else None
 
 
 def status() -> dict[str, Any]:

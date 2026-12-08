@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 from fastapi import FastAPI, Request
 from integrations.local_request import local_origin
-from studio import code_film
+from studio import code_film, open_generative
 from studio.comfy import ComfyService
 from studio.film_style import catalog as look_catalog
 from studio.film_style import compile_prompt, look
@@ -425,4 +425,7 @@ def register_film_routes(app: FastAPI, video: ComfyVideoService) -> None:
     @app.get("/api/studio/film/engines")
     def engines(request: Request) -> dict[str, Any]:
         local_origin(request)
-        return {"engines": video.status(), "looks": look_catalog()}
+        return {
+            "engines": [*video.status(), open_generative.status()],
+            "looks": look_catalog(),
+        }

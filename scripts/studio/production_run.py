@@ -16,7 +16,7 @@ from integrations.local_request import local_origin
 from providers.base import ProviderError
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from storage.manager import StorageInsufficient
-from studio import code_film, film_qc, film_style
+from studio import code_film, film_qc, film_style, open_generative
 from studio.comfy_video import ComfyVideoService
 from studio.film_style import LookKey
 from studio.production_drafts import ACTIVE as ACTIVE_DRAFTS
@@ -36,6 +36,7 @@ class ProductionRequest(BaseModel):
     input_mode: Literal["brief", "script"] = "brief"
     image_style: Literal[
         "auto", "motion", "illustrated", "cards", "comfy", "code", "ltx", "wan",
+        "open-generative",
     ] = "motion"
     comfy_checkpoint: str | None = Field(default=None, max_length=255)
     comfy_steps: int = Field(default=20, ge=1, le=60)
@@ -69,6 +70,17 @@ class ProductionRuns:
         with self._threads_lock:
             thread = self._threads.get(run_id)
         return bool(thread and thread.is_alive())
+
+    @staticmethod
+    def _wait_for(poll, seconds: float = LEASE_SECONDS):
+        """Poll until a stage returns a terminal value or its lease runs out."""
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            value = poll()
+            if value is not None:
+                return value
+            time.sleep(0.5)
+        return None
 
     def latest(self, project_id: str) -> dict | None:
         self.studio.get_project(project_id)
@@ -105,6 +117,8 @@ class ProductionRuns:
         """Prefer the installed local engine, in order of visual quality."""
         if os.environ.get("FACELESS_STUB_CODE_FILM") == "1" or code_film.status()["available"]:
             return "code"
+        if open_generative.status()["available"]:
+            return "open-generative"
         if self.video:
             for item in self.video.status():
                 if item.get("id") in {"ltx", "wan"} and item.get("available"):
@@ -136,6 +150,10 @@ class ProductionRuns:
             if self.video is None:
                 raise StudioConflict("Local ComfyUI video generation is not configured in this Studio.")
             self.video.require(body.image_style)
+        if body.image_style == "open-generative":
+            report = open_generative.status()
+            if not report["available"]:
+                raise StudioConflict(report["reason"] or "Local Wan2GP is unavailable.")
         run_id = uuid.uuid4().hex
         with closing(self.studio._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
@@ -226,7 +244,6 @@ class ProductionRuns:
         comfy_checkpoint: str | None = None, comfy_steps: int = 20, comfy_animate: bool = True,
         film_look_key: str = "paper-diorama", film_quality: str = "preview",
     ) -> None:
-        deadline = time.monotonic() + LEASE_SECONDS
         try:
             writer = (lambda prompt: self._plan_writer(plan_model, prompt)) if plan_model else None
             crew_brief = brief if input_mode == "brief" else (
@@ -236,13 +253,15 @@ class ProductionRuns:
             draft = self.drafts.start(project_id, crew_brief, parallel=True, writer=writer)
             draft_id = draft["id"]
             self._phase(run_id, project_id, "crew", "The production crew is preparing the film.", draft_id=draft_id)
-            while time.monotonic() < deadline:
-                draft = self.drafts.latest(project_id)
-                if draft is None or draft["id"] != draft_id:
+            def crew_ready():
+                current = self.drafts.latest(project_id)
+                if current is None or current["id"] != draft_id:
                     raise StudioConflict("The draft changed during production.")
-                if draft["status"] not in ACTIVE_DRAFTS:
-                    break
-                time.sleep(0.5)
+                return current if current["status"] not in ACTIVE_DRAFTS else None
+
+            draft = self._wait_for(crew_ready)
+            if draft is None:
+                raise StudioConflict("The crew did not finish within its lease window.")
             if draft["status"] == "cancelled":
                 self._phase(run_id, project_id, "cancelled", "Production stopped during the crew draft.")
                 return
@@ -262,6 +281,8 @@ class ProductionRuns:
                     f"Generating {len(shot_plan.splitlines()) or 1} {image_style.upper()} shot(s) "
                     "through the local ComfyUI server."
                 )
+            elif image_style == "open-generative":
+                message = "Generating the shots through the local Wan2GP MCP endpoint."
             elif image_style == "comfy":
                 message = "Generating one ComfyUI image per shot locally; the first image can take minutes."
             elif image_style == "cards":
@@ -304,13 +325,13 @@ class ProductionRuns:
             self._phase(run_id, project_id, "render", "Rendering the assembled film.", render_id=render_id)
             # The storyboard or narration may have consumed the whole original
             # crew window; the render gets its own lease window after that work.
-            deadline = time.monotonic() + LEASE_SECONDS
-            while time.monotonic() < deadline:
-                render = self.studio.get_render(render_id)
-                if render["status"] in {"done", "failed"}:
-                    break
-                time.sleep(0.5)
-            if render["status"] != "done":
+            render = self._wait_for(
+                lambda: (
+                    current if (current := self.studio.get_render(render_id))["status"]
+                    in {"done", "failed"} else None
+                )
+            )
+            if render is None or render["status"] != "done":
                 raise StudioConflict("The assembled timeline is saved. The final render did not complete.")
             qc_note = ""
             if render.get("path"):
