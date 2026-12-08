@@ -42,6 +42,7 @@ IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 ASSET_SUFFIXES = VIDEO_SUFFIXES | AUDIO_SUFFIXES | IMAGE_SUFFIXES
 TIMELINE_HISTORY_LIMIT = 50
 MIN_CUT_FRAMES = 4
+TOO_SHORT_FOR_SHOTS = "The voiceover is too short for the number of shots."
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
@@ -713,7 +714,7 @@ class StudioService:
             sequence_frames = timeline.render_duration_frames() or timeline.total_frames()
             fit: dict[str, Any] | None = None
             fit_skipped: str | None = None
-            if fit_picture and 0 < asset_frames != sequence_frames:
+            if fit_picture and asset_frames > 0:
                 fit, fit_skipped = self._retime_straight_cut(conn, timeline, asset_frames, fps)
                 if fit:
                     sequence_frames = asset_frames
@@ -750,6 +751,7 @@ class StudioService:
             else:
                 track_id = track["track_id"]
             clip_id = timeline.insert_clip(track_id, asset_id, 0, duration)
+            sequence_frames = timeline.render_duration_frames() or timeline.total_frames()
             message = (
                 f"Narration placed on the audio track (0–{duration} Frames, "
                 f"{asset_frames - duration} Frames an den Bildschnitt angepasst)."
@@ -804,14 +806,16 @@ class StudioService:
             starts.append(cursor)
             cursor += clip["duration_frames"]
         total = cursor
+        if total == target_frames:
+            return None, None
         if total <= 0 or target_frames < len(clips) * MIN_CUT_FRAMES:
-            return None, "The voiceover is too short for the number of shots."
+            return None, TOO_SHORT_FOR_SHOTS
         cuts = [round(start * target_frames / total) for start in starts] + [target_frames]
         for index in range(1, len(cuts) - 1):
             cuts[index] = max(cuts[index], cuts[index - 1] + 1)
         durations = [cuts[index + 1] - cuts[index] for index in range(len(clips))]
         if min(durations) < MIN_CUT_FRAMES:
-            return None, "The voiceover is too short for the number of shots."
+            return None, TOO_SHORT_FOR_SHOTS
         for clip, duration in zip(clips, durations, strict=True):
             row = conn.execute(
                 "SELECT kind, duration_s FROM assets WHERE id = ?", (clip["asset_id"],),

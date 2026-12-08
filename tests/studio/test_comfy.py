@@ -14,13 +14,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from PIL import Image
-from studio.comfy import (
-    ComfyService,
-    base_url,
-    canvas_size,
-    register_comfy_routes,
-    workflow,
-)
+from studio.comfy import ComfyService, base_url, register_comfy_routes, workflow
 from studio.control import register_control_routes
 from studio.production_drafts import ProductionDrafts, register_draft_routes
 from studio.production_run import ProductionRuns, register_production_routes
@@ -249,9 +243,8 @@ def test_job_route_reports_progress_and_finishes_with_an_asset(tmp_path):
     job = wait_job(client, response.json()["job"]["id"])
     assert job["phase"] == "done", job
     assert job["asset"]["kind"] == "image"
-    expected = canvas_size(320, 180)
-    assert job["steps"] == 6 and [job["width"], job["height"]] == list(expected)
-    assert [job["asset"]["width"], job["asset"]["height"]] == list(expected)
+    assert job["steps"] == 6 and [job["width"], job["height"]] == [320, 176]
+    assert [job["asset"]["width"], job["asset"]["height"]] == [320, 176]
     assert job["elapsed_s"] is not None
     assert studio.list_assets()
 
@@ -276,6 +269,21 @@ def test_project_canvas_is_clamped_to_a_generated_image(tmp_path):
     assert studio.list_assets()
 
 
+def test_wide_project_canvas_is_accepted_and_clamped(tmp_path):
+    fake = FakeComfy()
+    client, _studio, _project, _comfy, _drafts = build(tmp_path, fake)
+
+    response = client.post("/api/studio/comfy/jobs", json={
+        "prompt": "a wide lantern panorama", "checkpoint": "test.safetensors",
+        "width": 7680, "height": 1080, "steps": 1,
+    })
+
+    assert response.status_code == 202, response.text
+    queued = response.json()["job"]
+    assert [queued["width"], queued["height"]] == [768, 112]
+    assert fake.prompts[0]["prompt"]["5"]["inputs"]["width"] == 768
+
+
 def test_active_job_cap_rejects_extra_work(tmp_path):
     studio = StudioService(
         tmp_path / "studio.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders",
@@ -287,6 +295,8 @@ def test_active_job_cap_rejects_extra_work(tmp_path):
         comfy.submit(prompt="a lantern", checkpoint="test.safetensors", steps=1)
     with pytest.raises(StudioConflict, match="active Studio jobs"):
         comfy.submit(prompt="a lantern", checkpoint="test.safetensors", steps=1)
+    next(iter(comfy._jobs.values())).phase = "done"
+    comfy.submit(prompt="a lantern", checkpoint="test.safetensors", steps=1)
 
 
 def test_launch_refuses_a_custom_comfy_port(tmp_path):
@@ -463,6 +473,7 @@ def test_comfy_storyboard_serializes_per_project(tmp_path):
     release.set()
     worker.join(10)
     assert not failures
+    assert comfy._storyboards == set()
     assert len(client.get(f"/api/studio/projects/{project}/timeline").json()["clips"]) == 2
 
 

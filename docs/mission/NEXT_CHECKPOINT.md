@@ -72,10 +72,10 @@ UTF-8-Satzzeichen; das ist ein Qualitätsmangel, kein echter Providerfehler.
 
 ### Tests und Browser
 
-`tests/studio/test_comfy.py` enthält **24 Tests** für Status, Queue, Jobphasen,
+`tests/studio/test_comfy.py` enthält **25 Tests** für Status, Queue, Jobphasen,
 Checkpoint-Grenzen, Projektmaß-Klemmung, Job-Cap, Launch-Port, Import, Fehler,
 Storyboard-Aufräumen und die Projekt-Sperre. Die volle Suite meldete
-**369 passed, 7 deselected in 141,75 s**; Ruff meldete „All checks passed“.
+**374 passed, 7 deselected in 143,08 s**; Ruff meldete „All checks passed“.
 Das getrackte Werkzeug `scripts/qa/comfy_check.py` wiederholt den echten
 Bildlauf mit den Projektmaßen und schreibt Version, Gerät, Checkpoint, Dauer
 und Pixelgröße als JSON.
@@ -92,7 +92,7 @@ verwendet.
 Zwei Audit-Fixes wurden dabei live gefunden und behoben: Der Job-Poll blieb nach
 Abschluss auf „rendering“ stehen, weil die GET-Antwort aus dem Browser-Cache
 kam; alle `/api/`-Antworten tragen jetzt `Cache-Control: no-store`. Außerdem
-akzeptiert die Jobroute Projektmaße bis 4096 und führt den Job auf dem
+akzeptiert die Jobroute die Projektmaße bis 7680×4320 und führt den Job auf dem
 latentenkompatiblen 8er-Raster aus; Job und Asset melden dieselben Maße.
 Ein dritter Fix begrenzt gleichzeitige Studio-Jobs auf vier, verhindert
 parallele Storyboards pro Projekt und verweigert den Desktop-Start bei einem
@@ -114,9 +114,11 @@ Desktop-Exe wird nur auf ausdrücklichen Klick gestartet.
 - Projektmaße über 768 px längster Kante werden für ComfyUI auf ein
   8er-Raster mit maximal 768 px geklemmt; das fertige Video wird beim Render auf
   die Projektmaße skaliert.
-- Die Narration ist kürzer als das Bild (5,6 s in 14,0 s). Der Abgleich verhindert
-  nur, dass Sprache über das Bild hinausläuft; eine automatische Verlängerung
-  oder Umverteilung der Shots auf die Sprachdauer fehlt.
+- Ein gerade geschnittenes Storyboard wird beim Platzieren der SAPI-Narration
+  proportional auf die Sprachdauer umgerechnet; jeder Shot behält Reihenfolge und
+  relativen Anteil. Handbearbeitete Bilder mit Lücken, Übergängen oder gestapelten
+  Videospuren behalten ihre Schnitte, dann wird die Sprache wie bisher gekürzt.
+  Ein echter Lauf mit diesem Abgleich steht noch aus.
 
 **Nächster Schritt:** Bei eingerichtetem Comfy Desktop oder laufendem Server mit
 höheren Schritten erneut produzieren, die Shot-Dauern automatisch an die

@@ -222,6 +222,8 @@ class NarrationResult(BaseModel):
     duration_frames: int
     trimmed_frames: int
     sequence_frames: int
+    fit: dict[str, Any] | None = None
+    fit_skipped: str | None = None
     draft: DraftState
 
 

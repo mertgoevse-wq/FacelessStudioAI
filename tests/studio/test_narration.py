@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import time
 import wave
 from functools import partial
@@ -227,6 +228,55 @@ def test_narration_keeps_a_hand_edited_cut_and_trims_the_voiceover(tmp_path):
     audio = [(item["start_frame"], item["duration_frames"]) for item in after["clips"] if item["asset"]["kind"] == "audio"]
     assert video == [(0, 30), (45, 30)]
     assert audio == [(0, 75)]
+
+
+def test_narration_does_not_report_a_retime_for_a_longer_music_bed(tmp_path):
+    studio, client, _drafts, project = build(tmp_path, narrator=partial(write_wav, seconds=4.0))
+    add_picture(studio, project, tmp_path, frames=120)
+    bed_path = tmp_path / "bed.wav"
+    write_wav("", bed_path, seconds=5.0)
+    music = studio.import_asset(bed_path, "bed.wav")
+    audio_track = next(item for item in studio.timeline(project)["tracks"] if item["track_type"] == "audio")
+    studio.add_clip(project, audio_track["track_id"], music["asset_id"], 0, 150)
+    draft = run_draft(client, project)
+    before = studio.timeline(project)
+
+    created = client.post(
+        f"/api/studio/projects/{project}/production-draft/{draft['id']}/narration",
+        json={"revision": before["revision"], "text": "Four seconds over an already longer bed."},
+    ).json()
+
+    assert created["fit"] is None
+    assert created["fit_skipped"] is None
+    assert created["trimmed_frames"] == 0
+    assert created["sequence_frames"] == 150
+    after = studio.timeline(project)
+    picture = next(item for item in after["clips"] if item["asset"]["kind"] == "image")
+    assert (picture["start_frame"], picture["duration_frames"]) == (0, 120)
+
+
+def test_narration_keeps_a_motion_shot_that_cannot_stretch(tmp_path, generated_media):
+    studio, client, _drafts, project = build(tmp_path, narrator=partial(write_wav, seconds=3.0))
+    source = tmp_path / "upload_red.mp4"
+    shutil.copy(generated_media["red"], source)
+    video = studio.import_asset(source, "red.mp4")
+    track = next(item for item in studio.timeline(project)["tracks"] if item["track_type"] == "video")
+    studio.add_clip(project, track["track_id"], video["asset_id"], 0, 60)
+    draft = run_draft(client, project)
+    before = studio.timeline(project)
+
+    created = client.post(
+        f"/api/studio/projects/{project}/production-draft/{draft['id']}/narration",
+        json={"revision": before["revision"], "text": "Three seconds over a two-second shot."},
+    ).json()
+
+    assert created["fit"] is None
+    assert "motion shot" in created["fit_skipped"]
+    assert created["duration_frames"] == 60
+    assert created["trimmed_frames"] == 30
+    after = studio.timeline(project)
+    picture = next(item for item in after["clips"] if item["asset"]["kind"] == "video")
+    assert (picture["start_frame"], picture["duration_frames"]) == (0, 60)
 
 
 def test_narration_uses_a_free_audio_track_and_keeps_existing_sound(tmp_path):

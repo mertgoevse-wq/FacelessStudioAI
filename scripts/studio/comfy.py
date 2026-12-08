@@ -42,7 +42,8 @@ MAX_PROMPT_CHARS = 2000
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
 MAX_STEPS = 60
 MAX_ACTIVE_JOBS = 4
-MAX_CANVAS_EDGE = 4096
+#: Largest project edge Studio accepts; generation clamps to 768 below.
+MAX_CANVAS_EDGE = 7680
 CHECKPOINT_ERROR = "Select an installed ComfyUI checkpoint."
 TERMINAL_PHASES = {"done", "failed", "cancelled"}
 NEGATIVE_PROMPT = "blurry, distorted, watermark, text, logo, extra limbs, deformed"
@@ -91,7 +92,8 @@ def canvas_size(width: int, height: int, longest: int = 768) -> tuple[int, int]:
     """Fit a project canvas into a CPU-friendly, latent-compatible size.
 
     Never upscales, keeps both edges on the 8-pixel latent grid, caps the
-    longest edge at ``longest`` and floors the short edge at 64.
+    longest edge at ``longest`` and floors the short edge at 64. A canvas
+    narrower than 1:12 is therefore widened to the minimum edge.
     """
     if min(width, height) < 1:
         raise StudioConflict("The project canvas is invalid.")
