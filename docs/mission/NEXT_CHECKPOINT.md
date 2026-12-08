@@ -75,7 +75,7 @@ UTF-8-Satzzeichen; das ist ein Qualitätsmangel, kein echter Providerfehler.
 `tests/studio/test_comfy.py` enthält **25 Tests** für Status, Queue, Jobphasen,
 Checkpoint-Grenzen, Projektmaß-Klemmung, Job-Cap, Launch-Port, Import, Fehler,
 Storyboard-Aufräumen und die Projekt-Sperre. Die volle Suite meldete
-**378 passed, 7 deselected in 103,46 s**; Ruff meldete „All checks passed“.
+**379 passed, 7 deselected in 95,70 s**; Ruff meldete „All checks passed“.
 Das getrackte Werkzeug `scripts/qa/comfy_check.py` wiederholt den echten
 Bildlauf mit den Projektmaßen und schreibt Version, Gerät, Checkpoint, Dauer
 und Pixelgröße als JSON.

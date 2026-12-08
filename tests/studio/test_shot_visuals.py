@@ -51,3 +51,8 @@ def test_seconds_ranges_use_their_span_not_the_range_end():
 
 def test_seconds_ranges_accept_units_on_both_ends():
     assert storyboard_shots("1. 2.0s – 6.0s: Wide")[0][1] == 4.0
+
+
+def test_label_prefixed_duration_is_not_a_range():
+    assert storyboard_shots("Bild 2 — 4 Sekunden")[0][1] == 4.0
+    assert storyboard_shots("Take 2 — 4 seconds")[0][1] == 4.0
