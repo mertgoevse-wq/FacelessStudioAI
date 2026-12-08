@@ -17,15 +17,18 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import wave
+from collections import OrderedDict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from app_paths import is_frozen, resource_root
 
 LOGGER = logging.getLogger(__name__)
 
@@ -65,6 +68,7 @@ CATALOG: dict[str, dict[str, Any]] = {
 _LANGUAGE_NAMES = {"de": "Deutsch", "en": "English"}
 _GENDER_NAMES = {"m": "männlich", "f": "weiblich"}
 _MAX_SENTENCE_CHARS = 360
+_MAX_CACHED_VOICES = 2
 
 #: Do not break after these abbreviations; "z. B." must stay one phrase.
 _ABBREVIATIONS = {
@@ -72,13 +76,27 @@ _ABBREVIATIONS = {
     "st", "abs", "vgl", "usw", "etc", "jan", "feb", "mrz", "apr", "jun",
     "jul", "aug", "sep", "okt", "nov", "dez", "mio", "mrd", "min", "max",
 }
-_SENTENCE_SPLIT = re.compile(r"(?<=[.!?…])\s+")
+#: Split after terminal punctuation, even when a closing quote follows it.
+_SENTENCE_SPLIT = re.compile(
+    r"(?:(?<=[.!?…])|(?<=[.!?…][\"'»“”‘’)\]]))\s+"
+)
 _TERMINAL_PAUSE = {".": 360, "?": 430, "!": 400, "…": 520, ":": 300, ";": 280, ",": 170}
+#: A number followed by one of these is an ordinal, not a sentence end.
+_ORDINAL_HEADS = {
+    "januar", "februar", "märz", "april", "mai", "juni", "juli", "august",
+    "september", "oktober", "november", "dezember", "montag", "dienstag",
+    "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "tag", "tage",
+    "tagen", "uhr", "mal",
+}
+_PRE_CHAIN = (
+    "highpass=f=75,deesser=i=0.35,"
+    "acompressor=threshold=-20dB:ratio=2.5:attack=6:release=160"
+)
 
 #: Small deterministic tempo changes keep a long read from sounding metronomic.
 _TEMPO_PATTERN = (1.0, 1.014, 0.988, 1.006, 1.002, 0.994)
 
-_VOICES: dict[Path, Any] = {}
+_VOICES: OrderedDict[Path, Any] = OrderedDict()
 _LOCKS: dict[Path, threading.Lock] = {}
 _CACHE_LOCK = threading.Lock()
 
@@ -111,11 +129,26 @@ class VoiceInfo:
 
 
 def voice_root() -> Path:
-    """Folder that holds one directory per installed Piper voice."""
+    """Folder that holds one directory per installed Piper voice.
+
+    In a frozen onefile build the repository layout is not available, so the
+    portable EXE reads ``models/voice`` next to the executable.
+    """
     override = os.environ.get("FACELESS_VOICE_DIR", "").strip()
     if override:
         return Path(override).expanduser()
-    return Path(__file__).resolve().parents[2] / "models" / "voice"
+    if is_frozen():
+        return Path(sys.executable).resolve().parent / "models" / "voice"
+    return resource_root() / "models" / "voice"
+
+
+def engine_available() -> bool:
+    """True when the neural engine can actually be imported."""
+    try:
+        import piper_tts  # noqa: F401 - presence is the capability check
+    except Exception:  # noqa: BLE001 - a broken native library must not break SAPI
+        return False
+    return True
 
 
 def model_url(key: str) -> str:
@@ -149,6 +182,8 @@ def _read_info(folder: Path) -> VoiceInfo | None:
 
 def installed() -> list[VoiceInfo]:
     """Installed neural voices, German first, then by key."""
+    if not engine_available():
+        return []
     root = voice_root()
     if not root.is_dir():
         return []
@@ -182,6 +217,7 @@ def _load_voice(info: VoiceInfo) -> Any:
     with _CACHE_LOCK:
         cached = _VOICES.get(info.path)
         if cached is not None:
+            _VOICES.move_to_end(info.path)
             return cached
     try:
         from piper_tts import PiperVoice
@@ -195,6 +231,9 @@ def _load_voice(info: VoiceInfo) -> Any:
         raise VoiceError(f"The neural voice could not be loaded ({type(error).__name__}).") from error
     with _CACHE_LOCK:
         _VOICES[info.path] = engine
+        _VOICES.move_to_end(info.path)
+        while len(_VOICES) > _MAX_CACHED_VOICES:
+            _VOICES.popitem(last=False)
     return engine
 
 
@@ -209,6 +248,16 @@ def _ends_with_abbreviation(chunk: str) -> bool:
         return False
     word = tail.rstrip(".").strip(".")
     return word in _ABBREVIATIONS or (len(word) == 1 and word.isalpha())
+
+
+def _continues_sentence(previous: str, following: str) -> bool:
+    """True when a split would break an abbreviation, date or ordinal."""
+    if _ends_with_abbreviation(previous):
+        return True
+    if not re.search(r"\b\d{1,2}\.$", previous):
+        return False
+    head = re.match(r"[\"'»„“”‘’(]*([A-Za-zÄÖÜäöüß]+)", following)
+    return bool(head and head.group(1).lower() in _ORDINAL_HEADS)
 
 
 def _pause_ms(sentence: str) -> int:
@@ -243,7 +292,7 @@ def split_sentences(text: str) -> list[tuple[str, int]]:
             piece = piece.strip()
             if not piece:
                 continue
-            if merged and _ends_with_abbreviation(merged[-1]):
+            if merged and _continues_sentence(merged[-1], piece):
                 merged[-1] = f"{merged[-1]} {piece}"
             else:
                 merged.append(piece)
@@ -281,10 +330,11 @@ def _wav_seconds(path: Path) -> float:
 
 
 def _measured_loudnorm(ffmpeg: str, source: Path) -> str | None:
-    """Read the integrated loudness so the final pass can normalize linearly."""
+    """Measure the cleaned signal so the final linear pass lands on -16 LUFS."""
     result = subprocess.run(
         [ffmpeg, "-nostdin", "-hide_banner", "-nostats", "-i", str(source),
-         "-af", "loudnorm=I=-16:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"],
+         "-af", f"{_PRE_CHAIN},loudnorm=I=-16:TP=-1.5:LRA=9:print_format=json",
+         "-f", "null", "-"],
         capture_output=True, text=True, timeout=60, check=False,
     )
     log = result.stderr
@@ -309,9 +359,8 @@ def _master_chain(ffmpeg: str, source: Path) -> str:
     level = _measured_loudnorm(ffmpeg, source) or "loudnorm=I=-16:TP=-1.5:LRA=9"
     tail = max(0.0, _wav_seconds(source) - 0.04)
     return (
-        "highpass=f=75,deesser=i=0.35,"
-        "acompressor=threshold=-20dB:ratio=2.5:attack=6:release=160,"
-        f"{level},afade=t=in:st=0:d=0.008,afade=t=out:st={tail:.3f}:d=0.04,"
+        f"{_PRE_CHAIN},{level},"
+        f"afade=t=in:st=0:d=0.008,afade=t=out:st={tail:.3f}:d=0.04,"
         f"aresample={OUTPUT_RATE}"
     )
 

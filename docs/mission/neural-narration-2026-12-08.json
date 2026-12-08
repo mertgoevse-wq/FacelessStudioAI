@@ -12,6 +12,7 @@
     "network": "none during narration; voice model installed once from the public sherpa-onnx release",
     "voice_id": "piper:de_DE-thorsten-medium",
     "voice_label": "Thorsten · Deutsch (männlich, neural)",
+    "voice_resolution": "the UI stayed on Automatic and the backend selected the German voice for the German script",
     "model": "models/voice/vits-piper-de_DE-thorsten-medium/de_DE-thorsten-medium.onnx",
     "model_bytes": 63149190,
     "model_sha256": "2d98b40baac55e4206f64114110a3474807e26440b80d465cd202af1e95be5e0",
@@ -19,7 +20,7 @@
     "source_archive": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-de_DE-thorsten-medium.tar.bz2",
     "model_sample_rate": 22050,
     "pacing": "one synthesis per sentence; 170-520 ms punctuation pauses, +220 ms at paragraph breaks, deterministic +/-1.4% tempo variation",
-    "mastering": "highpass 75 Hz, deesser 0.35, compressor -20 dB at 2.5:1, two-pass EBU R128 loudnorm to -16 LUFS / -1.5 dBTP, 48 kHz mono PCM"
+    "mastering": "highpass 75 Hz, deesser 0.35, compressor -20 dB at 2.5:1, then a two-pass EBU R128 linear pass measured through that cleanup, 48 kHz mono; target -16 LUFS with a -1.5 dBTP ceiling"
   },
   "before": {
     "voice": "Microsoft Hedda Desktop - German (Windows SAPI, pyttsx3)",
@@ -32,30 +33,37 @@
     "lra": 1.3
   },
   "after": {
-    "asset_id": "asset_553d985b3ffc",
-    "duration_s": 14.443271,
+    "asset_id": "asset_498b06101e33",
+    "duration_s": 14.733521,
     "sample_rate": 48000,
     "channels": 1,
-    "integrated_lufs": -16.0,
+    "integrated_lufs": -16.1,
     "true_peak_db": -1.5,
     "lra": 2.0,
-    "sha256": "354aaf0e7480f35076ec980125b1282c3c3d993b48cac9f813b748b2b09d07d8"
+    "sha256": "19925339c0134ce2407a602074e65eb5a34ca23ed3860a3818ea1b13a65a054e"
+  },
+  "sapi_mastering_check": {
+    "text": "Der Abendhafen liegt still. Nur das Wasser arbeitet, zieht an den Tauen.",
+    "voice": "sapi:Microsoft Hedda Desktop - German",
+    "integrated_lufs": -16.47,
+    "true_peak_db": -1.5,
+    "note": "Same cleanup and linear EBU R128 pass; 0.47 LU below the target because loudnorm's true-peak limiter engages on the dense SAPI signal."
   },
   "timeline": {
-    "revision": 4,
+    "revision": 5,
     "fps": 30,
-    "frames_before": 552,
-    "frames_after": 433,
-    "fit": {"from_frames": 552, "to_frames": 433},
+    "frames_before": 433,
+    "frames_after": 442,
+    "fit": {"from_frames": 433, "to_frames": 442},
     "fit_skipped": null,
     "trimmed_frames": 0,
-    "audio_clip_id": "523fbe97-ef28-4a55-99a7-8694bab3e971"
+    "audio_clip_id": "e84b1b75-ab40-44ef-9426-91c660ecc159"
   },
   "render": {
-    "id": "render_664db6ad26",
-    "url": "/studio-media/render_664db6ad26.mp4",
-    "bytes": 4980134,
-    "duration_s": 14.433333,
+    "id": "render_aca9d45a8a",
+    "url": "/studio-media/render_aca9d45a8a.mp4",
+    "bytes": 5081095,
+    "duration_s": 14.733333,
     "width": 1080,
     "height": 1920,
     "fps": 30,
@@ -63,32 +71,34 @@
     "audio_codec": "aac",
     "audio_sample_rate": 48000,
     "audio_channels": 2,
-    "integrated_lufs": -16.01,
+    "integrated_lufs": -16.1,
     "true_peak_db": -4.5,
-    "sha256": "bc475831ef16b8cdc8770e1f1802cb7515f5e551bdb51ee3c5f6e3d5a78e15a8"
+    "sha256": "aab2a72209f6a7d98d1edc9ba19663a4dd11217553c9089743c01119a173e61d"
   },
   "browser": {
-    "url": "http://127.0.0.1:8140/studio/",
+    "url": "http://127.0.0.1:8140/studio/?v=74",
     "tab_title": "Abendhafen Studiolauf — Faceless Studio AI",
     "visibility": "hidden",
-    "play_method": "monitor play button focused, then HTMLMediaElement.play() from the page; the browser panel tab was in the background",
+    "play_method": "monitor play control focused, then HTMLMediaElement.play() from the page in a background tab; the first evaluation ran for its 10 s limit while the video played, the follow-up confirmed the end",
     "ended": true,
-    "current_time_s": 14.433333,
-    "duration_s": 14.433333,
+    "current_time_s": 14.733333,
+    "duration_s": 14.733333,
     "muted": false,
-    "video_frames_presented": 298,
+    "video_frames_presented": 288,
     "dropped_frames": 0
   },
   "ui": {
     "voices_endpoint_default": "piper:de_DE-thorsten-medium",
     "neural": true,
-    "select_value": "piper:de_DE-thorsten-medium",
-    "status": "Narration placed 0–14.43s (neural voice). Shots retimed from 552 to 433 frames to match it.",
+    "select_value": "",
+    "select_label": "Automatic (best local voice)",
+    "status": "Narration placed 0–14.73s (neural voice). Shots retimed from 433 to 442 frames to match it.",
     "request": "POST /api/studio/projects/proj_b2e1932ef1cb/production-draft/93f688451bd944af95b99d3337392970/narration -> 201"
   },
   "checks": {
     "ui_default_voice_is_neural": true,
-    "audio_mastered_to_broadcast_level": true,
+    "automatic_resolution_follows_the_script_language": true,
+    "audio_mastered_to_broadcast_level_within_0_5_lu": true,
     "audio_and_video_same_duration": true,
     "monitor_played_to_end": true,
     "no_network_during_synthesis": true
@@ -96,6 +106,7 @@
   "not_verified": [
     "No human listening test was possible; the evidence is objective measurement (sample rate, loudness, true peak, duration) plus successful end-to-end playback.",
     "The output was not compared against a paid neural voice or a human recording.",
-    "Only German Piper voices were exercised live; English voices are listed in the installer catalog but were not downloaded on this machine."
+    "Only German Piper voices were exercised live; English voices are listed in the installer catalog but were not downloaded on this machine.",
+    "The -16 LUFS target is met within 0.5 LU, not exactly; loudnorm's -1.5 dBTP limiter caps the achievable gain on dense SAPI speech."
   ]
 }

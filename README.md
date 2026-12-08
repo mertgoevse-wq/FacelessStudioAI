@@ -30,7 +30,7 @@ bleibt zur Korrektur erhalten.
 
 **Lokale Sprecherstimme:** Studio nutzt automatisch eine installierte neurale
 Piper-Stimme und fällt ohne sie auf Windows SAPI zurück. Die Stimme spricht
-satzweise mit natürlichen Pausen; beim Import wird der Take auf −16 LUFS
+satzweise mit natürlichen Pausen; beim Import wird der Take auf ca. −16 LUFS
 normalisiert (Highpass, De-Esser, Kompressor). Einmalig installieren:
 
 ```powershell
@@ -40,7 +40,8 @@ $env:PYTHONPATH = "scripts"
 .\.venv\Scripts\python.exe -m studio.voice_setup de_DE-thorsten-medium
 ```
 
-Die Modelle liegen unter `models/voice` und sind nicht im Repository.
+Die Modelle liegen unter `models/voice` und sind nicht im Repository;
+in der Portable-EXE liegt dieser Ordner neben der ausführbaren Datei.
 „Installed voice“ bietet jede installierte Stimme an; „Automatic“ wählt die
 beste Stimme für die Sprache des Skripts.
 

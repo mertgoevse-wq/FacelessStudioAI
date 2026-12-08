@@ -8,7 +8,7 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "bc64e7a",
-    "last_stable_commit": "ee6e334",
+    "last_stable_commit": "55d5ffe",
     "active_checkpoint": "neural-local-narration",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
@@ -225,7 +225,7 @@
     "narration": {
       "status": "PASS",
       "route": "POST production-draft narration, UI narrator panel, studio.narrate_draft",
-      "flow": "Completed writer voiceover -> editable text -> local neural Piper voice (Windows SAPI fallback) -> one take per sentence with punctuation and paragraph pauses -> FFmpeg mastering to -16 LUFS/48 kHz -> normal media import -> free audio track at frame 0; a straight-cut picture is retimed proportionally, a hand-edited picture keeps its cuts and the take is trimmed",
+      "flow": "Completed writer voiceover -> editable text -> local neural Piper voice (Windows SAPI fallback) -> one take per sentence with punctuation and paragraph pauses -> FFmpeg mastering to about -16 LUFS/48 kHz -> normal media import -> free audio track at frame 0; a straight-cut picture is retimed proportionally, a hand-edited picture keeps its cuts and the take is trimmed",
       "project": "proj_59fbff6516e6",
       "draft": "d0b3acb32d1f4ba7a7bc3c1e45a41c26",
       "default_text": "Warm light rests on the loaf; flour dust lifts as the shutter opens.",
@@ -489,7 +489,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "392 passed, 7 deselected (final run 08.12.2026; 62.06 s). Includes 25 ComfyUI tests, 18 narration tests and 13 neural voice tests (discovery/ranking, sentence pacing, rate mapping, mastering fallback, language choice, engine routing).",
+    "full_suite": "399 passed, 7 deselected (final run 08.12.2026; 53.45 s). Includes 25 ComfyUI tests, 18 narration tests and 20 neural voice tests (discovery/ranking, frozen path, ordinals/quotes, pacing, rate mapping, mastering chain and fallback, language choice, engine routing and fallback).",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -551,7 +551,7 @@
   "automatic_narration_guard": {
     "status": "IMPLEMENTED_AND_LIVE",
     "behavior": "Automatic production preserves the timeline and fails before rendering when a truncated voiceover would exceed the picture. A straight-cut storyboard is retimed proportionally to the local narration in one undo snapshot; hand-edited cuts keep their timing.",
-    "verification": "Unit/API tests cover retiming, hand-edited refusal, empty picture, motion-shot limits and longer music beds. Live UI production proj_b2e1932ef1cb: SAPI 552 frames in the first run, then a neural take of 433 frames retimed the picture from 552 to 433; the 14.4 s render has audio and video at 14.433 s.",
+    "verification": "Unit/API tests cover retiming, hand-edited refusal, empty picture, motion-shot limits and longer music beds. Live UI production proj_b2e1932ef1cb: SAPI 552 frames in the first run, then automatic neural takes; the accepted take was 442 frames, retimed the picture from 433 to 442, and the 14.733 s render has audio and video at the same duration.",
     "pending": "A fresh one-prompt production with the neural default has not been repeated; the neural take was placed and rendered on the existing project."
   },
   "script_input": {
@@ -608,10 +608,11 @@
       "en_GB-alan-medium"
     ],
     "pacing": "sentence-level synthesis, 170-520 ms punctuation pauses, +220 ms paragraph pauses, deterministic +/-1.4% tempo variation",
-    "mastering": "highpass 75 Hz, deesser, compressor, two-pass EBU R128 to -16 LUFS/-1.5 dBTP, 48 kHz mono",
+    "mastering": "highpass 75 Hz, deesser, compressor, two-pass EBU R128 linear pass measured through the cleanup to a -16 LUFS target with a -1.5 dBTP ceiling; measured -16.1 LUFS neural and -16.5 LUFS SAPI",
     "models": "models/voice, installed by studio.voice_setup, git-ignored",
     "evidence": "docs/mission/neural-narration-2026-12-08.json",
-    "live": "proj_b2e1932ef1cb: same German script, neural take 14.443 s/48 kHz/-16.00 LUFS (SAPI before: 18.408 s/22.05 kHz/-20.95 LUFS), picture 552 -> 433 frames, render_664db6ad26 1080x1920 -16.01 LUFS, monitor played unmuted to ended=true.",
-    "tests": "13 tests in tests/studio/test_voice.py; full suite count recorded under tests.full_suite"
+    "live": "proj_b2e1932ef1cb: same German script, Automatic resolved to piper:de_DE-thorsten-medium; neural take 14.733521 s/48 kHz/-16.10 LUFS (SAPI before: 18.408 s/22.05 kHz/-20.95 LUFS); picture 433 -> 442 frames; render_aca9d45a8a 1080x1920 -16.10 LUFS; monitor played unmuted to ended=true at 14.733 s.",
+    "tests": "19 tests in tests/studio/test_voice.py; full suite count recorded under tests.full_suite",
+    "portable": "frozen onefile builds read models/voice next to the executable; development reads <repo>/models/voice or FACELESS_VOICE_DIR"
   }
 }

@@ -509,10 +509,11 @@ class ProductionDrafts:
                 "narration_clip_id = ?, narration_created_at = ? WHERE id = ?",
                 (script, asset["asset_id"], placement["clip_id"], _now(), draft_id),
             )
+            kind = {"piper": "neural", "sapi": "SAPI"}.get(engine)
             self.studio._event(
                 conn, project_id, "narrator", "narration_ready",
-                f"Local {engine} narration placed on the audio track "
-                f"({placement['duration_frames']} frames).",
+                f"Local{(' ' + kind) if kind else ''} narration placed on the "
+                f"audio track ({placement['duration_frames']} frames).",
             )
         return {
             "text": script, "asset": asset, "engine": engine,

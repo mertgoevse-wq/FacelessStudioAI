@@ -41,6 +41,7 @@ class FakeEngine:
 
 
 def test_installed_voices_read_the_model_metadata(tmp_path, monkeypatch):
+    monkeypatch.setattr(voice, "engine_available", lambda: True)
     folder = tmp_path / "vits-piper-de_DE-thorsten-medium"
     folder.mkdir()
     (folder / "de_DE-thorsten-medium.onnx").write_bytes(b"model")
@@ -61,7 +62,22 @@ def test_installed_voices_read_the_model_metadata(tmp_path, monkeypatch):
     assert voice.find("piper:de_DE-thorsten-medium") == voices[0]
 
 
+def test_installed_voices_are_empty_without_the_engine(tmp_path, monkeypatch):
+    monkeypatch.setattr(voice, "engine_available", lambda: False)
+    folder = tmp_path / "vits-piper-de_DE-thorsten-medium"
+    folder.mkdir()
+    (folder / "de_DE-thorsten-medium.onnx").write_bytes(b"model")
+    (folder / "de_DE-thorsten-medium.onnx.json").write_text(
+        json.dumps({"audio": {"sample_rate": 22050}, "language": {"family": "de"}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("FACELESS_VOICE_DIR", str(tmp_path))
+
+    assert voice.installed() == []
+
+
 def test_installed_voices_put_the_best_quality_first(tmp_path, monkeypatch):
+    monkeypatch.setattr(voice, "engine_available", lambda: True)
     for key, rate in (("de_DE-eva_k-x_low", 16000), ("de_DE-thorsten-medium", 22050)):
         folder = tmp_path / f"vits-piper-{key}"
         folder.mkdir()
@@ -77,9 +93,35 @@ def test_installed_voices_put_the_best_quality_first(tmp_path, monkeypatch):
     ]
 
 
+def test_a_frozen_build_reads_voice_models_next_to_the_executable(tmp_path, monkeypatch):
+    monkeypatch.delenv("FACELESS_VOICE_DIR", raising=False)
+    monkeypatch.setattr(voice, "is_frozen", lambda: True)
+    monkeypatch.setattr(voice.sys, "executable", str(tmp_path / "FacelessStudioAI-Portable.exe"))
+
+    assert voice.voice_root() == tmp_path / "models" / "voice"
+
+
 def test_catalog_models_resolve_to_installable_archives():
     for key in voice.CATALOG:
         assert voice.model_url(key).endswith(f"/vits-piper-{key}.tar.bz2")
+
+
+def test_german_ordinals_do_not_split_the_date():
+    parts = voice.split_sentences(
+        "Am 3. Oktober öffnet das Studio. Der 1. Januar ist frei. "
+        "Sie wohnt in der Nr. 5. Danach ist Ruhe."
+    )
+    assert [item[0] for item in parts] == [
+        "Am 3. Oktober öffnet das Studio.",
+        "Der 1. Januar ist frei.",
+        "Sie wohnt in der Nr. 5.",
+        "Danach ist Ruhe.",
+    ]
+
+
+def test_a_closing_quote_still_ends_a_sentence():
+    parts = voice.split_sentences("„Halt.“ Dann geht es weiter.")
+    assert [item[0] for item in parts] == ["„Halt.“", "Dann geht es weiter."]
 
 
 def test_sentences_keep_abbreviations_and_pause_longer_between_paragraphs():
@@ -146,6 +188,21 @@ def test_synthesize_reports_a_missing_voice(tmp_path, monkeypatch):
         raise AssertionError("a missing voice must not synthesize")
 
 
+def test_the_master_chain_measures_loudness_after_the_cleanup(monkeypatch):
+    calls = []
+
+    def run(command, **_kwargs):
+        calls.append(command)
+        return SimpleNamespace(returncode=0, stderr='{"input_i": "-15.7", "input_tp": "-2.0"}', stdout="")
+
+    monkeypatch.setattr(voice.subprocess, "run", run)
+    measured = voice._measured_loudnorm("ffmpeg", Path("take.wav"))
+
+    chain = calls[0][calls[0].index("-af") + 1]
+    assert chain.startswith(voice._PRE_CHAIN)
+    assert "measured_I=-15.7" in measured
+
+
 def test_mastering_keeps_the_take_when_ffmpeg_is_missing(tmp_path, monkeypatch):
     source = tmp_path / "raw.wav"
     write_wav(source)
@@ -199,6 +256,39 @@ def test_synthesize_routes_the_neural_voice_and_returns_its_engine(tmp_path, mon
         "voice_id": "piper:de_DE-thorsten-medium",
         "rate": narration.DEFAULT_RATE,
     }
+
+
+def test_automatic_narration_falls_back_to_sapi_when_the_neural_voice_fails(tmp_path, monkeypatch):
+    def broken(*_args, **_kwargs):
+        raise voice.VoiceError("The neural voice could not be loaded (RuntimeError).")
+
+    def sapi(text, output, *, voice, rate):
+        write_wav(Path(output))
+
+    monkeypatch.setattr(narration.speech, "installed", lambda: [info()])
+    monkeypatch.setattr(narration.speech, "synthesize", broken)
+    monkeypatch.setattr(narration, "_sapi_synthesize", sapi)
+    monkeypatch.setattr(narration, "_master_sapi", lambda _target: None)
+
+    engine = narration.synthesize("Ein Satz.", tmp_path / "take.wav")
+
+    assert engine == "sapi"
+
+
+def test_an_explicitly_selected_voice_does_not_silently_fall_back(tmp_path, monkeypatch):
+    def broken(*_args, **_kwargs):
+        raise voice.VoiceError("The neural voice could not be loaded (RuntimeError).")
+
+    monkeypatch.setattr(narration.speech, "synthesize", broken)
+
+    try:
+        narration.synthesize(
+            "Ein Satz.", tmp_path / "take.wav", voice="piper:de_DE-thorsten-medium",
+        )
+    except narration.NarrationError as error:
+        assert "could not be loaded" in str(error)
+    else:
+        raise AssertionError("an explicitly selected broken voice must not fall back")
 
 
 def test_synthesize_routes_a_sapi_voice_without_its_prefix(tmp_path, monkeypatch):

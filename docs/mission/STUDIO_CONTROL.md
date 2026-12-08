@@ -92,9 +92,9 @@ Sprechertext des Drafts verwendet; die Oberfläche zeigt ihn editierbar.
 Die Synthese läuft auf diesem Rechner: zuerst über eine installierte
 neurale Piper-Stimme (`piper:`-ID, siehe `GET /api/studio/narration/voices`),
 sonst über Windows SAPI (pyttsx3). Eine neurale Stimme liest satzweise mit
-Pausen an Satzzeichen und Absätzen; FFmpeg mastert den Take auf −16 LUFS.
+Pausen an Satzzeichen und Absätzen; FFmpeg mastert den Take auf ca. −16 LUFS (Ziel ±0,5 LU).
 Ohne `voice` wählt Studio die beste installierte Stimme für die Sprache des
-Skripts. Die WAV-Datei geht durch den normalen Medienimport, wird per
+Skripts; die Oberfläche lässt dafür „Automatic“ ausgewählt. Die WAV-Datei geht durch den normalen Medienimport, wird per
 `ffprobe` gemessen und auf einer freien Tonspur von Frame 0 bis höchstens zur
 gerenderten Sequenzlänge platziert. Bildclips, Schnitte und Laufzeit
 bleiben unverändert. Eine erneute Ausgabe ersetzt **alle bisherigen Takes

@@ -8,6 +8,7 @@ import as a WAV file.
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import shutil
@@ -17,6 +18,8 @@ from pathlib import Path
 from typing import Any
 
 from studio import voice as speech
+
+LOGGER = logging.getLogger(__name__)
 
 MAX_NARRATION_CHARS = 4000
 DEFAULT_RATE = speech.DEFAULT_RATE
@@ -277,17 +280,19 @@ def synthesize(
         raise NarrationError("The narrator script is empty.")
     chosen = (voice or default_voice(script) or "").strip()
     target = Path(output)
+    engine = "sapi"
     if chosen.startswith(speech.VOICE_PREFIX):
         try:
             speech.synthesize(script, target, voice_id=chosen, rate=rate)
+            engine = "piper"
         except speech.VoiceError as error:
-            raise NarrationError(str(error)) from error
-        engine = "piper"
-    else:
+            if voice:
+                raise NarrationError(str(error)) from error
+            LOGGER.warning("Automatic neural narration failed; using SAPI: %s", error)
+    if engine == "sapi":
         sapi_voice = chosen[len(SAPI_PREFIX):] if chosen.startswith(SAPI_PREFIX) else chosen or None
         _sapi_synthesize(script, target, voice=sapi_voice, rate=rate)
         _master_sapi(target)
-        engine = "sapi"
     if not target.is_file() or target.stat().st_size <= 1024:
         raise NarrationError("Local narration produced no usable audio on this machine.")
     return engine
