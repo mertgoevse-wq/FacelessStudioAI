@@ -75,7 +75,7 @@ UTF-8-Satzzeichen; das ist ein Qualitätsmangel, kein echter Providerfehler.
 `tests/studio/test_comfy.py` enthält **25 Tests** für Status, Queue, Jobphasen,
 Checkpoint-Grenzen, Projektmaß-Klemmung, Job-Cap, Launch-Port, Import, Fehler,
 Storyboard-Aufräumen und die Projekt-Sperre. Die volle Suite meldete
-**376 passed, 7 deselected in 163,59 s**; Ruff meldete „All checks passed“.
+**377 passed, 7 deselected in 110,24 s**; Ruff meldete „All checks passed“.
 Das getrackte Werkzeug `scripts/qa/comfy_check.py` wiederholt den echten
 Bildlauf mit den Projektmaßen und schreibt Version, Gerät, Checkpoint, Dauer
 und Pixelgröße als JSON.
@@ -125,11 +125,12 @@ Desktop-Exe wird nur auf ausdrücklichen Klick gestartet.
   umgerechnet. Der Render ist 1080×1920 H.264+AAC mit 552 Frames/18,4 s; Bild-
   und Tonspur enden beide bei 18,4 s. [Beleg](comfyui-narration-fit-2026-12-08.json)
 
-**Nächster Schritt:** Der Shot-Parser liest Bereichsangaben wie „0.0–2.0s“ als
-kumulative Endzeit; dadurch plante der Live-Lauf 1260 statt 540 Frames und der
-Abgleich stauchte die Shots. Den Parser auf die Spanne umstellen und mit einem
-zweiten echten Lauf prüfen. Danach die Crew-Qualität mit einem stärkeren freien
-Writer-Modell vergleichen.
+**Nächster Schritt:** Der Shot-Parser liest Bereichsangaben wie „0.0–2.0s“ jetzt
+als Spanne; die Live-Planung ergibt damit 540 statt 1260 Frames (Regressionstest
+`test_seconds_ranges_use_their_span_not_the_range_end`). Der vorhandene Render
+entstand noch mit dem alten Parser und bleibt deshalb in seiner Shot-Taktung
+gestaucht. Mit dem Fix einen zweiten echten UI-Lauf produzieren und danach die
+Crew-Qualität mit einem stärkeren freien Writer-Modell vergleichen.
 
 Verwendete Repositories/Modelle:
 [ComfyUI](https://github.com/Comfy-Org/ComfyUI),

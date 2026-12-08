@@ -17,6 +17,10 @@ SHOT = re.compile(
     r"^\s*(?:[-*]\s+)?(?:\*\*)?(?:shot\s+|szene\s+|einstellung\s+)?\d{1,2}[.):\-—–\s]+",
     re.IGNORECASE,
 )
+SECONDS_RANGE = re.compile(
+    r"(?<![\d:])(\d{1,2}(?:[.,]\d+)?)\s*[-–—]\s*(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|secs?|sek\.?|s)\b",
+    re.IGNORECASE,
+)
 SECONDS = re.compile(r"(?<![\d:])(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|secs?|sek\.?|s)\b", re.IGNORECASE)
 TIMECODE_RANGE = re.compile(r"\b(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})\b")
 COLORS = ("#70D5CC", "#F5BE86", "#A9BBFA", "#EBADC8")
@@ -37,10 +41,16 @@ def storyboard_shots(plan: str) -> list[tuple[str, float]]:
         clean = " ".join(entry.replace("**", "").replace("`", "").split())
         if clean:
             timing = clean[:120]
+            span_seconds = SECONDS_RANGE.search(timing)
             duration = SECONDS.search(timing)
             timecodes = TIMECODE_RANGE.search(timing)
             seconds = 4.0
-            if duration:
+            if span_seconds:
+                start = float(span_seconds[1].replace(",", "."))
+                end = float(span_seconds[2].replace(",", "."))
+                if end > start:
+                    seconds = end - start
+            elif duration:
                 seconds = float(duration[1].replace(",", "."))
             elif timecodes:
                 start_m, start_s, end_m, end_s = map(int, timecodes.groups())

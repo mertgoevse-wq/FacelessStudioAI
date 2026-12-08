@@ -36,3 +36,14 @@ def test_shot_visual_varies_with_description_and_seed(tmp_path):
 def test_storyboard_keeps_numbered_shots_with_mixed_timing_formats():
     plan = "Shot plan\n- **Shot 1:** [00:00–00:03] Coast\n* Shot 2 — [00:03–00:10] City\n3. 2,5 Sekunden – Ende"
     assert [seconds for _, seconds in storyboard_shots(plan)] == [3.0, 7.0, 2.5]
+
+
+def test_seconds_ranges_use_their_span_not_the_range_end():
+    plan = (
+        "1. 0.0–2.0s (60f): Title card, centered framing\n"
+        "2. 2.0–6.0s (120f): Wide 9:16, lantern reflections\n"
+        "3. 6.0–10.0s (120f): Low-angle tracking, slow pan\n"
+        "4. 10.0–14.0s (120f): Medium rooftop skyline\n"
+        "5. 14.0–18.0s (120f): Wide cityscape, softened glow"
+    )
+    assert [seconds for _, seconds in storyboard_shots(plan)] == [2.0, 4.0, 4.0, 4.0, 4.0]

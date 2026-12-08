@@ -264,5 +264,30 @@
     "audio_matches_video": true,
     "video_matches_timeline": true,
     "video_pixels": true
+  },
+  "provenance": {
+    "started_from": "Studio UI 'Produce video' on the normal project page",
+    "input_mode": "page handlers (DOM events); physical pointer input did not reach the preview harness",
+    "crew": "Kilo Free",
+    "image_steps": 4,
+    "shots": 5,
+    "draft_id": "93f688451bd944af95b99d3337392970"
+  },
+  "retime": {
+    "from_frames": 1260,
+    "to_frames": 552,
+    "from_event": "Narration placed on the audio track (0–552 Frames). Picture retimed from 1260 to 552 Frames to match the voiceover."
+  },
+  "browser": {
+    "render_loaded": true,
+    "program_source": "Program · 0 transitions",
+    "monitor_label": "1080×1920 · 18.4 s",
+    "duration_s": 18.4,
+    "played_to_s": 3.321847,
+    "paused_after_play": true,
+    "pause_reason": "Chromium suspended background video-only media for power saving",
+    "audible_retry_s": 0.536331,
+    "visibility_state": "hidden",
+    "full_playback_observed": false
   }
 }
