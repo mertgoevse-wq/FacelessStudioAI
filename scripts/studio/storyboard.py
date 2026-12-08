@@ -18,7 +18,8 @@ SHOT = re.compile(
     re.IGNORECASE,
 )
 SECONDS_RANGE = re.compile(
-    r"(?<![\d:])(\d{1,2}(?:[.,]\d+)?)\s*[-–—]\s*(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|secs?|sek\.?|s)\b",
+    r"(?<![\d:])(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|secs?|sek\.?|s)?\s*[-–—]\s*"
+    r"(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|secs?|sek\.?|s)\b",
     re.IGNORECASE,
 )
 SECONDS = re.compile(r"(?<![\d:])(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|secs?|sek\.?|s)\b", re.IGNORECASE)

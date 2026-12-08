@@ -47,3 +47,7 @@ def test_seconds_ranges_use_their_span_not_the_range_end():
         "5. 14.0–18.0s (120f): Wide cityscape, softened glow"
     )
     assert [seconds for _, seconds in storyboard_shots(plan)] == [2.0, 4.0, 4.0, 4.0, 4.0]
+
+
+def test_seconds_ranges_accept_units_on_both_ends():
+    assert storyboard_shots("1. 2.0s – 6.0s: Wide")[0][1] == 4.0
