@@ -792,7 +792,10 @@ class StudioService:
             if track["track_type"] == "video"
         }
         used = {clip["track_id"] for clip in timeline.clips.values()}
-        if len(used & video_tracks) != 1:
+        picture_tracks = used & video_tracks
+        if not picture_tracks:
+            return None, None
+        if len(picture_tracks) != 1:
             return None, "Only a single straight-cut picture track can follow the voiceover."
         clips = sorted(
             (clip for clip in timeline.clips.values() if clip["track_id"] in video_tracks),

@@ -369,11 +369,14 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
       await refreshTimeline(id);
       const current = getTimeline();
       const seconds = (created.duration_frames / (current?.fps || timeline.fps || 30)).toFixed(2);
+      const trimmed = created.trimmed_frames ? ` ${created.trimmed_frames} frames trimmed.` : "";
       narrationStatus = created.fit
         ? `Narration placed 0–${seconds}s. Shots retimed from ${created.fit.from_frames} to ${created.fit.to_frames} frames to match it.`
-        : created.trimmed_frames
-          ? `Narration placed 0–${seconds}s and trimmed to the picture length (${created.trimmed_frames} frames removed).`
-          : `Narration placed on the audio track 0–${seconds}s. Undo removes it in one step.`;
+        : created.fit_skipped
+          ? `Narration placed 0–${seconds}s; the picture keeps its cuts: ${created.fit_skipped}${trimmed}`
+          : created.trimmed_frames
+            ? `Narration placed 0–${seconds}s and trimmed to the picture length (${created.trimmed_frames} frames removed).`
+            : `Narration placed on the audio track 0–${seconds}s. Undo removes it in one step.`;
       narrationStatusRevision = current?.revision ?? null;
       narrationNote.textContent = narrationStatus;
       render(created.draft);

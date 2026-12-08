@@ -230,6 +230,43 @@ def test_narration_keeps_a_hand_edited_cut_and_trims_the_voiceover(tmp_path):
     assert audio == [(0, 75)]
 
 
+def test_narration_on_an_empty_sequence_reports_no_skipped_fit(tmp_path):
+    studio, client, _drafts, project = build(tmp_path)
+    draft = run_draft(client, project)
+
+    created = client.post(
+        f"/api/studio/projects/{project}/production-draft/{draft['id']}/narration",
+        json={"revision": studio.timeline(project)["revision"], "text": "A line without a picture."},
+    ).json()
+
+    assert created["fit"] is None
+    assert created["fit_skipped"] is None
+    assert created["duration_frames"] == created["sequence_frames"] == 60
+
+
+def test_narration_retimes_the_picture_even_when_a_music_bed_is_longer(tmp_path):
+    studio, client, _drafts, project = build(tmp_path)
+    add_picture(studio, project, tmp_path, frames=120)
+    bed_path = tmp_path / "long_bed.wav"
+    write_wav("", bed_path, seconds=5.0)
+    music = studio.import_asset(bed_path, "long_bed.wav")
+    audio_track = next(item for item in studio.timeline(project)["tracks"] if item["track_type"] == "audio")
+    studio.add_clip(project, audio_track["track_id"], music["asset_id"], 0, 150)
+    draft = run_draft(client, project)
+
+    created = client.post(
+        f"/api/studio/projects/{project}/production-draft/{draft['id']}/narration",
+        json={"revision": studio.timeline(project)["revision"], "text": "Two seconds over a longer bed."},
+    ).json()
+
+    assert created["fit"] == {"from_frames": 120, "to_frames": 60}
+    assert created["sequence_frames"] == 150
+    assert created["trimmed_frames"] == 0
+    after = studio.timeline(project)
+    picture = next(item for item in after["clips"] if item["asset"]["kind"] == "image")
+    assert (picture["start_frame"], picture["duration_frames"]) == (0, 60)
+
+
 def test_narration_does_not_report_a_retime_for_a_longer_music_bed(tmp_path):
     studio, client, _drafts, project = build(tmp_path, narrator=partial(write_wav, seconds=4.0))
     add_picture(studio, project, tmp_path, frames=120)

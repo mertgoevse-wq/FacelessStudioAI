@@ -15,7 +15,7 @@ from fastapi.responses import StreamingResponse
 from integrations.local_request import local_origin
 from providers.base import ProviderError
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
-from studio.comfy import MAX_CANVAS_EDGE, ComfyService
+from studio.comfy import PROJECT_MAX_EDGE, ComfyService
 from studio.narration import DEFAULT_RATE, MAX_NARRATION_CHARS
 from studio.production_drafts import ProductionDrafts
 from studio.production_run import ProductionRequest, ProductionRuns
@@ -129,8 +129,8 @@ class ComfyStatusRequest(NoArguments):
 class ComfyImageRequest(NoArguments):
     prompt: str = Field(min_length=5, max_length=2000)
     checkpoint: str = Field(min_length=1, max_length=255)
-    width: int = Field(default=512, ge=64, le=MAX_CANVAS_EDGE)
-    height: int = Field(default=512, ge=64, le=MAX_CANVAS_EDGE)
+    width: int = Field(default=512, ge=64, le=PROJECT_MAX_EDGE)
+    height: int = Field(default=512, ge=64, le=PROJECT_MAX_EDGE)
     steps: int = Field(default=20, ge=1, le=60)
 
 

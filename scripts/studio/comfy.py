@@ -42,10 +42,10 @@ MAX_PROMPT_CHARS = 2000
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
 MAX_STEPS = 60
 MAX_ACTIVE_JOBS = 4
-#: Largest project edge Studio accepts; generation clamps to 768 below.
-MAX_CANVAS_EDGE = 7680
+#: Largest project edge Studio accepts; generation clamps below this.
+PROJECT_MAX_EDGE = 7680
+GENERATION_MAX_EDGE = 768
 CHECKPOINT_ERROR = "Select an installed ComfyUI checkpoint."
-TERMINAL_PHASES = {"done", "failed", "cancelled"}
 NEGATIVE_PROMPT = "blurry, distorted, watermark, text, logo, extra limbs, deformed"
 IMAGE_SUFFIXES = {".png": ".png", ".jpg": ".jpg", ".jpeg": ".jpg", ".webp": ".webp"}
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost"}
@@ -56,8 +56,8 @@ class ImageRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     prompt: str = Field(min_length=5, max_length=MAX_PROMPT_CHARS)
     checkpoint: str = Field(min_length=1, max_length=255)
-    width: int = Field(default=512, ge=64, le=MAX_CANVAS_EDGE)
-    height: int = Field(default=512, ge=64, le=MAX_CANVAS_EDGE)
+    width: int = Field(default=512, ge=64, le=PROJECT_MAX_EDGE)
+    height: int = Field(default=512, ge=64, le=PROJECT_MAX_EDGE)
     steps: int = Field(default=20, ge=1, le=MAX_STEPS)
     seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
 
@@ -88,7 +88,7 @@ def _valid_checkpoint(name: str) -> bool:
     return not any(ord(character) < 32 for character in name)
 
 
-def canvas_size(width: int, height: int, longest: int = 768) -> tuple[int, int]:
+def canvas_size(width: int, height: int, longest: int = GENERATION_MAX_EDGE) -> tuple[int, int]:
     """Fit a project canvas into a CPU-friendly, latent-compatible size.
 
     Never upscales, keeps both edges on the 8-pixel latent grid, caps the
@@ -615,7 +615,7 @@ class ComfyService:
     def _prune(self) -> None:
         """Keep only the most recent finished jobs; active jobs are counted separately."""
         finished = sorted(
-            (job for job in self._jobs.values() if job.phase in TERMINAL_PHASES),
+            (job for job in self._jobs.values() if job.phase in {"done", "failed", "cancelled"}),
             key=lambda item: item.created_at,
         )
         for job in finished[:max(0, len(finished) - JOB_KEEP)]:
