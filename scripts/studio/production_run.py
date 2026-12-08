@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import threading
 import time
 import uuid
@@ -14,12 +15,18 @@ from integrations.local_request import local_origin
 from providers.base import ProviderError
 from pydantic import BaseModel, ConfigDict, Field
 from storage.manager import StorageInsufficient
+from studio import code_film, film_qc
+from studio.comfy_video import ComfyVideoService
+from studio.film_style import look as film_look
 from studio.production_drafts import ACTIVE as ACTIVE_DRAFTS
 from studio.production_drafts import ProductionDrafts
 from studio.service import StudioConflict, _now
 
 TERMINAL = {"done", "failed", "cancelled"}
 LEASE_SECONDS = 1800
+FilmLook = Literal[
+    "paper-diorama", "editorial-collage", "felt-storybook", "noir-stage", "product-studio",
+]
 
 
 class ProductionRequest(BaseModel):
@@ -29,17 +36,25 @@ class ProductionRequest(BaseModel):
     narration: bool = True
     chatgpt_writer: str | None = Field(default=None, max_length=120, pattern=r"^[a-zA-Z0-9._-]+$")
     input_mode: Literal["brief", "script"] = "brief"
-    image_style: Literal["motion", "illustrated", "cards", "comfy"] = "motion"
+    image_style: Literal[
+        "motion", "illustrated", "cards", "comfy", "code", "ltx", "wan",
+    ] = "motion"
     comfy_checkpoint: str | None = Field(default=None, max_length=255)
     comfy_steps: int = Field(default=20, ge=1, le=60)
     comfy_animate: bool = True
+    film_look: FilmLook = "paper-diorama"
+    film_quality: Literal["preview", "standard", "final"] = "preview"
 
 
 class ProductionRuns:
-    def __init__(self, drafts: ProductionDrafts, accounts: ChatGPTAccounts | None = None) -> None:
+    def __init__(
+        self, drafts: ProductionDrafts, accounts: ChatGPTAccounts | None = None,
+        video: ComfyVideoService | None = None,
+    ) -> None:
         self.drafts = drafts
         self.studio = drafts.studio
         self.accounts = accounts
+        self.video = video
 
     def latest(self, project_id: str) -> dict | None:
         self.studio.get_project(project_id)
@@ -57,10 +72,18 @@ class ProductionRuns:
                 error = "The production window expired. Check the timeline before starting again."
                 conn.execute("UPDATE production_runs SET phase = 'failed', error = ? WHERE id = ?", (error, row["id"]))
                 result.update(phase="failed", error=error)
+        result["qc"] = None
         if result["render_id"]:
             render = self.studio.get_render(result["render_id"])
             result["video_url"] = render.get("url")
             result["duration_s"] = (render["meta"] or {}).get("duration_s")
+            if render.get("path"):
+                report = film_qc.report_path(render["path"])
+                if report.is_file():
+                    try:
+                        result["qc"] = json.loads(report.read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        result["qc"] = None
         return result
 
     def start(self, project_id: str, body: ProductionRequest) -> dict:
@@ -78,6 +101,14 @@ class ProductionRuns:
             if self.drafts.comfy is None:
                 raise StudioConflict("Local ComfyUI image generation is not configured in this Studio.")
             self.drafts.comfy.require_ready(body.comfy_checkpoint)
+        if body.image_style == "code":
+            report = code_film.status()
+            if not report["available"]:
+                raise StudioConflict(report["reason"] or "The local code-film renderer is unavailable.")
+        if body.image_style in {"ltx", "wan"}:
+            if self.video is None:
+                raise StudioConflict("Local ComfyUI video generation is not configured in this Studio.")
+            self.video.require(body.image_style)
         run_id = uuid.uuid4().hex
         with closing(self.studio._connect()) as conn, conn:
             conn.execute("BEGIN IMMEDIATE")
@@ -106,7 +137,7 @@ class ProductionRuns:
             args=(
                 run_id, project_id, brief, revision, body.narration, body.chatgpt_writer,
                 body.input_mode, body.image_style, body.comfy_checkpoint, body.comfy_steps,
-                body.comfy_animate,
+                body.comfy_animate, body.film_look, body.film_quality,
             ),
             name=f"studio-production-{run_id[:8]}", daemon=True,
         ).start()
@@ -143,6 +174,7 @@ class ProductionRuns:
         self, run_id: str, project_id: str, brief: str, revision: int, narration: bool, plan_model: str | None,
         input_mode: str = "brief", image_style: str = "motion",
         comfy_checkpoint: str | None = None, comfy_steps: int = 20, comfy_animate: bool = True,
+        film_look_key: str = "paper-diorama", film_quality: str = "preview",
     ) -> None:
         deadline = time.monotonic() + LEASE_SECONDS
         try:
@@ -167,20 +199,56 @@ class ProductionRuns:
             if draft["status"] != "done":
                 raise StudioConflict(draft.get("error") or "The crew did not complete its draft.")
 
-            if image_style == "comfy":
+            results = (draft or {}).get("results") or []
+            shot_plan = next(
+                (item.get("text", "") for item in results if item.get("role") == "cinematographer"), "",
+            )
+            if not shot_plan:
+                shot_plan = next((item.get("text", "") for item in results), "")
+            if image_style in {"code", "ltx", "wan"}:
+                project = self.studio.get_project(project_id)
+            if image_style == "code":
                 self._phase(
                     run_id, project_id, "motion",
-                    "Generating one ComfyUI image per shot locally; the first image can take minutes.",
+                    "Rendering the code-based film on the local GPU; the first frame compiles shaders.",
                 )
-            elif image_style == "cards":
-                self._phase(run_id, project_id, "motion", "Placing editable shot cards locally.")
+                style = film_look(film_look_key)
+                placed = code_film.render_storyboard(
+                    self.studio, project_id, shot_plan, revision,
+                    width=project["width"], height=project["height"], fps=project["fps"],
+                    look=film_look_key, quality_key=film_quality, seed=2026,
+                    palette=list(style["palette"]),
+                    on_event=lambda _kind, message: self._phase(
+                        run_id, project_id, "motion", message,
+                    ),
+                )
+            elif image_style in {"ltx", "wan"}:
+                assert self.video is not None
+                self._phase(
+                    run_id, project_id, "motion",
+                    f"Generating {len(shot_plan.splitlines()) or 1} {image_style.upper()} shot(s) "
+                    "through the local ComfyUI server.",
+                )
+                placed = self.video.storyboard(
+                    project_id, shot_plan, revision, engine=image_style,
+                    width=project["width"], height=project["height"], fps=project["fps"],
+                    look_key=film_look_key, seed=2026,
+                )
             else:
-                self._phase(run_id, project_id, "motion", "Generating illustrated motion shots locally.")
-            placed = self.drafts.storyboard(
-                project_id, draft_id, revision, style=image_style,
-                comfy_checkpoint=comfy_checkpoint, comfy_steps=comfy_steps,
-                comfy_animate=comfy_animate,
-            )
+                if image_style == "comfy":
+                    self._phase(
+                        run_id, project_id, "motion",
+                        "Generating one ComfyUI image per shot locally; the first image can take minutes.",
+                    )
+                elif image_style == "cards":
+                    self._phase(run_id, project_id, "motion", "Placing editable shot cards locally.")
+                else:
+                    self._phase(run_id, project_id, "motion", "Generating illustrated motion shots locally.")
+                placed = self.drafts.storyboard(
+                    project_id, draft_id, revision, style=image_style,
+                    comfy_checkpoint=comfy_checkpoint, comfy_steps=comfy_steps,
+                    comfy_animate=comfy_animate,
+                )
             revision = placed["revision"]
             if placed.get("warnings"):
                 self._phase(
@@ -214,7 +282,23 @@ class ProductionRuns:
                 time.sleep(0.5)
             if render["status"] != "done":
                 raise StudioConflict("The assembled timeline is saved. The final render did not complete.")
-            self._phase(run_id, project_id, "done", "One-prompt production completed.")
+            qc_note = ""
+            if render.get("path"):
+                try:
+                    report = film_qc.audit(
+                        render["path"], plan=brief + "\n\n" + shot_plan, require_audio=narration,
+                    )
+                    film_qc.write_report(render["path"], report)
+                except Exception:  # noqa: BLE001 - a finished render must not fail on its QC report
+                    qc_note = " Quality check could not run; the film itself is saved."
+                else:
+                    warnings = [
+                        check["detail"] for check in report["checks"] if check["status"] != "pass"
+                    ]
+                    qc_note = " Quality check passed." if not warnings else (
+                        " Quality check: " + "; ".join(warnings)[:280]
+                    )
+            self._phase(run_id, project_id, "done", "One-prompt production completed." + qc_note)
         except (StudioConflict, StorageInsufficient) as error:
             self._phase(run_id, project_id, "failed", "Automatic production stopped.", error=str(error))
         except Exception:  # noqa: BLE001 - a failed worker must leave a durable terminal state

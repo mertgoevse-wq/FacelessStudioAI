@@ -38,3 +38,29 @@ PyInstaller gebaut; es ist kein 7-Zip-SFX-Modul mehr nötig.
 
 FFmpeg/FFprobe sind nicht gebündelt und müssen separat im PATH installiert
 sein. Microsoft Edge/WebView2 und Windows SAPI sind Windows-Bestandteile.
+
+Zusätzliche gepinnte Upstream-Komponenten (08.12.2026, Quelltext in `vendor/`):
+
+- higgsfield-video-engineer — MIT — Pin
+  082bfd7b7b0b863799fa9afcdfeb3e84ba72e015. WebGPU-Path-Tracer unter
+  `vendor/higgsfield-video-engineer/`. Die npm-Laufzeitabhängigkeiten
+  (puppeteer-core, three) werden lokal mit `npm ci` installiert und nicht
+  mitgeliefert; Chrome/Edge wird nur gestartet.
+- higgsfield-ai/skills — MIT — Pin
+  27000402070db19d958789d05b3b52b6f4718d7c. Nur Referenzmaterial für
+  Faceless-Video und Prompt-Engineering; keine CLI, kein Konto.
+- O-Side Media higgsfield-ai-prompt-skill (MCSLA) — MIT — Pin
+  e90ed07753b879bb6be157a7cb12e3043a2cbe6f. Im Studio liegt eine kurze,
+  attributierte Zusammenfassung in `vendor/mcsla/MCSLA.md`, keine Kopie des
+  Upstream-Skills.
+- unslop-anything — MIT — Pin
+  43cf15eb430454fe354a4a83e9d2f7c066139e0f. Regelwerk für Oberflächen- und
+  Output-Prüfung; das npm-Paket wird nicht installiert.
+- Open-Higgsfield — keine Lizenzdatei im gepinnten Baum
+  (b16a0efe4d7e2707b56f8ccb02387fd2a9d2eddf). Nur gelesen, kein Code kopiert.
+- Wan2.1 und LTX-Video — Quelltext und Gewichte nicht gebündelt. Sie laufen
+  ausschließlich über die eingebauten ComfyUI-Nodes; die jeweilige
+  Checkpoint-Lizenz ist vor einer Weitergabe zu prüfen.
+
+Die obigen Quelltexte bleiben unter ihren eigenen Lizenzen. Änderungen des
+Studios an eigenen Wrappern stehen nicht unter diesen Lizenzen.

@@ -1,0 +1,90 @@
+{
+  "generated": "2026-12-08",
+  "policy": "local and free only; no credentials or model weights are vendored",
+  "components": [
+    {
+      "id": "higgsfield-video-engineer",
+      "repository": "https://github.com/higgsfield-ai/higgsfield-video-engineer",
+      "commit": "082bfd7b7b0b863799fa9afcdfeb3e84ba72e015",
+      "license": "MIT",
+      "path": "vendor/higgsfield-video-engineer",
+      "vendored": [
+        "LICENSE",
+        "README.md",
+        "skills/code-based-films/SKILL.md",
+        "skills/code-based-films/engine"
+      ],
+      "note": "The engine's npm dependencies are installed locally with npm ci and are not part of the source pin."
+    },
+    {
+      "id": "higgsfield-skills",
+      "repository": "https://github.com/higgsfield-ai/skills",
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "license": "MIT",
+      "path": "vendor/higgsfield-skills",
+      "vendored": [
+        "LICENSE",
+        "README.md",
+        "higgsfield-faceless-video/references",
+        "higgsfield-generate/references/prompt-engineering.md"
+      ],
+      "note": "Reference material only. The Higgsfield CLI and any account flow are not used."
+    },
+    {
+      "id": "mcsla",
+      "repository": "https://github.com/OSideMedia/higgsfield-ai-prompt-skill",
+      "commit": "e90ed07753b879bb6be157a7cb12e3043a2cbe6f",
+      "license": "MIT",
+      "path": "vendor/mcsla",
+      "vendored": [
+        "LICENSE",
+        "MCSLA.md"
+      ],
+      "note": "MCSLA is Model, Camera, Subject, Look, Action. The vendored file is an attributed summary, not a copy of the upstream skill."
+    },
+    {
+      "id": "unslop-anything",
+      "repository": "https://github.com/erkamyaman/unslop-anything",
+      "commit": "43cf15eb430454fe354a4a83e9d2f7c066139e0f",
+      "license": "MIT",
+      "path": "vendor/unslop-anything",
+      "vendored": [
+        "LICENSE",
+        "README.md",
+        "SKILL.md",
+        "detect.js",
+        "styles.md",
+        "tells.md",
+        "treatment.md"
+      ],
+      "note": "Used as a deterministic rule set. The Studio does not install the npm package or copy its theme."
+    },
+    {
+      "id": "open-higgsfield",
+      "repository": "https://github.com/wide-trace/Open-Higgsfield",
+      "commit": "b16a0efe4d7e2707b56f8ccb02387fd2a9d2eddf",
+      "license": "NOASSERTION",
+      "path": null,
+      "vendored": [],
+      "note": "Reference only. No licence file was present in the pinned tree, so no code was copied."
+    },
+    {
+      "id": "wan2.1",
+      "repository": "https://github.com/Wan-Video/Wan2.1",
+      "commit": null,
+      "license": "check the checkpoint licence",
+      "path": null,
+      "vendored": [],
+      "note": "Reached through ComfyUI's built-in WanImageToVideo graph. No source or weights are vendored."
+    },
+    {
+      "id": "ltx-video",
+      "repository": "https://github.com/Lightricks/LTX-Video",
+      "commit": null,
+      "license": "check the checkpoint licence",
+      "path": null,
+      "vendored": [],
+      "note": "Reached through ComfyUI's built-in LTXV nodes. No source or weights are vendored."
+    }
+  ]
+}

@@ -1,11 +1,16 @@
 const terminal = new Set(["done", "failed", "cancelled"]);
+const FILM = new Set(["code", "ltx", "wan"]);
+const QUALITY_NOTE = {
+  code: "Preview renders 480 px frames on the local GPU; Standard and Final take longer.",
+  ltx: "The selected LTX-Video checkpoint runs on the local ComfyUI server.",
+  wan: "The selected Wan2.1 model runs on the local ComfyUI server.",
+};
 function stages(visualStyle) {
-  return [
-    ["crew", "Parallel crew"],
-    ["motion", visualStyle === "comfy" ? "ComfyUI images"
-      : visualStyle === "cards" ? "Shot cards" : "Illustrated motion"],
-    ["narration", "Local voice"], ["render", "MP4 export"],
-  ];
+  const motion = FILM.has(visualStyle)
+    ? visualStyle === "code" ? "Code film" : `${visualStyle.toUpperCase()} shots`
+    : visualStyle === "comfy" ? "ComfyUI images"
+      : visualStyle === "cards" ? "Shot cards" : "Illustrated motion";
+  return [["crew", "Parallel crew"], ["motion", motion], ["narration", "Local voice"], ["render", "MP4 export"]];
 }
 
 export function createProductionRun({ $, api, el, getTimeline, onReady, onActive }) {
@@ -14,48 +19,98 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   const scriptMode = $("produceScriptMode");
   const visualStyle = $("produceVisualStyle");
   const visualNote = $("produceVisualNote");
+  const filmLook = $("produceFilmLook");
+  const filmLookRow = $("produceFilmLookRow");
+  const filmQuality = $("produceFilmQuality");
+  const filmQualityRow = $("produceFilmQualityRow");
   const usePlan = $("producePlanWriter");
   const planOptions = $("productionPlanOptions");
   const planModel = $("productionPlanModel");
-  let comfyReachable = false;
   const planNote = $("productionPlanNote");
   const brief = $("productionBrief");
   const progress = $("productionProgress");
   const list = $("productionStages");
   const status = $("productionStatus");
+  const qcList = $("productionQc");
   const download = $("productionDownload");
   let projectId = null;
   let run = null;
   let starting = false;
   let polling = null;
   let timer = null;
+  let comfyReachable = false;
+  let filmEngines = null;
+  let engineRequest = null;
+
+  function engineFor(style) {
+    return (filmEngines || []).find((item) => item.id === style) || null;
+  }
+
+  function lookLabel() {
+    const label = filmLook.selectedOptions?.[0]?.textContent || "Paper diorama";
+    return label.split(":")[0];
+  }
+
+  function filmNote(style, engine) {
+    if (!engine) return "Checking the local film engines…";
+    if (!engine.available) return engine.reason || `${style.toUpperCase()} is unavailable.`;
+    if (style === "code") {
+      return `Renders every frame on the local GPU with the ${lookLabel()} look. ${QUALITY_NOTE.code}`;
+    }
+    const model = engine.models?.[0] ? ` Model: ${engine.models[0]}.` : "";
+    return `${engine.label} through ${engine.comfy}. ${QUALITY_NOTE[style]}${model}`;
+  }
+
+  function renderQc(qc) {
+    qcList.hidden = !qc;
+    if (!qc) {
+      qcList.replaceChildren();
+      return;
+    }
+    qcList.replaceChildren(...(qc.checks || []).map((check) => {
+      const item = el("li", null, check.detail);
+      item.dataset.state = check.status;
+      return item;
+    }));
+  }
 
   function display() {
     const active = Boolean(starting || run && !terminal.has(run.phase));
     const timeline = getTimeline();
-    const comfy = visualStyle.value === "comfy";
+    const style = visualStyle.value;
+    const film = FILM.has(style);
+    const needsCheckpoint = style === "comfy";
+    const engine = film ? engineFor(style) : null;
     const checkpoint = $("comfyCheckpoint")?.value || "";
     const steps = Number($("comfySteps")?.value) || 20;
-    start.disabled = active || !timeline || timeline.project_id !== projectId || Boolean(timeline.clips.length)
-      || brief.value.trim().length < 5 || (usePlan.checked && !planModel.value)
-      || (comfy && (!checkpoint || !comfyReachable));
+    const blocked = (needsCheckpoint && (!checkpoint || !comfyReachable))
+      || (film && (!engine || !engine.available));
+    start.disabled = active || !timeline || timeline.project_id !== projectId
+      || Boolean(timeline.clips.length) || brief.value.trim().length < 5
+      || (usePlan.checked && !planModel.value) || blocked;
     voice.disabled = active;
     scriptMode.disabled = active;
     visualStyle.disabled = active;
+    filmLook.disabled = active;
+    filmQuality.disabled = active;
     usePlan.disabled = planModel.disabled = active;
     planOptions.hidden = !usePlan.checked;
-    visualNote.textContent = comfy
-      ? !comfyReachable
-        ? "ComfyUI is offline. Start its local server before producing with ComfyUI."
-        : checkpoint
-          ? `One ComfyUI image per shot with ${checkpoint} at ${steps} steps. Runs locally and can take several minutes.`
-          : "Select a ComfyUI checkpoint in the Crew panel before producing with ComfyUI."
-      : visualStyle.value === "cards"
-        ? "Editable shot cards are placed without image generation."
-        : "Illustrated motion is generated locally without a model.";
+    filmLookRow.hidden = !film;
+    filmQualityRow.hidden = style !== "code";
+    visualNote.textContent = film
+      ? filmNote(style, engine)
+      : needsCheckpoint
+        ? !comfyReachable
+          ? "ComfyUI is offline. Start its local server before producing with ComfyUI."
+          : checkpoint
+            ? `One ComfyUI image per shot with ${checkpoint} at ${steps} steps. Runs locally and can take several minutes.`
+            : "Select a ComfyUI checkpoint in the Crew panel before producing with ComfyUI."
+        : style === "cards"
+          ? "Editable shot cards are placed without image generation."
+          : "Illustrated motion is generated locally without a model.";
     onActive(active);
     progress.hidden = !run;
-    const activeStages = stages(visualStyle.value).filter(([id]) => id !== "narration" || run?.narration !== false);
+    const activeStages = stages(style).filter(([id]) => id !== "narration" || run?.narration !== false);
     const current = activeStages.findIndex(([id]) => id === run?.phase);
     list.replaceChildren(...activeStages.map(([id, name], index) => {
       const step = el("li", "production-step", name);
@@ -63,16 +118,39 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
       if (run?.phase === id) step.setAttribute("aria-current", "step");
       return step;
     }));
-    status.textContent = run?.phase === "done" ? `Video ready · ${run.duration_s} s`
+    status.textContent = run?.phase === "done" ? `Video ready, ${run.duration_s} s`
       : run?.phase === "failed" ? run.error
       : run?.phase === "cancelled" ? "Production stopped"
       : activeStages[current]?.[1] || "Preparing production";
+    renderQc(run?.qc);
     download.hidden = !run?.video_url || run.phase !== "done";
     if (!download.hidden) download.href = run.video_url;
   }
 
   function path(id) {
     return `/api/studio/projects/${encodeURIComponent(id)}/production-run`;
+  }
+
+  async function loadEngines() {
+    if (engineRequest) return engineRequest;
+    engineRequest = (async () => {
+      try {
+        const response = await api("/api/studio/film/engines");
+        filmEngines = response.engines || [];
+        const looks = response.looks || [];
+        if (looks.length) {
+          const selected = filmLook.value;
+          filmLook.replaceChildren(...looks.map((item) => new Option(`${item.label}: ${item.summary}`, item.key)));
+          if (selected && looks.some((item) => item.key === selected)) filmLook.value = selected;
+        }
+      } catch {
+        filmEngines = [];
+      } finally {
+        engineRequest = null;
+        display();
+      }
+    })();
+    return engineRequest;
   }
 
   async function poll() {
@@ -99,6 +177,8 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     const id = projectId;
     if (start.disabled) return;
     const revision = getTimeline().revision;
+    const style = visualStyle.value;
+    const film = FILM.has(style);
     starting = true;
     display();
     let accepted = false;
@@ -109,8 +189,12 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
           brief: brief.value.trim(), revision, narration: voice.checked,
           input_mode: scriptMode.checked ? "script" : "brief",
           chatgpt_writer: usePlan.checked ? planModel.value : null,
-          image_style: visualStyle.value,
-          ...(visualStyle.value === "comfy" ? {
+          image_style: style,
+          ...(film ? {
+            film_look: filmLook.value || "paper-diorama",
+            film_quality: filmQuality.value || "preview",
+          } : {}),
+          ...(style === "comfy" ? {
             comfy_checkpoint: $("comfyCheckpoint").value,
             comfy_steps: Number($("comfySteps").value) || 20,
             comfy_animate: true,
@@ -145,13 +229,20 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     }
   });
   brief.addEventListener("input", display);
-  visualStyle.addEventListener("change", display);
+  visualStyle.addEventListener("change", () => {
+    display();
+    if (FILM.has(visualStyle.value) && !filmEngines) void loadEngines();
+  });
+  filmLook.addEventListener("change", display);
+  filmQuality.addEventListener("change", display);
   document.addEventListener("comfy-status", (event) => {
     comfyReachable = Boolean(event.detail?.reachable);
     display();
+    if (comfyReachable && !filmEngines) void loadEngines();
   });
   $("comfyCheckpoint").addEventListener("change", display);
   $("comfySteps").addEventListener("input", display);
+  void loadEngines();
   return {
     display,
     refresh: poll,

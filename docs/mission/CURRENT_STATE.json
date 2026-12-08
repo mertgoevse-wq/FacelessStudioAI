@@ -9,7 +9,7 @@
     "branch": "master",
     "baseline_commit": "bc64e7a",
     "last_stable_commit": "e3316b6",
-    "active_checkpoint": "neural-local-narration",
+    "active_checkpoint": "higgsfield-local-film-stack",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
@@ -616,5 +616,93 @@
     "tests": "22 tests in tests/studio/test_voice.py and 20 in tests/studio/test_narration.py",
     "portable": "frozen onefile builds read models/voice next to the executable; development reads <repo>/models/voice or FACELESS_VOICE_DIR",
     "licenses": "piper-tts is GPL-3.0; Thorsten dataset CC0 but weights are fine-tuned from the research-only Lessac Blizzard 2013 voice; English uses public-domain LJSpeech. Models are local-only and not redistributed."
+  },
+  "film_stack": {
+    "status": "PASS_LOCAL_CODE_FILM; LTX_WAN_PREPARED_NO_MODELS",
+    "engines": [
+      "code",
+      "ltx",
+      "wan"
+    ],
+    "shared_looks": [
+      "paper-diorama",
+      "editorial-collage",
+      "felt-storybook",
+      "noir-stage",
+      "product-studio"
+    ],
+    "code_film": {
+      "evidence": "docs/mission/code-film-live-2026-12-08.json",
+      "render": "docs/mission/code-film-live-2026-12-08.mp4",
+      "still": "docs/mission/code-film-live-2026-12-08.png",
+      "duration_s": 4.0,
+      "resolution": "640x360",
+      "fps": 12,
+      "bytes": 241508,
+      "sha256": "134a8915afcaf10c4a4c8c6142d919956f42ce80d43ad453f7ee83dd542d5ac2",
+      "wall_s": 106.045,
+      "rendered_frames": 40,
+      "internal_resolution": "480x270",
+      "spp": 8,
+      "qc": "ok=true; readable, no black/frozen stretches, no copy findings",
+      "renderer": "Node 24.22 + Chrome + vendored WebGPU path tracer"
+    },
+    "comfyui": {
+      "version": "0.47.0",
+      "url": "http://127.0.0.1:8199",
+      "nodes": [
+        "EmptyLTXVLatentVideo",
+        "LTXVConditioning",
+        "WanImageToVideo",
+        "CreateVideo",
+        "SaveVideo",
+        "UNETLoader",
+        "CLIPLoader",
+        "VAELoader"
+      ],
+      "checkpoints": [
+        "v1-5-pruned-emaonly-fp16.safetensors"
+      ],
+      "unets": [],
+      "clip_encoders": [],
+      "vaes": [
+        "pixel_space"
+      ],
+      "ltx_available": false,
+      "wan_available": false,
+      "note": "Graphs and status detection verified; no LTX/Wan model installed and no space/GPU budget for one."
+    },
+    "ui": {
+      "server": "http://127.0.0.1:8142/studio/",
+      "engine_endpoint": "HTTP 200",
+      "verified": "Code film available; LTX/Wan name the missing model; five looks; quality hidden outside code film; no console errors",
+      "selector": "Code film, LTX-Video, Wan2.1, illustrated motion, ComfyUI images, shot notes"
+    },
+    "unslop": {
+      "detector": "node vendor/unslop-anything/detect.js web/studio --platform web --json",
+      "before": 13,
+      "after": 1,
+      "remaining": "decorative-pulse on the real upload progress bar; reduced-motion fallback added",
+      "fixes": [
+        "aria-label on the source filter",
+        "middle-dot meta copy replaced",
+        "tracked-caps labels removed",
+        "status dots replaced with bars",
+        "reduced-motion fallback"
+      ]
+    },
+    "tests": "417 passed, 7 deselected; 14 new film-stack tests",
+    "limitations": [
+      "no human visual/listening review",
+      "LTX/Wan not generated live",
+      "no photoreal Higgsfield-quality model on this hardware"
+    ],
+    "evidence": [
+      "docs/mission/HIGGSFIELD_STACK.md",
+      "docs/mission/code-film-live-2026-12-08.json",
+      "vendor/PINNED.json",
+      "vendor/README.md",
+      "docs/release/THIRD_PARTY_LICENSES.txt"
+    ]
   }
 }

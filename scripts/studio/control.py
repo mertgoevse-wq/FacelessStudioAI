@@ -272,6 +272,7 @@ class ProductionState(BaseModel):
     error: str | None
     video_url: str | None = None
     duration_s: float | None = None
+    qc: dict[str, Any] | None = None
 
 
 class ProductionObservation(BaseModel):

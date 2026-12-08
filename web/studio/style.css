@@ -64,11 +64,10 @@ button { cursor: pointer; }
 .eyebrow {
   display: block;
   color: var(--faint);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.13em;
+  letter-spacing: 0;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .app {
@@ -202,10 +201,9 @@ button { cursor: pointer; }
 }
 .meta-cell span {
   color: var(--faint);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 .meta-cell strong {
   font-family: var(--mono);
@@ -375,6 +373,10 @@ button { cursor: pointer; }
   animation: upload-pulse 1.1s ease-in-out infinite;
 }
 @keyframes upload-pulse { 0% { transform: scaleX(0.1); } 50% { transform: scaleX(1); } 100% { transform: scaleX(0.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .drop-progress { animation: none; transform: scaleX(0.35); }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
 
 .bin-filter { padding: 0 12px 8px; }
 .bin-filter input {
@@ -735,9 +737,8 @@ button { cursor: pointer; }
 .track-type {
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 9px;
+  letter-spacing: 0;
 }
 .track-lane {
   position: relative;
@@ -961,10 +962,9 @@ button { cursor: pointer; }
 .field.wide { grid-column: 1 / -1; }
 .field > span {
   color: var(--faint);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 .field input, .field select {
   width: 100%;
@@ -991,10 +991,9 @@ button { cursor: pointer; }
 .gain-head { display: flex; align-items: center; justify-content: space-between; }
 .gain-head span {
   color: var(--faint);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 .gain-head output { color: var(--accent); font-size: 11px; }
 .gain-block input[type="range"] {
@@ -1021,10 +1020,9 @@ button { cursor: pointer; }
   padding-top: 12px;
   border-top: 1px solid var(--line-soft);
   color: var(--faint);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 .transition-list, .track-list, .integrity-list, .revision-list { display: flex; flex-direction: column; gap: 4px; }
 .transition-row, .track-row-item, .revision-item {
@@ -1137,9 +1135,9 @@ button { cursor: pointer; }
 }
 .status-sep { width: 1px; height: 10px; background: var(--line); }
 .status-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
+  width: 2px;
+  height: 10px;
+  border-radius: 0;
   background: var(--faint);
 }
 .status-dot.ok { background: var(--ok); box-shadow: 0 0 0 2px rgba(88, 192, 138, 0.12); }

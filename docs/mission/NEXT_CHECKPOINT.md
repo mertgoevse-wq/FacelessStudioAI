@@ -1,5 +1,34 @@
 # Next Checkpoint
 
+## Lokaler Higgsfield-Filmstack · 08.12.2026
+
+**Status:** Der Code-Film-Pfad ist live verifiziert; LTX-Video und Wan2.1 sind
+als ComfyUI-Graphen und Statusprüfungen eingebaut, aber ohne lokale Gewichte.
+Alle drei Pfade teilen die fünf Looks und den MCSLA-Compiler. Ein echter Lauf
+über `scripts/qa/code_film_check.py` erzeugte ein 4,0-s-MP4 (640×360, H.264,
+241.508 Bytes) in 106,0 s für 40 Frames bei 480×270/8 spp; der QC-Bericht ist
+grün. Belege: `HIGGSFIELD_STACK.md`,
+`code-film-live-2026-12-08.{json,mp4,png}`.
+
+Die Crew-Ansicht bietet jetzt Code film, LTX-Video, Wan2.1, Look und
+Render-Qualität; `/api/studio/film/engines` nennt für LTX/Wan den konkret
+fehlenden Checkpoint. ComfyUI 0.47.0 läuft auf `127.0.0.1:8199`, hat die
+Video-Nodes, aber nur den SD-1.5-Checkpoint; UNET- und CLIP-Listen sind leer.
+Die Unslop-Prüfung fiel von 13 auf 1 Befund (echte Upload-Animation mit
+Reduced-Motion-Fallback). Vollständige Suite: **417 passed, 7 deselected**.
+
+**Nächster konkreter Schritt.** Zuerst Speicher und GPU prüfen und
+entscheiden, ob ein LTX- oder Wan-Checkpoint lokal Platz hat. Nur dann ein
+Modell in die ComfyUI-Ordner legen und einen einzelnen Shot über
+`/api/studio/film/engines` → Generate live messen. Ohne diesen Platz bleibt
+der Code-Film der einzige ausführbare Video-Pfad. Danach eine echte
+Crew-Produktion mit Code film und manueller Sichtprüfung von mindestens zwei
+Shots; bisher gibt es kein menschliches Seh- oder Hörurteil.
+
+**Grenzen.** Kein fotorealistisches Higgsfield-Ergebnis auf dieser Hardware,
+keine Modellgewichte gebündelt, kein Push. Die alten 8080-Server- und
+Narration-Checkpoints bleiben unverändert.
+
 ## Neurale lokale Sprecherstimme · 08.12.2026
 
 Die Narration nutzt jetzt standardmäßig eine lokale neurale Piper-Stimme;
