@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import subprocess
+import threading
 from unittest.mock import Mock
 
+import pytest
 from studio import code_film, film_qc, film_style
 from studio.comfy_video import (
     LTX_CLASSES,
@@ -20,6 +23,7 @@ from studio.comfy_video import (
 )
 from studio.production_drafts import ProductionDrafts
 from studio.production_run import ProductionRequest, ProductionRuns
+from studio.service import StudioConflict
 
 
 def test_every_look_compiles_into_a_locked_mcsla_prompt():
@@ -140,6 +144,27 @@ def test_draft_storyboard_dispatches_code_film(monkeypatch):
     assert kwargs["width"] == 640 and kwargs["height"] == 360
 
 
+def test_draft_storyboard_dispatches_ltx_to_video_service():
+    studio = Mock()
+    studio.get_project.return_value = {"width": 768, "height": 432, "fps": 24}
+    video = Mock()
+    video.storyboard.return_value = {"revision": 2}
+    drafts = ProductionDrafts(studio, Mock(), video=video)
+    drafts.latest = Mock(return_value={
+        "id": "draft", "status": "done", "brief": "A short film",
+        "results": [{"role": "cinematographer", "text": "Shot 01: A felt forest."}],
+    })
+
+    drafts.storyboard(
+        "project", "draft", 1, style="ltx", film_look="felt-storybook",
+    )
+
+    kwargs = video.storyboard.call_args.kwargs
+    assert kwargs["engine"] == "ltx"
+    assert kwargs["look_key"] == "felt-storybook"
+    assert kwargs["width"] == 768 and kwargs["height"] == 432
+
+
 def test_audit_fails_when_requested_audio_is_missing(tmp_path):
     clip = tmp_path / "silent.mp4"
     subprocess.run(
@@ -243,19 +268,18 @@ def test_production_dispatches_code_film_with_look_and_quality(monkeypatch):
     }
     runs = ProductionRuns(drafts)
     runs._phase = Mock()
-    film = Mock(return_value={"revision": 2})
-    monkeypatch.setattr(code_film, "render_storyboard", film)
+    drafts.storyboard.return_value = {"revision": 2}
 
     runs._worker(
         "run", "project", "A short film", 1, False, None,
         image_style="code", film_look_key="noir-stage", film_quality="standard",
     )
 
-    kwargs = film.call_args.kwargs
-    assert kwargs["look"] == "noir-stage"
-    assert kwargs["quality_key"] == "standard"
-    assert kwargs["width"] == 1920 and kwargs["height"] == 1080
-    assert kwargs["palette"] == list(film_style.LOOKS["noir-stage"]["palette"])
+    kwargs = drafts.storyboard.call_args.kwargs
+    assert kwargs["style"] == "code"
+    assert kwargs["film_look"] == "noir-stage"
+    assert kwargs["film_quality"] == "standard"
+    assert callable(kwargs["on_event"])
     studio.start_render.assert_called_once()
 
 
@@ -278,6 +302,35 @@ def test_start_persists_engine_look_quality_and_seed(tmp_path):
     assert run["film_seed"] == 2026
 
 
+def test_start_rejects_a_live_worker_after_lease_expiry(tmp_path):
+    from studio.service import StudioService
+
+    studio = StudioService(tmp_path / "state.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders")
+    project = studio.create_project("Paper Light", width=640, height=360, fps=12)
+    drafts = Mock(studio=studio)
+    drafts.runtime.has_free_route.return_value = True
+    runs = ProductionRuns(drafts, video=Mock())
+    gate, started = threading.Event(), threading.Event()
+
+    def blocked_worker(*_args, **_kwargs):
+        started.set()
+        gate.wait(5)
+
+    runs._worker = blocked_worker
+    run = runs.start(project["id"], ProductionRequest(
+        brief="A paper lighthouse at dusk.", revision=1, image_style="code",
+    ))
+    assert started.wait(2)
+    with sqlite3.connect(tmp_path / "state.db") as conn:
+        conn.execute("UPDATE production_runs SET expires_at = 0 WHERE id = ?", (run["id"],))
+
+    with pytest.raises(StudioConflict, match="already running"):
+        runs.start(project["id"], ProductionRequest(
+            brief="A second film.", revision=1, image_style="code",
+        ))
+    gate.set()
+
+
 def test_qc_failure_does_not_fail_a_finished_render(monkeypatch):
     studio = Mock()
     studio.get_project.return_value = {"width": 640, "height": 360, "fps": 12}
@@ -288,7 +341,7 @@ def test_qc_failure_does_not_fail_a_finished_render(monkeypatch):
     drafts.latest.return_value = {"id": "draft", "status": "done", "results": []}
     runs = ProductionRuns(drafts)
     runs._phase = Mock()
-    monkeypatch.setattr(code_film, "render_storyboard", Mock(return_value={"revision": 2}))
+    drafts.storyboard.return_value = {"revision": 2}
     monkeypatch.setattr(film_qc, "audit", Mock(side_effect=RuntimeError("ffmpeg missing")))
 
     runs._worker("run", "project", "A short film", 1, False, None, image_style="code")
@@ -309,18 +362,16 @@ def test_production_dispatches_ltx_to_the_comfy_video_service():
         "id": "draft", "status": "done",
         "results": [{"role": "cinematographer", "text": "Shot 01: A paper lighthouse."}],
     }
-    video = Mock()
-    video.storyboard.return_value = {"revision": 2}
-    runs = ProductionRuns(drafts, video=video)
+    runs = ProductionRuns(drafts, video=Mock())
     runs._phase = Mock()
+    drafts.storyboard.return_value = {"revision": 2}
 
     runs._worker(
         "run", "project", "A short film", 1, False, None,
         image_style="ltx", film_look_key="felt-storybook",
     )
 
-    kwargs = video.storyboard.call_args.kwargs
-    assert kwargs["engine"] == "ltx"
-    assert kwargs["look_key"] == "felt-storybook"
-    assert kwargs["width"] == 768 and kwargs["height"] == 432
+    kwargs = drafts.storyboard.call_args.kwargs
+    assert kwargs["style"] == "ltx"
+    assert kwargs["film_look"] == "felt-storybook"
     studio.start_render.assert_called_once()

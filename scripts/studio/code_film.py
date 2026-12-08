@@ -124,6 +124,10 @@ def canvas(width: int, height: int, edge: int) -> tuple[int, int]:
     )
 
 
+def prompt_model(look: str) -> str:
+    return f"code film ({look})"
+
+
 def build_spec(
     shots: list[tuple[str, float]],
     *,
@@ -294,7 +298,7 @@ def render_storyboard(
     prompts = shot_prompts(
         [text for text, _duration in shots],
         width=width, height=height, look_key=look,
-        model=f"code film ({look})",
+        model=prompt_model(look),
     )
     spec = build_spec(
         [(prompt.text, duration) for prompt, (_text, duration) in zip(prompts, shots)],
@@ -352,24 +356,3 @@ def render_storyboard(
             except (StudioConflict, StudioNotFound, OSError):
                 pass
         raise
-
-
-def render_test_frame(
-    *, text: str, width: int = 640, height: int = 360, spp: int = 24,
-    look: str = "paper-diorama", seed: int = 2026,
-) -> Path:
-    """Render one still for diagnostics; used by the live evidence run."""
-    report = status()
-    if not report["available"]:
-        raise StudioConflict(report["reason"] or "The local code-film renderer is unavailable.")
-    directory = Path(tempfile.mkdtemp(prefix="faceless-code-still-"))
-    spec = {
-        "width": width, "height": height, "spp": spp, "maxSeconds": 120,
-        "renderFps": 1, "outputFps": 1, "look": look, "seed": seed, "palette": [],
-        "shots": [{"index": 1, "text": text, "seconds": 1, "frames": 2}],
-    }
-    _run_renderer(spec, directory, lambda _message: None)
-    frames = sorted((directory / "frames").glob("s01_f*.png"))
-    if not frames:
-        raise StudioConflict("Code film produced no test frame.")
-    return frames[0]

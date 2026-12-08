@@ -531,6 +531,7 @@ class ProductionDrafts:
         self, project_id: str, draft_id: str, revision: int, *, style: StoryboardStyle = "cards",
         comfy_checkpoint: str | None = None, comfy_steps: int = 20, comfy_animate: bool = True,
         film_look: str = "paper-diorama", film_quality: str = "preview",
+        on_event: Callable[[str, str], None] | None = None,
     ) -> dict[str, Any]:
         draft = self.latest(project_id)
         if not draft or draft["id"] != draft_id or draft["status"] != "done":
@@ -549,7 +550,7 @@ class ProductionDrafts:
                 self.studio, project_id, shot_plan, revision,
                 width=project["width"], height=project["height"], fps=project["fps"],
                 look=film_look, quality_key=film_quality, seed=2026,
-                palette=list(film_style.look(film_look)["palette"]),
+                palette=list(film_style.look(film_look)["palette"]), on_event=on_event,
             )
         if style in {"ltx", "wan"}:
             if self.video is None:

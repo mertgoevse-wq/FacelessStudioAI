@@ -90,7 +90,7 @@ def main() -> int:
         "renderer": status,
         "prompt": film_style.compile_prompt(
             shot=SHOT_PLAN, index=1, total=1, width=project["width"], height=project["height"],
-            look_key=args.look,
+            look_key=args.look, model=code_film.prompt_model(args.look),
         ).as_dict(),
         "tc": report,
     }

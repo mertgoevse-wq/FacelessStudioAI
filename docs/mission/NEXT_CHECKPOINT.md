@@ -6,7 +6,7 @@
 als ComfyUI-Graphen und Statusprüfungen eingebaut, aber ohne lokale Gewichte.
 Alle drei Pfade teilen die fünf Looks und den MCSLA-Compiler. Ein echter Lauf
 über `scripts/qa/code_film_check.py` erzeugte ein 4,0-s-MP4 (640×360, H.264,
-233.717 Bytes) in 106,3 s für 40 Frames bei 480×270/8 spp; der QC-Bericht ist
+233.749 Bytes) in 108,2 s für 40 Frames bei 480×270/8 spp; der QC-Bericht ist
 grün. Belege: `HIGGSFIELD_STACK.md`,
 `code-film-live-2026-12-08.{json,mp4,png}`.
 
@@ -15,7 +15,9 @@ Render-Qualität; `/api/studio/film/engines` nennt für LTX/Wan den konkret
 fehlenden Checkpoint. ComfyUI 0.47.0 läuft auf `127.0.0.1:8199`, hat die
 Video-Nodes, aber nur den SD-1.5-Checkpoint; UNET- und CLIP-Listen sind leer.
 Die Unslop-Prüfung fiel von 13 auf 1 Befund (echte Upload-Animation mit
-Reduced-Motion-Fallback). Vollständige Suite: **417 passed, 7 deselected**.
+Reduced-Motion-Fallback). Vollständige Suite: **423 passed, 7 deselected**;
+darunter 20 Film-Stack-Tests inklusive eines Regressionstests, der einen
+zweiten Start nach Lease-Ablauf ablehnt, solange der erste Worker-Thread lebt.
 
 **Nächster konkreter Schritt.** Zuerst Speicher und GPU prüfen und
 entscheiden, ob ein LTX- oder Wan-Checkpoint lokal Platz hat. Nur dann ein

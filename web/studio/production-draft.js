@@ -63,6 +63,9 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   let projectId = null;
   let draft = null;
   let comfyReachable = false;
+  let filmEngines = null;
+  let filmEngineError = false;
+  let filmEngineRequest = null;
   let actionInFlight = false;
   let productionActive = false;
   let request = null;
@@ -99,6 +102,21 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     return clip?.asset?.asset_id || null;
   }
 
+  function loadFilmEngines() {
+    if (filmEngineRequest) return filmEngineRequest;
+    filmEngineRequest = api("/api/studio/film/engines").then(({ engines }) => {
+      filmEngines = engines || [];
+      filmEngineError = false;
+    }).catch(() => {
+      filmEngines = [];
+      filmEngineError = true;
+    }).finally(() => {
+      filmEngineRequest = null;
+      controls();
+    });
+    return filmEngineRequest;
+  }
+
   function controls() {
     const active = ACTIVE.has(draft?.status);
     start.disabled = !projectId || active || actionInFlight || productionActive;
@@ -113,9 +131,14 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     storyboardPanel.hidden = draft?.status !== "done";
     const comfyStyle = storyboardStyle.value === "comfy";
     const filmStyle = FILM_STYLES.has(storyboardStyle.value);
+    const filmEngine = filmStyle
+      ? (filmEngines || []).find((item) => item.id === storyboardStyle.value)
+      : null;
+    const filmBlocked = filmStyle && (filmEngineError || !filmEngines || !filmEngine?.available);
     const comfyCheckpoint = $("comfyCheckpoint")?.value || "";
     storyboard.disabled = actionInFlight || productionActive || timeline?.project_id !== projectId
-      || Boolean(timeline?.clips.length) || (comfyStyle && (!comfyCheckpoint || !comfyReachable));
+      || Boolean(timeline?.clips.length) || filmBlocked
+      || (comfyStyle && (!comfyCheckpoint || !comfyReachable));
     storyboardStyle.disabled = actionInFlight || productionActive
       || timeline?.project_id !== projectId || Boolean(timeline?.clips.length);
     storyboardFilm.hidden = !filmStyle;
@@ -130,7 +153,13 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
           ? "Select a ComfyUI checkpoint above before generating shot images."
           : comfyStyle
             ? `One local image per shot with ${comfyCheckpoint} at ${Number($("comfySteps")?.value) || 20} steps, then a local camera move.`
-            : STORYBOARD_STYLES[storyboardStyle.value][0];
+            : filmStyle && filmEngineError
+              ? "Local film engine status is unavailable. Reload the page or restart the Studio."
+              : filmStyle && !filmEngines
+                ? "Checking the local film engines…"
+                : filmStyle && !filmEngine?.available
+                  ? (filmEngine?.reason || "This local film engine is not ready.")
+                  : STORYBOARD_STYLES[storyboardStyle.value][0];
     narrationPanel.hidden = draft?.status !== "done";
     narrationText.disabled = actionInFlight;
     narrate.disabled = !projectId || actionInFlight || productionActive || draft?.status !== "done"
@@ -499,6 +528,7 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     brief.focus();
   });
   $("tab-btn-draft").addEventListener("click", load);
+  void loadFilmEngines();
   void api("/api/studio/narration/voices").then(({ voices, neural }) => {
     narratorVoice.replaceChildren(new Option("Automatic (best local voice)", ""));
     narratorVoice.append(...voices.map((voice) => new Option(voice.name, voice.id)));

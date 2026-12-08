@@ -30,8 +30,11 @@ loopback ComfyUI server and its built-in nodes; the model files stay in the
 user's ComfyUI `models/` folders. Their own licences ship with those
 checkpoints and must be checked before redistribution.
 
-Open-Higgsfield was read as a reference only. It has no licence file in the
-pinned tree, so no code from it was copied.
+Open-Higgsfield was read as an architecture reference only. It is a paid
+platform client (`id:secret` plus a hosted generation API), and it has no
+licence file in the pinned tree, so no code from it was copied and no paid
+route was added. Its catalog/one-prompt idea is implemented independently in
+Studio.
 
 ## Local changes
 

@@ -261,17 +261,3 @@ def shot_prompts(
         )
         for index, text in enumerate(shots, 1)
     ]
-
-
-def visual_language(look_key: str | None) -> dict[str, Any]:
-    """The stable block returned to the UI and stored with a production."""
-    style = look(look_key)
-    return {
-        "look": look_key if look_key in LOOKS else DEFAULT_LOOK,
-        "label": style["label"],
-        "summary": style["summary"],
-        "palette": list(style["palette"]),
-        "lighting": style["lighting"],
-        "texture": style["texture"],
-        "grade": style["grade"],
-    }

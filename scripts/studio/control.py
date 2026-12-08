@@ -16,6 +16,7 @@ from integrations.local_request import local_origin
 from providers.base import ProviderError
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from studio.comfy import PROJECT_MAX_EDGE, ComfyService
+from studio.film_style import LookKey
 from studio.narration import DEFAULT_RATE, MAX_NARRATION_CHARS
 from studio.production_drafts import ProductionDrafts
 from studio.production_run import ProductionRequest, ProductionRuns
@@ -120,7 +121,7 @@ class PlaceStoryboard(StopDraft):
     comfy_checkpoint: str | None = Field(default=None, max_length=255)
     comfy_steps: int = Field(default=20, ge=1, le=60)
     comfy_animate: bool = True
-    film_look: str = Field(default="paper-diorama", pattern=r"^[a-z0-9-]{2,40}$")
+    film_look: LookKey = "paper-diorama"
     film_quality: Literal["preview", "standard", "final"] = "preview"
 
 
@@ -340,15 +341,20 @@ PRODUCTION_TOOLS = {
         ModelTurn, ModelTurnResult, True,
     ),
     "studio.stop_draft": Tool("Stop the specified crew after its in-flight operations.", StopDraft, DraftObservation, True),
-    "studio.place_storyboard": Tool("Place shot cards or offline illustrations from a completed draft on an empty timeline.", PlaceStoryboard, StoryboardPlacement, True),
+    "studio.place_storyboard": Tool(
+        "Place shot cards, offline illustrations, ComfyUI images, code-film shots, or LTX/Wan "
+        "shots from a completed draft on an empty timeline.",
+        PlaceStoryboard, StoryboardPlacement, True,
+    ),
     "studio.start_render": Tool("Queue a local render for the given timeline revision.", StartRender, RenderObservation, True),
     "studio.render_status": Tool("Read the latest local render and its preview URL.", RenderStatusRequest, RenderObservation),
     "studio.replace_visual": Tool("Replace a clip's visual source while keeping its timing.", ReplaceVisual, ReplacedClip, True),
 }
 ONE_PROMPT_TOOLS = {
     "studio.produce_video": Tool(
-        "Start a local MP4 from one brief and an empty sequence; image_style=comfy uses "
-        "a local ComfyUI checkpoint for one image per shot.",
+        "Start a local MP4 from one brief and an empty sequence. image_style=comfy uses "
+        "a local ComfyUI checkpoint, code renders the code-based film locally, and ltx/wan "
+        "need their ComfyUI models. film_look selects one of five shared looks.",
         ProductionRequest, ProductionObservation, True,
     ),
     "studio.production_status": Tool(

@@ -18,7 +18,6 @@ from storage.manager import StorageInsufficient
 from studio import code_film, film_qc
 from studio.comfy_video import ComfyVideoService
 from studio.film_style import LookKey
-from studio.film_style import look as film_look
 from studio.production_drafts import ACTIVE as ACTIVE_DRAFTS
 from studio.production_drafts import ProductionDrafts
 from studio.service import StudioConflict, _now
@@ -54,6 +53,12 @@ class ProductionRuns:
         self.accounts = accounts
         self.video = video
         self._threads: dict[str, threading.Thread] = {}
+        self._threads_lock = threading.Lock()
+
+    def _thread_alive(self, run_id: str) -> bool:
+        with self._threads_lock:
+            thread = self._threads.get(run_id)
+        return bool(thread and thread.is_alive())
 
     def latest(self, project_id: str) -> dict | None:
         self.studio.get_project(project_id)
@@ -67,10 +72,8 @@ class ProductionRuns:
             result = dict(row)
             result["narration"] = bool(result["narration"])
             expires_at = result.pop("expires_at")
-            thread = self._threads.get(result["id"])
-            if result["phase"] not in TERMINAL and expires_at <= time.time() and not (
-                thread and thread.is_alive()
-            ):
+            if result["phase"] not in TERMINAL and expires_at <= time.time() \
+                    and not self._thread_alive(result["id"]):
                 error = "The production window expired. Check the timeline before starting again."
                 conn.execute("UPDATE production_runs SET phase = 'failed', error = ? WHERE id = ?", (error, row["id"]))
                 result.update(phase="failed", error=error)
@@ -123,12 +126,18 @@ class ProductionRuns:
                 (project_id, time.time()),
             ).fetchone():
                 raise StudioConflict("Stop or finish the existing production draft first.")
-            if conn.execute(
-                "SELECT 1 FROM production_runs WHERE project_id = ? AND expires_at > ? "
-                "AND phase NOT IN ('done','failed','cancelled')",
-                (project_id, time.time()),
-            ).fetchone():
+            active = conn.execute(
+                "SELECT id, expires_at FROM production_runs WHERE project_id = ? "
+                "AND phase NOT IN ('done','failed','cancelled') ORDER BY created_at DESC LIMIT 1",
+                (project_id,),
+            ).fetchone()
+            if active and (active["expires_at"] > time.time() or self._thread_alive(active["id"])):
                 raise StudioConflict("Production is already running on this sequence.")
+            if active:
+                conn.execute(
+                    "UPDATE production_runs SET phase = 'failed', error = ? WHERE id = ?",
+                    ("The production window expired. Check the timeline before starting again.", active["id"]),
+                )
             conn.execute(
                 "INSERT INTO production_runs "
                 "(id, project_id, phase, narration, film_engine, film_look, film_quality, film_seed, "
@@ -150,7 +159,8 @@ class ProductionRuns:
             ),
             name=f"studio-production-{run_id[:8]}", daemon=True,
         )
-        self._threads[run_id] = thread
+        with self._threads_lock:
+            self._threads[run_id] = thread
         thread.start()
         return self.latest(project_id)
 
@@ -161,14 +171,19 @@ class ProductionRuns:
         with closing(self.studio._connect()) as conn, conn:
             changed = conn.execute(
                 "UPDATE production_runs SET phase = ?, draft_id = COALESCE(?, draft_id), "
-                "render_id = COALESCE(?, render_id), error = ? WHERE id = ? "
+                "render_id = COALESCE(?, render_id), error = ?, "
+                "expires_at = COALESCE(?, expires_at) WHERE id = ? "
                 "AND phase NOT IN ('done','failed','cancelled')",
-                (phase, draft_id, render_id, error, run_id),
+                (
+                    phase, draft_id, render_id, error,
+                    None if phase in TERMINAL else time.time() + LEASE_SECONDS, run_id,
+                ),
             )
             if changed.rowcount:
                 self.studio._event(conn, project_id, "producer", "production_stage", message)
         if phase in TERMINAL:
-            self._threads.pop(run_id, None)
+            with self._threads_lock:
+                self._threads.pop(run_id, None)
 
     def _plan_writer(self, model: str, prompt: str) -> dict:
         assert self.accounts is not None
@@ -218,50 +233,27 @@ class ProductionRuns:
             )
             if not shot_plan:
                 shot_plan = next((item.get("text", "") for item in results), "")
-            if image_style in {"code", "ltx", "wan"}:
-                project = self.studio.get_project(project_id)
             if image_style == "code":
-                self._phase(
-                    run_id, project_id, "motion",
-                    "Rendering the code-based film on the local GPU; the first frame compiles shaders.",
-                )
-                style = film_look(film_look_key)
-                placed = code_film.render_storyboard(
-                    self.studio, project_id, shot_plan, revision,
-                    width=project["width"], height=project["height"], fps=project["fps"],
-                    look=film_look_key, quality_key=film_quality, seed=2026,
-                    palette=list(style["palette"]),
-                    on_event=lambda _kind, message: self._phase(
-                        run_id, project_id, "motion", message,
-                    ),
-                )
+                message = "Rendering the code-based film on the local GPU; the first frame compiles shaders."
             elif image_style in {"ltx", "wan"}:
-                assert self.video is not None
-                self._phase(
-                    run_id, project_id, "motion",
+                message = (
                     f"Generating {len(shot_plan.splitlines()) or 1} {image_style.upper()} shot(s) "
-                    "through the local ComfyUI server.",
+                    "through the local ComfyUI server."
                 )
-                placed = self.video.storyboard(
-                    project_id, shot_plan, revision, engine=image_style,
-                    width=project["width"], height=project["height"], fps=project["fps"],
-                    look_key=film_look_key, seed=2026,
-                )
+            elif image_style == "comfy":
+                message = "Generating one ComfyUI image per shot locally; the first image can take minutes."
+            elif image_style == "cards":
+                message = "Placing editable shot cards locally."
             else:
-                if image_style == "comfy":
-                    self._phase(
-                        run_id, project_id, "motion",
-                        "Generating one ComfyUI image per shot locally; the first image can take minutes.",
-                    )
-                elif image_style == "cards":
-                    self._phase(run_id, project_id, "motion", "Placing editable shot cards locally.")
-                else:
-                    self._phase(run_id, project_id, "motion", "Generating illustrated motion shots locally.")
-                placed = self.drafts.storyboard(
-                    project_id, draft_id, revision, style=image_style,
-                    comfy_checkpoint=comfy_checkpoint, comfy_steps=comfy_steps,
-                    comfy_animate=comfy_animate,
-                )
+                message = "Generating illustrated motion shots locally."
+            self._phase(run_id, project_id, "motion", message)
+            placed = self.drafts.storyboard(
+                project_id, draft_id, revision, style=image_style,
+                comfy_checkpoint=comfy_checkpoint, comfy_steps=comfy_steps,
+                comfy_animate=comfy_animate, film_look=film_look_key,
+                film_quality=film_quality,
+                on_event=lambda _kind, text: self._phase(run_id, project_id, "motion", text),
+            )
             revision = placed["revision"]
             if placed.get("warnings"):
                 self._phase(

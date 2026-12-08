@@ -29,8 +29,12 @@ bezahlten Schlüssel, ein Cloud-Konto oder einen Modell-Download.
 - **unslop-anything** (MIT, `43cf15e…`): `detect.js`, `tells.md`,
   `styles.md`, `treatment.md`. Wird als deterministisches Regelwerk benutzt,
   nicht als fertiges Theme.
-- **Open-Higgsfield**: nur gelesen. Im gepinnten Baum liegt keine Lizenzdatei,
-  deshalb wurde kein Code kopiert.
+- **Open-Higgsfield**: nur als Architektur-Referenz gelesen. Es ist ein
+  kostenpflichtiger Plattform-Client (`id:secret`, gehostete Generierungs-API)
+  und im gepinnten Baum liegt keine Lizenzdatei. Deshalb wurde kein Code
+  kopiert und keine Bezahlroute eingebaut; das Katalog- und Ein-Prompt-Muster
+  ist bereits eigenständig im Studio umgesetzt. Ohne Lizenz ist eine
+  Code-Übernahme rechtlich nicht vertretbar.
 - **Wan2.1 / LTX-Video**: Quelltext und Gewichte sind nicht gebündelt. Die
   Modelle laufen ausschließlich über ComfyUI; ihre Checkpoint-Lizenzen sind
   vor einer Weitergabe zu prüfen.
@@ -92,8 +96,9 @@ Status ist deshalb „schema-geprüft“, nicht „live generiert“.
 und `film_quality`. `ProductionRuns` wählt den passenden Pfad, legt das
 Storyboard, wartet auf den Render und schreibt den QC-Bericht. Die Antwort
 enthält `qc`; Engine, Look, Qualität und Seed werden mit dem Lauf
-persistiert, sodass die Crew-Ansicht nach einem Reload den erzeugenden
-Lauf zeigt statt nur die aktuellen Select-Werte. Der separate
+persistiert; die Run-API liefert sie nach einem Reload, und die Crew-Ansicht
+liest sie statt nur der aktuellen Select-Werte. Ein vollständiger
+UI-Produktionslauf mit Reload ist noch nicht durchgespielt. Der separate
 **Build storyboard**-Pfad kann dieselben Engines jetzt ebenfalls wählen.
 
 Die Studio-Oberfläche wurde nach den unslop-Regeln nachgezogen:
@@ -118,7 +123,7 @@ Paper diorama:
 |---|---|
 | Render | `docs/mission/code-film-live-2026-12-08.mp4` |
 | Dauer / Auflösung | 4,0 s, 640×360, 12 fps, H.264 |
-| Bytes / SHA256 | 233.717 / `7c1157f9db83ee5ed9f27965691064d6b4b20113cafd86b2c2d7dc802b233d8a` |
+| Bytes / SHA256 | 233.749 / `0d2a8017b79838cce8a299eb77ba7d297b10a97ae2a04f60d8a78dbde663c175` |
 | Wandzeit | 106,0 s für 40 Frames bei 480×270, 8 spp |
 | QC | `ok: true`; lesbar, keine schwarzen oder eingefrorenen Strecken, keine Copy-Findings |
 | Standbild | `docs/mission/code-film-live-2026-12-08.png` |
@@ -127,7 +132,7 @@ Paper diorama:
 Der Lauf bestätigt Node 24.22, Chrome, installierte Engine-Abhängigkeiten und
 den vendored Renderer. Die erste Frame kompiliert Shader (ca. 2 s), danach
 lagen die Frames bei etwa 0,4–1,8 s. Die vollständige Projektsuite meldet
-**421 passed, 7 deselected**; 18 davon sind die neuen Film-Stack-Tests.
+**423 passed, 7 deselected**; 20 davon sind die neuen Film-Stack-Tests.
 
 ## ComfyUI-Status auf dieser Maschine
 

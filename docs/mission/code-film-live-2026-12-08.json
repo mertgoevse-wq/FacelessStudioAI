@@ -3,14 +3,14 @@
   "engine": "code",
   "look": "paper-diorama",
   "quality": "preview",
-  "project": "proj_5ae033790114",
+  "project": "proj_c668b1d6cf07",
   "revision": 2,
-  "render_id": "render_8049f0adf8",
-  "render": ".tmp\\code-film-live-audit\\renders\\render_8049f0adf8.mp4",
-  "render_url": "/studio-media/render_8049f0adf8.mp4",
-  "bytes": 233717,
-  "sha256": "7c1157f9db83ee5ed9f27965691064d6b4b20113cafd86b2c2d7dc802b233d8a",
-  "elapsed_s": 106.347,
+  "render_id": "render_e36b171a99",
+  "render": ".tmp\\code-film-live-audit2\\renders\\render_e36b171a99.mp4",
+  "render_url": "/studio-media/render_e36b171a99.mp4",
+  "bytes": 233749,
+  "sha256": "0d2a8017b79838cce8a299eb77ba7d297b10a97ae2a04f60d8a78dbde663c175",
+  "elapsed_s": 108.151,
   "renderer": {
     "id": "code",
     "label": "Higgsfield code film (local GPU)",
@@ -45,19 +45,19 @@
     "license": "MIT, higgsfield-video-engineer"
   },
   "prompt": {
-    "model": "local video model",
+    "model": "code film (paper-diorama)",
     "camera": "wide establishing shot, 28 mm lens at f/3.2, eye level, slow Dolly In; one move only, natural parallax",
     "subject": "A paper lighthouse stands on a torn-cardboard cliff above a teal sea.",
     "look": "layered cardboard and aged paper, subtle fibre grain, torn edges; warm low sun raking across the set, soft paper shadows, cool ambient fill; warm amber highlights, muted teal shadows, gentle filmic contrast; horizontal 16:9 composition",
     "action": "Warm low sun rakes across the set while the lamp turns once.",
-    "text": "Model: local video model. Camera: wide establishing shot, 28 mm lens at f/3.2, eye level, slow Dolly In; one move only, natural parallax. Subject: A paper lighthouse stands on a torn-cardboard cliff above a teal sea. Look: Paper diorama, layered cardboard and aged paper, subtle fibre grain, torn edges; warm low sun raking across the set, soft paper shadows, cool ambient fill; warm amber highlights, muted teal shadows, gentle filmic contrast; horizontal 16:9 composition. Action: Warm low sun rakes across the set while the lamp turns once.",
+    "text": "Model: code film (paper-diorama). Camera: wide establishing shot, 28 mm lens at f/3.2, eye level, slow Dolly In; one move only, natural parallax. Subject: A paper lighthouse stands on a torn-cardboard cliff above a teal sea. Look: Paper diorama, layered cardboard and aged paper, subtle fibre grain, torn edges; warm low sun raking across the set, soft paper shadows, cool ambient fill; warm amber highlights, muted teal shadows, gentle filmic contrast; horizontal 16:9 composition. Action: Warm low sun rakes across the set while the lamp turns once.",
     "negative": "flat lighting, plastic sheen, floating objects, text, watermark",
     "aspect": "horizontal 16:9 composition",
     "look_key": "paper-diorama"
   },
   "tc": {
     "ok": true,
-    "path": "C:\\Users\\Win11 Pro\\Projects\\FacelessStudioAI\\.tmp\\code-film-live-audit\\renders\\render_8049f0adf8.mp4",
+    "path": "C:\\Users\\Win11 Pro\\Projects\\FacelessStudioAI\\.tmp\\code-film-live-audit2\\renders\\render_e36b171a99.mp4",
     "checks": [
       {
         "id": "readable",
@@ -89,7 +89,7 @@
       "video_codec": "h264",
       "audio_codec": null,
       "has_audio": false,
-      "bytes": 233717
+      "bytes": 233749
     }
   }
 }
