@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from storage.manager import StorageInsufficient
 from studio import code_film, film_qc
 from studio.comfy_video import ComfyVideoService
+from studio.film_style import LookKey
 from studio.film_style import look as film_look
 from studio.production_drafts import ACTIVE as ACTIVE_DRAFTS
 from studio.production_drafts import ProductionDrafts
@@ -24,9 +25,6 @@ from studio.service import StudioConflict, _now
 
 TERMINAL = {"done", "failed", "cancelled"}
 LEASE_SECONDS = 1800
-FilmLook = Literal[
-    "paper-diorama", "editorial-collage", "felt-storybook", "noir-stage", "product-studio",
-]
 
 
 class ProductionRequest(BaseModel):
@@ -42,7 +40,7 @@ class ProductionRequest(BaseModel):
     comfy_checkpoint: str | None = Field(default=None, max_length=255)
     comfy_steps: int = Field(default=20, ge=1, le=60)
     comfy_animate: bool = True
-    film_look: FilmLook = "paper-diorama"
+    film_look: LookKey = "paper-diorama"
     film_quality: Literal["preview", "standard", "final"] = "preview"
 
 
@@ -55,6 +53,7 @@ class ProductionRuns:
         self.studio = drafts.studio
         self.accounts = accounts
         self.video = video
+        self._threads: dict[str, threading.Thread] = {}
 
     def latest(self, project_id: str) -> dict | None:
         self.studio.get_project(project_id)
@@ -68,7 +67,10 @@ class ProductionRuns:
             result = dict(row)
             result["narration"] = bool(result["narration"])
             expires_at = result.pop("expires_at")
-            if result["phase"] not in TERMINAL and expires_at <= time.time():
+            thread = self._threads.get(result["id"])
+            if result["phase"] not in TERMINAL and expires_at <= time.time() and not (
+                thread and thread.is_alive()
+            ):
                 error = "The production window expired. Check the timeline before starting again."
                 conn.execute("UPDATE production_runs SET phase = 'failed', error = ? WHERE id = ?", (error, row["id"]))
                 result.update(phase="failed", error=error)
@@ -128,11 +130,18 @@ class ProductionRuns:
             ).fetchone():
                 raise StudioConflict("Production is already running on this sequence.")
             conn.execute(
-                "INSERT INTO production_runs (id, project_id, phase, narration, expires_at, created_at) "
-                "VALUES (?, ?, 'queued', ?, ?, ?)",
-                (run_id, project_id, body.narration, time.time() + LEASE_SECONDS, _now()),
+                "INSERT INTO production_runs "
+                "(id, project_id, phase, narration, film_engine, film_look, film_quality, film_seed, "
+                "expires_at, created_at) VALUES (?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    run_id, project_id, body.narration, body.image_style,
+                    body.film_look if body.image_style in {"code", "ltx", "wan"} else None,
+                    body.film_quality if body.image_style == "code" else None,
+                    2026 if body.image_style in {"code", "ltx", "wan"} else None,
+                    time.time() + LEASE_SECONDS, _now(),
+                ),
             )
-        threading.Thread(
+        thread = threading.Thread(
             target=self._worker,
             args=(
                 run_id, project_id, brief, revision, body.narration, body.chatgpt_writer,
@@ -140,7 +149,9 @@ class ProductionRuns:
                 body.comfy_animate, body.film_look, body.film_quality,
             ),
             name=f"studio-production-{run_id[:8]}", daemon=True,
-        ).start()
+        )
+        self._threads[run_id] = thread
+        thread.start()
         return self.latest(project_id)
 
     def _phase(
@@ -156,6 +167,8 @@ class ProductionRuns:
             )
             if changed.rowcount:
                 self.studio._event(conn, project_id, "producer", "production_stage", message)
+        if phase in TERMINAL:
+            self._threads.pop(run_id, None)
 
     def _plan_writer(self, model: str, prompt: str) -> dict:
         assert self.accounts is not None

@@ -12,15 +12,17 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing, suppress
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, Request
 from integrations.local_request import local_origin
 from providers.base import ProviderError, reported_cost
 from providers.runtime import ProviderRuntime
 from pydantic import BaseModel, Field
+from studio import code_film, film_style
 from studio import narration as narration_service
 from studio.comfy import ComfyService
+from studio.comfy_video import ComfyVideoService
 from studio.narration import (
     DEFAULT_RATE,
     MAX_NARRATION_CHARS,
@@ -90,6 +92,8 @@ class StoryboardRequest(BaseModel):
     comfy_checkpoint: str | None = Field(default=None, max_length=255)
     comfy_steps: int = Field(default=20, ge=1, le=60)
     comfy_animate: bool = True
+    film_look: film_style.LookKey = "paper-diorama"
+    film_quality: Literal["preview", "standard", "final"] = "preview"
 
 
 class NarrationRequest(BaseModel):
@@ -104,11 +108,13 @@ class ProductionDrafts:
         self, studio: StudioService, runtime: ProviderRuntime,
         *, narrator: Callable[..., str | None] | None = None,
         comfy: ComfyService | None = None,
+        video: ComfyVideoService | None = None,
     ) -> None:
         self.studio = studio
         self.runtime = runtime
         self.narrator = narrator or narration_service.synthesize
         self.comfy = comfy
+        self.video = video
 
     @staticmethod
     def _public(row: Any) -> dict[str, Any]:
@@ -524,11 +530,13 @@ class ProductionDrafts:
     def storyboard(
         self, project_id: str, draft_id: str, revision: int, *, style: StoryboardStyle = "cards",
         comfy_checkpoint: str | None = None, comfy_steps: int = 20, comfy_animate: bool = True,
+        film_look: str = "paper-diorama", film_quality: str = "preview",
     ) -> dict[str, Any]:
         draft = self.latest(project_id)
         if not draft or draft["id"] != draft_id or draft["status"] != "done":
             raise StudioConflict("The storyboard requires the latest completed production draft.")
         shot_plan = next((item["text"] for item in draft["results"] if item["role"] == "cinematographer"), "")
+        project = self.studio.get_project(project_id)
         if style == "comfy":
             if self.comfy is None:
                 raise StudioConflict("Local ComfyUI image generation is not configured in this Studio.")
@@ -536,8 +544,23 @@ class ProductionDrafts:
                 project_id, shot_plan, revision, brief=draft["brief"],
                 checkpoint=comfy_checkpoint or "", steps=comfy_steps, animate=comfy_animate,
             )
+        if style == "code":
+            return code_film.render_storyboard(
+                self.studio, project_id, shot_plan, revision,
+                width=project["width"], height=project["height"], fps=project["fps"],
+                look=film_look, quality_key=film_quality, seed=2026,
+                palette=list(film_style.look(film_look)["palette"]),
+            )
+        if style in {"ltx", "wan"}:
+            if self.video is None:
+                raise StudioConflict("Local ComfyUI video generation is not configured in this Studio.")
+            return self.video.storyboard(
+                project_id, shot_plan, revision, engine=style,
+                width=project["width"], height=project["height"], fps=project["fps"],
+                look_key=film_look, seed=2026,
+            )
         return build_storyboard(
-            self.studio, self.studio.get_project(project_id), shot_plan, revision, style=style, brief=draft["brief"],
+            self.studio, project, shot_plan, revision, style=style, brief=draft["brief"],
         )
 
     def flow_shots(self, project_id: str, draft_id: str) -> dict:
@@ -610,7 +633,8 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
         return drafts.storyboard(
             project_id, draft_id, body.revision, style=body.style,
             comfy_checkpoint=body.comfy_checkpoint, comfy_steps=body.comfy_steps,
-            comfy_animate=body.comfy_animate,
+            comfy_animate=body.comfy_animate, film_look=body.film_look,
+            film_quality=body.film_quality,
         )
 
     @app.get("/api/studio/projects/{project_id}/production-draft/{draft_id}/flow-shots")

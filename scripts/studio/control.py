@@ -8,7 +8,7 @@ import uuid
 from collections.abc import AsyncIterator
 from contextlib import closing
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
@@ -120,6 +120,8 @@ class PlaceStoryboard(StopDraft):
     comfy_checkpoint: str | None = Field(default=None, max_length=255)
     comfy_steps: int = Field(default=20, ge=1, le=60)
     comfy_animate: bool = True
+    film_look: str = Field(default="paper-diorama", pattern=r"^[a-z0-9-]{2,40}$")
+    film_quality: Literal["preview", "standard", "final"] = "preview"
 
 
 class ComfyStatusRequest(NoArguments):
@@ -272,6 +274,10 @@ class ProductionState(BaseModel):
     error: str | None
     video_url: str | None = None
     duration_s: float | None = None
+    film_engine: str | None = None
+    film_look: str | None = None
+    film_quality: str | None = None
+    film_seed: int | None = None
     qc: dict[str, Any] | None = None
 
 
@@ -466,7 +472,8 @@ def _call(
             return StoryboardPlacement.model_validate(drafts.storyboard(
                 project_id, arguments.draft_id, arguments.revision, style=arguments.style,
                 comfy_checkpoint=arguments.comfy_checkpoint, comfy_steps=arguments.comfy_steps,
-                comfy_animate=arguments.comfy_animate,
+                comfy_animate=arguments.comfy_animate, film_look=arguments.film_look,
+                film_quality=arguments.film_quality,
             ))
         if isinstance(arguments, StopDraft):
             return DraftObservation.model_validate({"draft": drafts.cancel(project_id, arguments.draft_id)})

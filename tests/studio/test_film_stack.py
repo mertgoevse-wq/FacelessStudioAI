@@ -11,13 +11,15 @@ from studio.comfy_video import (
     LTX_CLASSES,
     WAN_CLASSES,
     ComfyVideoService,
+    _find_media,
     frame_count,
     ltx_workflow,
     parse_catalog,
     video_canvas,
     wan_workflow,
 )
-from studio.production_run import ProductionRuns
+from studio.production_drafts import ProductionDrafts
+from studio.production_run import ProductionRequest, ProductionRuns
 
 
 def test_every_look_compiles_into_a_locked_mcsla_prompt():
@@ -29,6 +31,7 @@ def test_every_look_compiles_into_a_locked_mcsla_prompt():
         assert spec.look_key == key
         assert "A paper lighthouse" in spec.subject
         assert "beam turns" in spec.action
+        assert spec.text.startswith("Model: ")
         assert "Camera:" in spec.text and "Subject:" in spec.text
         assert "Look:" in spec.text and "Action:" in spec.text
         assert "Shot 2 of 5" in spec.text
@@ -86,6 +89,55 @@ def test_audit_writes_an_explainable_sidecar(tmp_path):
     target = film_qc.write_report(clip, report)
     assert target == clip.with_suffix(".mp4.qc.json")
     assert json.loads(target.read_text(encoding="utf-8"))["ok"] is True
+
+
+def test_audit_does_not_pass_when_scans_fail(monkeypatch, tmp_path):
+    clip = tmp_path / "scan.mp4"
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+            "-f", "lavfi", "-i", "color=c=blue:s=160x90:d=1:r=12",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clip),
+        ],
+        check=True,
+    )
+    monkeypatch.setattr(film_qc, "black_ranges", lambda *args, **kwargs: None)
+    monkeypatch.setattr(film_qc, "freeze_ranges", lambda *args, **kwargs: None)
+    report = film_qc.audit(clip)
+    statuses = {check["id"]: check for check in report["checks"]}
+    assert statuses["black-frames"]["status"] == "warn"
+    assert statuses["frozen-frames"]["status"] == "warn"
+    assert "unknown" in statuses["black-frames"]["detail"]
+
+
+def test_comfy_media_finder_skips_preview_images():
+    found = _find_media({
+        "preview": {"filename": "preview.gif"},
+        "video": {"filename": "out.mp4", "subfolder": "FacelessStudio"},
+    })
+    assert [item["filename"] for item in found] == ["out.mp4"]
+
+
+def test_draft_storyboard_dispatches_code_film(monkeypatch):
+    studio = Mock()
+    studio.get_project.return_value = {"width": 640, "height": 360, "fps": 12}
+    drafts = ProductionDrafts(studio, Mock(), video=Mock())
+    drafts.latest = Mock(return_value={
+        "id": "draft", "status": "done", "brief": "A short film",
+        "results": [{"role": "cinematographer", "text": "Shot 01: A paper lighthouse."}],
+    })
+    film = Mock(return_value={"revision": 2})
+    monkeypatch.setattr(code_film, "render_storyboard", film)
+
+    drafts.storyboard(
+        "project", "draft", 1, style="code",
+        film_look="noir-stage", film_quality="final",
+    )
+
+    kwargs = film.call_args.kwargs
+    assert kwargs["look"] == "noir-stage"
+    assert kwargs["quality_key"] == "final"
+    assert kwargs["width"] == 640 and kwargs["height"] == 360
 
 
 def test_audit_fails_when_requested_audio_is_missing(tmp_path):
@@ -175,6 +227,7 @@ def test_code_film_spec_keeps_the_sequence_lock():
     assert spec["look"] == "noir-stage" and spec["seed"] == 11
     assert [shot["frames"] for shot in spec["shots"]] == [36, 144]
     assert spec["shots"][1]["seconds"] == 12.0
+    assert spec["shots"][0]["source"] == "A paper lighthouse."
 
 
 def test_production_dispatches_code_film_with_look_and_quality(monkeypatch):
@@ -204,6 +257,25 @@ def test_production_dispatches_code_film_with_look_and_quality(monkeypatch):
     assert kwargs["width"] == 1920 and kwargs["height"] == 1080
     assert kwargs["palette"] == list(film_style.LOOKS["noir-stage"]["palette"])
     studio.start_render.assert_called_once()
+
+
+def test_start_persists_engine_look_quality_and_seed(tmp_path):
+    from studio.service import StudioService
+
+    studio = StudioService(tmp_path / "state.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders")
+    project = studio.create_project("Paper Light", width=640, height=360, fps=12)
+    drafts = Mock(studio=studio)
+    drafts.runtime.has_free_route.return_value = True
+    runs = ProductionRuns(drafts, video=Mock())
+    runs._worker = Mock()
+    run = runs.start(project["id"], ProductionRequest(
+        brief="A paper lighthouse at dusk.", revision=1,
+        image_style="code", film_look="noir-stage", film_quality="final",
+    ))
+    assert run["film_engine"] == "code"
+    assert run["film_look"] == "noir-stage"
+    assert run["film_quality"] == "final"
+    assert run["film_seed"] == 2026
 
 
 def test_qc_failure_does_not_fail_a_finished_render(monkeypatch):

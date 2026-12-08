@@ -101,6 +101,10 @@ CREATE TABLE IF NOT EXISTS production_runs (
     draft_id TEXT,
     render_id TEXT,
     error TEXT,
+    film_engine TEXT,
+    film_look TEXT,
+    film_quality TEXT,
+    film_seed INTEGER,
     expires_at REAL NOT NULL,
     created_at TEXT NOT NULL
 );
@@ -257,6 +261,13 @@ class StudioService:
             for column in ("narration_text", "narration_asset_id", "narration_clip_id", "narration_created_at"):
                 if column not in columns:
                     conn.execute(f"ALTER TABLE production_drafts ADD COLUMN {column} TEXT")
+            run_columns = {row["name"] for row in conn.execute("PRAGMA table_info(production_runs)")}
+            for column, kind in (
+                ("film_engine", "TEXT"), ("film_look", "TEXT"),
+                ("film_quality", "TEXT"), ("film_seed", "INTEGER"),
+            ):
+                if column not in run_columns:
+                    conn.execute(f"ALTER TABLE production_runs ADD COLUMN {column} {kind}")
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, check_same_thread=False, timeout=10)

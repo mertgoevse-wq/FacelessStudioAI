@@ -90,9 +90,9 @@ def build_app(
     app.state.studio_service = studio
     register_studio_routes(app, studio, service, runtime)
     comfy = ComfyService(studio)
-    drafts = ProductionDrafts(studio, runtime, comfy=comfy)
-    accounts = ChatGPTAccounts(store.db_path.with_suffix(".chatgpt.db"), secret_protector)
     video = ComfyVideoService(studio, comfy)
+    drafts = ProductionDrafts(studio, runtime, comfy=comfy, video=video)
+    accounts = ChatGPTAccounts(store.db_path.with_suffix(".chatgpt.db"), secret_protector)
     runs = ProductionRuns(drafts, accounts, video)
     register_control_routes(app, studio, drafts, runs, comfy)
     register_draft_routes(app, drafts)

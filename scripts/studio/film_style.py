@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 MAX_PROMPT_CHARS = 1400
 MAX_SUBJECT_CHARS = 260
@@ -77,6 +77,9 @@ LOOKS: dict[str, dict[str, Any]] = {
 }
 
 DEFAULT_LOOK = "paper-diorama"
+LookKey = Literal[
+    "paper-diorama", "editorial-collage", "felt-storybook", "noir-stage", "product-studio",
+]
 
 #: Names that must never appear in on-screen copy. The QC module uses the same
 #: list; keeping it here makes the prompt and the audit agree.
@@ -218,6 +221,7 @@ def compile_prompt(
         f"{style['texture']}; {style['lighting']}; {style['grade']}; {aspect}"
     )
     body = (
+        f"Model: {model}. "
         f"Camera: {camera}. "
         f"Subject: {subject_text.rstrip('. ')}. "
         f"Look: {style['label']}, {look_text}. "

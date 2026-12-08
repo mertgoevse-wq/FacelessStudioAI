@@ -17,7 +17,6 @@ from typing import Any
 
 from studio.film_style import SLOP_PHRASES
 
-MAX_SCAN_SECONDS = 180
 FFMPEG_TIMEOUT = 150
 GENERIC_ERRORS = ("oops", "something went wrong", "an error occurred")
 UNVERIFIED_CLAIM = re.compile(
@@ -130,26 +129,28 @@ def probe(path: Path | str) -> dict[str, Any]:
     }
 
 
-def black_ranges(path: Path | str, *, min_duration: float = 0.25) -> list[tuple[float, float]]:
+def black_ranges(path: Path | str, *, min_duration: float = 0.25) -> list[tuple[float, float]] | None:
+    """Return black stretches, [] for a clean scan, None when the scan failed."""
     ok, output = _run([
         "ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-an",
         "-vf", f"blackdetect=d={min_duration}:pix_th=0.10", "-f", "null", "-",
     ])
     if not ok:
-        return []
+        return None
     return [
         (round(float(start), 3), round(float(end), 3))
         for start, end in re.findall(r"black_start:([\d.]+)\s+black_end:([\d.]+)", output)
     ]
 
 
-def freeze_ranges(path: Path | str, *, min_duration: float = 1.0) -> list[tuple[float, float]]:
+def freeze_ranges(path: Path | str, *, min_duration: float = 1.0) -> list[tuple[float, float]] | None:
+    """Return frozen stretches, [] for a clean scan, None when the scan failed."""
     ok, output = _run([
         "ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-an",
         "-vf", f"freezedetect=n=0.003:d={min_duration}", "-f", "null", "-",
     ])
     if not ok:
-        return []
+        return None
     starts = [float(value) for value in re.findall(r"freeze_start:\s*([\d.]+)", output)]
     ends = [float(value) for value in re.findall(r"freeze_end:\s*([\d.]+)", output)]
     return [
@@ -216,7 +217,12 @@ def audit(path: Path | str, *, plan: str = "", require_audio: bool = False) -> d
             })
 
     black = black_ranges(file)
-    if black:
+    if black is None:
+        checks.append({
+            "id": "black-frames", "status": "warn",
+            "detail": "Black-frame scan failed; quality is unknown.",
+        })
+    elif black:
         checks.append({
             "id": "black-frames", "status": "warn",
             "detail": "Black stretches: " + ", ".join(f"{a:.2f}–{b:.2f} s" for a, b in black[:6]),
@@ -225,7 +231,12 @@ def audit(path: Path | str, *, plan: str = "", require_audio: bool = False) -> d
         checks.append({"id": "black-frames", "status": "pass", "detail": "No black stretch of 0.25 s or more."})
 
     frozen = freeze_ranges(file)
-    if frozen:
+    if frozen is None:
+        checks.append({
+            "id": "frozen-frames", "status": "warn",
+            "detail": "Frozen-frame scan failed; quality is unknown.",
+        })
+    elif frozen:
         checks.append({
             "id": "frozen-frames", "status": "warn",
             "detail": "Frozen stretches: " + ", ".join(f"{a:.2f}–{b:.2f} s" for a, b in frozen[:6]),

@@ -7,7 +7,7 @@ service, and no model weights are included.
 | Folder | Source | What the Studio uses |
 |---|---|---|
 | `higgsfield-video-engineer/` | [higgsfield-ai/higgsfield-video-engineer](https://github.com/higgsfield-ai/higgsfield-video-engineer) | The WebGPU path tracer (`skills/code-based-films/engine`), its skill notes and licence. The Studio drives it through `scripts/studio/code_film_render.mjs`. |
-| `higgsfield-skills/` | [higgsfield-ai/skills](https://github.com/higgsfield-ai/skills) | The faceless-video and prompt-engineering references used to shape the shared looks and the MCSLA compiler. No Higgsfield CLI or account is vendored. |
+| `higgsfield-skills/` | [higgsfield-ai/skills](https://github.com/higgsfield-ai/skills) | The faceless-video and prompt-engineering references used to shape the shared look language and the faceless-video constraints. MCSLA itself comes from OSideMedia; no Higgsfield CLI or account is vendored. |
 | `mcsla/` | [OSideMedia/higgsfield-ai-prompt-skill](https://github.com/OSideMedia/higgsfield-ai-prompt-skill) | A short, attributed summary of the Model, Camera, Subject, Look, Action formula. The formula is implemented in `scripts/studio/film_style.py`. |
 | `unslop-anything/` | [erkamyaman/unslop-anything](https://github.com/erkamyaman/unslop-anything) | `detect.js`, `tells.md`, `styles.md` and `treatment.md`. Used as a deterministic review rule set for the Studio UI and for output copy QC. |
 

@@ -440,6 +440,7 @@
           <section class="production-progress" id="productionProgress" aria-label="Automatic production" hidden>
             <ol id="productionStages"></ol>
             <p id="productionStatus" role="status"></p>
+            <p class="crew-note" id="productionProvenance" hidden></p>
             <ul class="production-qc" id="productionQc" aria-label="Output quality check" hidden></ul>
             <a class="btn small" id="productionDownload" download hidden>Download MP4</a>
           </section>
@@ -469,7 +470,26 @@
               <option value="illustrated">Offline illustrations</option>
               <option value="motion">Offline motion preview</option>
               <option value="comfy">ComfyUI images (local model)</option>
+              <option value="code">Code film (local GPU)</option>
+              <option value="ltx">LTX-Video via ComfyUI</option>
+              <option value="wan">Wan2.1 via ComfyUI</option>
             </select>
+            <div id="draftStoryboardFilm" hidden>
+              <label class="field" for="draftStoryboardLook">Look</label>
+              <select id="draftStoryboardLook">
+                <option value="paper-diorama">Paper diorama</option>
+                <option value="editorial-collage">Editorial collage</option>
+                <option value="felt-storybook">Felt storybook</option>
+                <option value="noir-stage">Noir stage</option>
+                <option value="product-studio">Product studio</option>
+              </select>
+              <label class="field" id="draftStoryboardQualityLabel" for="draftStoryboardQuality">Render quality</label>
+              <select id="draftStoryboardQuality">
+                <option value="preview">Preview, fast</option>
+                <option value="standard">Standard</option>
+                <option value="final">Final, slow</option>
+              </select>
+            </div>
             <button type="button" class="btn small" id="draftStoryboard">Build storyboard</button>
             <p class="crew-note" id="draftStoryboardNote">Place editable shot cards on an empty timeline.</p>
           </div>
@@ -608,6 +628,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=76"></script>
+  <script type="module" src="app.js?v=78"></script>
 </body>
 </html>

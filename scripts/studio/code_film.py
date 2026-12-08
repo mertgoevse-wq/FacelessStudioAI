@@ -20,6 +20,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from studio.film_style import shot_prompts
 from studio.service import StudioConflict, StudioNotFound, StudioService
 from studio.storyboard import storyboard_shots
 
@@ -133,6 +134,7 @@ def build_spec(
     quality_key: str,
     seed: int,
     palette: list[str] | None = None,
+    sources: list[str] | None = None,
 ) -> dict[str, Any]:
     preset = quality(quality_key)
     render_width, render_height = canvas(width, height, preset["edge"])
@@ -143,6 +145,7 @@ def build_spec(
         entries.append({
             "index": index,
             "text": text,
+            "source": (sources[index - 1] if sources and index <= len(sources) else text),
             "seconds": round(seconds, 3),
             "frames": max(2, round(seconds * render_fps)),
         })
@@ -258,7 +261,7 @@ def _encode_shot(
     if result.returncode != 0 or not output.is_file():
         raise StudioConflict(
             f"FFmpeg could not encode shot {shot['index']:02d}: "
-            + (result.stderr or "").strip().splitlines()[-1][:180]
+            + ((result.stderr or "").strip().splitlines() or ["no detail"])[-1][:180]
         )
 
 
@@ -288,9 +291,16 @@ def render_storyboard(
     timeline = studio.timeline(project_id)
     if timeline["revision"] != revision or timeline["clips"]:
         raise StudioConflict("Open an empty sequence at its latest revision to build the film.")
+    prompts = shot_prompts(
+        [text for text, _duration in shots],
+        width=width, height=height, look_key=look,
+        model=f"code film ({look})",
+    )
     spec = build_spec(
-        shots, width=width, height=height, fps=fps, look=look,
+        [(prompt.text, duration) for prompt, (_text, duration) in zip(prompts, shots)],
+        width=width, height=height, fps=fps, look=look,
         quality_key=quality_key, seed=seed, palette=palette,
+        sources=[text for text, _duration in shots],
     )
     event = on_event or (lambda _kind, _message: None)
     imported: list[str] = []
@@ -313,7 +323,7 @@ def render_storyboard(
                     interpolate=quality_key != "preview",
                 )
                 asset = studio.import_asset(
-                    output, f"{label} {shot['index']:02d} - {shot['text'][:54]}.mp4",
+                    output, f"{label} {shot['index']:02d} - {shot.get('source', shot['text'])[:54]}.mp4",
                 )
                 imported.append(asset["asset_id"])
                 out_frames = max(2, round(shot["seconds"] * spec["outputFps"]))

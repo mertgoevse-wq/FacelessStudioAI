@@ -7,8 +7,8 @@ bezahlten Schlüssel, ein Cloud-Konto oder einen Modell-Download.
 | Pfad | Was rendert | Voraussetzung | Status |
 |---|---|---|---|
 | **Code film** | Jede Frame als WebGPU-Path-Tracing aus Geometrie, Licht und Papier-/Filz-Material | Node 22.12+, Chrome/Edge, `npm ci` im vendored Engine-Ordner | live verifiziert |
-| **LTX-Video** | Text-zu-Video über die eingebauten ComfyUI-Nodes | lokaler ComfyUI-Server + LTX-Checkpoint | Graph/Status verifiziert, kein Modell installiert |
-| **Wan2.1** | Text-zu-Video über `WanImageToVideo` | lokaler ComfyUI-Server + Wan-UNET, umt5-Encoder, VAE | Graph/Status verifiziert, kein Modell installiert |
+| **LTX-Video** | Text-zu-Video über die eingebauten ComfyUI-Nodes | lokaler ComfyUI-Server + LTX-Checkpoint | Graph-Schema geprüft, kein `/prompt`-Lauf, kein Modell installiert |
+| **Wan2.1** | Text-zu-Video über `WanImageToVideo` | lokaler ComfyUI-Server + Wan-UNET, umt5-Encoder, VAE | Graph-Schema geprüft, kein `/prompt`-Lauf, kein Modell installiert |
 
 ## Was eingebaut wurde
 
@@ -41,15 +41,21 @@ bezahlten Schlüssel, ein Cloud-Konto oder einen Modell-Download.
 
 - fünf Looks: `paper-diorama`, `editorial-collage`, `felt-storybook`,
   `noir-stage`, `product-studio`
-- `compile_prompt()` erzeugt `Camera / Subject / Look / Action`, rotiert
-  Shot-Größen und Linsen und entfernt Labels, Timecodes und Markup
+- `compile_prompt()` erzeugt `Model / Camera / Subject / Look / Action`, rotiert
+  Shot-Größen und Linsen und entfernt Labels, Timecodes und Markup. Der
+  Code-Film-Pfad kompiliert denselben Prompt; der Renderer nutzt den
+  kompilierten Text für seine Set-Erkennung, das Asset-Label behält die
+  rohe Shot-Zeile.
 - `shot_prompts()` hält den Look über eine ganze Produktion stabil
 - `SLOP_PHRASES` wird vom Prompt-Compiler und vom Output-QC geteilt
 
 `scripts/studio/film_qc.py` prüft das fertige MP4: Lesbarkeit, Dauer,
 schwarze und eingefrorene Strecken, Loudness, fehlendes Audio bei
-gewünschter Narration und generierte Marketing-Sprache im Shotplan. Der
-Bericht liegt als `<render>.mp4.qc.json` neben dem Film.
+gewünschter Narration und generierte Marketing-Sprache im Shotplan. Ein
+fehlgeschlagener Scan wird als `warn` mit „quality is unknown“ gemeldet,
+nie als bestandener Scan. Der Bericht liegt als `<render>.mp4.qc.json`
+neben dem Film. Unslop prüft hier Text und die Studio-Oberfläche, nicht die
+Bildästhetik mit einem visuellen Modell.
 
 ### Code film
 
@@ -75,15 +81,20 @@ Bericht liegt als `<render>.mp4.qc.json` neben dem Film.
 `/api/studio/film/engines` meldet getrennt, ob Nodes fehlen oder Modelle
 fehlen. Der Generate-Pfad verweigert den Auftrag vor dem Queueing, wenn der
 Graph nicht erfüllt werden kann. Ergebnisse werden über den normalen
-Medienimport übernommen; es gibt keinen zweiten Timeline-Pfad.
+Medienimport übernommen; es gibt keinen zweiten Timeline-Pfad. Die Graphen
+wurden gegen die von ComfyUI 0.47.0 gemeldeten Node-Schemata gebaut; ohne
+installiertes Modell wurde **kein** `/prompt`-Request abgeschickt. Der
+Status ist deshalb „schema-geprüft“, nicht „live generiert“.
 
 ### Produktionslauf und UI
 
 `ProductionRequest` kennt jetzt `code`, `ltx` und `wan` sowie `film_look`
 und `film_quality`. `ProductionRuns` wählt den passenden Pfad, legt das
 Storyboard, wartet auf den Render und schreibt den QC-Bericht. Die Antwort
-enthält `qc`; die Crew-Ansicht zeigt Engine, Look, Qualität und die
-QC-Zeilen.
+enthält `qc`; Engine, Look, Qualität und Seed werden mit dem Lauf
+persistiert, sodass die Crew-Ansicht nach einem Reload den erzeugenden
+Lauf zeigt statt nur die aktuellen Select-Werte. Der separate
+**Build storyboard**-Pfad kann dieselben Engines jetzt ebenfalls wählen.
 
 Die Studio-Oberfläche wurde nach den unslop-Regeln nachgezogen:
 
@@ -107,7 +118,7 @@ Paper diorama:
 |---|---|
 | Render | `docs/mission/code-film-live-2026-12-08.mp4` |
 | Dauer / Auflösung | 4,0 s, 640×360, 12 fps, H.264 |
-| Bytes / SHA256 | 241.508 / `134a8915afcaf10c4a4c8c6142d919956f42ce80d43ad453f7ee83dd542d5ac2` |
+| Bytes / SHA256 | 233.717 / `7c1157f9db83ee5ed9f27965691064d6b4b20113cafd86b2c2d7dc802b233d8a` |
 | Wandzeit | 106,0 s für 40 Frames bei 480×270, 8 spp |
 | QC | `ok: true`; lesbar, keine schwarzen oder eingefrorenen Strecken, keine Copy-Findings |
 | Standbild | `docs/mission/code-film-live-2026-12-08.png` |
@@ -116,7 +127,7 @@ Paper diorama:
 Der Lauf bestätigt Node 24.22, Chrome, installierte Engine-Abhängigkeiten und
 den vendored Renderer. Die erste Frame kompiliert Shader (ca. 2 s), danach
 lagen die Frames bei etwa 0,4–1,8 s. Die vollständige Projektsuite meldet
-**417 passed, 7 deselected**; 14 davon sind die neuen Film-Stack-Tests.
+**421 passed, 7 deselected**; 18 davon sind die neuen Film-Stack-Tests.
 
 ## ComfyUI-Status auf dieser Maschine
 

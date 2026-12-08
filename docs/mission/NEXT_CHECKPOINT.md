@@ -6,7 +6,7 @@
 als ComfyUI-Graphen und Statusprüfungen eingebaut, aber ohne lokale Gewichte.
 Alle drei Pfade teilen die fünf Looks und den MCSLA-Compiler. Ein echter Lauf
 über `scripts/qa/code_film_check.py` erzeugte ein 4,0-s-MP4 (640×360, H.264,
-241.508 Bytes) in 106,0 s für 40 Frames bei 480×270/8 spp; der QC-Bericht ist
+233.717 Bytes) in 106,3 s für 40 Frames bei 480×270/8 spp; der QC-Bericht ist
 grün. Belege: `HIGGSFIELD_STACK.md`,
 `code-film-live-2026-12-08.{json,mp4,png}`.
 

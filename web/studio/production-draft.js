@@ -23,7 +23,11 @@ const STORYBOARD_STYLES = {
   illustrated: ["Generate a stylized still per shot on this device.", "Creating local illustrations…", "illustrated shots"],
   motion: ["Animate local illustrations as silent clips.", "Rendering local motion shots…", "animated shots"],
   comfy: ["Generate one ComfyUI image per shot, then animate locally.", "Generating ComfyUI shot images; the first image can take minutes…", "ComfyUI shots"],
+  code: ["Render one code-based film clip per shot on the local GPU.", "Rendering code-film shots locally…", "code-film shots"],
+  ltx: ["Generate one LTX-Video shot per shot through ComfyUI.", "Generating LTX-Video shots locally…", "LTX shots"],
+  wan: ["Generate one Wan2.1 shot per shot through ComfyUI.", "Generating Wan2.1 shots locally…", "Wan shots"],
 };
+const FILM_STYLES = new Set(["code", "ltx", "wan"]);
 
 export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline }) {
   const form = $("productionDraftForm");
@@ -44,6 +48,10 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   const storyboardStyle = $("draftStoryboardStyle");
   const storyboardPanel = $("draftStoryboardPanel");
   const storyboardNote = $("draftStoryboardNote");
+  const storyboardFilm = $("draftStoryboardFilm");
+  const storyboardLook = $("draftStoryboardLook");
+  const storyboardQuality = $("draftStoryboardQuality");
+  const storyboardQualityLabel = $("draftStoryboardQualityLabel");
   const results = $("draftResults");
   const status = $("draftStatus");
   const narrationPanel = $("draftNarrationPanel");
@@ -104,11 +112,16 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     const timeline = getTimeline();
     storyboardPanel.hidden = draft?.status !== "done";
     const comfyStyle = storyboardStyle.value === "comfy";
+    const filmStyle = FILM_STYLES.has(storyboardStyle.value);
     const comfyCheckpoint = $("comfyCheckpoint")?.value || "";
     storyboard.disabled = actionInFlight || productionActive || timeline?.project_id !== projectId
       || Boolean(timeline?.clips.length) || (comfyStyle && (!comfyCheckpoint || !comfyReachable));
     storyboardStyle.disabled = actionInFlight || productionActive
       || timeline?.project_id !== projectId || Boolean(timeline?.clips.length);
+    storyboardFilm.hidden = !filmStyle;
+    storyboardLook.disabled = storyboardStyle.disabled;
+    storyboardQuality.disabled = storyboardStyle.disabled;
+    storyboardQualityLabel.hidden = storyboardQuality.hidden = storyboardStyle.value !== "code";
     storyboardNote.textContent = timeline?.clips.length
       ? "Render the sequence or clear the timeline to build a new storyboard."
       : comfyStyle && !comfyReachable
@@ -429,6 +442,10 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
             comfy_steps: Number($("comfySteps").value) || 20,
             comfy_animate: true,
           } : {}),
+          ...(FILM_STYLES.has(style) ? {
+            film_look: storyboardLook.value || "paper-diorama",
+            film_quality: storyboardQuality.value || "preview",
+          } : {}),
         }),
       });
       if (id !== projectId) return;
@@ -457,6 +474,8 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   narratorVoice.addEventListener("change", controls);
   storyboard.addEventListener("click", () => void placeStoryboard());
   storyboardStyle.addEventListener("change", controls);
+  storyboardLook.addEventListener("change", controls);
+  storyboardQuality.addEventListener("change", controls);
   parallel.addEventListener("change", renderCrew);
   document.addEventListener("comfy-status", (event) => {
     comfyReachable = Boolean(event.detail?.reachable);

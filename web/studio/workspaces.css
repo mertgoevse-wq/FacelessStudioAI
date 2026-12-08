@@ -148,6 +148,8 @@
 .crew-result:focus-visible { outline: 1px solid var(--accent); }
 .crew-storyboard { display: grid; justify-items: start; gap: 5px; margin: 0 0 12px; }
 .crew-storyboard select { max-width: 100%; }
+#draftStoryboardFilm { display: grid; gap: 5px; justify-items: start; }
+#draftStoryboardFilm[hidden] { display: none; }
 .comfy-panel { width: 100%; }
 .crew-subhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
 .comfy-quality { display: flex; align-items: center; gap: 7px; color: var(--dim); font-size: 11px; }

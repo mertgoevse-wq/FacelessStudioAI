@@ -40,8 +40,8 @@ WAN_CLASSES = (
     "UNETLoader", "CLIPLoader", "VAELoader", "CLIPTextEncode",
     "WanImageToVideo", "KSampler", "VAEDecode", "CreateVideo", "SaveVideo",
 )
-MEDIA_SUFFIXES = {".mp4", ".webm", ".mov", ".mkv", ".gif", ".webp"}
 VIDEO_SUFFIXES = {".mp4": ".mp4", ".webm": ".webm", ".mov": ".mov", ".mkv": ".mkv"}
+MEDIA_SUFFIXES = set(VIDEO_SUFFIXES)
 
 
 # -- graphs -----------------------------------------------------------------
@@ -366,9 +366,10 @@ class ComfyVideoService:
         timeline = self.studio.timeline(project_id)
         if timeline["revision"] != revision or timeline["clips"]:
             raise StudioConflict("Open an empty sequence at its latest revision to build the film.")
-        if project_id in self._active:
-            raise StudioConflict(f"A {engine.upper()} film is already running for this project.")
-        self._active.add(project_id)
+        with self._lock:
+            if project_id in self._active:
+                raise StudioConflict(f"A {engine.upper()} film is already running for this project.")
+            self._active.add(project_id)
         imported: list[str] = []
         placed: list[tuple[str, int]] = []
         assets: list[dict[str, Any]] = []
@@ -412,7 +413,8 @@ class ComfyVideoService:
                     pass
             raise
         finally:
-            self._active.discard(project_id)
+            with self._lock:
+                self._active.discard(project_id)
 
     def _event(self, project_id: str, kind: str, message: str) -> None:
         from contextlib import closing, suppress

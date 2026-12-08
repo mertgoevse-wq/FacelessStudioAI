@@ -1,5 +1,9 @@
 const terminal = new Set(["done", "failed", "cancelled"]);
 const FILM = new Set(["code", "ltx", "wan"]);
+const ENGINE_LABELS = {
+  code: "Code film", ltx: "LTX-Video", wan: "Wan2.1",
+  comfy: "ComfyUI images", motion: "Illustrated motion", cards: "Shot cards",
+};
 const QUALITY_NOTE = {
   code: "Preview renders 480 px frames on the local GPU; Standard and Final take longer.",
   ltx: "The selected LTX-Video checkpoint runs on the local ComfyUI server.",
@@ -31,6 +35,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   const progress = $("productionProgress");
   const list = $("productionStages");
   const status = $("productionStatus");
+  const provenance = $("productionProvenance");
   const qcList = $("productionQc");
   const download = $("productionDownload");
   let projectId = null;
@@ -41,6 +46,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   let comfyReachable = false;
   let filmEngines = null;
   let engineRequest = null;
+  let engineError = false;
 
   function engineFor(style) {
     return (filmEngines || []).find((item) => item.id === style) || null;
@@ -52,7 +58,9 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   }
 
   function filmNote(style, engine) {
-    if (!engine) return "Checking the local film engines…";
+    if (!engine) return engineError
+      ? "Could not read the local film engines. Check the Studio server, then reload."
+      : "Checking the local film engines…";
     if (!engine.available) return engine.reason || `${style.toUpperCase()} is unavailable.`;
     if (style === "code") {
       return `Renders every frame on the local GPU with the ${lookLabel()} look. ${QUALITY_NOTE.code}`;
@@ -122,6 +130,14 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
       : run?.phase === "failed" ? run.error
       : run?.phase === "cancelled" ? "Production stopped"
       : activeStages[current]?.[1] || "Preparing production";
+    provenance.hidden = !run?.film_engine;
+    if (run?.film_engine) {
+      const parts = [ENGINE_LABELS[run.film_engine] || run.film_engine];
+      if (run.film_look) parts.push(run.film_look);
+      if (run.film_quality) parts.push(run.film_quality);
+      if (run.film_seed) parts.push(`seed ${run.film_seed}`);
+      provenance.textContent = `Produced with ${parts.join(", ")}.`;
+    }
     renderQc(run?.qc);
     download.hidden = !run?.video_url || run.phase !== "done";
     if (!download.hidden) download.href = run.video_url;
@@ -137,6 +153,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
       try {
         const response = await api("/api/studio/film/engines");
         filmEngines = response.engines || [];
+        engineError = false;
         const looks = response.looks || [];
         if (looks.length) {
           const selected = filmLook.value;
@@ -145,6 +162,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
         }
       } catch {
         filmEngines = [];
+        engineError = true;
       } finally {
         engineRequest = null;
         display();
