@@ -24,7 +24,8 @@
 | Blender | Kandidat | 3D-Render, nicht installiert/verifiziert |
 | ComfyUI / Diffusers | Kandidat | keine Modellgewichte, keine GPU-Tauglichkeit geprüft |
 | Wan / LTX / HunyuanVideo | Kandidat | Hardware- und Lizenzprüfung offen |
-| Kokoro / Piper / WhisperX | Kandidat | nicht installiert; SAPI/pyttsx3 genutzt |
+| Piper (piper-tts) | integriert | lokale neurale deutsche Stimme, CPU, kein Netz zur Synthese; Modelle separat |
+| Kokoro / WhisperX | Kandidat | nicht installiert; Kokoro ist englischsprachig, WhisperX ungeprüft |
 | Playwright / pywinauto / UI-TARS | Kandidat | kein Computer-Use-Layer gebaut |
 | OpenTimelineIO / MLT | Kandidat | eigenes JSON-Timeline-Modell ausreichend |
 

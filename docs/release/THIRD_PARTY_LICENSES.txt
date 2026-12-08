@@ -1,5 +1,5 @@
 Faceless Studio AI — Third-Party Components
-Stand: 05.12.2026
+Stand: 08.12.2026
 
 Die verbindliche Laufzeitliste wird beim Build aus den tatsächlich
 installierten Distributionen erzeugt:
@@ -23,6 +23,11 @@ Gepinnte Upstream-Komponenten:
   gebündelt.
 - videomd 1.2.0 — Apache-2.0 — wird für die VIDEO.md-v1-Validierung
   verwendet und von PyInstaller gebündelt.
+- piper-tts 1.9.0 — GPL-3.0 — optionale lokale Sprecherstimme. Nicht in der
+  Portable-EXE gebündelt und keine Startvoraussetzung; ohne das Paket nutzt
+  Studio Windows SAPI. Das Wheel enthält espeak-ng (GPL-3.0). Die Stimme
+  de_DE-thorsten-medium stammt aus Thorsten-Voice (CC0) und wird separat
+  nach models/voice installiert.
 
 Build-Werkzeuge (nicht Laufzeit): PyInstaller (GPL-2.0-or-later mit
 Bootloader-Exception), pytest (MIT), Ruff (MIT). Der Setup-Bootstrap wird mit

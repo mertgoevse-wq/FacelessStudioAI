@@ -1,0 +1,7 @@
+# Optional local neural narration. Install with:
+#   .\.venv\Scripts\python.exe -m pip install -r requirements-voice.txt
+# Then install a voice model, for example:
+#   .\.venv\Scripts\python.exe -m studio.voice_setup --list
+#   .\.venv\Scripts\python.exe -m studio.voice_setup de_DE-thorsten-medium
+# Without these packages the Studio falls back to Windows SAPI.
+piper-tts==1.9.0

@@ -459,9 +459,10 @@ class ProductionDrafts:
     ) -> dict[str, Any]:
         """Synthesize edited narrator text locally and place it on the timeline.
 
-        The WAV is produced by Windows SAPI on this machine and enters the
-        timeline through the normal media import (ffprobe metadata, asset row,
-        revision-checked placement, one undo snapshot). No provider is called.
+        The WAV is produced on this machine by an installed neural voice or by
+        Windows SAPI and enters the timeline through the normal media import
+        (ffprobe metadata, asset row, revision-checked placement, one undo
+        snapshot). No provider is called.
         """
         draft = self.latest(project_id)
         if not draft or draft["id"] != draft_id or draft["status"] != "done":
@@ -478,11 +479,11 @@ class ProductionDrafts:
         asset: dict[str, Any] | None = None
         try:
             try:
-                self.narrator(script, output, voice=voice, rate=rate)
+                engine = self.narrator(script, output, voice=voice, rate=rate) or "local"
             except NarrationError as error:
                 raise StudioConflict(str(error)) from error
             if not output.is_file() or output.stat().st_size <= 1024:
-                raise StudioConflict("Local SAPI narration produced no usable audio on this machine.")
+                raise StudioConflict("Local narration produced no usable audio on this machine.")
             stamp = _now()[11:23].replace(":", "").replace(".", "")
             asset = self.studio.import_asset(output, f"Narration {draft_id[:8]} {stamp}.wav")
         finally:
@@ -510,10 +511,13 @@ class ProductionDrafts:
             )
             self.studio._event(
                 conn, project_id, "narrator", "narration_ready",
-                f"Local SAPI narration placed on the audio track "
+                f"Local {engine} narration placed on the audio track "
                 f"({placement['duration_frames']} frames).",
             )
-        return {"text": script, "asset": asset, **placement, "draft": self.latest(project_id)}
+        return {
+            "text": script, "asset": asset, "engine": engine,
+            **placement, "draft": self.latest(project_id),
+        }
 
     def storyboard(
         self, project_id: str, draft_id: str, revision: int, *, style: StoryboardStyle = "cards",
@@ -569,9 +573,15 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
     def narration_voices(request: Request) -> dict:
         local_origin(request)
         try:
-            return {"voices": narration_service.available_voices()}
+            voices = narration_service.available_voices()
         except NarrationError as error:
             raise StudioConflict(str(error)) from error
+        neural = any(item.get("engine") == "piper" for item in voices)
+        preferred = narration_service.default_voice()
+        ids = {item["id"] for item in voices}
+        if preferred not in ids:
+            preferred = next((item["id"] for item in voices if item.get("engine") == "piper"), None)
+        return {"voices": voices, "default": preferred, "neural": neural}
 
     @app.get("/api/studio/projects/{project_id}/production-draft")
     def latest(project_id: str, request: Request) -> dict[str, Any]:

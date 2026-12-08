@@ -1,19 +1,26 @@
-"""Editable narrator script and local Windows SAPI narration.
+"""Editable narrator script and local narration.
 
-The Studio reuses the same optional pyttsx3/SAPI path as
-``scripts/production/render.py``: speech is synthesized on this machine, never
-through a paid provider, and the resulting WAV enters the normal media import.
+A local neural voice (Piper) is used when one is installed under
+``models/voice``; Windows SAPI stays the fallback. Both paths run on this
+machine, never through a paid provider, and both enter the normal media
+import as a WAV file.
 """
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import tempfile
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
+from studio import voice as speech
+
 MAX_NARRATION_CHARS = 4000
-DEFAULT_RATE = 155
+DEFAULT_RATE = speech.DEFAULT_RATE
+SAPI_PREFIX = "sapi:"
 
 _MARKDOWN = re.compile(r"[*_`#>]+")
 _BULLETS = re.compile(r"^\s*(?:[-+•]|\d{1,2}[.)])\s+", re.MULTILINE)
@@ -38,36 +45,30 @@ _NEXT_SECTION = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 
+#: A script is German or English often enough that the default voice should
+#: follow it. Scores below the threshold keep the first installed voice.
+_GERMAN = {
+    "der", "die", "das", "und", "nicht", "ist", "ein", "eine", "einen", "einem",
+    "einer", "mit", "für", "auf", "sich", "dem", "den", "wir", "ich", "du", "er",
+    "sie", "es", "zu", "im", "am", "von", "wie", "aber", "auch", "nur", "mehr",
+    "wird", "sind", "hat", "haben", "kein", "keine", "über", "unter", "vor",
+    "nach", "bei", "aus", "durch", "gegen", "ohne", "um", "zum", "zur", "des",
+    "dass", "wenn", "weil", "noch", "schon", "jetzt", "hier", "dort", "wasser",
+    "licht", "nacht", "stadt", "mensch", "zeit", "welt", "tag", "jahr",
+}
+_ENGLISH = {
+    "the", "and", "with", "that", "this", "from", "into", "over", "under",
+    "water", "light", "night", "city", "you", "your", "are", "was", "were",
+    "have", "has", "had", "not", "but", "for", "they", "them", "their",
+    "there", "here", "what", "when", "where", "who", "how", "will", "would",
+    "could", "should", "about", "after", "before", "because", "while", "still",
+    "only", "more", "than", "then", "just", "like", "its", "people", "time",
+    "world", "day", "year", "life",
+}
+
 
 class NarrationError(RuntimeError):
     """Local speech synthesis did not produce a usable audio file."""
-
-
-def available_voices() -> list[dict[str, str]]:
-    """List actual installed SAPI voices for the narrator selector."""
-    import pyttsx3
-
-    com = None
-    try:
-        with suppress(ImportError):
-            import pythoncom
-
-            pythoncom.CoInitialize()
-            com = pythoncom
-        engine = pyttsx3.init()
-        try:
-            return [
-                {"id": voice.id, "name": voice.name}
-                for voice in engine.getProperty("voices")
-                if isinstance(voice.id, str) and len(voice.id) <= 120
-            ]
-        finally:
-            engine.stop()
-    except Exception as error:
-        raise NarrationError("Windows speech voices are unavailable.") from error
-    finally:
-        if com is not None:
-            com.CoUninitialize()
 
 
 def clean_script(text: str, limit: int = MAX_NARRATION_CHARS) -> str:
@@ -110,21 +111,108 @@ def narrator_text(draft: dict[str, Any]) -> str:
     return clean_script(writer["text"])
 
 
-def synthesize(
-    text: str,
-    output: str | Path,
-    *,
-    voice: str | None = None,
-    rate: int = DEFAULT_RATE,
-) -> None:
-    """Render ``text`` to a local WAV through Windows SAPI via pyttsx3.
+def detect_language(text: str) -> str:
+    """Return ``de`` or ``en`` when the text clearly uses one of them."""
+    words = re.findall(r"[a-zäöüß']+", text.lower())
+    if not words:
+        return ""
+    german = sum(word in _GERMAN for word in words) + 2 * sum(
+        char in "äöüß" for char in text.lower()
+    )
+    english = sum(word in _ENGLISH for word in words)
+    if german >= 2 and german > english:
+        return "de"
+    if english >= 2 and english > german:
+        return "en"
+    return ""
 
-    Raises ``NarrationError`` with a secret-free reason when the optional
-    engine is missing or does not produce audio. Never calls a network model.
-    """
-    script = clean_script(text)
-    if len(script) < 3:
-        raise NarrationError("The narrator script is empty.")
+
+def _sapi_voices() -> list[dict[str, str]]:
+    """List installed Windows SAPI voices for the narrator selector."""
+    import pyttsx3
+
+    com = None
+    try:
+        with suppress(ImportError):
+            import pythoncom
+
+            pythoncom.CoInitialize()
+            com = pythoncom
+        engine = pyttsx3.init()
+        try:
+            voices = []
+            for item in engine.getProperty("voices"):
+                if not isinstance(item.id, str) or len(item.id) > 120:
+                    continue
+                language = ""
+                for raw in getattr(item, "languages", None) or []:
+                    language = raw.decode("utf-8", "ignore") if isinstance(raw, bytes) else str(raw)
+                    break
+                voices.append({
+                    "id": f"{SAPI_PREFIX}{item.id}",
+                    "name": f"{item.name} · SAPI",
+                    "engine": "sapi",
+                    "language": language.replace("_", "-"),
+                })
+            return voices
+        finally:
+            engine.stop()
+    except Exception as error:
+        raise NarrationError("Windows speech voices are unavailable.") from error
+    finally:
+        if com is not None:
+            with suppress(Exception):
+                com.CoUninitialize()
+
+
+def available_voices() -> list[dict[str, str]]:
+    """Neural voices first, then the installed Windows SAPI voices."""
+    voices = [
+        {"id": info.id, "name": info.label, "engine": "piper", "language": info.language}
+        for info in speech.installed()
+    ]
+    try:
+        voices.extend(_sapi_voices())
+    except NarrationError:
+        if not voices:
+            raise
+    return voices
+
+
+def default_voice(text: str = "") -> str | None:
+    """Pick the best installed voice for the script's language."""
+    language = detect_language(text)
+    installed = speech.installed()
+    if installed:
+        match = next((item for item in installed if language and item.language == language), None)
+        if match is not None:
+            return match.id
+        if language:
+            try:
+                sapi = next(
+                    (
+                        item for item in _sapi_voices()
+                        if item["language"].lower().replace("_", "-").startswith(language)
+                    ),
+                    None,
+                )
+            except NarrationError:
+                sapi = None
+            if sapi is not None:
+                return sapi["id"]
+        return installed[0].id
+    try:
+        voices = _sapi_voices()
+    except NarrationError:
+        return None
+    match = next(
+        (item for item in voices if language and item["language"].startswith(language)),
+        None,
+    )
+    return (match or voices[0])["id"] if voices else None
+
+
+def _sapi_synthesize(text: str, output: str | Path, *, voice: str | None, rate: int) -> None:
     try:
         import pyttsx3
     except ImportError as error:
@@ -141,7 +229,7 @@ def synthesize(
             engine.setProperty("rate", max(80, min(int(rate), 320)))
             if voice:
                 engine.setProperty("voice", voice)
-            engine.save_to_file(script, str(output))
+            engine.save_to_file(text, str(output))
             engine.runAndWait()
         finally:
             with suppress(Exception):
@@ -154,6 +242,52 @@ def synthesize(
         if com is not None:
             with suppress(Exception):
                 com.CoUninitialize()
+
+
+def _master_sapi(target: Path) -> None:
+    """Give SAPI the same cleanup as a neural take; keep it if FFmpeg fails."""
+    if not shutil.which("ffmpeg"):
+        return
+    with tempfile.NamedTemporaryFile(
+        prefix="fs_master_", suffix=".wav", dir=target.parent, delete=False,
+    ) as handle:
+        mastered = Path(handle.name)
+    try:
+        if speech.master(target, mastered):
+            os.replace(mastered, target)
+    finally:
+        mastered.unlink(missing_ok=True)
+
+
+def synthesize(
+    text: str,
+    output: str | Path,
+    *,
+    voice: str | None = None,
+    rate: int = DEFAULT_RATE,
+) -> str:
+    """Render ``text`` locally and return the engine that spoke (piper or sapi).
+
+    Raises ``NarrationError`` with a secret-free reason when no engine is
+    installed, a requested neural voice is missing, or no audio was produced.
+    Never calls a network model.
+    """
+    script = clean_script(text)
+    if len(script) < 3:
+        raise NarrationError("The narrator script is empty.")
+    chosen = (voice or default_voice(script) or "").strip()
     target = Path(output)
+    if chosen.startswith(speech.VOICE_PREFIX):
+        try:
+            speech.synthesize(script, target, voice_id=chosen, rate=rate)
+        except speech.VoiceError as error:
+            raise NarrationError(str(error)) from error
+        engine = "piper"
+    else:
+        sapi_voice = chosen[len(SAPI_PREFIX):] if chosen.startswith(SAPI_PREFIX) else chosen or None
+        _sapi_synthesize(script, target, voice=sapi_voice, rate=rate)
+        _master_sapi(target)
+        engine = "sapi"
     if not target.is_file() or target.stat().st_size <= 1024:
-        raise NarrationError("Windows SAPI produced no usable audio on this machine.")
+        raise NarrationError("Local narration produced no usable audio on this machine.")
+    return engine

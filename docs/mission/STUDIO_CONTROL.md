@@ -37,7 +37,7 @@ Ein lokaler Client kann diese Reihenfolge verwenden.
    Timeline. Der Aufruf meldet die neue Revision.
 4. `studio.narrate_draft` übernimmt `draft_id`, die aktuelle `revision`
    und den editierbaren Sprechertext. Der Aufruf importiert die lokale
-   SAPI-Aufnahme und meldet die neue Revision.
+   Sprechaufnahme und meldet die neue Revision.
 5. `studio.start_render` übernimmt die neue `revision`.
    `studio.render_status` liefert anschließend Status und Wiedergabe-URL.
 
@@ -89,9 +89,13 @@ der Shot als Standbild erhalten und die Antwort meldet den Grund unter
 Der Aufruf übernimmt `draft_id`, die aktuelle `revision` und optional
 `text`, `voice` und `rate`. Ohne `text` wird der gespeicherte
 Sprechertext des Drafts verwendet; die Oberfläche zeigt ihn editierbar.
-Die Synthese läuft über Windows SAPI (pyttsx3) auf diesem Rechner. Die
-WAV-Datei geht durch den normalen Medienimport, wird per `ffprobe`
-gemessen und auf einer freien Tonspur von Frame 0 bis höchstens zur
+Die Synthese läuft auf diesem Rechner: zuerst über eine installierte
+neurale Piper-Stimme (`piper:`-ID, siehe `GET /api/studio/narration/voices`),
+sonst über Windows SAPI (pyttsx3). Eine neurale Stimme liest satzweise mit
+Pausen an Satzzeichen und Absätzen; FFmpeg mastert den Take auf −16 LUFS.
+Ohne `voice` wählt Studio die beste installierte Stimme für die Sprache des
+Skripts. Die WAV-Datei geht durch den normalen Medienimport, wird per
+`ffprobe` gemessen und auf einer freien Tonspur von Frame 0 bis höchstens zur
 gerenderten Sequenzlänge platziert. Bildclips, Schnitte und Laufzeit
 bleiben unverändert. Eine erneute Ausgabe ersetzt **alle bisherigen Takes
 dieses Drafts** in einem Snapshot, auch einen per Undo wiederhergestellten

@@ -1,0 +1,219 @@
+"""Verify local neural voice discovery, pacing and narration routing."""
+
+from __future__ import annotations
+
+import json
+import wave
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+from studio import narration, voice
+from studio.voice import VoiceInfo
+
+
+def write_wav(path: Path, seconds: float = 1.0, rate: int = 22050) -> None:
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(rate)
+        handle.writeframes(b"\x00\x00" * int(rate * seconds))
+
+
+def info(key: str = "de_DE-thorsten-medium", language: str = "de") -> VoiceInfo:
+    return VoiceInfo(
+        key=key, path=Path(f"{key}.onnx"), name="Test", language=language,
+        gender="m", speakers=1, sample_rate=22050,
+    )
+
+
+class FakeEngine:
+    class config:
+        sample_rate = 22050
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, object]] = []
+
+    def synthesize(self, text, syn_config=None):
+        self.calls.append((text, syn_config))
+        samples = np.zeros(2205, dtype="<i2")
+        return [SimpleNamespace(audio_int16_bytes=samples.tobytes())]
+
+
+def test_installed_voices_read_the_model_metadata(tmp_path, monkeypatch):
+    folder = tmp_path / "vits-piper-de_DE-thorsten-medium"
+    folder.mkdir()
+    (folder / "de_DE-thorsten-medium.onnx").write_bytes(b"model")
+    (folder / "de_DE-thorsten-medium.onnx.json").write_text(json.dumps({
+        "audio": {"sample_rate": 22050},
+        "num_speakers": 1,
+        "language": {"family": "de"},
+        "espeak": {"voice": "de"},
+    }), encoding="utf-8")
+    (tmp_path / "scratch").mkdir()
+
+    monkeypatch.setenv("FACELESS_VOICE_DIR", str(tmp_path))
+    voices = voice.installed()
+
+    assert [item.id for item in voices] == ["piper:de_DE-thorsten-medium"]
+    assert voices[0].label == "Thorsten · Deutsch (männlich, neural)"
+    assert voices[0].sample_rate == 22050
+    assert voice.find("piper:de_DE-thorsten-medium") == voices[0]
+
+
+def test_installed_voices_put_the_best_quality_first(tmp_path, monkeypatch):
+    for key, rate in (("de_DE-eva_k-x_low", 16000), ("de_DE-thorsten-medium", 22050)):
+        folder = tmp_path / f"vits-piper-{key}"
+        folder.mkdir()
+        (folder / f"{key}.onnx").write_bytes(b"model")
+        (folder / f"{key}.onnx.json").write_text(json.dumps({
+            "audio": {"sample_rate": rate}, "num_speakers": 1, "language": {"family": "de"},
+        }), encoding="utf-8")
+
+    monkeypatch.setenv("FACELESS_VOICE_DIR", str(tmp_path))
+
+    assert [item.key for item in voice.installed()] == [
+        "de_DE-thorsten-medium", "de_DE-eva_k-x_low",
+    ]
+
+
+def test_catalog_models_resolve_to_installable_archives():
+    for key in voice.CATALOG:
+        assert voice.model_url(key).endswith(f"/vits-piper-{key}.tar.bz2")
+
+
+def test_sentences_keep_abbreviations_and_pause_longer_between_paragraphs():
+    parts = voice.split_sentences(
+        "Das ist z. B. ein Test. Geht es weiter?\n\nEin neuer Absatz."
+    )
+    assert [item[0] for item in parts] == [
+        "Das ist z. B. ein Test.", "Geht es weiter?", "Ein neuer Absatz.",
+    ]
+    assert parts[0][1] == 360
+    assert parts[1][1] > 600
+    assert parts[2][1] == 360
+
+
+def test_a_long_sentence_is_split_at_a_comma():
+    sentence = "Am Hafen " + ", ".join(["zieht das Wasser an den Tauen"] * 14) + "."
+    parts = voice.split_sentences(sentence)
+    assert len(parts) > 1
+    assert all(len(item[0]) <= voice._MAX_SENTENCE_CHARS for item in parts)
+
+
+def test_rate_maps_onto_the_length_scale():
+    assert voice._length_scale(voice.DEFAULT_RATE) == 1.0
+    assert voice._length_scale(310) == 0.65
+    assert voice._length_scale(80) == 1.75
+
+
+def test_synthesize_paces_sentences_and_writes_the_raw_rate(tmp_path, monkeypatch):
+    engine = FakeEngine()
+    monkeypatch.setattr(voice, "installed", lambda: [info()])
+    monkeypatch.setattr(voice, "_load_voice", lambda _info: engine)
+    monkeypatch.setattr(
+        voice, "_synthesis_config",
+        lambda length_scale, _info: SimpleNamespace(length_scale=length_scale),
+    )
+    monkeypatch.setattr(voice, "master", lambda source, target: False)
+    output = tmp_path / "take.wav"
+
+    voice.synthesize(
+        "Erster Satz. Zweiter Satz!\n\nDritter Absatz.", output,
+        voice_id="piper:de_DE-thorsten-medium",
+    )
+
+    assert [text for text, _config in engine.calls] == [
+        "Erster Satz.", "Zweiter Satz!", "Dritter Absatz.",
+    ]
+    tempos = [config.length_scale for _text, config in engine.calls]
+    assert len(set(tempos)) > 1
+    with wave.open(str(output), "rb") as handle:
+        assert handle.getframerate() == 22050
+        frames = handle.getnframes()
+    speech = 3 * 2205
+    pauses = 120 + 360 + 620 + 360 + 240
+    assert frames == speech + int(22050 * pauses / 1000)
+
+
+def test_synthesize_reports_a_missing_voice(tmp_path, monkeypatch):
+    monkeypatch.setattr(voice, "installed", list)
+    try:
+        voice.synthesize("Hallo.", tmp_path / "take.wav", voice_id="piper:missing")
+    except voice.VoiceError as error:
+        assert "not installed" in str(error)
+    else:
+        raise AssertionError("a missing voice must not synthesize")
+
+
+def test_mastering_keeps_the_take_when_ffmpeg_is_missing(tmp_path, monkeypatch):
+    source = tmp_path / "raw.wav"
+    write_wav(source)
+    monkeypatch.setattr(voice.shutil, "which", lambda _name: None)
+
+    assert voice.master(source, tmp_path / "mastered.wav") is False
+    assert source.is_file()
+
+
+def test_default_voice_follows_the_script_language(monkeypatch):
+    german = info("de_DE-thorsten-medium", "de")
+    english = info("en_US-lessac-medium", "en")
+    monkeypatch.setattr(narration.speech, "installed", lambda: [german, english])
+
+    assert narration.default_voice("Der Hafen und das Wasser sind still.") == german.id
+    assert narration.default_voice("The harbour and the water are still.") == english.id
+    assert narration.detect_language("42 · 17 · 99") == ""
+
+
+def test_default_voice_uses_sapi_for_a_language_without_a_neural_voice(monkeypatch):
+    german = info("de_DE-thorsten-medium", "de")
+    monkeypatch.setattr(narration.speech, "installed", lambda: [german])
+    monkeypatch.setattr(narration, "_sapi_voices", lambda: [{
+        "id": "sapi:english", "name": "English · SAPI", "engine": "sapi", "language": "en-US",
+    }])
+
+    assert narration.default_voice("The harbour and the water are still.") == "sapi:english"
+
+
+def test_synthesize_routes_the_neural_voice_and_returns_its_engine(tmp_path, monkeypatch):
+    calls: dict[str, object] = {}
+
+    def neural(text, output, *, voice_id, rate):
+        calls.update(text=text, voice_id=voice_id, rate=rate)
+        Path(output).write_bytes(b"\0" * 4096)
+
+    def sapi(*_args, **_kwargs):
+        raise AssertionError("SAPI must not run when a neural voice is selected")
+
+    monkeypatch.setattr(narration.speech, "installed", lambda: [info()])
+    monkeypatch.setattr(narration.speech, "synthesize", neural)
+    monkeypatch.setattr(narration, "_sapi_synthesize", sapi)
+
+    engine = narration.synthesize(
+        "Der Hafen liegt still.", tmp_path / "take.wav", voice="piper:de_DE-thorsten-medium",
+    )
+
+    assert engine == "piper"
+    assert calls == {
+        "text": "Der Hafen liegt still.",
+        "voice_id": "piper:de_DE-thorsten-medium",
+        "rate": narration.DEFAULT_RATE,
+    }
+
+
+def test_synthesize_routes_a_sapi_voice_without_its_prefix(tmp_path, monkeypatch):
+    calls: dict[str, object] = {}
+
+    def sapi(text, output, *, voice, rate):
+        calls.update(text=text, voice=voice, rate=rate)
+        write_wav(Path(output))
+
+    monkeypatch.setattr(narration, "_sapi_synthesize", sapi)
+    monkeypatch.setattr(narration, "_master_sapi", lambda _target: None)
+
+    engine = narration.synthesize(
+        "Ein Satz.", tmp_path / "take.wav", voice="sapi:HKEY\\voice", rate=170,
+    )
+
+    assert engine == "sapi"
+    assert calls == {"text": "Ein Satz.", "voice": "HKEY\\voice", "rate": 170}

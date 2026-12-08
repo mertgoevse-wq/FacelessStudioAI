@@ -9,7 +9,7 @@
     "branch": "master",
     "baseline_commit": "bc64e7a",
     "last_stable_commit": "ee6e334",
-    "active_checkpoint": "live-narration-fit-and-shot-pacing",
+    "active_checkpoint": "neural-local-narration",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
@@ -225,7 +225,7 @@
     "narration": {
       "status": "PASS",
       "route": "POST production-draft narration, UI narrator panel, studio.narrate_draft",
-      "flow": "Completed writer voiceover -> editable text -> Windows SAPI (pyttsx3) WAV -> normal media import -> free audio track at frame 0, trimmed to the rendered sequence length",
+      "flow": "Completed writer voiceover -> editable text -> local neural Piper voice (Windows SAPI fallback) -> one take per sentence with punctuation and paragraph pauses -> FFmpeg mastering to -16 LUFS/48 kHz -> normal media import -> free audio track at frame 0; a straight-cut picture is retimed proportionally, a hand-edited picture keeps its cuts and the take is trimmed",
       "project": "proj_59fbff6516e6",
       "draft": "d0b3acb32d1f4ba7a7bc3c1e45a41c26",
       "default_text": "Warm light rests on the loaf; flour dust lifts as the shutter opens.",
@@ -242,7 +242,7 @@
       "screenshot": "docs/mission/narration-flow-2026-12-06.png",
       "layout_evidence": "docs/mission/narration-layout-2026-12-06.json",
       "qa_harness": "scripts/qa/narration_flow_check.py and scripts/qa/narration_layout_check.py",
-      "not_claimed": "The PC's default SAPI voice is used; no voice picker, loudness normalization or music ducking yet.",
+      "not_claimed": "No human listening test; only German neural voices were exercised live. No music ducking, ambient bed or voice cloning.",
       "takes": "Every earlier take of the same draft is removed by asset ownership in one snapshot, including a take restored by Undo and both halves of a split take.",
       "regeneration_after_undo": "PASS via MCP: A -> B -> undo -> C left exactly one audio clip (asset_dfe8edb813ba).",
       "mcp_tool": "studio_narrate_draft exercised over stdio MCP on proj_9226b0bf5068; 12 tools; revisions 6->7->8->9->10.",
@@ -489,7 +489,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "379 passed, 7 deselected (final run 08.12.2026; 95.70 s). Includes 25 ComfyUI tests, 18 narration tests and the live shot-range regression for the agent/production integration and its audit fixes.",
+    "full_suite": "392 passed, 7 deselected (final run 08.12.2026; 62.06 s). Includes 25 ComfyUI tests, 18 narration tests and 13 neural voice tests (discovery/ranking, sentence pacing, rate mapping, mastering fallback, language choice, engine routing).",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -502,7 +502,7 @@
     "live_parallel_draft": "Two consecutive final tracked live crew drafts on PID 32188 with --expect-providers nvidia_nim,pollinations: 5/5 roles each, exact pair, overlapping pairs, persisted, all cost_status=free; evidence live-parallel-draft-repro-2026-12-05.json and live-parallel-draft-stability-2026-12-05.json.",
     "tracked_live_qa": "scripts/qa/live_crew_draft.py: HTTP-only, discovers no secrets, creates a project, runs a parallel draft and checks persistence, role application, overlap, free cost status and optionally the exact provider pair.",
     "tracked_casting_qa": "scripts/qa/casting_flow_check.py waits for #role-assignments .role-row, asserts 11 cards / 91 chips / 100 rows, then validates the assisted Flow clipboard and popup with no console/page errors.",
-    "narration_suite": "12 focused narration tests passed: text extraction, SAPI import, trim, free track, regeneration, regeneration after undo, split-take replacement, stale revision, missing SAPI, control tools, ambiguous route and truncated model answer.",
+    "narration_suite": "31 focused narration tests: 18 in test_narration.py (text extraction, SAPI import, trim/retime, undo, split takes, stale revision, missing SAPI, control tools) and 13 in test_voice.py (voice discovery/ranking, sentence pacing, rate mapping, mastering fallback, language choice, engine routing).",
     "narration_browser": "1280x720 UI flow passed: default script shown, edited, SAPI WAV 6.632472 s, 198-frame clip, picture 450 frames unchanged, undo/redo, 15 s H.264+AAC render, playback advanced to 1.456862 s with 41590 decoded audio bytes; 0 console/page errors",
     "narration_layout": "Narrator panel passed at 1280x720, 1366x768 and 1920x1080 with no page overflow and 0 console/page errors",
     "mcp_model_turn": "12 tools discovered; studio.model_turn pinned to nvidia_nim returned PONG in 1767 ms at cost_status=free",
@@ -531,7 +531,7 @@
     "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two subsequent live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable.",
     "Native Microsoft Edge app-window launch was attempted twice with an isolated profile and remote debugging; Edge exited immediately without a window (exit 0, no process). The successful UI/casting evidence is from Chromium, not a native Edge app window.",
     "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two final live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable.",
-    "Narration uses the machine's default Windows SAPI voice; there is no voice picker, loudness normalization, music ducking or automatic ambient bed yet.",
+    "Narration defaults to a local neural Piper voice and falls back to Windows SAPI. No human listening test was run; the neural path is documented with measurements and playback evidence. English voices are catalog-only here, and piper-tts (GPL-3.0) is optional.",
     "Shot-plan ranges such as 0.0-2.0s are parsed as spans since 2026-12-08 (the same plan now parses to 540 frames, regression-tested); the existing 18.4 s render was produced before the fix and its shot pacing still reflects the old 1260-frame plan.",
     "The monitor loaded the live 18.4 s render and played 3.32 s; Chromium then suspended background video-only media for power saving. The audible retry played while the panel was hidden, but a full 18.4 s background run was not observed.",
     "The MCP model turn used the NVIDIA NIM DPAPI credential. A ChatGPT/Codex-authorized account turn is still unexercised because no real user consent was given.",
@@ -540,7 +540,7 @@
   "codename": "Signal",
   "voice_and_templates": {
     "status": "PARTIAL",
-    "local_voice": "Installed SAPI voices selectable with rate; Chromium exercised Microsoft Hedda, HTTP 201 and audio placed on timeline.",
+    "local_voice": "Neural Piper voices are listed with SAPI fallback and selectable with rate; the default is the best installed voice for the script language. Chromium exercised piper:de_DE-thorsten-medium through the normal narration button.",
     "browser_evidence": "docs/mission/voice-qa-2026-12-07.json",
     "templates": "Two original prompt templates inspired by the linked open-source prompt repository; GIFs illustrate style and are not generated outcomes.",
     "elevenlabs": "Free tier researched; API integration and real account test still needed under zero-cost policy.",
@@ -551,14 +551,14 @@
   "automatic_narration_guard": {
     "status": "IMPLEMENTED_AND_LIVE",
     "behavior": "Automatic production preserves the timeline and fails before rendering when a truncated voiceover would exceed the picture. A straight-cut storyboard is retimed proportionally to the local narration in one undo snapshot; hand-edited cuts keep their timing.",
-    "verification": "Unit/API tests cover retiming, hand-edited refusal, empty picture, motion-shot limits and longer music beds. Live UI production proj_b2e1932ef1cb: SAPI 552 frames, picture 1260 to 552, render 18.4 s with audio and video both 18.4 s.",
-    "pending": "Repeat one live production with the fixed shot-range parser; the recorded render predates it."
+    "verification": "Unit/API tests cover retiming, hand-edited refusal, empty picture, motion-shot limits and longer music beds. Live UI production proj_b2e1932ef1cb: SAPI 552 frames in the first run, then a neural take of 433 frames retimed the picture from 552 to 433; the 14.4 s render has audio and video at 14.433 s.",
+    "pending": "A fresh one-prompt production with the neural default has not been repeated; the neural take was placed and rendered on the existing project."
   },
   "script_input": {
     "status": "PARTIAL",
     "implementation": "Automatic production accepts input_mode=script and sends the supplied text to local narration; parallel crew plans visuals and sound from the supplied script.",
     "fixture": "Unit and HTTP API fixture verified script forwarding. Audio was mocked in the API fixture.",
-    "browser": "Isolated browser selected script mode and started a request; it displayed the expected no-free-provider message. A later UI production (proj_b2e1932ef1cb) used the real Kilo Free crew, ComfyUI images and SAPI speech end to end.",
+    "browser": "Isolated browser selected script mode and started a request; it displayed the expected no-free-provider message. A later UI production (proj_b2e1932ef1cb) used the real Kilo Free crew, ComfyUI images and local speech end to end.",
     "limits": "The local visual stage produces illustrated motion, not Google Flow video. Narration preprocessing removes some labels/timecodes. Straight-cut pictures are retimed to the speech; motion clips cannot grow beyond their source and a too-long voiceover is trimmed or refused. Shot-plan ranges are now read as spans; the recorded live render predates that fix.",
     "next": "The live UI run verified real audio and video; headless Flow is not integrated."
   },
@@ -591,7 +591,27 @@
       "docs/mission/comfyui-narration-fit-2026-12-08.json",
       "scripts/qa/comfy_check.py"
     ],
-    "limitations": "Comfy Desktop is installed but its first-run setup was never completed, so the live run used the disposable .tmp checkout. Still images with a local camera move, no AI video. SD 1.5 at 1-2 steps is compositionally rough. Pollinations openai-fast returned HTTP 402 at run time. Project canvases above 768 px on the longest edge are clamped for ComfyUI and scaled back at render. A straight-cut storyboard is retimed proportionally to the SAPI voiceover; hand-edited cuts keep their timing and the voiceover is trimmed. Live UI proof measured 18.4 s audio and video. Shot-plan ranges such as 0.0-2.0s are now read as spans; the same plan now parses to 540 frames instead of 1260. The existing 18.4 s render predates that fix, so its shot pacing still reflects the old 42 s plan.",
+    "limitations": "Comfy Desktop is installed but its first-run setup was never completed, so the live run used the disposable .tmp checkout. Still images with a local camera move, no AI video. SD 1.5 at 1-2 steps is compositionally rough. Pollinations openai-fast returned HTTP 402 at run time. Project canvases above 768 px on the longest edge are clamped for ComfyUI and scaled back at render. A straight-cut storyboard is retimed proportionally to the local voiceover; hand-edited cuts keep their timing and the voiceover is trimmed. Live UI proof measured 18.4 s audio and video. Shot-plan ranges such as 0.0-2.0s are now read as spans; the same plan now parses to 540 frames instead of 1260. The existing 18.4 s render predates that fix, so its shot pacing still reflects the old 42 s plan.",
     "next": "Repeat one UI production at higher steps with the fixed shot-range parser; then compare a stronger free writer."
+  },
+  "neural_narration": {
+    "status": "IMPLEMENTED_AND_LIVE",
+    "engine": "piper-tts 1.9.0 + onnxruntime 1.32.0 CPU, espeak-ng phonemes, no network at synthesis",
+    "voices": [
+      "piper:de_DE-thorsten-medium (default)",
+      "piper:de_DE-thorsten_emotional-medium",
+      "piper:de_DE-eva_k-x_low"
+    ],
+    "catalog_only": [
+      "en_US-lessac-medium",
+      "en_US-amy-medium",
+      "en_GB-alan-medium"
+    ],
+    "pacing": "sentence-level synthesis, 170-520 ms punctuation pauses, +220 ms paragraph pauses, deterministic +/-1.4% tempo variation",
+    "mastering": "highpass 75 Hz, deesser, compressor, two-pass EBU R128 to -16 LUFS/-1.5 dBTP, 48 kHz mono",
+    "models": "models/voice, installed by studio.voice_setup, git-ignored",
+    "evidence": "docs/mission/neural-narration-2026-12-08.json",
+    "live": "proj_b2e1932ef1cb: same German script, neural take 14.443 s/48 kHz/-16.00 LUFS (SAPI before: 18.408 s/22.05 kHz/-20.95 LUFS), picture 552 -> 433 frames, render_664db6ad26 1080x1920 -16.01 LUFS, monitor played unmuted to ended=true.",
+    "tests": "13 tests in tests/studio/test_voice.py; full suite count recorded under tests.full_suite"
   }
 }

@@ -63,6 +63,7 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   let narrationDraftId = null;
   let narrationStatus = "";
   let narrationStatusRevision = null;
+  let narrationHint = "Windows SAPI reads this script locally and places it on the audio track.";
   let flowShots = null;
 
   function endpoint(id) {
@@ -126,7 +127,7 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
           ? "Narration is on the audio track. Generate again to replace every earlier take in one step."
           : draft?.narration?.asset_id
             ? "Narration is not on the timeline. Generate it again to place a fresh take."
-            : "Windows SAPI reads this script locally and places it on the audio track.";
+            : narrationHint;
     }
   }
 
@@ -197,7 +198,7 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     if ((draft?.id ?? null) !== narrationDraftId) {
       narrationDraftId = draft?.id ?? null;
       narrationText.value = draft?.narration?.text || "";
-      narrationNote.textContent = "Windows SAPI reads this script locally and places it on the audio track.";
+      narrationNote.textContent = narrationHint;
     }
     renderCrew();
     controls();
@@ -357,7 +358,9 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     if (!timeline || timeline.project_id !== id) return;
     actionInFlight = true;
     controls();
-    narrationNote.textContent = "Synthesizing with Windows SAPI and importing the audio…";
+    narrationNote.textContent = narratorVoice.value.startsWith("piper:")
+      ? "Synthesizing with the local neural voice and importing the audio…"
+      : "Synthesizing with Windows SAPI and importing the audio…";
     try {
       const created = await api(`${endpoint(id)}/${encodeURIComponent(draft.id)}/narration`, {
         method: "POST",
@@ -370,13 +373,14 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
       const current = getTimeline();
       const seconds = (created.duration_frames / (current?.fps || timeline.fps || 30)).toFixed(2);
       const trimmed = created.trimmed_frames ? ` ${created.trimmed_frames} frames trimmed.` : "";
+      const voiceName = created.engine === "piper" ? "neural voice" : "SAPI";
       narrationStatus = created.fit
-        ? `Narration placed 0–${seconds}s. Shots retimed from ${created.fit.from_frames} to ${created.fit.to_frames} frames to match it.`
+        ? `Narration placed 0–${seconds}s (${voiceName}). Shots retimed from ${created.fit.from_frames} to ${created.fit.to_frames} frames to match it.`
         : created.fit_skipped
           ? `Narration placed 0–${seconds}s; the picture keeps its cuts: ${created.fit_skipped}${trimmed}`
           : created.trimmed_frames
             ? `Narration placed 0–${seconds}s and trimmed to the picture length (${created.trimmed_frames} frames removed).`
-            : `Narration placed on the audio track 0–${seconds}s. Undo removes it in one step.`;
+            : `Narration placed on the audio track 0–${seconds}s (${voiceName}). Undo removes it in one step.`;
       narrationStatusRevision = current?.revision ?? null;
       narrationNote.textContent = narrationStatus;
       render(created.draft);
@@ -463,8 +467,14 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     brief.focus();
   });
   $("tab-btn-draft").addEventListener("click", load);
-  void api("/api/studio/narration/voices").then(({ voices }) => {
+  void api("/api/studio/narration/voices").then(({ voices, default: preferred, neural }) => {
+    narratorVoice.replaceChildren(new Option("Automatic (best local voice)", ""));
     narratorVoice.append(...voices.map((voice) => new Option(voice.name, voice.id)));
+    if (preferred && voices.some((voice) => voice.id === preferred)) narratorVoice.value = preferred;
+    narrationHint = neural
+      ? "A local neural voice reads this script sentence by sentence, then FFmpeg masters the take to broadcast level. No provider is called."
+      : "Windows SAPI reads this script locally and places it on the audio track.";
+    if (!draft?.narration?.asset_id) narrationNote.textContent = narrationHint;
   }).catch(() => {
     narrationNote.textContent = "Installed voices could not be loaded.";
   });

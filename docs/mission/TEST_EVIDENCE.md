@@ -4,6 +4,42 @@ Alle Kommandos mit `PYTHONPATH=".;scripts"` und
 `PYTHONIOENCODING=utf-8` im Projekt-venv. Zahlen aus tatsächlich
 ausgeführten Läufen.
 
+## Neurale Lokalstimme, Pacing und Master · 08.12.2026
+
+- **Engine:** `piper-tts 1.9.0` mit onnxruntime 1.32.0 (CPU) und gebündelten
+  espeak-ng-Phonemen; kein Netzwerk während der Synthese. Stimme
+  `piper:de_DE-thorsten-medium` (Thorsten-Voice, CC0, 22.050 Hz), Modell
+  63.149.190 Bytes, SHA256 `2d98b40baac55e4206f64114110a3474807e26440b80d465cd202af1e95be5e0`.
+- **Synthese:** 245 Zeichen in 14,443 s; satzweise Synthese mit Pausen an
+  Satzzeichen (170–520 ms) und Absätzen (+220 ms), leichte deterministische
+  Tempo-Variation. Der Take ist 48-kHz-Mono-PCM und wird per FFmpeg
+  (Highpass, De-Esser, Kompressor, zweipassiges EBU R128) auf **−16,00 LUFS**
+  und **−1,50 dBTP** gemastert.
+- **Vergleich:** Derselbe Text mit Windows SAPI (Hedda) ergab 18,408 s bei
+  22.050 Hz und −20,95 LUFS / −1,96 dBTP (LRA 1,3); die neurale Aufnahme
+  hat 48 kHz, LRA 2,0 und nutzt ein neuronales Stimmmodell statt der
+  SAPI-Klangbibliothek.
+- **UI:** `GET /api/studio/narration/voices` liefert drei deutsche neurale
+  Stimmen plus zwei SAPI-Stimmen; `default` ist `piper:de_DE-thorsten-medium`.
+  Der Button „Replace local narration“ im Crew-Panel löste
+  `POST .../narration` aus (HTTP 201); die Statuszeile meldete
+  „Narration placed 0–14.43s (neural voice). Shots retimed from 552 to
+  433 frames“.
+- **Timeline/Render:** Revision 4, 433 Frames bei 30 fps; Bild von 552 auf
+  433 Frames retimed, kein Trim. `render_664db6ad26.mp4`: 1080×1920 H.264,
+  AAC 48 kHz stereo, 14,433 s, 4.980.134 Bytes, SHA256
+  `bc475831ef16b8cdc8770e1f1802cb7515f5e551bdb51ee3c5f6e3d5a78e15a8`,
+  gemessen **−16,01 LUFS / −4,50 dBTP**.
+- **Wiedergabe:** Der Monitor lud den Render (`readyState=4`, vollständig
+  gepuffert) und spielte ihn unmuted bis `ended=true` bei 14,433 s;
+  298 präsentierte Videoframes, 0 verworfen. Der Browser-Tab war im
+  Hintergrund (`visibility=hidden`), daher wurde `play()` nach einem
+  fokussierten Klick auf den Monitor direkt aufgerufen.
+- **Tests:** 13 neue Tests in `tests/studio/test_voice.py` (Voice-Discovery,
+  Qualitätsreihenfolge, Satztrennung inkl. „z. B.“ und Absätzen, Rate-Mapping,
+  Pacing, fehlende Stimme, Mastering-Fallback, Sprachwahl, Routing).
+  [Nachweis](neural-narration-2026-12-08.json)
+
 ## Sprechertext, SAPI-Narration und MCP-Modell-Turn — 06.12.2026
 
 - `pytest tests -q -p no:cacheprovider`: **337 passed, 7 deselected** in

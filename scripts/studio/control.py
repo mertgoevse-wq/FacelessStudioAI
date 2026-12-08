@@ -323,7 +323,7 @@ PRODUCTION_TOOLS = {
     "studio.draft_status": Tool("Read the latest crew, states and saved results.", DraftStatusRequest, DraftObservation),
     "studio.start_draft": Tool("Start preproduction using free or local text models.", StartDraft, DraftObservation, True),
     "studio.narrate_draft": Tool(
-        "Generate Windows SAPI narration from editable draft text and place it on the audio track.",
+        "Generate local narration (neural voice or Windows SAPI) from editable draft text and place it on the audio track.",
         NarrateDraft, NarrationResult, True,
     ),
     "studio.model_turn": Tool(

@@ -5,7 +5,8 @@ Erzeugt zwei vollständige Produktionen:
 * ``commercial`` — 18s Premium-Produktwerbung, 1080x1920, mit synthetisiertem
   Ambient-Bett und harten Schnitten/Überblendungen.
 * ``what_if`` — ca. 2 Minuten vertikale Wissenschafts-Doku mit lokaler
-  Offline-Narration (Windows SAPI via pyttsx3) und prozeduralen Visuals.
+  Offline-Narration (lokale neurale Stimme, sonst Windows SAPI) und
+  prozeduralen Visuals.
 
 Wichtig: Die Visuals sind gerenderte Motion Graphics, **keine** KI-Video-
 generierung. Das wird im Manifest und in den Qualitätsdaten ausdrücklich

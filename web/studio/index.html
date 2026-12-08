@@ -464,12 +464,12 @@
             <textarea id="draftNarrationText" rows="6" maxlength="4000"
               placeholder="Edit the writer's script before local narration"></textarea>
             <label class="field" for="draftVoice">Installed voice</label>
-            <select id="draftVoice"><option value="">Windows default</option></select>
+            <select id="draftVoice"><option value="">Automatic (best local voice)</option></select>
             <label class="field" for="draftVoiceRate">Speech rate</label>
             <input id="draftVoiceRate" type="number" min="80" max="320" value="155">
             <button type="button" class="btn small" id="draftNarrate">Generate local narration</button>
             <a class="btn small" href="https://elevenlabs.io/text-to-speech" target="_blank" rel="noopener">Open ElevenLabs</a>
-            <p class="crew-note" id="draftNarrationNote">Windows SAPI reads this script locally and places it on the audio track.</p>
+            <p class="crew-note" id="draftNarrationNote">A local voice reads this script and places the mastered WAV on the audio track.</p>
           </div>
           <div id="draftResults"></div>
           <section class="crew-storyboard" id="flowShotsPanel" aria-label="Google Flow shot handoff" hidden>
@@ -594,6 +594,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=72"></script>
+  <script type="module" src="app.js?v=73"></script>
 </body>
 </html>

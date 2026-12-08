@@ -1,5 +1,36 @@
 # Next Checkpoint
 
+## Neurale lokale Sprecherstimme · 08.12.2026
+
+Die Narration nutzt jetzt standardmäßig eine lokale neurale Piper-Stimme;
+Windows SAPI bleibt der Fallback, wenn keine Stimme oder kein Paket installiert
+ist. Damit klingt die Sprecherspur nicht mehr wie die alte SAPI-Bibliothek,
+sondern wie ein neuronales Stimmmodell, und sie sitzt auf Broadcast-Pegel.
+
+- `scripts/studio/voice.py`: Discovery unter `models/voice` bzw.
+  `FACELESS_VOICE_DIR`, Katalog mit Qualitätsrang, satzweise Synthese mit
+  Pausen an Satzzeichen und Absätzen, leichte Tempo-Variation, zweipassiges
+  EBU-R128-Mastering auf −16 LUFS/48 kHz.
+- `scripts/studio/narration.py`: Engine-Routing (`piper:`/`sapi:`),
+  Spracherkennung für die Default-Stimme, SAPI-Fallback mit demselben Master.
+- `scripts/studio/voice_setup.py` und `requirements-voice.txt`: einmaliger
+  Download der Modelle aus dem öffentlichen sherpa-onnx-Release; Modelle
+  liegen unter `models/voice` und sind nicht im Repository.
+- UI: Voice-Liste mit Engine-Kennzeichnung, „Automatic“ wählt die beste
+  Stimme für die Skriptsprache, Statuszeile nennt die Engine. `app.js?v=73`.
+- **Echter Lauf:** Projekt `proj_b2e1932ef1cb`, derselbe deutsche Text,
+  `piper:de_DE-thorsten-medium` über den normalen Crew-Button. Take
+  14,443 s/48 kHz/−16,00 LUFS; Bild 552 → 433 Frames; Render
+  `render_664db6ad26` (1080×1920, H.264/AAC, −16,01 LUFS), im Monitor
+  unmuted bis zum Ende abgespielt.
+  [Nachweis](neural-narration-2026-12-08.json)
+- **Grenzen:** Kein menschlicher Hörtest in diesem Lauf; die Belege sind
+  Messwerte und die erfolgreiche Wiedergabe. Englische Stimmen sind im
+  Katalog, aber auf diesem Rechner nicht geladen. `piper-tts` ist GPL-3.0
+  und bewusst optional.
+- **Nächster Schritt:** Eine zweite Stimme (weiblich/emotional) im selben
+  Projekt hören und die Default-Wahl mit einem englischen Skript prüfen.
+
 ## ComfyUI für Agenten und Produktion · 07.12.2026
 
 ComfyUI ist jetzt ein vollständiger lokaler Bildpfad im Studio, nicht nur eine

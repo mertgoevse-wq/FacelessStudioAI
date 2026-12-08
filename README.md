@@ -20,13 +20,29 @@ im Studio über **AI Accounts** erreichbar.
 Für einen ersten Film **Live Cinema → Crew → Produce video** auf einer
 leeren Sequenz öffnen. Studio teilt das Briefing auf fünf Rollen auf und
 setzt Shotplan, lokale Illustrationen, Kamerabewegung und auf Wunsch
-Windows-SAPI-Sprache zu einem MP4 zusammen. Die ChatGPT-Option nutzt für
+eine lokale Sprecherstimme zu einem MP4 zusammen. Die ChatGPT-Option nutzt für
 die Writer-Rolle einmalig das Kontingent des verknüpften Plans.
 Mit **Treat input as narration script** verwendet die automatische Produktion
 den eingegebenen Text als lokalen Sprechertext; die Crew plant Bild und Ton dazu.
 Regieanweisungen und Zeitmarken können bei der Sprachaufbereitung entfallen.
 Passt der Sprechertext nicht in die Bilddauer, stoppt der Export und die Timeline
 bleibt zur Korrektur erhalten.
+
+**Lokale Sprecherstimme:** Studio nutzt automatisch eine installierte neurale
+Piper-Stimme und fällt ohne sie auf Windows SAPI zurück. Die Stimme spricht
+satzweise mit natürlichen Pausen; beim Import wird der Take auf −16 LUFS
+normalisiert (Highpass, De-Esser, Kompressor). Einmalig installieren:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-voice.txt
+$env:PYTHONPATH = "scripts"
+.\.venv\Scripts\python.exe -m studio.voice_setup --list
+.\.venv\Scripts\python.exe -m studio.voice_setup de_DE-thorsten-medium
+```
+
+Die Modelle liegen unter `models/voice` und sind nicht im Repository.
+„Installed voice“ bietet jede installierte Stimme an; „Automatic“ wählt die
+beste Stimme für die Sprache des Skripts.
 
 **Google Flow shots** kopiert Prompts aus dem Shotplan und öffnet die
 Google-Flow-Oberfläche. Dort Modell, Format und Guthaben prüfen, den

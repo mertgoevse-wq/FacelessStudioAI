@@ -38,6 +38,8 @@ Desktop.ini
 # --- Release-Build und temporäre Laufzeitdaten ---
 build/
 .tmp/
+# Lokale Sprechermodelle (Piper) werden mit studio.voice_setup installiert.
+models/voice/
 artifacts/productions/*.mp4
 artifacts/effects/previews/
 artifacts/templates/previews/
