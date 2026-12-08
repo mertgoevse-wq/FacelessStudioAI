@@ -75,7 +75,7 @@ UTF-8-Satzzeichen; das ist ein Qualitätsmangel, kein echter Providerfehler.
 `tests/studio/test_comfy.py` enthält **25 Tests** für Status, Queue, Jobphasen,
 Checkpoint-Grenzen, Projektmaß-Klemmung, Job-Cap, Launch-Port, Import, Fehler,
 Storyboard-Aufräumen und die Projekt-Sperre. Die volle Suite meldete
-**374 passed, 7 deselected in 143,08 s**; Ruff meldete „All checks passed“.
+**376 passed, 7 deselected in 163,59 s**; Ruff meldete „All checks passed“.
 Das getrackte Werkzeug `scripts/qa/comfy_check.py` wiederholt den echten
 Bildlauf mit den Projektmaßen und schreibt Version, Gerät, Checkpoint, Dauer
 und Pixelgröße als JSON.
@@ -118,14 +118,18 @@ Desktop-Exe wird nur auf ausdrücklichen Klick gestartet.
   proportional auf die Sprachdauer umgerechnet; jeder Shot behält Reihenfolge und
   relativen Anteil. Handbearbeitete Bilder mit Lücken, Übergängen oder gestapelten
   Videospuren behalten ihre Schnitte, dann wird die Sprache wie bisher gekürzt.
-  Ein echter Lauf mit diesem Abgleich steht noch aus.
+  Ein echter Lauf ist belegt: Die Produktion `0d8b34ce…` wurde über
+  „Produce video“ im Studio gestartet (Projekt `proj_b2e1932ef1cb`, 1080×1920,
+  Kilo-Free-Crew, fünf ComfyUI-Bilder à 4 Schritten, Skriptmodus). Die SAPI-
+  Narration ist 552 Frames/18,4 s lang; das Bild wurde von 1260 auf 552 Frames
+  umgerechnet. Der Render ist 1080×1920 H.264+AAC mit 552 Frames/18,4 s; Bild-
+  und Tonspur enden beide bei 18,4 s. [Beleg](comfyui-narration-fit-2026-12-08.json)
 
-**Nächster Schritt:** Bei eingerichtetem Comfy Desktop oder laufendem Server mit
-höheren Schritten erneut produzieren, die Shot-Dauern automatisch an die
-SAPI-Dauer anpassen (ohne Schnitte zu zerstören) und die Crew-Qualität mit einem
-stärkeren freien Writer-Modell vergleichen. Danach den Komplettlauf aus der
-normalen Studio-Oberfläche wiederholen und den gerenderten Film im Monitor
-abspielen.
+**Nächster Schritt:** Der Shot-Parser liest Bereichsangaben wie „0.0–2.0s“ als
+kumulative Endzeit; dadurch plante der Live-Lauf 1260 statt 540 Frames und der
+Abgleich stauchte die Shots. Den Parser auf die Spanne umstellen und mit einem
+zweiten echten Lauf prüfen. Danach die Crew-Qualität mit einem stärkeren freien
+Writer-Modell vergleichen.
 
 Verwendete Repositories/Modelle:
 [ComfyUI](https://github.com/Comfy-Org/ComfyUI),

@@ -33,7 +33,7 @@
     "browser_live_evidence": "docs/mission/one-prompt-live-2026-12-07.json",
     "plan_writer_evidence": "docs/mission/chatgpt-writer-live-2026-12-07.json",
     "catalog_refresh": "docs/mission/connected-catalogs-2026-12-07.json",
-    "full_suite": "374 passed, 7 deselected"
+    "full_suite": "376 passed, 7 deselected"
   },
   "crew_storyboard": {
     "source_runtime": "Per-role crew status, saved partial results, three prompt templates, editable storyboard clips, MP4 render and direct REA comparison",
@@ -487,7 +487,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "374 passed, 7 deselected (final run 08.12.2026; 143.08 s). Includes 24 ComfyUI tests for the agent/production integration and its audit fixes.",
+    "full_suite": "376 passed, 7 deselected (final run 08.12.2026; 163.59 s). Includes 25 ComfyUI tests and 18 narration tests for the agent/production integration and its audit fixes.",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -530,6 +530,8 @@
     "Native Microsoft Edge app-window launch was attempted twice with an isolated profile and remote debugging; Edge exited immediately without a window (exit 0, no process). The successful UI/casting evidence is from Chromium, not a native Edge app window.",
     "The earlier camera failure did not retain the provider finish reason; the new incomplete-response fallback is exercised by a unit test and two final live runs. Google Flow remains assisted/manual; the AURA original render remains unrecoverable.",
     "Narration uses the machine's default Windows SAPI voice; there is no voice picker, loudness normalization, music ducking or automatic ambient bed yet.",
+    "Shot-plan ranges such as 0.0-2.0s are parsed as cumulative end times, so the live plan reserved 1260 frames instead of 540; the proportional retime compressed the shots to the 18.4 s voiceover. Parser fix pending.",
+    "The monitor loaded the live 18.4 s render and played 3.32 s; Chromium then suspended background video-only media for power saving. The audible retry played while the panel was hidden, but a full 18.4 s background run was not observed.",
     "The MCP model turn used the NVIDIA NIM DPAPI credential. A ChatGPT/Codex-authorized account turn is still unexercised because no real user consent was given.",
     "An external editor undo does not auto-reload the open Professional page; the Studio's own undo/redo does. External agent revisions do refresh."
   ],
@@ -540,27 +542,27 @@
     "browser_evidence": "docs/mission/voice-qa-2026-12-07.json",
     "templates": "Two original prompt templates inspired by the linked open-source prompt repository; GIFs illustrate style and are not generated outcomes.",
     "elevenlabs": "Free tier researched; API integration and real account test still needed under zero-cost policy.",
-    "comfyui": "Live local CPU run through the Studio job route, agent tools and a full script-to-video production with Kilo Free crew, five ComfyUI shots, SAPI narration and a 14-second render. See comfyui block.",
+    "comfyui": "Live local CPU runs through the Studio job route, agent tools and two script-to-video productions with Kilo Free crew, five ComfyUI shots and SAPI narration. The second was started from the normal Studio UI and retimed the picture from 1260 to 552 frames for an 18.4 s voiceover. See comfyui block.",
     "chatgpt_code_edit": "Existing Studio MCP offers production tools; direct code-edit capability in ChatGPT is not verified or implemented.",
-    "full_suite": "374 passed, 7 deselected"
+    "full_suite": "376 passed, 7 deselected"
   },
   "automatic_narration_guard": {
-    "status": "IMPLEMENTED",
-    "behavior": "Automatic production preserves the timeline and fails before rendering when narration was truncated; the existing UI displays the error and manual corrective steps.",
-    "verification": "Unit worker test and API fixture test; normal Crew panel opened in isolated browser. The truncated error state was not exercised in the browser.",
-    "pending": "Verify the implemented proportional retime end to end with real SAPI speech, ComfyUI images and monitor playback."
+    "status": "IMPLEMENTED_AND_LIVE",
+    "behavior": "Automatic production preserves the timeline and fails before rendering when a truncated voiceover would exceed the picture. A straight-cut storyboard is retimed proportionally to the local narration in one undo snapshot; hand-edited cuts keep their timing.",
+    "verification": "Unit/API tests cover retiming, hand-edited refusal, empty picture, motion-shot limits and longer music beds. Live UI production proj_b2e1932ef1cb: SAPI 552 frames, picture 1260 to 552, render 18.4 s with audio and video both 18.4 s.",
+    "pending": "Fix the shot-plan range parser (0.0-2.0s read as cumulative end time) and repeat one live run."
   },
   "script_input": {
     "status": "PARTIAL",
     "implementation": "Automatic production accepts input_mode=script and sends the supplied text to local narration; parallel crew plans visuals and sound from the supplied script.",
     "fixture": "Unit and HTTP API fixture verified script forwarding. Audio was mocked in the API fixture.",
-    "browser": "Isolated browser selected script mode and started a request; it displayed the expected no-free-provider message. No live provider or real speech was used in this browser test.",
-    "limits": "The local visual stage produces illustrated motion, not Google Flow video. Narration preprocessing removes some labels/timecodes. Long speech stops before rendering if it exceeds the image duration.",
-    "next": "Align picture duration with real narration and verify real audio and video; headless Flow is not integrated."
+    "browser": "Isolated browser selected script mode and started a request; it displayed the expected no-free-provider message. A later UI production (proj_b2e1932ef1cb) used the real Kilo Free crew, ComfyUI images and SAPI speech end to end.",
+    "limits": "The local visual stage produces illustrated motion, not Google Flow video. Narration preprocessing removes some labels/timecodes. Straight-cut pictures are retimed to the speech; motion clips cannot grow beyond their source and a too-long voiceover is trimmed or refused. Shot-plan ranges are read as cumulative end times, so the retime compressed the live plan.",
+    "next": "The live UI run verified real audio and video; headless Flow is not integrated."
   },
   "comfyui": {
-    "status": "LIVE_LOCAL_MODEL_FULL_PRODUCTION",
-    "implementation": "Loopback-only ComfyUI client with status/checkpoints, explicit Desktop launch, background jobs with queue/history polling, fixed built-in-node graph, media-bin import, per-shot storyboard with optional FFmpeg camera move, and one-prompt production image_style=comfy. Client-supplied workflows and API nodes are rejected. Job canvases accept the project bounds (up to 7680×4320) and are clamped to a 768-pixel edge on an 8-pixel latent grid, with at most four active Studio jobs; Comfy storyboards are serialized per project; all /api responses are Cache-Control: no-store.",
+    "status": "LIVE_UI_NARRATION_FIT",
+    "implementation": "Loopback-only ComfyUI client with status/checkpoints, explicit Desktop launch, background jobs with queue/history polling, fixed built-in-node graph, media-bin import, per-shot storyboard with optional FFmpeg camera move, and one-prompt production image_style=comfy. Client-supplied workflows and API nodes are rejected. Job canvases accept the project bounds (up to 7680×4320) and are clamped to a 768-pixel edge on an 8-pixel latent grid, with at most four active Studio jobs; Comfy storyboards are serialized per project; all /api responses are Cache-Control: no-store. Placing SAPI narration retimes a straight-cut storyboard proportionally to the voiceover in one undo snapshot; hand-edited pictures keep their cuts and the voiceover is trimmed.",
     "routes": [
       "GET /api/studio/comfy/status",
       "GET /api/studio/comfy/checkpoints",
@@ -574,8 +576,8 @@
       "studio.comfy_image",
       "studio.comfy_storyboard"
     ],
-    "fixture": "tests/studio/test_comfy.py: 25 tests for status, queue, job phases, checkpoint limits, project-canvas clamping, job cap, launch-port guard, import, failure paths, storyboard placement, cleanup and per-project serialization. Full suite 374 passed, 7 deselected in 143.08 s; Ruff clean. tests/ui/test_workspace_api.py checks the no-store API header.",
-    "live": "Isolated ComfyUI 0.47.0 on 127.0.0.1:8199 (separate .tmp checkout, Python 3.14.7, torch 2.15.0+cpu, SD 1.5 fp16, CreativeML Open RAIL-M). Studio job 512x512 at 8 steps took 187.52 s and imported 319,906 bytes. Project-canvas regression: 1080x1920 request clamped to 432x768, 8 steps, 240.97 s, 412,809 bytes. Agent image at 6 steps reported 155.9 s. Agent storyboard produced 2 shots at 432x768, 2 animated clips and 210 frames in 301.94 s; FFmpeg rendered 1080x1920 H.264, 7.0 s, 1,158,107 bytes. Full script-to-video production (proj_20c43df737e6): real Kilo Free crew, five 432x768 ComfyUI shots at 2 steps, 5.6029 s SAPI narration, 420 frames/14.0 s timeline and a 1080x1920 H.264+AAC render of 1,941,393 bytes, SHA-256 c07ef748...9432e584. Pollinations openai-fast returned HTTP 402 and was not retried with a paid key.",
+    "fixture": "tests/studio/test_comfy.py: 25 tests for status, queue, job phases, checkpoint limits, project-canvas clamping, job cap, launch-port guard, import, failure paths, storyboard placement, cleanup and per-project serialization. Full suite 376 passed, 7 deselected in 163.59 s; Ruff clean. tests/ui/test_workspace_api.py checks the no-store API header.",
+    "live": "Isolated ComfyUI 0.47.0 on 127.0.0.1:8199 (separate .tmp checkout, Python 3.14.7, torch 2.15.0+cpu, SD 1.5 fp16, CreativeML Open RAIL-M). Studio job 512x512 at 8 steps took 187.52 s and imported 319,906 bytes. Project-canvas regression: 1080x1920 request clamped to 432x768, 8 steps, 240.97 s, 412,809 bytes. Agent image at 6 steps reported 155.9 s. Agent storyboard produced 2 shots at 432x768, 2 animated clips and 210 frames in 301.94 s; FFmpeg rendered 1080x1920 H.264, 7.0 s, 1,158,107 bytes. Full script-to-video production (proj_20c43df737e6): real Kilo Free crew, five 432x768 ComfyUI shots at 2 steps, 5.6029 s SAPI narration, 420 frames/14.0 s timeline and a 1080x1920 H.264+AAC render of 1,941,393 bytes, SHA-256 c07ef748...9432e584. Pollinations openai-fast returned HTTP 402 and was not retried with a paid key. A second production was started with Produce video in the normal Studio UI (proj_b2e1932ef1cb, run 0d8b34ce..., 1080x1920, Kilo Free crew, five ComfyUI shots at 4 steps, script mode): SAPI narration 552 frames/18.4 s, picture retimed from 1260 to 552 frames, H.264+AAC render 1080x1920, 552 frames, 18.4 s, audio and video both 18.4 s. The monitor loaded the render and played 3.32 s before Chromium suspended background video-only media for power saving.",
     "browser": "Isolated Studio on 127.0.0.1:8140 showed ONLINE (0.47.0, cpu), auto-selected the single checkpoint, lowered steps to 8 on CPU, enabled image generation from the brief and disabled storyboard building on a non-empty timeline with an explanatory note. No console messages or page errors. Physical pointer/keyboard input did not reach the preview harness; state was exercised through the page handlers. The 1080x1920 panel request completed at 432x768 (305.79 s at 8 steps; 64.68 s at 1 step), reported 'Image imported' and re-enabled Generate after the no-store cache fix.",
     "hardware": "Intel Core i5-1245U, 15.7 GB RAM, no CUDA GPU; C free 21.7 GB after the rig. CPU image time about 150 s at 432x768 and 6 steps.",
     "evidence": [
@@ -584,9 +586,10 @@
       "docs/mission/comfyui-ui-canvas-2026-12-07.json",
       "docs/mission/comfyui-storyboard-render-2026-12-07.json",
       "docs/mission/comfyui-full-production-2026-12-07.json",
+      "docs/mission/comfyui-narration-fit-2026-12-08.json",
       "scripts/qa/comfy_check.py"
     ],
-    "limitations": "Comfy Desktop is installed but its first-run setup was never completed, so the live run used the disposable .tmp checkout. Still images with a local camera move, no AI video. SD 1.5 at 1-2 steps is compositionally rough. Pollinations openai-fast returned HTTP 402 at run time. Project canvases above 768 px on the longest edge are clamped for ComfyUI and scaled back at render. A straight-cut storyboard is retimed proportionally to the SAPI voiceover; hand-edited cuts keep their timing and the voiceover is trimmed. A live proof run is pending. The full production was started through the API, not the UI's Start production button.",
-    "next": "With Comfy Desktop configured or a running server, repeat the production at higher steps, align shot durations to the SAPI narration without breaking cuts, and compare a stronger free writer. Then run the same production from the normal Studio UI and play the rendered film in the monitor."
+    "limitations": "Comfy Desktop is installed but its first-run setup was never completed, so the live run used the disposable .tmp checkout. Still images with a local camera move, no AI video. SD 1.5 at 1-2 steps is compositionally rough. Pollinations openai-fast returned HTTP 402 at run time. Project canvases above 768 px on the longest edge are clamped for ComfyUI and scaled back at render. A straight-cut storyboard is retimed proportionally to the SAPI voiceover; hand-edited cuts keep their timing and the voiceover is trimmed. Live UI proof measured 18.4 s audio and video. Shot-plan ranges such as 0.0-2.0s are read as cumulative end times (1260 planned frames for a 540-frame plan), so the retime squeezed the shots; the parser fix is pending.",
+    "next": "Fix the shot-plan range parser and repeat one live UI production at higher steps; then compare a stronger free writer."
   }
 }
