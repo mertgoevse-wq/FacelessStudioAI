@@ -22,7 +22,8 @@ ausgeführten Läufen.
 - **UI:** `GET /api/studio/narration/voices` liefert fünf installierte neurale
   Stimmen (vier Deutsch, eine Englisch) plus zwei SAPI-Stimmen. Die Oberfläche
   bleibt auf „Automatic“, damit der Server die Stimme je Skriptsprache wählt;
-  ein englisches Skript löste im direkten Aufruf `piper:en_US-lessac-medium` auf.
+  ein englisches Skript löste im direkten Aufruf `piper:en_US-ljspeech-high`
+  auf (4,017 s/48 kHz/−16,19 LUFS, öffentliche LJSpeech-Daten).
   Der Button „Replace local narration“ im Crew-Panel löste
   `POST .../narration` aus (HTTP 201); die Statuszeile meldete
   „Narration placed 0–14.73s (neural voice). Shots retimed from 433 to
@@ -60,14 +61,14 @@ ausgeführten Läufen.
   dabei wird nie eine `piper:`-ID an SAPI gegeben, sondern die
   sprachpassende SAPI-Stimme (`_sapi_voice_for`). Beide Fälle sind durch Tests
   abgedeckt (Engine-Crash, SAPI-Voice-Argument).
-- **Tests:** 21 Tests in `tests/studio/test_voice.py` (Voice-Discovery,
+- **Tests:** 22 Tests in `tests/studio/test_voice.py` (Voice-Discovery,
   Qualitätsreihenfolge, fehlende Engine, Satztrennung inkl. „z. B.“, „3.
   Oktober“, „3. Mal sehen“, „Nr. 5.“ und schließenden Anführungszeichen,
   Rate-Mapping, Pacing, Mastering-Kette und -Fallback, Sprachwahl,
   automatischer SAPI-Fallback mit echter SAPI-ID, ausdrücklich gewählte Stimme
-  ohne stillen Fallback, Engine-Crash als `VoiceError`, Routing) und 19 Tests
+  ohne stillen Fallback, Engine-Crash als `VoiceError`, Routing) und 20 Tests
   in `tests/studio/test_narration.py` inklusive Label-plus-Timecode und
-  fetten Labels. Volle Suite: **401 passed, 7 deselected in 79,46 s**.
+  fetten Labels, deutschen Sprechernamen und `C#`. Volle Suite: **403 passed, 7 deselected in 70,28 s**.
   [Nachweis](neural-narration-2026-12-08.json)
 
 ## Sprechertext, SAPI-Narration und MCP-Modell-Turn — 06.12.2026

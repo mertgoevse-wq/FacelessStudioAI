@@ -22,12 +22,16 @@ MAX_NARRATION_CHARS = 4000
 DEFAULT_RATE = speech.DEFAULT_RATE
 SAPI_PREFIX = "sapi:"
 
-_MARKDOWN = re.compile(r"[*_`#>]+")
+_MARKDOWN = re.compile(r"[*_`]+")
+#: Headers and blockquotes only at line start; "C#" keeps its hash.
+_HEADING = re.compile(r"^[ \t]*(?:#{1,6}[ \t]+|>[ \t]?)", re.MULTILINE)
 _BULLETS = re.compile(r"^\s*(?:[-+•]|\d{1,2}[.)])\s+", re.MULTILINE)
 #: Section labels ("Voiceover (12 words):", "Title card:") are not spoken.
 _LABEL = re.compile(
-    r"^\s*(?:opening hook|closing|voice[- ]?over|vo|narration|narrator|hook|intro|outro|"
-    r"title card|title|on[- ]screen text|scene|shot)\b[^\n:]{0,48}:\s*",
+    r"(?:^|(?<=[.!?])\s+)[ \t]*(?:opening hook|closing|voice[- ]?over|vo|"
+    r"narration|narrator|hook|intro|outro|title card|title|on[- ]screen text|"
+    r"scene|shot|sprecher(?:in)?|erzähler(?:in)?|titel|szene|kapitel|abschnitt|"
+    r"einblendung)\b[^\n:]{0,48}:\s*",
     re.IGNORECASE | re.MULTILINE,
 )
 # Only ranges are stripped: a lone clock time can be part of the story.
@@ -37,10 +41,11 @@ _TIMECODE = re.compile(
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]")
 #: Uppercase speaker labels that lost their colon with an inline timecode.
 _LEADING_LABEL = re.compile(
-    r"^[ \t]*(?:NARRATOR|VOICEOVER|VO|NARRATION)\b[ \t]*:?[ \t]*", re.MULTILINE
+    r"^[ \t]*(?:NARRATOR|VOICEOVER|VO|NARRATION|SPRECHER|ERZÄHLER|TITEL|SZENE)\b[ \t]*:?[ \t]*",
+    re.MULTILINE,
 )
 _VOICEOVER = re.compile(
-    r"^[ \t]*(?:voice[- ]?over|narration|narrator|vo)\b[^\n:]{0,60}:[ \t]*",
+    r"^[ \t]*(?:voice[- ]?over|narration|narrator|vo|sprecher(?:in)?|erzähler(?:in)?)\b[^\n:]{0,60}:[ \t]*",
     re.IGNORECASE | re.MULTILINE,
 )
 _NEXT_SECTION = re.compile(
@@ -78,12 +83,12 @@ class NarrationError(RuntimeError):
 def clean_script(text: str, limit: int = MAX_NARRATION_CHARS) -> str:
     """Turn a model script into plain spoken text without losing its wording."""
     text = _CONTROL.sub("", text.replace("\ufffd", ""))
+    text = _HEADING.sub("", text)
     text = _MARKDOWN.sub("", text)
-    text = text.replace("**", "").replace("__", "")
     text = _BULLETS.sub("", text)
     # Remove timecodes before labels: a label must not stop inside "00:00".
     text = _TIMECODE.sub(" ", text)
-    text = _LABEL.sub("", text)
+    text = _LABEL.sub(" ", text)
     text = _LEADING_LABEL.sub("", text)
     text = re.sub(r"^[ \t]*:[ \t]*", "", text, flags=re.MULTILINE)
     text = re.sub(r"[ \t]+", " ", text)

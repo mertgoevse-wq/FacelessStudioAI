@@ -105,6 +105,19 @@ def test_clean_script_removes_a_labeled_timecode_before_the_label():
     assert bold == "Stille Hafenabende."
 
 
+def test_clean_script_keeps_csharp_and_strips_german_labels():
+    assert clean_script("Das ist C# und F#.") == "Das ist C# und F#."
+    assert clean_script("Sprecher: Der Hafen liegt still.") == "Der Hafen liegt still."
+    assert clean_script("Erzähler: Ein letztes Boot zieht vorbei.") == "Ein letztes Boot zieht vorbei."
+    assert clean_script("Szene 3: Über den Dächern wird das Licht weicher.") == (
+        "Über den Dächern wird das Licht weicher."
+    )
+    assert clean_script("Sprecher: Der Hafen liegt still. Erzähler: Ein Boot.") == (
+        "Der Hafen liegt still. Ein Boot."
+    )
+    assert clean_script("# Überschrift\nDer Hafen liegt still.") == "Überschrift\nDer Hafen liegt still."
+
+
 def test_narration_is_imported_placed_once_and_undoes_in_one_step(tmp_path):
     studio, client, _drafts, project = build(tmp_path)
     picture = add_picture(studio, project, tmp_path)

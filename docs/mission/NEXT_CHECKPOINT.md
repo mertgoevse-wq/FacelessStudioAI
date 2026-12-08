@@ -18,8 +18,9 @@ sondern wie ein neuronales Stimmmodell, und sie sitzt auf Broadcast-Pegel.
   Bereinigung von Labels/Timecodes vor der Sprechertext-Ausgabe, derselbe
   Mastering-Pfad für beide Engines.
 - `voice_setup`/`requirements-voice.txt`: Modelle inklusive
-  `de_DE-thorsten-high` und `en_US-lessac-medium` sind installiert (412 MB,
-  git-ignoriert); freier Platz auf C: 2,7 GB.
+  `de_DE-thorsten-high` und `en_US-ljspeech-high` sind installiert (461 MiB,
+  git-ignoriert); freier Platz auf C: 2,5 GB. Englisch nutzt die
+  gemeinfreie LJSpeech-Stimme.
 - UI: Voice-Liste mit Engine-Kennzeichnung, „Automatic“ bleibt vorausgewählt
   und überlässt die Sprachwahl dem Server, Statuszeile nennt die Engine.
 - **Echter manueller Lauf:** Projekt `proj_b2e1932ef1cb`, derselbe deutsche
@@ -37,13 +38,18 @@ sondern wie ein neuronales Stimmmodell, und sie sitzt auf Broadcast-Pegel.
   defekter Vergleich liegen.
 - **Grenzen:** Kein menschlicher Hörtest in diesem Lauf; die Belege sind
   Messwerte und die erfolgreiche Wiedergabe des manuellen Films. High- und
-  englische Stimme wurden synthetisiert und gemessen, aber nicht gehört. Das
+  englische Stimme wurden synthetisiert und gemessen, aber nicht gehört;
+  für Englisch ist die gemeinfreie LJSpeech-Stimme im Einsatz. Das
   Ein-Prompt-Video lief im nativen Browsertab nicht sauber bis `ended` (Tab
   wurde geschlossen); die manuelle Wiedergabe oben ist der Wiedergabebeleg.
   Das −16-LUFS-Ziel wird wegen der −1,5-dBTP-Grenze auf ±0,5 LU erreicht.
   `piper-tts` ist GPL-3.0 und bewusst optional.
+- **Lizenzhinweis:** Die Thorsten-Gewichte sind aus der englischen
+  Lessac-Stimme feinabgestimmt (Blizzard 2013, nur Forschung); die Modelle
+  werden lokal geladen, nicht mitgeliefert. Vor einer Weitergabe ist eine
+  Lizenzprüfung nötig, oder Eva (von Grund auf trainiert) wird der Default.
 - **Nächster Schritt:** Fünf Stimmen mit einem echten Hörurteil vergleichen
-  (Medium/High/Emotional/Eva/Lessac) und danach entscheiden, ob High der
+  (Medium/High/Emotional/Eva/LJSpeech) und danach entscheiden, ob High der
   Default wird.
 
 ## ComfyUI für Agenten und Produktion · 07.12.2026

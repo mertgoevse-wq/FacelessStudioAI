@@ -25,9 +25,12 @@ Gepinnte Upstream-Komponenten:
   verwendet und von PyInstaller gebündelt.
 - piper-tts 1.9.0 — GPL-3.0 — optionale lokale Sprecherstimme. Nicht in der
   Portable-EXE gebündelt und keine Startvoraussetzung; ohne das Paket nutzt
-  Studio Windows SAPI. Das Wheel enthält espeak-ng (GPL-3.0). Die Stimme
-  de_DE-thorsten-medium stammt aus Thorsten-Voice (CC0) und wird separat
-  nach models/voice installiert.
+  Studio Windows SAPI. Das Wheel enthält espeak-ng (GPL-3.0). Die
+  Thorsten-Stimmen nutzen den CC0-Datensatz Thorsten-Voice, sind aber aus der
+  englischen Lessac-Stimme feinabgestimmt (Blizzard 2013, Datensatz nur für
+  Forschungszwecke); die Modelle werden separat nach models/voice geladen und
+  nicht mitgeliefert. Vor einer kommerziellen Weitergabe ist eine
+  Lizenzprüfung nötig. Englisch nutzt die gemeinfreie LJSpeech-Stimme.
 
 Build-Werkzeuge (nicht Laufzeit): PyInstaller (GPL-2.0-or-later mit
 Bootloader-Exception), pytest (MIT), Ruff (MIT). Der Setup-Bootstrap wird mit

@@ -38,12 +38,14 @@ normalisiert (Highpass, De-Esser, Kompressor). Einmalig installieren:
 $env:PYTHONPATH = "scripts"
 .\.venv\Scripts\python.exe -m studio.voice_setup --list
 .\.venv\Scripts\python.exe -m studio.voice_setup de_DE-thorsten-medium
-.\.venv\Scripts\python.exe -m studio.voice_setup de_DE-thorsten-high en_US-lessac-medium
+.\.venv\Scripts\python.exe -m studio.voice_setup de_DE-thorsten-high en_US-ljspeech-high
 ```
 
 Ohne Auswahl wählt der Server die Stimme passend zur Skriptsprache (Deutsch:
-Thorsten Medium, Englisch: Lessac). Die Modelle liegen unter `models/voice`
-und sind nicht im Repository;
+Thorsten Medium, Englisch: LJSpeech). Die Modelle liegen unter `models/voice`
+und sind nicht im Repository; die Thorsten-Gewichte sind aus der Lessac-Stimme
+feinabgestimmt (Blizzard-2013-Datensatz, nur für Forschung), die Modelle werden
+nur lokal geladen und nicht mitgeliefert;
 in der Portable-EXE liegt dieser Ordner neben der ausführbaren Datei.
 „Installed voice“ bietet jede installierte Stimme an; „Automatic“ wählt die
 beste Stimme für die Sprache des Skripts.

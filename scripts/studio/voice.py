@@ -45,7 +45,7 @@ CATALOG: dict[str, dict[str, Any]] = {
     },
     "de_DE-thorsten-high": {
         "name": "Thorsten High", "language": "de", "gender": "m", "rank": 2,
-        "note": "hochauflösend, 22 kHz",
+        "note": "größtes deutsches Modell, 22 kHz",
     },
     "de_DE-thorsten_emotional-medium": {
         "name": "Thorsten Emotional", "language": "de", "gender": "m", "rank": 3,
@@ -55,9 +55,9 @@ CATALOG: dict[str, dict[str, Any]] = {
         "name": "Eva", "language": "de", "gender": "f", "rank": 4,
         "note": "weiblich, kompakt und schnell, 16 kHz",
     },
-    "en_US-lessac-medium": {
-        "name": "Lessac", "language": "en", "gender": "f", "rank": 1,
-        "note": "American English, 22 kHz",
+    "en_US-ljspeech-high": {
+        "name": "LJSpeech", "language": "en", "gender": "f", "rank": 1,
+        "note": "American English, public domain, 22 kHz",
     },
     "en_US-amy-medium": {
         "name": "Amy", "language": "en", "gender": "f", "rank": 2,
@@ -261,7 +261,13 @@ def _continues_sentence(previous: str, following: str) -> bool:
     if not re.search(r"\b\d{1,2}\.$", previous):
         return False
     head = re.match(r"[\"'»„“”‘’(]*([A-Za-zÄÖÜäöüß]+)", following)
-    return bool(head and head.group(1).lower() in _ORDINAL_HEADS)
+    if head is None:
+        return False
+    word = head.group(1).lower()
+    if word == "mal":
+        # "zum 3. Mal" is an ordinal; "Das kostet 3. Mal sehen" is not.
+        return bool(re.search(r"\b(?:zum|beim|am|das)\s+\d{1,2}\.$", previous, re.IGNORECASE))
+    return word in _ORDINAL_HEADS
 
 
 def _pause_ms(sentence: str) -> int:

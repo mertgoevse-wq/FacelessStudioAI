@@ -3,7 +3,7 @@
    No simulated progress, no placeholder clips, no invented measurements. */
 
 import { createWorkspaces } from "./workspaces.js?v=8";
-import { createProductionDraft } from "./production-draft.js?v=12";
+import { createProductionDraft } from "./production-draft.js?v=13";
 import { createProductionRun } from "./production-run.js?v=5";
 import { setupComfy } from "./comfy.js?v=4";
 

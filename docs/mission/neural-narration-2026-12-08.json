@@ -108,7 +108,8 @@
     "english_script_resolves_neural": true,
     "one_prompt_production_completed": true,
     "spoken_text_contains_no_timecode": true,
-    "automatic_fallback_survives_engine_crash": true
+    "automatic_fallback_survives_engine_crash": true,
+    "english_voice_is_public_domain": true
   },
   "not_verified": [
     "No human listening test was possible; the evidence is objective measurement (sample rate, loudness, true peak, duration) plus successful playback of the manual take.",
@@ -124,14 +125,14 @@
       "piper:de_DE-thorsten-high",
       "piper:de_DE-thorsten_emotional-medium",
       "piper:de_DE-eva_k-x_low",
-      "piper:en_US-lessac-medium"
+      "piper:en_US-ljspeech-high"
     ],
-    "english_automatic_resolution": "piper:en_US-lessac-medium",
+    "english_automatic_resolution": "piper:en_US-ljspeech-high",
     "english_check": {
-      "duration_s": 3.529708,
+      "duration_s": 4.017333,
       "sample_rate": 48000,
-      "integrated_lufs": -16.29,
-      "true_peak_db": -1.5
+      "integrated_lufs": -16.19,
+      "true_peak_db": -1.6
     },
     "high_check": {
       "duration_s": 3.808354,
@@ -139,8 +140,10 @@
       "integrated_lufs": -16.43,
       "true_peak_db": -1.5
     },
-    "model_bytes": 412000000,
-    "free_disk_gb": 2.7
+    "free_disk_gb": 2.5,
+    "models_total": "461 MiB (about 483 MB)",
+    "english_license": "LJSpeech, public domain",
+    "german_license_note": "Thorsten-Voice dataset is CC0, but the Piper weights are fine-tuned from the U.S. English Lessac (Blizzard 2013) voice, whose dataset is licensed for research purposes only. Models are downloaded locally, not redistributed; commercial distribution needs a legal review."
   },
   "one_prompt": {
     "project_id": "proj_3347ca591275",

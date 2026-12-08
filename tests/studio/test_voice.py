@@ -121,6 +121,18 @@ def test_german_ordinals_do_not_split_the_date():
     ]
 
 
+def test_mal_continues_only_after_zum_beim_am_or_das():
+    parts = voice.split_sentences(
+        "Ich war zum 3. Mal dort. Danach ging ich. Das kostet 3. Mal sehen."
+    )
+    assert [item[0] for item in parts] == [
+        "Ich war zum 3. Mal dort.",
+        "Danach ging ich.",
+        "Das kostet 3.",
+        "Mal sehen.",
+    ]
+
+
 def test_a_closing_quote_still_ends_a_sentence():
     parts = voice.split_sentences("„Halt.“ Dann geht es weiter.")
     assert [item[0] for item in parts] == ["„Halt.“", "Dann geht es weiter."]
