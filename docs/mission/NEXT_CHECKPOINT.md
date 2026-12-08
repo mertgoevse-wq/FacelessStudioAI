@@ -2,34 +2,35 @@
 
 ## Automatischer Werbe-Testlauf · 08.12.2026
 
-**Status:** Die Prompt-Produktion nutzt jetzt standardmäßig `auto`: Code film
-auf dieser Maschine, sonst der erste verfügbare lokale LTX-/Wan-Graph, sonst
-illustrierte Motion. Die fünf Looks liegen nur noch in
-`scripts/studio/film_looks.json`; Python und Node lesen dieselbe Datei, und
-die API lehnt unbekannte Look-Schlüssel ab. Ein optionaler lokaler
-Chatterbox-Adapter, ein OpenWhispr-kompatibler Dictation-Endpunkt und ein
-Open-Generative-AI-/Wan2GP-Status sind eingebaut; keiner davon lädt
-automatisch Gewichte oder ruft eine bezahlte Cloud-Route auf.
+**Status:** Die Prompt-Produktion nutzt jetzt standardmäßig `auto`: zuerst ein
+wirklich verfügbarer lokaler Wan2GP-MCP-Endpunkt, sonst Code film, sonst der
+erste verfügbare lokale LTX-/Wan-Graph, sonst illustrierte Motion. Die fünf
+Looks liegen nur noch in `scripts/studio/film_looks.json`; Python und Node
+lesen dieselbe Datei, und die API lehnt unbekannte Look-Schlüssel ab. Der
+Open-Generative-AI-Adapter spricht den MCP-v1-Handshake, pollt Jobs und lädt
+Clips; ein lokaler Chatterbox-Adapter und ein OpenWhispr-Dictation-Endpunkt
+mit Crew-Knopf sind eingebaut. Keiner davon lädt automatisch Gewichte oder
+ruft eine bezahlte Cloud-Route auf.
 
 **Deterministischer Beleg.** `tests/studio/test_production_fixture.py` fährt
 den echten HTTP-Pfad mit `FACELESS_FIXTURE_CREW=1` und
 `FACELESS_STUB_CODE_FILM=1`: fünf Crew-Rollen, Storyboard, MP4, Provenance,
 Reload und ein erzwungener Fehlerpfad (`FACELESS_FIXTURE_FAIL=1`) ohne echte
-Provider. Der manuelle Storyboard-Dispatcher hat nur noch einen Rückgabepfad
-und liefert `provenance` für Code, LTX und Wan; die alte Look-Liste im
-`Literal` ist entfernt.
+Provider. `tests/studio/test_production_ui.py` bedient zusätzlich die echte
+Crew-Ansicht im Browser, startet die Produktion und prüft die Provenance nach
+einem Reload. Der manuelle Storyboard-Pfad liefert `provenance` für Code, LTX,
+Wan und Open Generative AI; die alte Look-Liste im `Literal` ist entfernt.
 
 **Rangfolge der nächsten Verbesserungen.**
 
 1. **Echten lokalen Videocheckpoint ermöglichen** (Wan2.1 T2V 1.3B,
    Apache-2.0): braucht ≥20 GB frei und eine CUDA-GPU mit ≥8 GB VRAM; ohne das
-   bleibt Code film der einzige lauffähige Pfad.
+   bleiben Code film und der vorhandene Wan2GP-Loopback die einzigen Pfade.
 2. **Chatterbox-Nano-Stimme lokal installieren** (MIT, ca. 2,8 GB plus Torch,
-   Python 3.11/3.12): würde die ElevenLabs-nächste Stimme liefern; Piper
-   bleibt Fallback.
+   Python 3.11/3.12): würde die ElevenLabs-nächste Stimme liefern; die
+   englische Basis bleibt für deutsche Skripte bewusst Piper.
 3. **OpenWhispr-Dictation mit lokalem Whisper-Modell** aktivieren
-   (`FACELESS_WHISPER_MODEL`), damit ein gesprochener Prompt direkt in das
-   Briefing-Feld gelangt.
+   (`FACELESS_WHISPER_MODEL`), damit der Crew-Knopf ohne Cloud transkribiert.
 4. **Code-Film-Standard/Final auf dieser GPU messen** und einen
    Qualitäts-/Zeit-Schwellenwert in die UI schreiben; Preview ist der einzige
    praxistaugliche Modus ohne dedizierte GPU.
