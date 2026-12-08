@@ -37,6 +37,7 @@ def test_browser_production_shows_provenance_and_reloads_it(tmp_path, monkeypatc
     sync_api = pytest.importorskip("playwright.sync_api")
     monkeypatch.setenv("FACELESS_FIXTURE_CREW", "1")
     monkeypatch.setenv("FACELESS_STUB_CODE_FILM", "1")
+    monkeypatch.setenv("FACELESS_OPEN_GENERATIVE_MCP", "http://127.0.0.1:1/mcp")
     monkeypatch.delenv("FACELESS_FIXTURE_FAIL", raising=False)
     studio = StudioService(
         tmp_path / "state.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders",

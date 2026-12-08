@@ -91,6 +91,21 @@ def test_unknown_model_availability_is_not_treated_as_available(monkeypatch):
     assert "not confirmed" in report["reason"]
 
 
+def test_installed_and_boolean_available_are_ready(monkeypatch):
+    class InstalledClient(_UnknownClient):
+        def availability(self):
+            return {"status": "installed"}
+
+    class BooleanClient(_UnknownClient):
+        def availability(self):
+            return {"available": True}
+
+    monkeypatch.setattr(open_generative, "McpClient", InstalledClient)
+    assert open_generative.status()["available"] is True
+    monkeypatch.setattr(open_generative, "McpClient", BooleanClient)
+    assert open_generative.status()["available"] is True
+
+
 def test_wan2gp_handshake_generation_and_download(tmp_path, monkeypatch):
     server = ThreadingHTTPServer(("127.0.0.1", 0), _WanGpHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)

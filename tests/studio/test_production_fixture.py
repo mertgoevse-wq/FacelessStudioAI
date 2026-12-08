@@ -32,6 +32,7 @@ def _wait(client: TestClient, project_id: str, *, timeout: float = 20) -> dict:
 def test_fixture_production_persists_provenance_and_survives_reload(tmp_path, monkeypatch):
     monkeypatch.setenv("FACELESS_FIXTURE_CREW", "1")
     monkeypatch.setenv("FACELESS_STUB_CODE_FILM", "1")
+    monkeypatch.setenv("FACELESS_OPEN_GENERATIVE_MCP", "http://127.0.0.1:1/mcp")
     studio = StudioService(
         tmp_path / "state.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders",
     )
@@ -72,6 +73,7 @@ def test_fixture_production_exposes_a_failed_crew_without_providers(tmp_path, mo
     monkeypatch.setenv("FACELESS_FIXTURE_CREW", "1")
     monkeypatch.setenv("FACELESS_STUB_CODE_FILM", "1")
     monkeypatch.setenv("FACELESS_FIXTURE_FAIL", "1")
+    monkeypatch.setenv("FACELESS_OPEN_GENERATIVE_MCP", "http://127.0.0.1:1/mcp")
     studio = StudioService(
         tmp_path / "state.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders",
     )

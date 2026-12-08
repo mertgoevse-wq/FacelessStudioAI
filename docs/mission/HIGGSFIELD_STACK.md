@@ -158,7 +158,7 @@ Paper diorama:
 Der Lauf bestätigt Node 24.22, Chrome, installierte Engine-Abhängigkeiten und
 den vendored Renderer. Die erste Frame kompiliert Shader (ca. 2 s), danach
 lagen die Frames bei etwa 0,4–1,8 s. Die vollständige Projektsuite meldet
-**425 passed, 7 deselected**; 22 davon sind die neuen Film-Stack-Tests.
+**439 passed, 7 deselected**; darunter Film-Stack-, Fixture-, Browser- und optionale-Engine-Tests.
 
 ## ComfyUI-Status auf dieser Maschine
 

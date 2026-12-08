@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from fastapi.testclient import TestClient
+from providers.entry import build_app
 from studio import chatterbox_voice, open_generative, openwhispr
+from studio.service import StudioService
 
 
 def test_chatterbox_reports_missing_weights_without_downloading(tmp_path, monkeypatch):
@@ -12,6 +15,39 @@ def test_chatterbox_reports_missing_weights_without_downloading(tmp_path, monkey
     assert report["license"].startswith("MIT")
     assert "Chatterbox" in report["reason"]
     assert not (tmp_path / "missing").exists()
+
+
+def test_dictation_upload_accepts_multipart_and_cleans_its_temp_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("FACELESS_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setattr(openwhispr, "status", lambda: {
+        "available": True, "reason": "", "id": "openwhispr",
+        "label": "test", "desktop_installed": False, "desktop_executable": "",
+        "cloud_api": "", "cloud_configured": False, "local_model": str(tmp_path),
+        "license": "test",
+    })
+    seen = {}
+
+    def fake_transcribe(path, *, language=None):
+        del language
+        seen["path"] = path
+        assert path.is_file()
+        return {"text": "Hallo Brief", "language": "de", "duration_s": 1.2}
+
+    monkeypatch.setattr(openwhispr, "transcribe", fake_transcribe)
+    studio = StudioService(
+        tmp_path / "state.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders",
+    )
+    app = build_app(db_path=tmp_path / "providers.db", studio_service=studio)
+    with TestClient(
+        app, base_url="http://127.0.0.1:8142", headers={"Origin": "http://127.0.0.1:8142"},
+    ) as client:
+        response = client.post(
+            "/api/studio/dictation/transcribe-upload",
+            files={"file": ("brief.webm", b"fake-audio", "audio/webm")},
+        )
+    assert response.status_code == 200, response.text
+    assert response.json()["dictation"]["text"] == "Hallo Brief"
+    assert seen["path"].exists() is False
 
 
 def test_openwhispr_reports_local_model_blocker(tmp_path, monkeypatch):

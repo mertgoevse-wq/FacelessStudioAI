@@ -285,7 +285,7 @@ def status() -> dict[str, Any]:
         )
         return base
     state = str(availability.get("status") or "").lower()
-    available = state == "available"
+    available = state in {"available", "installed"} or availability.get("available") is True
     base.update({
         "available": available,
         "reason": (

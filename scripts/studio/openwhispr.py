@@ -109,7 +109,7 @@ def register_dictation_routes(app: FastAPI) -> None:
     async def dictation_upload(
         request: Request, file: Annotated[UploadFile, File()],
     ) -> dict[str, Any]:
-        local_origin(request, json_post=True)
+        local_origin(request)
         if not status()["available"]:
             raise HTTPException(status_code=409, detail=status()["reason"])
         payload = await file.read(25 * 1024 * 1024 + 1)

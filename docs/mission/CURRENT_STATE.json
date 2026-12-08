@@ -489,7 +489,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "425 passed, 7 deselected (final run 08.12.2026; 69.73 s). Includes 25 ComfyUI tests, 20 narration tests, 14 production-draft tests, 22 film-stack tests and 22 neural voice tests.",
+    "full_suite": "439 passed, 7 deselected (final run 08.12.2026; 104.86 s). Includes 25 ComfyUI tests, 20 narration tests, 14 production-draft tests, film-stack, fixture HTTP, Playwright browser and optional-engine tests.",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -693,7 +693,7 @@
         "reduced-motion fallback"
       ]
     },
-    "tests": "437 passed, 7 deselected; includes fixture HTTP, real browser production, Wan2GP MCP, optional engines, shared looks and code-film tail",
+    "tests": "439 passed, 7 deselected; includes fixture HTTP, real browser production, Wan2GP MCP, optional engines, shared looks and code-film tail",
     "limitations": [
       "no human visual/listening review of the advert",
       "LTX/Wan and Wan2GP not generated; no checkpoints/model server and no CUDA",

@@ -26,8 +26,9 @@ const STORYBOARD_STYLES = {
   code: ["Render one code-based film clip per shot on the local GPU.", "Rendering code-film shots locally…", "code-film shots"],
   ltx: ["Generate one LTX-Video shot per shot through ComfyUI.", "Generating LTX-Video shots locally…", "LTX shots"],
   wan: ["Generate one Wan2.1 shot per shot through ComfyUI.", "Generating Wan2.1 shots locally…", "Wan shots"],
+  "open-generative": ["Generate one Wan2GP shot per shot through the local MCP endpoint.", "Generating Wan2GP shots locally…", "Wan2GP shots"],
 };
-const FILM_STYLES = new Set(["code", "ltx", "wan"]);
+const FILM_STYLES = new Set(["code", "ltx", "wan", "open-generative"]);
 
 export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline }) {
   const form = $("productionDraftForm");
