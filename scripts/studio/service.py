@@ -41,6 +41,7 @@ AUDIO_SUFFIXES = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 ASSET_SUFFIXES = VIDEO_SUFFIXES | AUDIO_SUFFIXES | IMAGE_SUFFIXES
 TIMELINE_HISTORY_LIMIT = 50
+MIN_CUT_FRAMES = 4
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
@@ -685,16 +686,18 @@ class StudioService:
 
     def place_narration(
         self, project_id: str, asset_id: str, expected_revision: int,
-        *, replace_asset_ids: set[str] | None = None,
+        *, replace_asset_ids: set[str] | None = None, fit_picture: bool = False,
     ) -> dict[str, Any]:
-        """Place narration on an audio track without changing picture or runtime.
+        """Place narration and align a straight-cut Studio picture to it.
 
-        The clip starts at frame zero and is trimmed to the rendered sequence
-        length, so existing cuts and the export runtime stay untouched. Track
-        creation and insertion share one history snapshot: one Undo removes
-        the whole narration placement. Every clip made from a previous
-        narration asset is removed in that same snapshot, including takes
-        restored by an Undo or split into several clips.
+        With ``fit_picture`` a storyboard of directly abutting shots without
+        transitions is retimed proportionally, so every shot keeps its order
+        and relative place while the sequence ends exactly with the voiceover.
+        Hand-edited pictures (gaps, stacked video tracks, transitions) and
+        motion shots that cannot be stretched keep their cuts, and the
+        narration is trimmed to the picture as before. One Undo restores
+        picture and audio together; a previous narration take is replaced in
+        the same snapshot.
         """
         project = self.get_project(project_id)
         asset = self._asset_row(asset_id)
@@ -708,6 +711,12 @@ class StudioService:
                 raise StudioConflict("The sequence changed. Load its latest revision and retry.")
             asset_frames = math.floor(float(asset["duration_s"]) * fps + 1e-6)
             sequence_frames = timeline.render_duration_frames() or timeline.total_frames()
+            fit: dict[str, Any] | None = None
+            fit_skipped: str | None = None
+            if fit_picture and 0 < asset_frames != sequence_frames:
+                fit, fit_skipped = self._retime_straight_cut(conn, timeline, asset_frames, fps)
+                if fit:
+                    sequence_frames = asset_frames
             duration = asset_frames if sequence_frames <= 0 else min(asset_frames, sequence_frames)
             if duration <= 0:
                 raise StudioConflict("The narration is shorter than one frame at this frame rate.")
@@ -741,11 +750,16 @@ class StudioService:
             else:
                 track_id = track["track_id"]
             clip_id = timeline.insert_clip(track_id, asset_id, 0, duration)
-            self._save(
-                conn, project_id, timeline, revision, "narrator",
+            message = (
                 f"Narration placed on the audio track (0–{duration} Frames, "
-                f"{asset_frames - duration} Frames an den Bildschnitt angepasst).",
+                f"{asset_frames - duration} Frames an den Bildschnitt angepasst)."
             )
+            if fit:
+                message = (
+                    f"Narration placed on the audio track (0–{duration} Frames). Picture retimed "
+                    f"from {fit['from_frames']} to {fit['to_frames']} Frames to match the voiceover."
+                )
+            self._save(conn, project_id, timeline, revision, "narrator", message)
         return {
             "revision": revision + 1,
             "clip_id": clip_id,
@@ -754,7 +768,64 @@ class StudioService:
             "duration_frames": duration,
             "trimmed_frames": max(0, asset_frames - duration),
             "sequence_frames": sequence_frames,
+            "fit": fit,
+            "fit_skipped": fit_skipped,
         }
+
+    def _retime_straight_cut(
+        self, conn: sqlite3.Connection, timeline: MultitrackTimelineEngine,
+        target_frames: int, fps: int,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Scale one straight-cut picture to ``target_frames`` without losing a cut.
+
+        Only a single video track whose clips start at frame zero and abut
+        exactly is retimed; transitions, gaps and stacked tracks mean the
+        picture was edited by hand and stays untouched. Every new shot keeps
+        at least ``MIN_CUT_FRAMES`` and video clips may not exceed their source.
+        """
+        if timeline.transitions:
+            return None, "The picture has a transition; its cuts stay untouched."
+        video_tracks = {
+            track_id for track_id, track in timeline.tracks.items()
+            if track["track_type"] == "video"
+        }
+        used = {clip["track_id"] for clip in timeline.clips.values()}
+        if len(used & video_tracks) != 1:
+            return None, "Only a single straight-cut picture track can follow the voiceover."
+        clips = sorted(
+            (clip for clip in timeline.clips.values() if clip["track_id"] in video_tracks),
+            key=lambda item: item["start_frame"],
+        )
+        starts: list[int] = []
+        cursor = 0
+        for clip in clips:
+            if clip["start_frame"] != cursor:
+                return None, "The picture has gaps or overlaps; its cuts stay untouched."
+            starts.append(cursor)
+            cursor += clip["duration_frames"]
+        total = cursor
+        if total <= 0 or target_frames < len(clips) * MIN_CUT_FRAMES:
+            return None, "The voiceover is too short for the number of shots."
+        cuts = [round(start * target_frames / total) for start in starts] + [target_frames]
+        for index in range(1, len(cuts) - 1):
+            cuts[index] = max(cuts[index], cuts[index - 1] + 1)
+        durations = [cuts[index + 1] - cuts[index] for index in range(len(clips))]
+        if min(durations) < MIN_CUT_FRAMES:
+            return None, "The voiceover is too short for the number of shots."
+        for clip, duration in zip(clips, durations, strict=True):
+            row = conn.execute(
+                "SELECT kind, duration_s FROM assets WHERE id = ?", (clip["asset_id"],),
+            ).fetchone()
+            if row is None:
+                return None, "The picture refers to missing media."
+            if row["kind"] != "image":
+                available = math.floor(float(row["duration_s"]) * fps + 1e-6)
+                if int(clip.get("source_in_frame", 0)) + duration > available:
+                    return None, "A motion shot is shorter than its share of the voiceover."
+        for index, (clip, duration) in enumerate(zip(clips, durations, strict=True)):
+            timeline.move_clip(clip["clip_id"], cuts[index])
+            timeline.trim_clip(clip["clip_id"], duration)
+        return {"from_frames": total, "to_frames": target_frames}, None
 
     def place_storyboard(self, project_id: str, expected_revision: int, shots: list[tuple[str, int]]) -> dict[str, int]:
         with self._lock, self._connect() as conn:

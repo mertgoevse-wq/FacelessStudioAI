@@ -3,9 +3,9 @@
    No simulated progress, no placeholder clips, no invented measurements. */
 
 import { createWorkspaces } from "./workspaces.js?v=8";
-import { createProductionDraft } from "./production-draft.js?v=11";
-import { createProductionRun } from "./production-run.js?v=4";
-import { setupComfy } from "./comfy.js?v=3";
+import { createProductionDraft } from "./production-draft.js?v=12";
+import { createProductionRun } from "./production-run.js?v=5";
+import { setupComfy } from "./comfy.js?v=4";
 
 const state = {
   project: null,
@@ -62,6 +62,10 @@ function onProjectEvent(event) {
     void reloadStoryboard(event.project_id).catch((error) => toast(error.message, true));
   } else if (event.kind === "render" && !state.rendering) {
     void loadLatestRender().catch((error) => toast(error.message, true));
+  } else if (event.kind === "comfy_image") {
+    void loadAssets().catch((error) => toast(error.message, true));
+  } else if (event.kind === "comfy_failed") {
+    toast(event.message, true);
   }
 }
 
@@ -81,6 +85,19 @@ function icon(name, cls = "i") {
   return svg;
 }
 
+function errorDetail(detail) {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((item) => {
+      if (!item || typeof item !== "object") return String(item);
+      const field = Array.isArray(item.loc) ? item.loc.filter((part) => part !== "body").join(".") : "";
+      return `${field ? `${field}: ` : ""}${item.msg || JSON.stringify(item)}`;
+    }).join(" · ");
+  }
+  if (detail && typeof detail === "object") return detail.message || JSON.stringify(detail);
+  return "";
+}
+
 async function api(path, options = {}) {
   const response = await fetch(path, {
     headers: { "Content-Type": "application/json" },
@@ -89,7 +106,7 @@ async function api(path, options = {}) {
   let payload = null;
   try { payload = await response.json(); } catch (_) { payload = null; }
   if (!response.ok) {
-    const detail = (payload && (payload.detail || payload.error)) || `HTTP ${response.status}`;
+    const detail = errorDetail(payload && (payload.detail || payload.error)) || `HTTP ${response.status}`;
     throw new Error(detail);
   }
   return payload;

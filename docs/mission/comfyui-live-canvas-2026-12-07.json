@@ -1,0 +1,36 @@
+{
+  "base": "http://127.0.0.1:8140",
+  "studio_project": "proj_01f079bb241e",
+  "comfyui": {
+    "version": "0.47.0",
+    "device": "cpu",
+    "checkpoint": "v1-5-pruned-emaonly-fp16.safetensors",
+    "queue": {
+      "running": 0,
+      "pending": 0
+    }
+  },
+  "job": {
+    "id": "81d4c6c3dd7246b5a66bb0fa3217b76b",
+    "prompt_id": "701c6b3e-2664-49c7-951c-1d8ab8b65bd4",
+    "phase": "done",
+    "project_canvas": [
+      1080,
+      1920
+    ],
+    "generated": [
+      432,
+      768
+    ],
+    "steps": 8,
+    "elapsed_s": 240.97,
+    "imported_asset": "ComfyUI image 165744.png",
+    "stored_pixels": [
+      432,
+      768
+    ],
+    "bytes": 412809
+  },
+  "wall_clock_s": 241.39,
+  "note": "Real local ComfyUI inference through the Studio job route; no external provider."
+}

@@ -67,7 +67,7 @@ def main() -> int:
         })["project"]
         job = request(client, "POST", "/api/studio/comfy/jobs", body={
             "prompt": args.prompt, "checkpoint": checkpoint,
-            "width": 512, "height": 512, "steps": args.steps,
+            "width": project["width"], "height": project["height"], "steps": args.steps,
         })["job"]
         deadline = time.monotonic() + args.timeout
         while job["phase"] not in TERMINAL:
@@ -86,6 +86,10 @@ def main() -> int:
         image = Image.open(io.BytesIO(image_response.content))
         width, height = image.size
         image.verify()
+        if [width, height] != [job["width"], job["height"]]:
+            raise SystemExit(
+                f"Studio reported {job['width']}x{job['height']} but stored {width}x{height}."
+            )
         elapsed = round(time.time() - started, 2)
         evidence = {
             "base": base,
@@ -96,7 +100,8 @@ def main() -> int:
             },
             "job": {
                 "id": job["id"], "prompt_id": job["prompt_id"], "phase": job["phase"],
-                "requested": [job["width"], job["height"]], "steps": job["steps"],
+                "project_canvas": [project["width"], project["height"]],
+                "generated": [job["width"], job["height"]], "steps": job["steps"],
                 "elapsed_s": job["elapsed_s"], "imported_asset": asset["name"],
                 "stored_pixels": [width, height], "bytes": len(image_response.content),
             },

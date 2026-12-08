@@ -34,6 +34,14 @@ CreativeML Open RAIL-M). Das Studio lief isoliert auf `127.0.0.1:8140` mit
 
 - Einzelbild über die Studio-Jobroute: 512×512, 8 Schritte, **187,52 s**,
   319.906 Bytes; gespeicherte Pixel 512×512. [Nachweis](comfyui-live-2026-12-07.json)
+- **Projektmaß-Regression:** Ein Projekt mit 1080×1920 sendet seine Maße an die
+  Jobroute; der Server klemmt sie auf **432×768**, führt den Job aus und meldet
+  dieselben Maße für Job und gespeichertes Asset. 8 Schritte, **240,97 s**,
+  412.809 Bytes. [Nachweis](comfyui-live-canvas-2026-12-07.json)
+- **Comfy-Panel, 1080×1920:** 8 Schritte, **305,79 s**, Asset 427.593 Bytes;
+  danach 1 Schritt, **64,68 s**, Asset 424.957 Bytes. Beide Jobs liefen über den
+  Seiten-Handler; nach dem Fix meldet das Panel „Image imported“, aktiviert
+  Generate wieder und lädt die Mediathek neu. [Nachweis](comfyui-ui-canvas-2026-12-07.json)
 - Agentenwerkzeug `studio.comfy_image`: 512×512, 6 Schritte, Event meldet
   **155,9 s**, Asset `asset_a97f937057b3` (425.897 Bytes).
 - Agentenwerkzeug `studio.comfy_storyboard`: 2 Shots, 432×768, 6 Schritte,
@@ -44,17 +52,33 @@ CreativeML Open RAIL-M). Das Studio lief isoliert auf `127.0.0.1:8140` mit
 - ComfyUI führte fünf Prompts aus; das Serverlog meldet 188,57/182,85/150,72/
   151,52/138,57 s. Der Lauf war CPU-only.
 
-Die Crew-Vorlage für den Storyboard-Lauf war eine Fixture-Zeile in der isolierten
-State-DB, weil dort kein Textprovider konfiguriert war. Das Modell, die Bilder,
-Animation und der Render sind echt; der Text-/Rollenlauf ist es nicht.
+**Vollständige Produktion mit Skript, Crew, ComfyUI, Narration und Render:**
+Projekt `proj_20c43df737e6`, 1080×1920, 30 fps, Skriptmodus. Fünf Rollen liefen
+über den anonymen Kilo-Free-Gateway (`kilo-auto/free`, Kosten 0): Writer,
+Researcher, Cinematographer, Sound und QA. Der ComfyUI-Storyboard-Schritt
+erzeugte **5 Bilder à 432×768** (2 Schritte), animierte sie zu 2–4-s-Clips und
+platzierte sie; SAPI erzeugte **5,6029 s Narration** aus dem gelieferten Skript.
+Die Timeline ist **420 Frames / 14,0 s** lang, die Narration passt hinein. Der
+Render ist **1080×1920, 30 fps, H.264 + AAC, 14,0 s, 1.941.393 Bytes**,
+SHA-256 `c07ef748…9432e584`; `ffprobe` bestätigt beide Streams.
+[Vollproduktions-Nachweis](comfyui-full-production-2026-12-07.json)
+
+Ein erster Versuch über Pollinations `openai-fast` brach mit **HTTP 402
+ProviderPaymentRequiredError** ab; die dokumentierte anonyme Free-Route war zum
+Laufzeitpunkt nicht verlässlich kostenlos. Der Lauf wurde nicht mit einem
+Bezahlschlüssel wiederholt. Kilo Free antwortete im Probe mit `OK`, Kosten 0,0
+und 24,469 s. Die Crew-Texte des kleinen Writer-Modells enthielten defekte
+UTF-8-Satzzeichen; das ist ein Qualitätsmangel, kein echter Providerfehler.
 
 ### Tests und Browser
 
-`tests/studio/test_comfy.py` enthält 20 Tests für Status, Queue, Jobphasen,
-Checkpoint-Grenzen, Import, Fehler und Storyboard-Aufräumen. Die volle Suite
-meldete **365 passed, 7 deselected in 94,11 s**; Ruff meldete „All checks passed“.
+`tests/studio/test_comfy.py` enthält **24 Tests** für Status, Queue, Jobphasen,
+Checkpoint-Grenzen, Projektmaß-Klemmung, Job-Cap, Launch-Port, Import, Fehler,
+Storyboard-Aufräumen und die Projekt-Sperre. Die volle Suite meldete
+**369 passed, 7 deselected in 141,75 s**; Ruff meldete „All checks passed“.
 Das getrackte Werkzeug `scripts/qa/comfy_check.py` wiederholt den echten
-Bildlauf und schreibt Version, Gerät, Checkpoint, Dauer und Pixelgröße als JSON.
+Bildlauf mit den Projektmaßen und schreibt Version, Gerät, Checkpoint, Dauer
+und Pixelgröße als JSON.
 
 Im isolierten Browser zeigte das Crew-Panel `ONLINE` mit ComfyUI 0.47.0 und cpu,
 wählte den einzigen Checkpoint automatisch, setzte die Schritte auf 8 und
@@ -65,24 +89,41 @@ Tastatureingaben erreichten die Vorschau in dieser Sitzung nicht; die
 Zustandswechsel wurden über dieselben Seiten-Handler ausgelöst, die ein Klick
 verwendet.
 
+Zwei Audit-Fixes wurden dabei live gefunden und behoben: Der Job-Poll blieb nach
+Abschluss auf „rendering“ stehen, weil die GET-Antwort aus dem Browser-Cache
+kam; alle `/api/`-Antworten tragen jetzt `Cache-Control: no-store`. Außerdem
+akzeptiert die Jobroute Projektmaße bis 4096 und führt den Job auf dem
+latentenkompatiblen 8er-Raster aus; Job und Asset melden dieselben Maße.
+Ein dritter Fix begrenzt gleichzeitige Studio-Jobs auf vier, verhindert
+parallele Storyboards pro Projekt und verweigert den Desktop-Start bei einem
+benutzerdefinierten Port.
+
 ### Grenzen
 
 - Comfy Desktop 1.2.4 ist installiert, wurde aber nie durch den Erststart-Assistenten
 eingerichtet. Der echte Lauf nutzt deshalb den separaten `.tmp`-Checkout; die
 Desktop-Exe wird nur auf ausdrücklichen Klick gestartet.
-- CPU-Inferenz ist langsam (ca. 150 s pro 432×768-Bild bei 6 Schritten). SD 1.5
-bei 6 Schritten liefert grobe Kompositionen; das ist ein echter Modelllauf, keine
-Qualitätszusage.
+- CPU-Inferenz ist langsam (ca. 60–300 s pro 432×768-Bild, je nach Schritten und
+  Last). SD 1.5 bei 1–2 Schritten liefert grobe Kompositionen; das ist ein echter
+  Modelllauf, keine Qualitätszusage.
 - Es entstehen Stillbilder mit lokaler Kamerafahrt, kein KI-Video. Ein AI-Video-
-Modell ist nicht angebunden.
-- Der automatische Komplettlauf mit freiem Textprovider, SAPI-Narration und
-`image_style=comfy` wurde nicht live ausgeführt; die Verdrahtung ist durch
-Fixtures abgedeckt.
+  Modell ist nicht angebunden.
+- Pollinations `openai-fast` antwortete live mit HTTP 402. Die dokumentierte
+  anonyme Free-Route ist damit nicht verlässlich; der Komplettlauf nutzt Kilo
+  Free. Ein Ausweichen auf Bezahlschlüssel findet nicht statt.
+- Projektmaße über 768 px längster Kante werden für ComfyUI auf ein
+  8er-Raster mit maximal 768 px geklemmt; das fertige Video wird beim Render auf
+  die Projektmaße skaliert.
+- Die Narration ist kürzer als das Bild (5,6 s in 14,0 s). Der Abgleich verhindert
+  nur, dass Sprache über das Bild hinausläuft; eine automatische Verlängerung
+  oder Umverteilung der Shots auf die Sprachdauer fehlt.
 
-**Nächster Schritt:** Comfy Desktop einmal einrichten oder `FACELESS_COMFY_URL`
-auf einen laufenden Server zeigen, dann mit einem konfigurierten freien
-Textprovider `studio.produce_video` mit `image_style=comfy` und lokaler Narration
-end-to-end messen (4–8 Shots, Zeitbudget, Ton-Bild-Abgleich).
+**Nächster Schritt:** Bei eingerichtetem Comfy Desktop oder laufendem Server mit
+höheren Schritten erneut produzieren, die Shot-Dauern automatisch an die
+SAPI-Dauer anpassen (ohne Schnitte zu zerstören) und die Crew-Qualität mit einem
+stärkeren freien Writer-Modell vergleichen. Danach den Komplettlauf aus der
+normalen Studio-Oberfläche wiederholen und den gerenderten Film im Monitor
+abspielen.
 
 Verwendete Repositories/Modelle:
 [ComfyUI](https://github.com/Comfy-Org/ComfyUI),

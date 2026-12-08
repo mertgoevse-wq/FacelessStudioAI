@@ -71,6 +71,15 @@ def build_app(
     runtime = ProviderRuntime(service, champion)
 
     app = create_app(service, runtime=runtime)
+
+    @app.middleware("http")
+    async def no_store_api(request, call_next):
+        """Polled API state must never be served from the browser cache."""
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     app.state.provider_service = service
     app.state.provider_runtime = runtime
     app.state.champion_error = champion_error

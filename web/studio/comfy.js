@@ -32,7 +32,7 @@ export function setupComfy({ $, api, onImported, getProject }) {
   function show(report) {
     reachable = Boolean(report?.reachable);
     setBadge(reachable ? "ok" : "warn", reachable ? "ONLINE" : "OFFLINE");
-    launch.dataset.available = report?.desktop_installed ? "true" : "false";
+    launch.dataset.available = report?.desktop_launch ? "true" : "false";
     const checkpoints = report?.checkpoints ?? [];
     const current = select.value;
     select.replaceChildren(
@@ -76,6 +76,7 @@ export function setupComfy({ $, api, onImported, getProject }) {
       select.replaceChildren(new Option("ComfyUI unavailable", ""));
       setBadge("warn", "OFFLINE");
       status.textContent = `ComfyUI status unavailable · ${error.message}`;
+      document.dispatchEvent(new CustomEvent("comfy-status", { detail: { reachable: false } }));
     } finally {
       controls();
     }

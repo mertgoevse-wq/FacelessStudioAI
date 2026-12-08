@@ -496,7 +496,7 @@ class ProductionDrafts:
         try:
             placement = self.studio.place_narration(
                 project_id, asset["asset_id"], revision,
-                replace_asset_ids=previous_assets,
+                replace_asset_ids=previous_assets, fit_picture=True,
             )
         except Exception:
             with suppress(StudioConflict, StudioNotFound, OSError):

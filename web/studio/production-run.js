@@ -17,6 +17,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   const usePlan = $("producePlanWriter");
   const planOptions = $("productionPlanOptions");
   const planModel = $("productionPlanModel");
+  let comfyReachable = false;
   const planNote = $("productionPlanNote");
   const brief = $("productionBrief");
   const progress = $("productionProgress");
@@ -37,16 +38,18 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     const steps = Number($("comfySteps")?.value) || 20;
     start.disabled = active || !timeline || timeline.project_id !== projectId || Boolean(timeline.clips.length)
       || brief.value.trim().length < 5 || (usePlan.checked && !planModel.value)
-      || (comfy && !checkpoint);
+      || (comfy && (!checkpoint || !comfyReachable));
     voice.disabled = active;
     scriptMode.disabled = active;
     visualStyle.disabled = active;
     usePlan.disabled = planModel.disabled = active;
     planOptions.hidden = !usePlan.checked;
     visualNote.textContent = comfy
-      ? checkpoint
-        ? `One ComfyUI image per shot with ${checkpoint} at ${steps} steps. Runs locally and can take several minutes.`
-        : "Select a ComfyUI checkpoint in the Crew panel before producing with ComfyUI."
+      ? !comfyReachable
+        ? "ComfyUI is offline. Start its local server before producing with ComfyUI."
+        : checkpoint
+          ? `One ComfyUI image per shot with ${checkpoint} at ${steps} steps. Runs locally and can take several minutes.`
+          : "Select a ComfyUI checkpoint in the Crew panel before producing with ComfyUI."
       : visualStyle.value === "cards"
         ? "Editable shot cards are placed without image generation."
         : "Illustrated motion is generated locally without a model.";
@@ -143,7 +146,10 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   });
   brief.addEventListener("input", display);
   visualStyle.addEventListener("change", display);
-  document.addEventListener("comfy-status", display);
+  document.addEventListener("comfy-status", (event) => {
+    comfyReachable = Boolean(event.detail?.reachable);
+    display();
+  });
   $("comfyCheckpoint").addEventListener("change", display);
   $("comfySteps").addEventListener("input", display);
   return {

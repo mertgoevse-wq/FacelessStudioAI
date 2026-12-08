@@ -193,6 +193,12 @@ class ProductionRuns:
                     project_id, draft_id, revision=revision, **({"text": brief} if input_mode == "script" else {}),
                 )
                 revision = placed["revision"]
+                if placed.get("fit"):
+                    self._phase(
+                        run_id, project_id, "narration",
+                        f"Picture retimed from {placed['fit']['from_frames']} to "
+                        f"{placed['fit']['to_frames']} frames to match the voiceover.",
+                    )
                 if placed["trimmed_frames"]:
                     raise StudioConflict(
                         f"Narration exceeds the picture by {placed['trimmed_frames']} frames and was trimmed. "

@@ -8,6 +8,7 @@ def test_studio_api_endpoints():
     client = TestClient(app)
 
     response = client.get("/api/studio/status")
+    assert response.headers["cache-control"] == "no-store"
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "online"

@@ -41,6 +41,10 @@ DEFAULT_BASE = "http://127.0.0.1:8188"
 MAX_PROMPT_CHARS = 2000
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
 MAX_STEPS = 60
+MAX_ACTIVE_JOBS = 4
+MAX_CANVAS_EDGE = 4096
+CHECKPOINT_ERROR = "Select an installed ComfyUI checkpoint."
+TERMINAL_PHASES = {"done", "failed", "cancelled"}
 NEGATIVE_PROMPT = "blurry, distorted, watermark, text, logo, extra limbs, deformed"
 IMAGE_SUFFIXES = {".png": ".png", ".jpg": ".jpg", ".jpeg": ".jpg", ".webp": ".webp"}
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost"}
@@ -51,8 +55,8 @@ class ImageRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     prompt: str = Field(min_length=5, max_length=MAX_PROMPT_CHARS)
     checkpoint: str = Field(min_length=1, max_length=255)
-    width: int = Field(default=512, ge=64, le=1536)
-    height: int = Field(default=512, ge=64, le=1536)
+    width: int = Field(default=512, ge=64, le=MAX_CANVAS_EDGE)
+    height: int = Field(default=512, ge=64, le=MAX_CANVAS_EDGE)
     steps: int = Field(default=20, ge=1, le=MAX_STEPS)
     seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
 
@@ -84,11 +88,15 @@ def _valid_checkpoint(name: str) -> bool:
 
 
 def canvas_size(width: int, height: int, longest: int = 768) -> tuple[int, int]:
-    """Fit a project canvas into a CPU-friendly, latent-compatible size."""
+    """Fit a project canvas into a CPU-friendly, latent-compatible size.
+
+    Never upscales, keeps both edges on the 8-pixel latent grid, caps the
+    longest edge at ``longest`` and floors the short edge at 64.
+    """
     if min(width, height) < 1:
         raise StudioConflict("The project canvas is invalid.")
     scale = min(1.0, longest / max(width, height))
-    fit = [max(64, min(1536, round(value * scale / 8) * 8)) for value in (width, height)]
+    fit = [max(64, round(value * scale / 8) * 8) for value in (width, height)]
     return fit[0], fit[1]
 
 
@@ -244,6 +252,7 @@ class ComfyService:
         self.transport = transport
         self._sleep = sleep
         self._jobs: dict[str, ComfyJob] = {}
+        self._storyboards: set[str] = set()
         self._lock = threading.Lock()
 
     # -- HTTP -------------------------------------------------------------
@@ -273,6 +282,7 @@ class ComfyService:
             "checkpoints": [],
             "queue": {"running": 0, "pending": 0},
             "desktop_installed": desktop is not None,
+            "desktop_launch": desktop is not None and self.base == DEFAULT_BASE,
             "desktop_path": str(desktop) if desktop else None,
             "models_dir": str(models_dir) if models_dir else None,
             "local_models": _local_models(models_dir),
@@ -314,15 +324,15 @@ class ComfyService:
                     "ComfyUI is running but reports no checkpoint. Put a compatible "
                     ".safetensors model into its checkpoints folder and check again."
                 )
-        elif desktop is not None:
+        elif desktop is not None and self.base == DEFAULT_BASE:
             report["hint"] = (
                 "ComfyUI Desktop is installed but its server is not reachable. "
                 "Start Comfy Desktop and wait until its local server reports ready."
             )
         else:
             report["hint"] = (
-                f"ComfyUI is not reachable on {self.base}. Start ComfyUI with "
-                "--listen 127.0.0.1 --port 8188, then check again."
+                f"ComfyUI is not reachable on {self.base}. Start a ComfyUI server on "
+                "that loopback address, then check again."
             )
         return report
 
@@ -331,10 +341,8 @@ class ComfyService:
         report = self.status()
         if not report["reachable"]:
             raise StudioConflict(report["hint"] or "ComfyUI is not reachable.")
-        if not checkpoint:
-            raise StudioConflict("Select an installed ComfyUI checkpoint.")
-        if checkpoint not in report["checkpoints"]:
-            raise StudioConflict("Select an installed ComfyUI checkpoint.")
+        if not checkpoint or checkpoint not in report["checkpoints"]:
+            raise StudioConflict(CHECKPOINT_ERROR)
         return report
 
     def launch(self) -> dict[str, Any]:
@@ -342,6 +350,12 @@ class ComfyService:
         report = self.status()
         if report["reachable"]:
             return {**report, "launched": False, "already_running": True}
+        if self.base != DEFAULT_BASE:
+            raise StudioConflict(
+                "Comfy Desktop starts its own server, but this Studio expects "
+                f"{self.base}. Start a ComfyUI server on that address or set "
+                "FACELESS_COMFY_URL=http://127.0.0.1:8188."
+            )
         executable = _desktop_path()
         if executable is None:
             raise StudioConflict(
@@ -423,7 +437,7 @@ class ComfyService:
         if len(prompt) < 5:
             raise StudioConflict("Enter an image prompt before generating.")
         if not _valid_checkpoint(request.checkpoint):
-            raise StudioConflict("Select an installed ComfyUI checkpoint.")
+            raise StudioConflict(CHECKPOINT_ERROR)
         width, height = canvas_size(request.width, request.height)
         seed = request.seed if request.seed is not None else uuid.uuid4().int % (2**32)
         started = _now_monotonic()
@@ -431,7 +445,7 @@ class ComfyService:
         with self._client(30) as client:
             checkpoints = self._checkpoints(client)
             if request.checkpoint not in checkpoints:
-                raise StudioConflict("Select an installed ComfyUI checkpoint.")
+                raise StudioConflict(CHECKPOINT_ERROR)
             try:
                 queued = client.post("/prompt", json={
                     "prompt": workflow(
@@ -531,12 +545,19 @@ class ComfyService:
             steps=steps, seed=seed,
         )
         seed_value = seed if seed is not None else uuid.uuid4().int % (2**32)
+        actual_width, actual_height = canvas_size(request.width, request.height)
         job = ComfyJob(
             id=uuid.uuid4().hex, prompt=request.prompt.strip(), checkpoint=request.checkpoint,
-            width=request.width, height=request.height, steps=request.steps, seed=seed_value,
+            width=actual_width, height=actual_height, steps=request.steps, seed=seed_value,
             label=label, project_id=project_id,
         )
         with self._lock:
+            active = sum(1 for item in self._jobs.values() if item.phase in {"queued", "running"})
+            if active >= MAX_ACTIVE_JOBS:
+                raise StudioConflict(
+                    f"ComfyUI already has {MAX_ACTIVE_JOBS} active Studio jobs. "
+                    "Wait for one to finish, then try again."
+                )
             self._prune()
             self._jobs[job.id] = job
         threading.Thread(
@@ -561,6 +582,8 @@ class ComfyService:
             )
             job.asset = result["asset"]
             job.prompt_id = result["prompt_id"]
+            job.width = result["width"]
+            job.height = result["height"]
             job.finished_at = _now()
             job.elapsed_s = round(_now_monotonic() - started, 2)
             job.stage = "done"
@@ -588,15 +611,13 @@ class ComfyService:
                 self._event(job.project_id, "comfy_failed", f"ComfyUI {job.label} failed.")
 
     def _prune(self) -> None:
-        finished = [job for job in self._jobs.values() if job.phase in {"done", "failed", "cancelled"}]
-        for job in sorted(finished, key=lambda item: item.created_at)[:max(0, len(finished) - JOB_KEEP)]:
+        """Keep only the most recent finished jobs; active jobs are counted separately."""
+        finished = sorted(
+            (job for job in self._jobs.values() if job.phase in TERMINAL_PHASES),
+            key=lambda item: item.created_at,
+        )
+        for job in finished[:max(0, len(finished) - JOB_KEEP)]:
             self._jobs.pop(job.id, None)
-        if len(self._jobs) > JOB_KEEP * 2:
-            for job in list(self._jobs.values()):
-                if job.phase in {"done", "failed", "cancelled"}:
-                    self._jobs.pop(job.id, None)
-                    if len(self._jobs) <= JOB_KEEP:
-                        break
 
     def job(self, job_id: str) -> dict[str, Any]:
         with self._lock:
@@ -642,10 +663,14 @@ class ComfyService:
         if not shots:
             raise StudioConflict("The draft has no saved shot plan.")
         if not checkpoint:
-            raise StudioConflict("Select an installed ComfyUI checkpoint.")
+            raise StudioConflict(CHECKPOINT_ERROR)
         size = _preview_size((project["width"], project["height"]))
         width, height = canvas_size(size[0], size[1])
         fps = project["fps"]
+        with self._lock:
+            if project_id in self._storyboards:
+                raise StudioConflict("A ComfyUI storyboard is already running for this project.")
+            self._storyboards.add(project_id)
         imported: list[str] = []
         assets: list[tuple[str, int]] = []
         images: list[str] = []
@@ -707,6 +732,9 @@ class ComfyService:
                 with suppress(StudioConflict, StudioNotFound, OSError):
                     self.studio.delete_asset(asset_id)
             raise
+        finally:
+            with self._lock:
+                self._storyboards.discard(project_id)
 
     # -- Events -----------------------------------------------------------
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -13,16 +14,22 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from PIL import Image
-from studio.comfy import ComfyService, base_url, register_comfy_routes, workflow
+from studio.comfy import (
+    ComfyService,
+    base_url,
+    canvas_size,
+    register_comfy_routes,
+    workflow,
+)
 from studio.control import register_control_routes
 from studio.production_drafts import ProductionDrafts, register_draft_routes
 from studio.production_run import ProductionRuns, register_production_routes
 from studio.service import StudioConflict, StudioService
 
 
-def png_bytes(color: str = "blue") -> bytes:
+def png_bytes(color: str = "blue", size: tuple[int, int] = (320, 180)) -> bytes:
     buffer = io.BytesIO()
-    Image.new("RGB", (320, 180), color).save(buffer, format="PNG")
+    Image.new("RGB", size, color).save(buffer, format="PNG")
     return buffer.getvalue()
 
 
@@ -36,7 +43,7 @@ class FakeComfy:
         self.calls: list[tuple[str, str]] = []
         self.ids: dict[str, int] = {}
         self.reads: dict[str, int] = {}
-        self.image = png_bytes()
+        self.last_size = (320, 180)
         self.reachable = True
 
     def handler(self, request: httpx.Request) -> httpx.Response:
@@ -59,7 +66,10 @@ class FakeComfy:
                 "queue_running": [[1, running, {}, {}, []]], "queue_pending": [],
             })
         if path == "/prompt":
-            self.prompts.append(json.loads(request.content))
+            payload = json.loads(request.content)
+            self.prompts.append(payload)
+            latent = payload["prompt"]["5"]["inputs"]
+            self.last_size = (latent["width"], latent["height"])
             prompt_id = str(uuid.uuid4())
             self.ids[prompt_id] = len(self.prompts)
             self.reads[prompt_id] = 0
@@ -83,7 +93,7 @@ class FakeComfy:
                 },
             })
         if path == "/view":
-            return httpx.Response(200, content=self.image)
+            return httpx.Response(200, content=png_bytes(size=self.last_size))
         return httpx.Response(404)
 
 
@@ -239,9 +249,58 @@ def test_job_route_reports_progress_and_finishes_with_an_asset(tmp_path):
     job = wait_job(client, response.json()["job"]["id"])
     assert job["phase"] == "done", job
     assert job["asset"]["kind"] == "image"
-    assert job["steps"] == 6 and job["width"] == 320 and job["height"] == 180
+    expected = canvas_size(320, 180)
+    assert job["steps"] == 6 and [job["width"], job["height"]] == list(expected)
+    assert [job["asset"]["width"], job["asset"]["height"]] == list(expected)
     assert job["elapsed_s"] is not None
     assert studio.list_assets()
+
+
+def test_project_canvas_is_clamped_to_a_generated_image(tmp_path):
+    fake = FakeComfy()
+    client, studio, _project, _comfy, _drafts = build(tmp_path, fake)
+
+    response = client.post("/api/studio/comfy/jobs", json={
+        "prompt": "a tall lantern poster", "checkpoint": "test.safetensors",
+        "width": 1080, "height": 1920, "steps": 2,
+    })
+
+    assert response.status_code == 202, response.text
+    queued = response.json()["job"]
+    assert [queued["width"], queued["height"]] == [432, 768]
+    job = wait_job(client, queued["id"])
+    assert job["phase"] == "done", job
+    assert [job["width"], job["height"]] == [432, 768]
+    assert [job["asset"]["width"], job["asset"]["height"]] == [432, 768]
+    assert fake.prompts[0]["prompt"]["5"]["inputs"]["width"] == 432
+    assert studio.list_assets()
+
+
+def test_active_job_cap_rejects_extra_work(tmp_path):
+    studio = StudioService(
+        tmp_path / "studio.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders",
+    )
+    comfy = ComfyService(studio, transport=httpx.MockTransport(lambda _request: httpx.Response(503)))
+    comfy._work = lambda _job: None
+
+    for _ in range(4):
+        comfy.submit(prompt="a lantern", checkpoint="test.safetensors", steps=1)
+    with pytest.raises(StudioConflict, match="active Studio jobs"):
+        comfy.submit(prompt="a lantern", checkpoint="test.safetensors", steps=1)
+
+
+def test_launch_refuses_a_custom_comfy_port(tmp_path):
+    studio = StudioService(
+        tmp_path / "studio.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders",
+    )
+    comfy = ComfyService(
+        studio, base="http://127.0.0.1:8199",
+        transport=httpx.MockTransport(lambda _request: httpx.Response(503)),
+    )
+
+    assert comfy.status()["desktop_launch"] is False
+    with pytest.raises(StudioConflict, match="Comfy Desktop starts"):
+        comfy.launch()
 
 
 def test_invalid_checkpoint_is_rejected_before_queueing(tmp_path):
@@ -364,7 +423,47 @@ def test_control_tools_use_comfy_for_agents(tmp_path):
         },
     })
     assert placed.status_code == 200
-    assert placed.json()["result"]["shots"] == 2
+    result = placed.json()["result"]
+    assert result["shots"] == 2
+    assert len(result["images"]) == 2
+    assert result["warnings"] == []
+
+
+def test_comfy_storyboard_serializes_per_project(tmp_path):
+    fake = FakeComfy()
+    client, _studio, project, comfy, drafts = build(tmp_path, fake)
+    draft = start_draft(client, project)
+    revision = client.get(f"/api/studio/projects/{project}/timeline").json()["revision"]
+    started, release = threading.Event(), threading.Event()
+    run_generation = comfy._run
+
+    def slow_run(*args, **kwargs):
+        started.set()
+        assert release.wait(3)
+        return run_generation(*args, **kwargs)
+
+    comfy._run = slow_run
+    failures: list[Exception] = []
+
+    def run() -> None:
+        try:
+            drafts.storyboard(
+                project, draft["id"], revision, style="comfy", comfy_checkpoint="test.safetensors",
+            )
+        except Exception as error:  # noqa: BLE001 - surface the worker failure in the assertion
+            failures.append(error)
+
+    worker = threading.Thread(target=run)
+    worker.start()
+    assert started.wait(2)
+    with pytest.raises(StudioConflict, match="already running"):
+        drafts.storyboard(
+            project, draft["id"], revision, style="comfy", comfy_checkpoint="test.safetensors",
+        )
+    release.set()
+    worker.join(10)
+    assert not failures
+    assert len(client.get(f"/api/studio/projects/{project}/timeline").json()["clips"]) == 2
 
 
 def test_one_prompt_production_uses_comfy_images(tmp_path):

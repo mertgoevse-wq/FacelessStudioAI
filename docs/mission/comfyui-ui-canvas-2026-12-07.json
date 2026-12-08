@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-07",
+  "studio": "http://127.0.0.1:8140",
+  "project": "proj_01f079bb241e",
+  "project_canvas": [1080, 1920],
+  "page": {
+    "app_version": "app.js?v=72",
+    "comfy_version": "comfy.js?v=4",
+    "badge": "ONLINE",
+    "checkpoint": "v1-5-pruned-emaonly-fp16.safetensors",
+    "steps": 8,
+    "errors": 0
+  },
+  "jobs": [
+    {
+      "id": "59ece282c6484689a9387c85dcb46e82",
+      "trigger": "Generate image from brief clicked through the page handler",
+      "steps": 8,
+      "reported_size": [432, 768],
+      "elapsed_s": 305.79,
+      "asset": "ComfyUI image 170314.png",
+      "asset_bytes": 427593,
+      "phase": "done"
+    },
+    {
+      "id": "14c898eb02d544f9bfab466298a89da0",
+      "trigger": "Generate image after the browser-cache fix",
+      "steps": 1,
+      "reported_size": [432, 768],
+      "elapsed_s": 64.68,
+      "asset": "ComfyUI image 170638.png",
+      "asset_bytes": 424957,
+      "phase": "done"
+    }
+  ],
+  "observations": [
+    "Before the fix the page sent 1080x1920 into a 1536 API limit and FastAPI returned HTTP 422; the UI displayed [object Object].",
+    "After the canvas clamp the same page request produced a 432x768 job and the API accepted 1080x1920 project dimensions.",
+    "The first UI job left the panel at 'rendering ... 297 s' after completion because the polled GET response was served from the browser cache.",
+    "After adding Cache-Control: no-store to /api/ and reloading, the panel reported 'Image imported: ComfyUI image 170638.png · 64.68 s', re-enabled Generate and refreshed the media count to 13.",
+    "Physical pointer and keyboard input did not reach the preview in this harness; state changes used the same page handlers a click invokes."
+  ],
+  "evidence": [
+    "docs/mission/comfyui-live-canvas-2026-12-07.json",
+    "docs/mission/comfyui-full-production-2026-12-07.json"
+  ]
+}

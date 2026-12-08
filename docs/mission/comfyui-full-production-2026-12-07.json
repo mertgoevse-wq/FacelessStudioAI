@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-07",
+  "studio": "http://127.0.0.1:8140",
+  "project": "proj_20c43df737e6",
+  "mode": "script",
+  "brief": "A paper lantern holds the last light. Then the street turns blue.",
+  "canvas": [1080, 1920],
+  "fps": 30,
+  "narration": true,
+  "image_style": "comfy",
+  "comfy_steps": 2,
+  "comfy_animate": true,
+  "crew": {
+    "provider": "kilo",
+    "anonymous": true,
+    "cost_status": "free",
+    "roles": [
+      {"role": "writer", "model": "liquid/lfm-3-1.7b:free", "latency_s": 34.9, "cost_status": "free"},
+      {"role": "researcher", "model": "liquid/lfm-3-1.7b:free", "latency_s": 11.9, "cost_status": "free"},
+      {"role": "cinematographer", "model": "kilo-auto/free", "latency_s": 8.5, "cost_status": "free"},
+      {"role": "sound", "model": "liquid/lfm-3-1.7b:free", "latency_s": 28.3, "cost_status": "free"},
+      {"role": "qa", "model": "kilo-auto/free", "latency_s": 14.7, "cost_status": "free"}
+    ],
+    "draft_id": "3bca8fca24ac4e0fb58ee2f23b1a0857",
+    "draft_seconds": 122.5
+  },
+  "shots": [
+    {"index": 1, "still": "ComfyUI shot 01 171540.png", "motion": "ComfyUI motion 01.mp4", "size": [432, 768], "motion_s": 2.0, "frames": 60, "bytes": 16805},
+    {"index": 2, "still": "ComfyUI shot 02 171657.png", "motion": "ComfyUI motion 02.mp4", "size": [432, 768], "motion_s": 3.0, "frames": 90, "bytes": 24996},
+    {"index": 3, "still": "ComfyUI shot 03 171818.png", "motion": "ComfyUI motion 03.mp4", "size": [432, 768], "motion_s": 2.0, "frames": 60, "bytes": 18537},
+    {"index": 4, "still": "ComfyUI shot 04 171934.png", "motion": "ComfyUI motion 04.mp4", "size": [432, 768], "motion_s": 3.0, "frames": 90, "bytes": 32017},
+    {"index": 5, "still": "ComfyUI shot 05 172049.png", "motion": "ComfyUI motion 05.mp4", "size": [432, 768], "motion_s": 4.0, "frames": 120, "bytes": 60160}
+  ],
+  "narration_asset": {
+    "name": "Narration 3bca8fca 172050771.wav",
+    "duration_s": 5.6029,
+    "duration_frames": 168,
+    "bytes": 247132,
+    "source": "Windows SAPI through the Studio narrator"
+  },
+  "timeline": {
+    "revision": 3,
+    "duration_frames": 420,
+    "duration_s": 14.0,
+    "video_clips": 5,
+    "audio_clips": 1,
+    "picture_frames": 420,
+    "narration_fits": true
+  },
+  "render": {
+    "id": "render_8bb3798c22",
+    "path": ".tmp/comfy-ui-data/renders/render_8bb3798c22.mp4",
+    "duration_s": 14.0,
+    "bytes": 1941393,
+    "sha256": "c07ef7486240c9a172fe34b47baa7ca3e82a46ff66235849d1f5c94f9432e584",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "audio": true,
+    "ffprobe_verified": true
+  },
+  "production_run": {
+    "id": "5bb7685310b64d15afbb74ed65ae984b",
+    "phase": "done",
+    "error": null
+  },
+  "provider_attempts": [
+    {
+      "provider": "pollinations",
+      "model": "openai-fast",
+      "result": "HTTP 402 ProviderPaymentRequiredError",
+      "note": "The documented anonymous free route was not reliably free at run time; the failed draft is proj_4e0635f5f3da."
+    },
+    {
+      "provider": "kilo",
+      "model": "kilo-auto/free",
+      "result": "probe answered OK with cost_status=free and cost 0.0",
+      "latency_s": 24.469,
+      "resolved_model": "nvidia/nemotron-3.5-super-vl:free"
+    }
+  ],
+  "notes": [
+    "Real local ComfyUI inference, real anonymous Kilo free crew calls, real Windows SAPI narration and real FFmpeg render.",
+    "No external image or video provider was used for the shots.",
+    "The writer output contained garbled UTF-8 punctuation but did not block the plan; this is a quality issue, not a fabricated run.",
+    "The production API was used directly; the UI shares the same production-run client and its Comfy image path was exercised separately."
+  ]
+}

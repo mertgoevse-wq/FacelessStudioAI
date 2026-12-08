@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 import wave
+from functools import partial
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -146,7 +147,7 @@ def test_narration_is_imported_placed_once_and_undoes_in_one_step(tmp_path):
     assert len(studio.timeline(project)["clips"]) == 2
 
 
-def test_narration_is_trimmed_to_preserve_the_picture_cut(tmp_path):
+def test_narration_extends_a_single_still_to_the_voiceover(tmp_path):
     studio, client, _drafts, project = build(tmp_path)
     add_picture(studio, project, tmp_path, frames=30)
     draft = run_draft(client, project)
@@ -157,11 +158,75 @@ def test_narration_is_trimmed_to_preserve_the_picture_cut(tmp_path):
         json={"revision": before["revision"], "text": "This line is deliberately longer than the cut."},
     ).json()
 
-    assert created["duration_frames"] == 30
-    assert created["trimmed_frames"] == 30
+    assert created["fit"] == {"from_frames": 30, "to_frames": 60}
+    assert created["fit_skipped"] is None
+    assert created["duration_frames"] == 60
+    assert created["trimmed_frames"] == 0
     after = studio.timeline(project)
-    assert after["duration_frames"] == before["duration_frames"] == 30
-    assert after["render_duration_frames"] == 30
+    assert after["duration_frames"] == after["render_duration_frames"] == 60
+    picture = next(item for item in after["clips"] if item["asset"]["kind"] == "image")
+    assert (picture["start_frame"], picture["duration_frames"]) == (0, 60)
+
+    undone = client.post(
+        f"/api/studio/projects/{project}/timeline/history",
+        json={"direction": "undo", "revision": after["revision"]},
+    )
+    assert undone.status_code == 200
+    restored = studio.timeline(project)
+    assert restored["duration_frames"] == 30
+    assert [(item["start_frame"], item["duration_frames"]) for item in restored["clips"]] == [(0, 30)]
+
+
+def test_narration_retimes_every_shot_of_a_straight_cut_picture(tmp_path):
+    studio, client, _drafts, project = build(tmp_path)
+    first = add_picture(studio, project, tmp_path, frames=48)
+    second_path = tmp_path / "second.png"
+    Image.new("RGB", (320, 180), "#553311").save(second_path)
+    second = studio.import_asset(second_path, "second.png")
+    track = next(item for item in studio.timeline(project)["tracks"] if item["track_type"] == "video")
+    studio.add_clip(project, track["track_id"], second["asset_id"], 48, 72)
+    draft = run_draft(client, project)
+    before = studio.timeline(project)
+
+    created = client.post(
+        f"/api/studio/projects/{project}/production-draft/{draft['id']}/narration",
+        json={"revision": before["revision"], "text": "Two shots, one two-second voiceover."},
+    ).json()
+
+    assert created["fit"] == {"from_frames": 120, "to_frames": 60}
+    assert created["trimmed_frames"] == 0
+    after = studio.timeline(project)
+    assert [item["duration_frames"] for item in after["clips"] if item["asset"]["kind"] == "image"] == [24, 36]
+    assert [item["start_frame"] for item in after["clips"] if item["asset"]["kind"] == "image"] == [0, 24]
+    assert after["duration_frames"] == 60
+    assert first["asset_id"] in {item["asset_id"] for item in after["clips"]}
+
+
+def test_narration_keeps_a_hand_edited_cut_and_trims_the_voiceover(tmp_path):
+    studio, client, _drafts, project = build(tmp_path, narrator=partial(write_wav, seconds=3.0))
+    add_picture(studio, project, tmp_path, frames=30)
+    late_path = tmp_path / "late.png"
+    Image.new("RGB", (320, 180), "#331155").save(late_path)
+    late = studio.import_asset(late_path, "late.png")
+    track = next(item for item in studio.timeline(project)["tracks"] if item["track_type"] == "video")
+    studio.add_clip(project, track["track_id"], late["asset_id"], 45, 30)
+    draft = run_draft(client, project)
+    before = studio.timeline(project)
+
+    created = client.post(
+        f"/api/studio/projects/{project}/production-draft/{draft['id']}/narration",
+        json={"revision": before["revision"], "text": "A three-second line over a gapped picture."},
+    ).json()
+
+    assert created["fit"] is None
+    assert created["fit_skipped"]
+    assert created["duration_frames"] == 75
+    assert created["trimmed_frames"] == 15
+    after = studio.timeline(project)
+    video = [(item["start_frame"], item["duration_frames"]) for item in after["clips"] if item["asset"]["kind"] == "image"]
+    audio = [(item["start_frame"], item["duration_frames"]) for item in after["clips"] if item["asset"]["kind"] == "audio"]
+    assert video == [(0, 30), (45, 30)]
+    assert audio == [(0, 75)]
 
 
 def test_narration_uses_a_free_audio_track_and_keeps_existing_sound(tmp_path):

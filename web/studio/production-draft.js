@@ -54,6 +54,7 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   const narrationNote = $("draftNarrationNote");
   let projectId = null;
   let draft = null;
+  let comfyReachable = false;
   let actionInFlight = false;
   let productionActive = false;
   let request = null;
@@ -92,16 +93,18 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
     const comfyStyle = storyboardStyle.value === "comfy";
     const comfyCheckpoint = $("comfyCheckpoint")?.value || "";
     storyboard.disabled = actionInFlight || productionActive || timeline?.project_id !== projectId
-      || Boolean(timeline?.clips.length) || (comfyStyle && !comfyCheckpoint);
+      || Boolean(timeline?.clips.length) || (comfyStyle && (!comfyCheckpoint || !comfyReachable));
     storyboardStyle.disabled = actionInFlight || productionActive
       || timeline?.project_id !== projectId || Boolean(timeline?.clips.length);
     storyboardNote.textContent = timeline?.clips.length
       ? "Render the sequence or clear the timeline to build a new storyboard."
-      : comfyStyle && !comfyCheckpoint
-        ? "Select a ComfyUI checkpoint above before generating shot images."
-        : comfyStyle
-          ? `One local image per shot with ${comfyCheckpoint} at ${Number($("comfySteps")?.value) || 20} steps, then a local camera move.`
-          : STORYBOARD_STYLES[storyboardStyle.value][0];
+      : comfyStyle && !comfyReachable
+        ? "ComfyUI is offline. Start its local server before building shot images."
+        : comfyStyle && !comfyCheckpoint
+          ? "Select a ComfyUI checkpoint above before generating shot images."
+          : comfyStyle
+            ? `One local image per shot with ${comfyCheckpoint} at ${Number($("comfySteps")?.value) || 20} steps, then a local camera move.`
+            : STORYBOARD_STYLES[storyboardStyle.value][0];
     narrationPanel.hidden = draft?.status !== "done";
     narrationText.disabled = actionInFlight;
     narrate.disabled = !projectId || actionInFlight || productionActive || draft?.status !== "done"
@@ -366,9 +369,11 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
       await refreshTimeline(id);
       const current = getTimeline();
       const seconds = (created.duration_frames / (current?.fps || timeline.fps || 30)).toFixed(2);
-      narrationStatus = created.trimmed_frames
-        ? `Narration placed 0–${seconds}s and trimmed to the picture length (${created.trimmed_frames} frames removed).`
-        : `Narration placed on the audio track 0–${seconds}s. Undo removes it in one step.`;
+      narrationStatus = created.fit
+        ? `Narration placed 0–${seconds}s. Shots retimed from ${created.fit.from_frames} to ${created.fit.to_frames} frames to match it.`
+        : created.trimmed_frames
+          ? `Narration placed 0–${seconds}s and trimmed to the picture length (${created.trimmed_frames} frames removed).`
+          : `Narration placed on the audio track 0–${seconds}s. Undo removes it in one step.`;
       narrationStatusRevision = current?.revision ?? null;
       narrationNote.textContent = narrationStatus;
       render(created.draft);
@@ -433,7 +438,10 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
   storyboard.addEventListener("click", () => void placeStoryboard());
   storyboardStyle.addEventListener("change", controls);
   parallel.addEventListener("change", renderCrew);
-  document.addEventListener("comfy-status", controls);
+  document.addEventListener("comfy-status", (event) => {
+    comfyReachable = Boolean(event.detail?.reachable);
+    controls();
+  });
   $("comfyCheckpoint").addEventListener("change", controls);
   $("comfySteps").addEventListener("input", controls);
   template.addEventListener("change", () => {
