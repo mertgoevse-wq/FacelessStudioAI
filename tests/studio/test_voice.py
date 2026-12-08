@@ -109,13 +109,15 @@ def test_catalog_models_resolve_to_installable_archives():
 def test_german_ordinals_do_not_split_the_date():
     parts = voice.split_sentences(
         "Am 3. Oktober öffnet das Studio. Der 1. Januar ist frei. "
-        "Sie wohnt in der Nr. 5. Danach ist Ruhe."
+        "Sie wohnt in der Nr. 5. Danach ist Ruhe. Das kostet 3. Mal sehen."
     )
     assert [item[0] for item in parts] == [
         "Am 3. Oktober öffnet das Studio.",
         "Der 1. Januar ist frei.",
         "Sie wohnt in der Nr. 5.",
         "Danach ist Ruhe.",
+        "Das kostet 3.",
+        "Mal sehen.",
     ]
 
 
@@ -259,20 +261,44 @@ def test_synthesize_routes_the_neural_voice_and_returns_its_engine(tmp_path, mon
 
 
 def test_automatic_narration_falls_back_to_sapi_when_the_neural_voice_fails(tmp_path, monkeypatch):
+    calls: dict[str, object] = {}
+
     def broken(*_args, **_kwargs):
         raise voice.VoiceError("The neural voice could not be loaded (RuntimeError).")
 
     def sapi(text, output, *, voice, rate):
+        calls.update(voice=voice)
         write_wav(Path(output))
 
     monkeypatch.setattr(narration.speech, "installed", lambda: [info()])
     monkeypatch.setattr(narration.speech, "synthesize", broken)
+    monkeypatch.setattr(narration, "_sapi_voice_for", lambda _text: "sapi:HKEY\\german")
     monkeypatch.setattr(narration, "_sapi_synthesize", sapi)
-    monkeypatch.setattr(narration, "_master_sapi", lambda _target: None)
+    monkeypatch.setattr(narration.speech, "master_in_place", lambda _target: None)
 
     engine = narration.synthesize("Ein Satz.", tmp_path / "take.wav")
 
     assert engine == "sapi"
+    assert calls["voice"] == "HKEY\\german", "a Piper id must never reach SAPI"
+
+
+def test_a_crashed_neural_session_becomes_a_voice_error(tmp_path, monkeypatch):
+    class BrokenEngine:
+        config = SimpleNamespace(sample_rate=22050)
+
+        def synthesize(self, _text, syn_config=None):
+            raise RuntimeError("onnx session failed")
+
+    monkeypatch.setattr(voice, "find", lambda _voice_id: info())
+    monkeypatch.setattr(voice, "_load_voice", lambda _info: BrokenEngine())
+    monkeypatch.setattr(voice, "master", lambda _source, _target: False)
+
+    try:
+        voice.synthesize("Ein Satz.", tmp_path / "take.wav", voice_id="piper:de_DE-thorsten-medium")
+    except voice.VoiceError as error:
+        assert "RuntimeError" in str(error)
+    else:
+        raise AssertionError("an engine crash must become a VoiceError for the SAPI fallback")
 
 
 def test_an_explicitly_selected_voice_does_not_silently_fall_back(tmp_path, monkeypatch):
@@ -299,7 +325,7 @@ def test_synthesize_routes_a_sapi_voice_without_its_prefix(tmp_path, monkeypatch
         write_wav(Path(output))
 
     monkeypatch.setattr(narration, "_sapi_synthesize", sapi)
-    monkeypatch.setattr(narration, "_master_sapi", lambda _target: None)
+    monkeypatch.setattr(narration.speech, "master_in_place", lambda _target: None)
 
     engine = narration.synthesize(
         "Ein Satz.", tmp_path / "take.wav", voice="sapi:HKEY\\voice", rate=170,

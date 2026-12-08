@@ -8,29 +8,43 @@ ist. Damit klingt die Sprecherspur nicht mehr wie die alte SAPI-Bibliothek,
 sondern wie ein neuronales Stimmmodell, und sie sitzt auf Broadcast-Pegel.
 
 - `scripts/studio/voice.py`: Discovery unter `models/voice` bzw.
-  `FACELESS_VOICE_DIR`, Katalog mit Qualitätsrang, satzweise Synthese mit
-  Pausen an Satzzeichen und Absätzen, leichte Tempo-Variation, zweipassiges
-  EBU-R128-Mastering auf ca. −16 LUFS (Ziel ±0,5)/48 kHz.
+  `FACELESS_VOICE_DIR`, Katalog mit Qualitätsrang (Medium, High, Emotional,
+  Eva; Englisch Lessac), satzweise Synthese mit Pausen an Satzzeichen und
+  Absätzen, leichte Tempo-Variation, zweipassiges EBU-R128-Mastering auf
+  ca. −16 LUFS (Ziel ±0,5)/48 kHz. Ein Engine-Absturz wird als `VoiceError`
+  übersetzt; gefrorene Builds lesen `models/voice` neben der EXE.
 - `scripts/studio/narration.py`: Engine-Routing (`piper:`/`sapi:`),
-  Spracherkennung für die Default-Stimme, SAPI-Fallback mit demselben Master.
-- `scripts/studio/voice_setup.py` und `requirements-voice.txt`: einmaliger
-  Download der Modelle aus dem öffentlichen sherpa-onnx-Release; Modelle
-  liegen unter `models/voice` und sind nicht im Repository.
+  Spracherkennung, eine gemeinsame SAPI-Voice-Wahl für Default und Fallback,
+  Bereinigung von Labels/Timecodes vor der Sprechertext-Ausgabe, derselbe
+  Mastering-Pfad für beide Engines.
+- `voice_setup`/`requirements-voice.txt`: Modelle inklusive
+  `de_DE-thorsten-high` und `en_US-lessac-medium` sind installiert (412 MB,
+  git-ignoriert); freier Platz auf C: 2,7 GB.
 - UI: Voice-Liste mit Engine-Kennzeichnung, „Automatic“ bleibt vorausgewählt
-  und überlässt die Sprachwahl dem Server, Statuszeile nennt die Engine. `app.js?v=73`.
-- **Echter Lauf:** Projekt `proj_b2e1932ef1cb`, derselbe deutsche Text,
-  `piper:de_DE-thorsten-medium` über den normalen Crew-Button. Take
+  und überlässt die Sprachwahl dem Server, Statuszeile nennt die Engine.
+- **Echter manueller Lauf:** Projekt `proj_b2e1932ef1cb`, derselbe deutsche
+  Text, `piper:de_DE-thorsten-medium` über den normalen Crew-Button. Take
   14,734 s/48 kHz/−16,10 LUFS; Bild 433 → 442 Frames; Render
   `render_aca9d45a8a` (1080×1920, H.264/AAC, −16,10 LUFS), im Monitor
   unmuted bis zum Ende abgespielt.
-  [Nachweis](neural-narration-2026-12-08.json)
+- **Ein-Prompt-Produktion:** Projekt `proj_3347ca591275` mit Briefing,
+  `image_style=cards`, Narration an. 5/5 Crew-Rollen, fünf Storyboard-Karten,
+  neuronale Narration automatisch, Bild 420 → 393 Frames, Render
+  `render_c1a7d671cb` (13,100 s, 1080×1920, −16,21 LUFS). Der erste Lauf
+  sprach einen Timecode, weil die Label-Bereinigung vor der
+  Timecode-Bereinigung lief; nach dem Fix wurde der Take neu erzeugt
+  (`asset_6c491118ad5c`) und neu gerendert. `render_4c590afd05` bleibt als
+  defekter Vergleich liegen.
 - **Grenzen:** Kein menschlicher Hörtest in diesem Lauf; die Belege sind
-  Messwerte und die erfolgreiche Wiedergabe. Englische Stimmen sind im
-  Katalog, aber auf diesem Rechner nicht geladen. Das −16-LUFS-Ziel wird
-  wegen der −1,5-dBTP-Grenze auf ±0,5 LU genau erreicht. `piper-tts` ist GPL-3.0
-  und bewusst optional.
-- **Nächster Schritt:** Eine zweite Stimme (weiblich/emotional) im selben
-  Projekt hören und die Default-Wahl mit einem englischen Skript prüfen.
+  Messwerte und die erfolgreiche Wiedergabe des manuellen Films. High- und
+  englische Stimme wurden synthetisiert und gemessen, aber nicht gehört. Das
+  Ein-Prompt-Video lief im nativen Browsertab nicht sauber bis `ended` (Tab
+  wurde geschlossen); die manuelle Wiedergabe oben ist der Wiedergabebeleg.
+  Das −16-LUFS-Ziel wird wegen der −1,5-dBTP-Grenze auf ±0,5 LU erreicht.
+  `piper-tts` ist GPL-3.0 und bewusst optional.
+- **Nächster Schritt:** Fünf Stimmen mit einem echten Hörurteil vergleichen
+  (Medium/High/Emotional/Eva/Lessac) und danach entscheiden, ob High der
+  Default wird.
 
 ## ComfyUI für Agenten und Produktion · 07.12.2026
 

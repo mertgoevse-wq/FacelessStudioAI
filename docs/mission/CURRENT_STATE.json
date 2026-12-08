@@ -8,7 +8,7 @@
     "external_cost_eur": 0,
     "branch": "master",
     "baseline_commit": "bc64e7a",
-    "last_stable_commit": "55d5ffe",
+    "last_stable_commit": "70e1281",
     "active_checkpoint": "neural-local-narration",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
@@ -489,7 +489,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "399 passed, 7 deselected (final run 08.12.2026; 53.45 s). Includes 25 ComfyUI tests, 18 narration tests and 20 neural voice tests (discovery/ranking, frozen path, ordinals/quotes, pacing, rate mapping, mastering chain and fallback, language choice, engine routing and fallback).",
+    "full_suite": "401 passed, 7 deselected (final run 08.12.2026; 79.46 s). Includes 25 ComfyUI tests, 19 narration tests, 14 production-draft tests and 21 neural voice tests (discovery/ranking, frozen path, ordinals/quotes/labels, pacing, rate mapping, mastering chain and fallback, language choice, engine crash and SAPI fallback, routing).",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -599,20 +599,21 @@
     "engine": "piper-tts 1.9.0 + onnxruntime 1.32.0 CPU, espeak-ng phonemes, no network at synthesis",
     "voices": [
       "piper:de_DE-thorsten-medium (default)",
+      "piper:de_DE-thorsten-high",
       "piper:de_DE-thorsten_emotional-medium",
-      "piper:de_DE-eva_k-x_low"
+      "piper:de_DE-eva_k-x_low",
+      "piper:en_US-lessac-medium"
     ],
     "catalog_only": [
-      "en_US-lessac-medium",
       "en_US-amy-medium",
       "en_GB-alan-medium"
     ],
     "pacing": "sentence-level synthesis, 170-520 ms punctuation pauses, +220 ms paragraph pauses, deterministic +/-1.4% tempo variation",
-    "mastering": "highpass 75 Hz, deesser, compressor, two-pass EBU R128 linear pass measured through the cleanup to a -16 LUFS target with a -1.5 dBTP ceiling; measured -16.1 LUFS neural and -16.5 LUFS SAPI",
-    "models": "models/voice, installed by studio.voice_setup, git-ignored",
+    "mastering": "highpass 75 Hz, deesser, compressor, two-pass EBU R128 linear pass measured through the cleanup to a -16 LUFS target with a -1.5 dBTP ceiling; measured -16.1/-16.2 LUFS neural and -16.5 LUFS SAPI",
+    "models": "models/voice, installed by studio.voice_setup, git-ignored; installed: thorsten-medium 78 MB, thorsten-high 127 MB, thorsten_emotional 91 MB, eva 38 MB, lessac 78 MB; free disk 2.7 GB",
     "evidence": "docs/mission/neural-narration-2026-12-08.json",
-    "live": "proj_b2e1932ef1cb: same German script, Automatic resolved to piper:de_DE-thorsten-medium; neural take 14.733521 s/48 kHz/-16.10 LUFS (SAPI before: 18.408 s/22.05 kHz/-20.95 LUFS); picture 433 -> 442 frames; render_aca9d45a8a 1080x1920 -16.10 LUFS; monitor played unmuted to ended=true at 14.733 s.",
-    "tests": "19 tests in tests/studio/test_voice.py; full suite count recorded under tests.full_suite",
+    "live": "proj_b2e1932ef1cb: German script, Automatic resolved to piper:de_DE-thorsten-medium; take 14.733521 s/48 kHz/-16.10 LUFS (SAPI: 18.408 s/-20.95 LUFS); picture 433 -> 442 frames; render_aca9d45a8a -16.10 LUFS, played unmuted to ended=true. One-prompt proj_3347ca591275: automatic neural narration 13.1316 s/-16.20 LUFS, picture 420 -> 393 frames, render_c1a7d671cb 13.100 s/-16.21 LUFS.",
+    "tests": "21 tests in tests/studio/test_voice.py and 19 in tests/studio/test_narration.py",
     "portable": "frozen onefile builds read models/voice next to the executable; development reads <repo>/models/voice or FACELESS_VOICE_DIR"
   }
 }

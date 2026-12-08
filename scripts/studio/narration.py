@@ -9,10 +9,7 @@ import as a WAV file.
 from __future__ import annotations
 
 import logging
-import os
 import re
-import shutil
-import tempfile
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
@@ -35,9 +32,13 @@ _LABEL = re.compile(
 )
 # Only ranges are stripped: a lone clock time can be part of the story.
 _TIMECODE = re.compile(
-    r"\[?\s*\(?\b\d{1,2}:\d{2}\s*[-–—]\s*\d{1,2}:\d{2}\)?\s*\]?\s*[-–—:]?\s*"
+    r"\[?\s*\(?\b\d{1,2}:\d{2}\s*[-–—]\s*\d{1,2}:\d{2}\)?\s*\]?\s*[-–—]?\s*"
 )
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]")
+#: Uppercase speaker labels that lost their colon with an inline timecode.
+_LEADING_LABEL = re.compile(
+    r"^[ \t]*(?:NARRATOR|VOICEOVER|VO|NARRATION)\b[ \t]*:?[ \t]*", re.MULTILINE
+)
 _VOICEOVER = re.compile(
     r"^[ \t]*(?:voice[- ]?over|narration|narrator|vo)\b[^\n:]{0,60}:[ \t]*",
     re.IGNORECASE | re.MULTILINE,
@@ -77,12 +78,16 @@ class NarrationError(RuntimeError):
 def clean_script(text: str, limit: int = MAX_NARRATION_CHARS) -> str:
     """Turn a model script into plain spoken text without losing its wording."""
     text = _CONTROL.sub("", text.replace("\ufffd", ""))
+    text = _MARKDOWN.sub("", text)
     text = text.replace("**", "").replace("__", "")
     text = _BULLETS.sub("", text)
+    # Remove timecodes before labels: a label must not stop inside "00:00".
+    text = _TIMECODE.sub(" ", text)
     text = _LABEL.sub("", text)
-    text = _TIMECODE.sub("", text)
-    text = _MARKDOWN.sub("", text)
+    text = _LEADING_LABEL.sub("", text)
+    text = re.sub(r"^[ \t]*:[ \t]*", "", text, flags=re.MULTILINE)
     text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"^[ \t]+", "", text, flags=re.MULTILINE)
     text = re.sub(r"[ \t]+(\n|$)", r"\1", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()[:limit].strip()
@@ -182,6 +187,30 @@ def available_voices() -> list[dict[str, str]]:
     return voices
 
 
+def _sapi_id(voice_id: str | None) -> str | None:
+    """Strip the ``sapi:`` prefix; leave other ids untouched."""
+    if not voice_id:
+        return None
+    return voice_id.removeprefix(SAPI_PREFIX)
+
+
+def _sapi_voice_for(text: str) -> str | None:
+    """A language-matched Windows voice, used for selection and fallback."""
+    language = detect_language(text)
+    try:
+        voices = _sapi_voices()
+    except NarrationError:
+        return None
+    match = next(
+        (
+            item for item in voices
+            if language and item["language"].lower().replace("_", "-").startswith(language)
+        ),
+        None,
+    )
+    return (match or voices[0])["id"] if voices else None
+
+
 def default_voice(text: str = "") -> str | None:
     """Pick the best installed voice for the script's language."""
     language = detect_language(text)
@@ -191,28 +220,11 @@ def default_voice(text: str = "") -> str | None:
         if match is not None:
             return match.id
         if language:
-            try:
-                sapi = next(
-                    (
-                        item for item in _sapi_voices()
-                        if item["language"].lower().replace("_", "-").startswith(language)
-                    ),
-                    None,
-                )
-            except NarrationError:
-                sapi = None
+            sapi = _sapi_voice_for(text)
             if sapi is not None:
-                return sapi["id"]
+                return sapi
         return installed[0].id
-    try:
-        voices = _sapi_voices()
-    except NarrationError:
-        return None
-    match = next(
-        (item for item in voices if language and item["language"].startswith(language)),
-        None,
-    )
-    return (match or voices[0])["id"] if voices else None
+    return _sapi_voice_for(text)
 
 
 def _sapi_synthesize(text: str, output: str | Path, *, voice: str | None, rate: int) -> None:
@@ -247,21 +259,6 @@ def _sapi_synthesize(text: str, output: str | Path, *, voice: str | None, rate: 
                 com.CoUninitialize()
 
 
-def _master_sapi(target: Path) -> None:
-    """Give SAPI the same cleanup as a neural take; keep it if FFmpeg fails."""
-    if not shutil.which("ffmpeg"):
-        return
-    with tempfile.NamedTemporaryFile(
-        prefix="fs_master_", suffix=".wav", dir=target.parent, delete=False,
-    ) as handle:
-        mastered = Path(handle.name)
-    try:
-        if speech.master(target, mastered):
-            os.replace(mastered, target)
-    finally:
-        mastered.unlink(missing_ok=True)
-
-
 def synthesize(
     text: str,
     output: str | Path,
@@ -290,9 +287,15 @@ def synthesize(
                 raise NarrationError(str(error)) from error
             LOGGER.warning("Automatic neural narration failed; using SAPI: %s", error)
     if engine == "sapi":
-        sapi_voice = chosen[len(SAPI_PREFIX):] if chosen.startswith(SAPI_PREFIX) else chosen or None
+        if chosen.startswith(speech.VOICE_PREFIX):
+            # A failed neural voice must never be handed to SAPI as an id.
+            sapi_voice = _sapi_id(_sapi_voice_for(script))
+        elif chosen.startswith(SAPI_PREFIX):
+            sapi_voice = _sapi_id(chosen)
+        else:
+            sapi_voice = chosen or _sapi_id(_sapi_voice_for(script))
         _sapi_synthesize(script, target, voice=sapi_voice, rate=rate)
-        _master_sapi(target)
+        speech.master_in_place(target)
     if not target.is_file() or target.stat().st_size <= 1024:
         raise NarrationError("Local narration produced no usable audio on this machine.")
     return engine

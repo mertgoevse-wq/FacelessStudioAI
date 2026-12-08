@@ -19,9 +19,10 @@ ausgeführten Läufen.
   22.050 Hz und −20,95 LUFS / −1,96 dBTP (LRA 1,3); die neurale Aufnahme
   hat 48 kHz, LRA 2,0 und nutzt ein neuronales Stimmmodell statt der
   SAPI-Klangbibliothek.
-- **UI:** `GET /api/studio/narration/voices` liefert drei deutsche neurale
-  Stimmen plus zwei SAPI-Stimmen; `default` ist `piper:de_DE-thorsten-medium`; die Oberfläche bleibt auf
-  „Automatic“, damit der Server die Stimme je Skriptsprache wählt.
+- **UI:** `GET /api/studio/narration/voices` liefert fünf installierte neurale
+  Stimmen (vier Deutsch, eine Englisch) plus zwei SAPI-Stimmen. Die Oberfläche
+  bleibt auf „Automatic“, damit der Server die Stimme je Skriptsprache wählt;
+  ein englisches Skript löste im direkten Aufruf `piper:en_US-lessac-medium` auf.
   Der Button „Replace local narration“ im Crew-Panel löste
   `POST .../narration` aus (HTTP 201); die Statuszeile meldete
   „Narration placed 0–14.73s (neural voice). Shots retimed from 433 to
@@ -36,11 +37,37 @@ ausgeführten Läufen.
   288 präsentierte Videoframes, 0 verworfen. Der Browser-Tab war im
   Hintergrund (`visibility=hidden`), daher wurde `play()` nach einem
   fokussierten Klick auf den Monitor direkt aufgerufen.
-- **Tests:** 19 neue Tests in `tests/studio/test_voice.py` (Voice-Discovery,
+- **Ein-Prompt-Produktion:** Projekt `proj_3347ca591275` („Hafenlicht
+  Kurzfilm“), Briefing ohne Vorlage, `image_style=cards`, Narration an. Die
+  Crew lieferte 5/5 Rollen, das Bild bekam fünf Storyboard-Karten, die
+  Narration kam automatisch als neurale Stimme (`piper`), das Bild wurde von
+  420 auf 393 Frames retimed und der Render lief durch. Der erste Render
+  `render_4c590afd05` sprach jedoch einen Timecode („00–0:02)“) an, weil die
+  Label-Bereinigung vor der Timecode-Bereinigung lief. Nach dem Fix wurde der
+  Take mit dem bereinigten Writer-Text neu erzeugt (`asset_6c491118ad5c`,
+  13,1316 s, 48 kHz, −16,20 LUFS, −1,50 dBTP) und neu gerendert:
+  `render_c1a7d671cb`, 1080×1920 H.264/AAC 48 kHz stereo, 13,100 s,
+  440.192 Bytes, SHA256
+  `7cdcf4afdb6ea8c532d59fd4d0cf7526cd9e1e2082a1240a206f594dfd28ff71`,
+  gemessen **−16,21 LUFS / −4,51 dBTP**. Der defekte erste Render bleibt als
+  Vergleichsdatei liegen und wird nicht als Ergebnis gewertet.
+- **A/B der Spuren:** Der alte SAPI-Film `render_b7870d660e.mp4` (18,4 s) und
+  die neue neurale Fassung `render_aca9d45a8a.mp4` (14,733 s) liegen beide im
+  Render-Ordner; die Pegel- und Dauerwerte sind gemessen, ein Hörurteil gab es
+  in diesem Lauf nicht.
+- **Fallback-Härtung:** Ein Absturz der Neural-Engine (`RuntimeError`) wird als
+  `VoiceError` weitergereicht und löst bei „Automatic“ den SAPI-Fallback aus;
+  dabei wird nie eine `piper:`-ID an SAPI gegeben, sondern die
+  sprachpassende SAPI-Stimme (`_sapi_voice_for`). Beide Fälle sind durch Tests
+  abgedeckt (Engine-Crash, SAPI-Voice-Argument).
+- **Tests:** 21 Tests in `tests/studio/test_voice.py` (Voice-Discovery,
   Qualitätsreihenfolge, fehlende Engine, Satztrennung inkl. „z. B.“, „3.
-  Oktober“, „Nr. 5.“ und schließenden Anführungszeichen, Rate-Mapping, Pacing,
-  Mastering-Kette und -Fallback, Sprachwahl, automatischer SAPI-Fallback,
-  ausdrücklich gewählte Stimme ohne stillen Fallback, Routing).
+  Oktober“, „3. Mal sehen“, „Nr. 5.“ und schließenden Anführungszeichen,
+  Rate-Mapping, Pacing, Mastering-Kette und -Fallback, Sprachwahl,
+  automatischer SAPI-Fallback mit echter SAPI-ID, ausdrücklich gewählte Stimme
+  ohne stillen Fallback, Engine-Crash als `VoiceError`, Routing) und 19 Tests
+  in `tests/studio/test_narration.py` inklusive Label-plus-Timecode und
+  fetten Labels. Volle Suite: **401 passed, 7 deselected in 79,46 s**.
   [Nachweis](neural-narration-2026-12-08.json)
 
 ## Sprechertext, SAPI-Narration und MCP-Modell-Turn — 06.12.2026

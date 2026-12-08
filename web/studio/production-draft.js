@@ -73,7 +73,7 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
       return "Windows SAPI reads this script locally and places the mastered WAV on the audio track.";
     }
     return neuralVoices
-      ? "Automatic picks the best local neural voice for the script language, then FFmpeg masters the take to broadcast level. No provider is called."
+      ? "Automatic picks the best installed voice for the script language (neural when one is available), then FFmpeg masters the take to broadcast level. No provider is called."
       : "Windows SAPI reads this script locally and places it on the audio track.";
   }
   let flowShots = null;

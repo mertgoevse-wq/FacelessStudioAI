@@ -214,6 +214,7 @@ class NarrateDraft(NoArguments):
 
 class NarrationResult(BaseModel):
     text: str
+    engine: str = "local"
     asset: dict[str, Any]
     clip_id: str
     track_id: str

@@ -43,12 +43,16 @@ CATALOG: dict[str, dict[str, Any]] = {
         "name": "Thorsten", "language": "de", "gender": "m", "rank": 1,
         "note": "ruhig und warm, 22 kHz",
     },
+    "de_DE-thorsten-high": {
+        "name": "Thorsten High", "language": "de", "gender": "m", "rank": 2,
+        "note": "hochauflösend, 22 kHz",
+    },
     "de_DE-thorsten_emotional-medium": {
-        "name": "Thorsten Emotional", "language": "de", "gender": "m", "rank": 2,
+        "name": "Thorsten Emotional", "language": "de", "gender": "m", "rank": 3,
         "note": "ausdrucksstark, mehrere Sprecher, 22 kHz",
     },
     "de_DE-eva_k-x_low": {
-        "name": "Eva", "language": "de", "gender": "f", "rank": 3,
+        "name": "Eva", "language": "de", "gender": "f", "rank": 4,
         "note": "weiblich, kompakt und schnell, 16 kHz",
     },
     "en_US-lessac-medium": {
@@ -86,7 +90,7 @@ _ORDINAL_HEADS = {
     "januar", "februar", "märz", "april", "mai", "juni", "juli", "august",
     "september", "oktober", "november", "dezember", "montag", "dienstag",
     "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "tag", "tage",
-    "tagen", "uhr", "mal",
+    "tagen", "uhr",
 }
 _PRE_CHAIN = (
     "highpass=f=75,deesser=i=0.35,"
@@ -387,8 +391,31 @@ def master(source: Path, target: Path) -> bool:
     return target.is_file() and target.stat().st_size > 1024
 
 
+def master_in_place(path: str | Path) -> None:
+    """Master a WAV in place; keep the original when FFmpeg is unavailable."""
+    target = Path(path)
+    with tempfile.NamedTemporaryFile(
+        prefix="fs_master_", suffix=".wav", dir=target.parent, delete=False,
+    ) as handle:
+        mastered = Path(handle.name)
+    try:
+        if master(target, mastered):
+            os.replace(mastered, target)
+    finally:
+        mastered.unlink(missing_ok=True)
+
+
 def synthesize(text: str, output: str | Path, *, voice_id: str, rate: int = DEFAULT_RATE) -> None:
-    """Render ``text`` with an installed neural voice into ``output``."""
+    """Render ``text``, translating engine faults into ``VoiceError``."""
+    try:
+        _synthesize(text, output, voice_id=voice_id, rate=rate)
+    except VoiceError:
+        raise
+    except Exception as error:
+        raise VoiceError(f"Neural narration failed ({type(error).__name__}).") from error
+
+
+def _synthesize(text: str, output: str | Path, *, voice_id: str, rate: int) -> None:
     info = find(voice_id)
     parts = split_sentences(text)
     if not parts:

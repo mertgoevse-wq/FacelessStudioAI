@@ -102,7 +102,8 @@ class NarrationRequest(BaseModel):
 class ProductionDrafts:
     def __init__(
         self, studio: StudioService, runtime: ProviderRuntime,
-        *, narrator: Callable[..., None] | None = None, comfy: ComfyService | None = None,
+        *, narrator: Callable[..., str | None] | None = None,
+        comfy: ComfyService | None = None,
     ) -> None:
         self.studio = studio
         self.runtime = runtime
@@ -578,11 +579,7 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
         except NarrationError as error:
             raise StudioConflict(str(error)) from error
         neural = any(item.get("engine") == "piper" for item in voices)
-        preferred = narration_service.default_voice()
-        ids = {item["id"] for item in voices}
-        if preferred not in ids:
-            preferred = next((item["id"] for item in voices if item.get("engine") == "piper"), None)
-        return {"voices": voices, "default": preferred, "neural": neural}
+        return {"voices": voices, "neural": neural}
 
     @app.get("/api/studio/projects/{project_id}/production-draft")
     def latest(project_id: str, request: Request) -> dict[str, Any]:

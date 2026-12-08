@@ -54,7 +54,10 @@
     "fps": 30,
     "frames_before": 433,
     "frames_after": 442,
-    "fit": {"from_frames": 433, "to_frames": 442},
+    "fit": {
+      "from_frames": 433,
+      "to_frames": 442
+    },
     "fit_skipped": null,
     "trimmed_frames": 0,
     "audio_clip_id": "e84b1b75-ab40-44ef-9426-91c660ecc159"
@@ -101,12 +104,88 @@
     "audio_mastered_to_broadcast_level_within_0_5_lu": true,
     "audio_and_video_same_duration": true,
     "monitor_played_to_end": true,
-    "no_network_during_synthesis": true
+    "no_network_during_synthesis": true,
+    "english_script_resolves_neural": true,
+    "one_prompt_production_completed": true,
+    "spoken_text_contains_no_timecode": true,
+    "automatic_fallback_survives_engine_crash": true
   },
   "not_verified": [
-    "No human listening test was possible; the evidence is objective measurement (sample rate, loudness, true peak, duration) plus successful end-to-end playback.",
+    "No human listening test was possible; the evidence is objective measurement (sample rate, loudness, true peak, duration) plus successful playback of the manual take.",
+    "The high German voice and the English voice were synthesized and measured, but not listened to.",
+    "The one-prompt film's native browser tab looped instead of reporting ended=true; its playback was not verified to the end.",
     "The output was not compared against a paid neural voice or a human recording.",
-    "Only German Piper voices were exercised live; English voices are listed in the installer catalog but were not downloaded on this machine.",
     "The -16 LUFS target is met within 0.5 LU, not exactly; loudnorm's -1.5 dBTP limiter caps the achievable gain on dense SAPI speech."
-  ]
+  ],
+  "mastering_target": "-16 LUFS with a -1.5 dBTP ceiling; measured within 0.5 LU because the true-peak limiter caps gain on dense speech",
+  "voices": {
+    "installed": [
+      "piper:de_DE-thorsten-medium",
+      "piper:de_DE-thorsten-high",
+      "piper:de_DE-thorsten_emotional-medium",
+      "piper:de_DE-eva_k-x_low",
+      "piper:en_US-lessac-medium"
+    ],
+    "english_automatic_resolution": "piper:en_US-lessac-medium",
+    "english_check": {
+      "duration_s": 3.529708,
+      "sample_rate": 48000,
+      "integrated_lufs": -16.29,
+      "true_peak_db": -1.5
+    },
+    "high_check": {
+      "duration_s": 3.808354,
+      "sample_rate": 48000,
+      "integrated_lufs": -16.43,
+      "true_peak_db": -1.5
+    },
+    "model_bytes": 412000000,
+    "free_disk_gb": 2.7
+  },
+  "one_prompt": {
+    "project_id": "proj_3347ca591275",
+    "title": "Hafenlicht Kurzfilm",
+    "draft_id": "24ca888fc89f4ae28cbc0827c177ddac",
+    "request": {
+      "narration": true,
+      "image_style": "cards",
+      "input_mode": "brief"
+    },
+    "accepted": {
+      "asset_id": "asset_6c491118ad5c",
+      "text": "Stille Hafenabende erzählen mehr als Worte. Laternen spiegeln sich im Wasser. Ein letztes Boot zieht vorbei. Über den Dächern wird das Licht weicher. Ruhig. Warm. Ohne Worte.",
+      "duration_s": 13.131625,
+      "sample_rate": 48000,
+      "integrated_lufs": -16.2,
+      "true_peak_db": -1.5,
+      "sha256": "5b1bf84db543b3b527b2bad678c4d943bd2e01e50fd4deaa410db32298236a0d",
+      "timeline_revision": 6,
+      "frames": 393,
+      "engine": "piper",
+      "render": {
+        "id": "render_c1a7d671cb",
+        "duration_s": 13.1,
+        "bytes": 440192,
+        "integrated_lufs": -16.21,
+        "true_peak_db": -4.51,
+        "sha256": "7cdcf4afdb6ea8c532d59fd4d0cf7526cd9e1e2082a1240a206f594dfd28ff71"
+      }
+    },
+    "superseded": {
+      "render_id": "render_4c590afd05",
+      "duration_s": 12.333,
+      "reason": "The first narration spoke a leftover timecode (00-0:02)) because label cleanup ran before timecode cleanup; fixed and re-rendered."
+    },
+    "browser": "The native mp4 tab played but looped/reset instead of reporting ended=true; playback to end was verified on the manual take instead."
+  },
+  "comparison": {
+    "sapi_render": "/studio-media/render_b7870d660e.mp4 (18.4 s, SAPI Hedda)",
+    "neural_render": "/studio-media/render_aca9d45a8a.mp4 (14.733 s, Thorsten medium)",
+    "method": "Same machine, same project; measured, not judged by ear."
+  },
+  "fallback": {
+    "engine_crash": "RuntimeError inside piper becomes VoiceError and falls back to SAPI for automatic requests",
+    "sapi_voice": "The fallback resolves a language-matched SAPI voice; a piper: id is never passed to SAPI",
+    "tests": "tests/studio/test_voice.py::test_a_crashed_neural_session_becomes_a_voice_error and test_automatic_narration_falls_back_to_sapi_when_the_neural_voice_fails"
+  }
 }

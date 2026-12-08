@@ -100,7 +100,7 @@ def test_narration_voice_catalog_route(tmp_path, monkeypatch):
     payload = response.json()
     assert payload["voices"] == [{"id": "voice-id", "name": "Test voice"}]
     assert payload["neural"] is False
-    assert payload["default"] is None
+    assert "default" not in payload
 
 
 def test_automatic_production_does_not_render_truncated_narration():

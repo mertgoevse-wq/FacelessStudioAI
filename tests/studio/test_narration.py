@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from studio.api import register_studio_routes
 from studio.control import register_control_routes
-from studio.narration import NarrationError, narrator_text
+from studio.narration import NarrationError, clean_script, narrator_text
 from studio.production_drafts import ProductionDrafts, register_draft_routes
 from studio.service import StudioService
 
@@ -95,6 +95,14 @@ def test_narrator_text_falls_back_to_the_whole_script_and_cleans_timecodes():
         "[0:00-0:04] Warm light.\n[0:04-0:08] A loaf.\udc9d"
     )}]}
     assert narrator_text(draft) == "Warm light.\nA loaf."
+
+
+def test_clean_script_removes_a_labeled_timecode_before_the_label():
+    text = clean_script("NARRATOR (00:00\u20130:02): Stille Hafenabende.")
+    bold = clean_script("**Opening Hook (0:00\u20130:02):** Stille Hafenabende.")
+
+    assert text == "Stille Hafenabende."
+    assert bold == "Stille Hafenabende."
 
 
 def test_narration_is_imported_placed_once_and_undoes_in_one_step(tmp_path):
