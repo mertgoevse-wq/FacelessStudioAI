@@ -19,7 +19,6 @@ from typing import Any
 import httpx
 from fastapi import FastAPI, Request
 from integrations.local_request import local_origin
-from pydantic import BaseModel, ConfigDict, Field
 from studio import code_film
 from studio.comfy import ComfyService
 from studio.film_style import catalog as look_catalog
@@ -422,29 +421,8 @@ class ComfyVideoService:
             self.studio._event(conn, project_id, "film_engine", kind, message)
 
 
-class FilmGenerateRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-    engine: str = Field(pattern=r"^(ltx|wan)$")
-    prompt: str = Field(min_length=5, max_length=MAX_PROMPT_CHARS)
-    negative: str = Field(default="", max_length=MAX_PROMPT_CHARS)
-    width: int = Field(default=768, ge=64, le=7680)
-    height: int = Field(default=768, ge=64, le=4320)
-    seconds: float = Field(default=4.0, ge=1.0, le=12.0)
-    seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
-
-
 def register_film_routes(app: FastAPI, video: ComfyVideoService) -> None:
     @app.get("/api/studio/film/engines")
     def engines(request: Request) -> dict[str, Any]:
         local_origin(request)
         return {"engines": video.status(), "looks": look_catalog()}
-
-    @app.post("/api/studio/film/generate", status_code=201)
-    def generate(body: FilmGenerateRequest, request: Request) -> dict[str, Any]:
-        local_origin(request, json_post=True)
-        result = video.generate(
-            engine=body.engine, prompt=body.prompt, negative=body.negative,
-            width=body.width, height=body.height, seconds=body.seconds,
-            fps=24, seed=body.seed,
-        )
-        return {"asset": result["asset"], "prompt_id": result["prompt_id"], "elapsed_s": result["elapsed_s"]}

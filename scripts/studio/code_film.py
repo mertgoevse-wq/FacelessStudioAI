@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -23,6 +24,9 @@ from typing import Any
 from studio.film_style import shot_prompts
 from studio.service import StudioConflict, StudioNotFound, StudioService
 from studio.storyboard import storyboard_shots
+
+_ACTIVE: set[str] = set()
+_ACTIVE_LOCK = threading.Lock()
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ENGINE_DIR = PROJECT_ROOT / "vendor" / "higgsfield-video-engineer" / "skills" / "code-based-films" / "engine"
@@ -270,6 +274,38 @@ def _encode_shot(
 
 
 def render_storyboard(
+    studio: StudioService,
+    project_id: str,
+    shot_plan: str,
+    revision: int,
+    *,
+    width: int,
+    height: int,
+    fps: int,
+    look: str,
+    quality_key: str = "preview",
+    seed: int = 2026,
+    palette: list[str] | None = None,
+    label: str = "Code film",
+    on_event: Callable[[str, str], None] | None = None,
+) -> dict[str, Any]:
+    """Run one code-film render per project at a time."""
+    with _ACTIVE_LOCK:
+        if project_id in _ACTIVE:
+            raise StudioConflict("A code film is already rendering for this project.")
+        _ACTIVE.add(project_id)
+    try:
+        return _render_storyboard(
+            studio, project_id, shot_plan, revision, width=width, height=height,
+            fps=fps, look=look, quality_key=quality_key, seed=seed, palette=palette,
+            label=label, on_event=on_event,
+        )
+    finally:
+        with _ACTIVE_LOCK:
+            _ACTIVE.discard(project_id)
+
+
+def _render_storyboard(
     studio: StudioService,
     project_id: str,
     shot_plan: str,

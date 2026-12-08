@@ -489,7 +489,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "423 passed, 7 deselected (final run 08.12.2026; 69.07 s). Includes 25 ComfyUI tests, 20 narration tests, 14 production-draft tests, 20 film-stack tests and 22 neural voice tests.",
+    "full_suite": "425 passed, 7 deselected (final run 08.12.2026; 69.73 s). Includes 25 ComfyUI tests, 20 narration tests, 14 production-draft tests, 22 film-stack tests and 22 neural voice tests.",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -512,7 +512,7 @@
     "narration_live_trim": "PASS: 74-word MCP take, asset 33.3002 s, 450-frame placement, 549 frames trimmed, picture 4/450 unchanged.",
     "mcp_default_turn": "PASS: no max_tokens supplied, advertised default 512, NVIDIA NIM PONG, cost free, 2.986 s.",
     "narration_earlier_take": "PASS: Professional event stream; external placement without reload; UI redo/undo to earlier take without reload; clip_id null for off-timeline latest take.",
-    "film_stack": "20 tests: engine graph schemas, prompt model layer, code-film spec, QC scan-failure warning, media filter, draft dispatch (code and LTX), run provenance, two-start lease rejection, audio and API truthfulness."
+    "film_stack": "22 tests: engine graph schemas, prompt model layer, code-film spec, QC scan-failure warning, media filter, draft dispatch (code and LTX), run provenance, two-start lease rejection, fresh render window, per-project code-film guard, audio and API truthfulness."
   },
   "open_limitations": [
     "Real generative video, 4K, character continuity, music not implemented",
@@ -692,7 +692,7 @@
         "reduced-motion fallback"
       ]
     },
-    "tests": "20 new film-stack tests; full suite 423 passed, 7 deselected (69.07 s)",
+    "tests": "22 new film-stack tests; full suite 425 passed, 7 deselected (69.73 s)",
     "limitations": [
       "no human visual/listening review",
       "LTX/Wan not generated live",

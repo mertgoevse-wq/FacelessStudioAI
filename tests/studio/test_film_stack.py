@@ -122,6 +122,28 @@ def test_comfy_media_finder_skips_preview_images():
     assert [item["filename"] for item in found] == ["out.mp4"]
 
 
+def test_code_film_rejects_a_second_render_for_the_same_project(monkeypatch):
+    started, release = threading.Event(), threading.Event()
+
+    def blocked(*_args, **_kwargs):
+        started.set()
+        release.wait(2)
+        return {"revision": 1}
+
+    monkeypatch.setattr(code_film, "_render_storyboard", blocked)
+    kwargs = {
+        "studio": Mock(), "project_id": "project", "shot_plan": "Shot 01: A paper lighthouse.",
+        "revision": 1, "width": 640, "height": 360, "fps": 12, "look": "paper-diorama",
+    }
+    worker = threading.Thread(target=code_film.render_storyboard, kwargs=kwargs)
+    worker.start()
+    assert started.wait(2)
+    with pytest.raises(StudioConflict, match="already rendering"):
+        code_film.render_storyboard(**kwargs)
+    release.set()
+    worker.join(2)
+
+
 def test_draft_storyboard_dispatches_code_film(monkeypatch):
     studio = Mock()
     studio.get_project.return_value = {"width": 640, "height": 360, "fps": 12}
@@ -255,7 +277,7 @@ def test_code_film_spec_keeps_the_sequence_lock():
     assert spec["shots"][0]["source"] == "A paper lighthouse."
 
 
-def test_production_dispatches_code_film_with_look_and_quality(monkeypatch):
+def test_production_routes_code_film_with_look_and_quality(monkeypatch):
     studio = Mock()
     studio.get_project.return_value = {"width": 1920, "height": 1080, "fps": 30}
     studio.start_render.return_value = {"id": "render-1"}
@@ -281,6 +303,34 @@ def test_production_dispatches_code_film_with_look_and_quality(monkeypatch):
     assert kwargs["film_quality"] == "standard"
     assert callable(kwargs["on_event"])
     studio.start_render.assert_called_once()
+
+
+def test_worker_gets_a_fresh_render_window_after_a_long_storyboard(monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr("studio.production_run.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("studio.production_run.time.sleep", lambda _seconds: None)
+    studio = Mock()
+    studio.start_render.return_value = {"id": "render-1"}
+    studio.get_render.return_value = {"status": "done", "path": None}
+    drafts = Mock(studio=studio)
+    drafts.start.return_value = {"id": "draft"}
+    drafts.latest.return_value = {
+        "id": "draft", "status": "done",
+        "results": [{"role": "cinematographer", "text": "Shot 01: A paper lighthouse."}],
+    }
+
+    def long_storyboard(*_args, **_kwargs):
+        now[0] += 2000
+        return {"revision": 2}
+
+    drafts.storyboard.side_effect = long_storyboard
+    runs = ProductionRuns(drafts)
+    runs._phase = Mock()
+
+    runs._worker("run", "project", "A short film", 1, False, None, image_style="code")
+
+    assert runs._phase.call_args.args[2] == "done"
+    studio.get_render.assert_called_once_with("render-1")
 
 
 def test_start_persists_engine_look_quality_and_seed(tmp_path):
@@ -351,7 +401,7 @@ def test_qc_failure_does_not_fail_a_finished_render(monkeypatch):
     assert "could not run" in runs._phase.call_args.args[3]
 
 
-def test_production_dispatches_ltx_to_the_comfy_video_service():
+def test_production_routes_ltx_with_look():
     studio = Mock()
     studio.get_project.return_value = {"width": 768, "height": 432, "fps": 24}
     studio.start_render.return_value = {"id": "render-1"}

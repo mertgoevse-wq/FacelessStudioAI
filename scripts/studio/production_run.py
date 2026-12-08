@@ -280,6 +280,9 @@ class ProductionRuns:
             render = self.studio.start_render(project_id, expected_revision=revision)
             render_id = render["id"]
             self._phase(run_id, project_id, "render", "Rendering the assembled film.", render_id=render_id)
+            # The storyboard or narration may have consumed the whole original
+            # crew window; the render gets its own lease window after that work.
+            deadline = time.monotonic() + LEASE_SECONDS
             while time.monotonic() < deadline:
                 render = self.studio.get_render(render_id)
                 if render["status"] in {"done", "failed"}:

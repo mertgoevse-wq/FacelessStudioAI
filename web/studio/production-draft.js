@@ -104,8 +104,14 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
 
   function loadFilmEngines() {
     if (filmEngineRequest) return filmEngineRequest;
-    filmEngineRequest = api("/api/studio/film/engines").then(({ engines }) => {
+    filmEngineRequest = api("/api/studio/film/engines").then(({ engines, looks }) => {
       filmEngines = engines || [];
+      const selected = storyboardLook.value;
+      if (looks?.length) {
+        storyboardLook.replaceChildren(...looks.map((item) =>
+          new Option(`${item.label}: ${item.summary}`, item.key)));
+        if (looks.some((item) => item.key === selected)) storyboardLook.value = selected;
+      }
       filmEngineError = false;
     }).catch(() => {
       filmEngines = [];

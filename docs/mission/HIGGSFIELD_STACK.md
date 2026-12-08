@@ -99,7 +99,12 @@ enthält `qc`; Engine, Look, Qualität und Seed werden mit dem Lauf
 persistiert; die Run-API liefert sie nach einem Reload, und die Crew-Ansicht
 liest sie statt nur der aktuellen Select-Werte. Ein vollständiger
 UI-Produktionslauf mit Reload ist noch nicht durchgespielt. Der separate
-**Build storyboard**-Pfad kann dieselben Engines jetzt ebenfalls wählen.
+**Build storyboard**-Pfad kann dieselben Engines jetzt ebenfalls wählen;
+seine Look-Liste kommt aus demselben Serverkatalog, und nicht verfügbare
+Engines sind dort mit dem konkreten Modellhinweis deaktiviert. Ein Code-Film
+läuft pro Projekt nur einmal; nach Storyboard und Narration bekommt der
+Render ein frisches 30-Minuten-Fenster statt am alten Crew-Deadline zu
+scheitern.
 
 Die Studio-Oberfläche wurde nach den unslop-Regeln nachgezogen:
 
@@ -124,7 +129,7 @@ Paper diorama:
 | Render | `docs/mission/code-film-live-2026-12-08.mp4` |
 | Dauer / Auflösung | 4,0 s, 640×360, 12 fps, H.264 |
 | Bytes / SHA256 | 233.749 / `0d2a8017b79838cce8a299eb77ba7d297b10a97ae2a04f60d8a78dbde663c175` |
-| Wandzeit | 106,0 s für 40 Frames bei 480×270, 8 spp |
+| Wandzeit | 108,2 s für 40 Frames bei 480×270, 8 spp |
 | QC | `ok: true`; lesbar, keine schwarzen oder eingefrorenen Strecken, keine Copy-Findings |
 | Standbild | `docs/mission/code-film-live-2026-12-08.png` |
 | Maschinenbeleg | `docs/mission/code-film-live-2026-12-08.json` |
@@ -132,7 +137,7 @@ Paper diorama:
 Der Lauf bestätigt Node 24.22, Chrome, installierte Engine-Abhängigkeiten und
 den vendored Renderer. Die erste Frame kompiliert Shader (ca. 2 s), danach
 lagen die Frames bei etwa 0,4–1,8 s. Die vollständige Projektsuite meldet
-**423 passed, 7 deselected**; 20 davon sind die neuen Film-Stack-Tests.
+**425 passed, 7 deselected**; 22 davon sind die neuen Film-Stack-Tests.
 
 ## ComfyUI-Status auf dieser Maschine
 
