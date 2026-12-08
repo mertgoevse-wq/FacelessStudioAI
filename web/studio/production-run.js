@@ -36,6 +36,10 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   const planModel = $("productionPlanModel");
   const planNote = $("productionPlanNote");
   const brief = $("productionBrief");
+  const dictate = $("dictateBrief");
+  const dictationState = $("dictationState");
+  let recorder = null;
+  let chunks = [];
   const progress = $("productionProgress");
   const list = $("productionStages");
   const status = $("productionStatus");
@@ -63,7 +67,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
 
   function filmNote(style, engine) {
     if (style === "auto") {
-      const candidate = ["code", "open-generative", "ltx", "wan"]
+      const candidate = ["open-generative", "code", "ltx", "wan"]
         .map((key) => engineFor(key)).find((item) => item?.available);
       return `Picks the best installed local engine${candidate ? ` (currently ${candidate.label})` : ""}, then uses the selected look and quality.`;
     }
@@ -155,6 +159,66 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
 
   function path(id) {
     return `/api/studio/projects/${encodeURIComponent(id)}/production-run`;
+  }
+
+  async function loadDictation() {
+    try {
+      const { engine } = await api("/api/studio/dictation/status");
+      const supported = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+      dictate.disabled = !engine.available || !supported;
+      dictationState.textContent = engine.available
+        ? supported ? "Speak or type — local Whisper fills the brief."
+          : "Your browser cannot record audio; type the brief instead."
+        : engine.reason;
+      dictate.title = engine.available ? "Record a brief with local Whisper" : engine.reason;
+    } catch {
+      dictate.disabled = true;
+      dictationState.textContent = "Dictation status unavailable.";
+    }
+  }
+
+  async function toggleDictation() {
+    if (recorder?.state === "recording") {
+      recorder.stop();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recorder = new MediaRecorder(stream);
+      chunks = [];
+      recorder.addEventListener("dataavailable", (event) => {
+        if (event.data.size) chunks.push(event.data);
+      });
+      recorder.addEventListener("stop", async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        dictate.disabled = true;
+        dictate.textContent = "Dictate brief";
+        dictationState.textContent = "Transcribing locally…";
+        try {
+          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+          const form = new FormData();
+          form.append("file", blob, "brief.webm");
+          const response = await fetch("/api/studio/dictation/transcribe-upload", {
+            method: "POST", body: form,
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(payload.detail || `HTTP ${response.status}`);
+          const text = payload.dictation?.text?.trim();
+          if (text) brief.value = brief.value.trim() ? `${brief.value.trim()} ${text}` : text;
+          dictationState.textContent = text ? "Brief transcribed locally." : "No speech recognized.";
+          brief.dispatchEvent(new Event("input"));
+        } catch (error) {
+          dictationState.textContent = error.message;
+        } finally {
+          dictate.disabled = false;
+        }
+      });
+      recorder.start();
+      dictate.textContent = "Stop dictation";
+      dictationState.textContent = "Recording — press Stop when you are done.";
+    } catch (error) {
+      dictationState.textContent = `Microphone unavailable: ${error.message}`;
+    }
   }
 
   async function loadEngines() {
@@ -257,6 +321,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     }
   });
   brief.addEventListener("input", display);
+  dictate.addEventListener("click", toggleDictation);
   visualStyle.addEventListener("change", () => {
     display();
     if (FILM.has(visualStyle.value) && !filmEngines) void loadEngines();
@@ -271,6 +336,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   $("comfyCheckpoint").addEventListener("change", display);
   $("comfySteps").addEventListener("input", display);
   void loadEngines();
+  void loadDictation();
   return {
     display,
     refresh: poll,

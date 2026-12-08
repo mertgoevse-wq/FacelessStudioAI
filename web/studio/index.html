@@ -391,6 +391,10 @@
             </div>
             <textarea id="productionBrief" maxlength="4000" minlength="5" rows="5"
               placeholder="Describe the film, audience and visual direction" required></textarea>
+            <div class="crew-mode dictation-row">
+              <button type="button" class="btn small ghost" id="dictateBrief" disabled>Dictate brief</button>
+              <span class="crew-note" id="dictationState">Local dictation checks on load.</span>
+            </div>
             <label class="crew-mode">
               <input id="draftParallel" type="checkbox" checked>
               <span>Run roles in parallel</span>
@@ -624,6 +628,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=82"></script>
+  <script type="module" src="app.js?v=83"></script>
 </body>
 </html>

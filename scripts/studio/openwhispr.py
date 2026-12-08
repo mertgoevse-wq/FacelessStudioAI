@@ -11,11 +11,12 @@ dictation is unavailable).
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from app_paths import data_root
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from integrations.local_request import local_origin
 
 API_BASE = "https://api.openwhispr.com/api/v1"
@@ -103,6 +104,31 @@ def register_dictation_routes(app: FastAPI) -> None:
     def dictation_status(request: Request) -> dict[str, Any]:
         local_origin(request)
         return {"engine": status()}
+
+    @app.post("/api/studio/dictation/transcribe-upload")
+    async def dictation_upload(
+        request: Request, file: Annotated[UploadFile, File()],
+    ) -> dict[str, Any]:
+        local_origin(request, json_post=True)
+        if not status()["available"]:
+            raise HTTPException(status_code=409, detail=status()["reason"])
+        payload = await file.read(25 * 1024 * 1024 + 1)
+        if len(payload) > 25 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Dictation audio must stay under 25 MB.")
+        suffix = Path(file.filename or "dictation.webm").suffix or ".webm"
+        media = data_root() / "media"
+        media.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            dir=media, prefix="dictation_", suffix=suffix, delete=False,
+        ) as handle:
+            handle.write(payload)
+            path = Path(handle.name)
+        try:
+            return {"dictation": transcribe(path)}
+        except ValueError as error:
+            raise HTTPException(status_code=409, detail=str(error)) from error
+        finally:
+            path.unlink(missing_ok=True)
 
     @app.post("/api/studio/dictation/transcribe")
     def dictation_transcribe(body: dict[str, Any], request: Request) -> dict[str, Any]:

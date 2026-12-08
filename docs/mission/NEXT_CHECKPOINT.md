@@ -67,7 +67,7 @@ Render-Qualität; `/api/studio/film/engines` nennt für LTX/Wan den konkret
 fehlenden Checkpoint. ComfyUI 0.47.0 läuft auf `127.0.0.1:8199`, hat die
 Video-Nodes, aber nur den SD-1.5-Checkpoint; UNET- und CLIP-Listen sind leer.
 Die Unslop-Prüfung fiel von 13 auf 1 Befund (echte Upload-Animation mit
-Reduced-Motion-Fallback). Vollständige Suite: **435 passed, 7 deselected**;
+Reduced-Motion-Fallback). Vollständige Suite: **437 passed, 7 deselected**;
 darunter Film-Stack-, Fixture-HTTP-, Browser- und optionale-Engine-Tests sowie
 ein Regressionstest, der einen zweiten Start nach Lease-Ablauf ablehnt,
 solange der erste Worker-Thread lebt. Auf GitHub ist `master` committet und

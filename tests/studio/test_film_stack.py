@@ -21,7 +21,7 @@ from studio.comfy_video import (
     video_canvas,
     wan_workflow,
 )
-from studio.production_drafts import ProductionDrafts
+from studio.production_drafts import ProductionDrafts, StoryboardRequest
 from studio.production_run import ProductionRequest, ProductionRuns
 from studio.service import StudioConflict
 
@@ -223,6 +223,11 @@ def test_draft_storyboard_dispatches_open_generative(monkeypatch):
     kwargs = film.call_args.kwargs
     assert kwargs["look_key"] == "noir-stage"
     assert kwargs["width"] == 640 and kwargs["fps"] == 24
+
+
+def test_manual_storyboard_request_accepts_open_generative():
+    request = StoryboardRequest(revision=1, style="open-generative", film_look="paper-diorama")
+    assert request.style == "open-generative"
 
 
 def test_audit_fails_when_requested_audio_is_missing(tmp_path):

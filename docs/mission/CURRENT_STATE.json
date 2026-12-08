@@ -693,7 +693,7 @@
         "reduced-motion fallback"
       ]
     },
-    "tests": "435 passed, 7 deselected (99.84 s); includes fixture HTTP, real browser production, Wan2GP MCP, optional engines, shared looks and code-film tail",
+    "tests": "437 passed, 7 deselected; includes fixture HTTP, real browser production, Wan2GP MCP, optional engines, shared looks and code-film tail",
     "limitations": [
       "no human visual/listening review of the advert",
       "LTX/Wan and Wan2GP not generated; no checkpoints/model server and no CUDA",
@@ -708,7 +708,7 @@
       "docs/release/THIRD_PARTY_LICENSES.txt"
     ],
     "shared_look_source": "scripts/studio/film_looks.json (read by film_style.py and code_film_scene.mjs)",
-    "auto_routing": "code -> available local Wan2GP MCP -> available LTX/Wan -> illustrated motion; API default stays motion, UI default is auto",
+    "auto_routing": "available local Wan2GP MCP -> code -> available LTX/Wan -> illustrated motion; API default stays motion, UI default is auto",
     "advert_video": {
       "file": "artifacts/productions/faceless-studio-advert.mp4",
       "evidence": "artifacts/productions/faceless-studio-advert.evidence.json",

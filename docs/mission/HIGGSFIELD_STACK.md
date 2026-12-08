@@ -188,8 +188,8 @@ geladen.
   wird. Die API validiert unbekannte Looks mit einem 422 statt still auf
   Paper diorama zurückzufallen.
 - **Auto-Engine.** Die Crew-Ansicht sendet standardmäßig `auto`.
-  `ProductionRuns` wählt der Reihe nach Code film, einen verfügbaren lokalen
-  Wan2GP-MCP-Endpunkt, einen verfügbaren LTX-/Wan-Graphen und sonst
+  `ProductionRuns` wählt der Reihe nach einen verfügbaren lokalen
+  Wan2GP-MCP-Endpunkt, Code film, einen verfügbaren LTX-/Wan-Graphen und sonst
   illustrierte Motion; die gewählte Engine steht danach als Provenance im
   Lauf. Der API-Default bleibt `motion`, damit bestehende Aufrufer nicht
   ungefragt einen teuren Render starten.
@@ -202,10 +202,12 @@ geladen.
   gemastert. `requirements-chatterbox.txt` nennt Torch und die
   Python-3.11/3.12-Einschränkung.
 - **OpenWhispr.** `/api/studio/dictation/status` und
-  `/api/studio/dictation/transcribe` sind lokal-origin-geschützt. Der
+  `/api/studio/dictation/transcribe` und `-upload` sind lokal-origin-geschützt. Der
   Transkriptionspfad nutzt `faster-whisper` mit einem vom Nutzer
-  bereitgestellten Modell (`FACELESS_WHISPER_MODEL`); die Cloud-API wird nur
-  als Status gemeldet, nie automatisch aufgerufen.
+  bereitgestellten Modell (`FACELESS_WHISPER_MODEL`). Die Crew-Ansicht hat
+  einen lokalen Diktat-Knopf, der Audio aufnimmt, über
+  `/api/studio/dictation/transcribe-upload` transkribiert und den Brief füllt;
+  die Cloud-API wird nur als Status gemeldet, nie automatisch aufgerufen.
 - **Open Generative AI.** Der lokale Wan2GP-MCP-Endpunkt
   (`FACELESS_OPEN_GENERATIVE_MCP`, Default `127.0.0.1:7866/mcp`) spricht den
   MCP-v1-Handshake (`initialize`, `notifications/initialized`, `tools/list`),

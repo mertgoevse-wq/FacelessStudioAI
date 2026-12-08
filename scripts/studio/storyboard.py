@@ -25,7 +25,9 @@ SECONDS_RANGE = re.compile(
 SECONDS = re.compile(r"(?<![\d:])(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|secs?|sek\.?|s)\b", re.IGNORECASE)
 TIMECODE_RANGE = re.compile(r"\b(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})\b")
 COLORS = ("#70D5CC", "#F5BE86", "#A9BBFA", "#EBADC8")
-StoryboardStyle = Literal["cards", "illustrated", "motion", "comfy", "code", "ltx", "wan"]
+StoryboardStyle = Literal[
+    "cards", "illustrated", "motion", "comfy", "code", "ltx", "wan", "open-generative",
+]
 
 
 def storyboard_shots(plan: str) -> list[tuple[str, float]]:

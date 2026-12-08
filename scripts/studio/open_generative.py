@@ -285,11 +285,12 @@ def status() -> dict[str, Any]:
         )
         return base
     state = str(availability.get("status") or "").lower()
+    available = state == "available"
     base.update({
-        "available": state not in {"missing", "unknown-model"},
+        "available": available,
         "reason": (
-            "" if state not in {"missing", "unknown-model"} else
-            f"Wan2GP model {MODEL_TYPE} is not available locally."
+            "" if available else
+            f"Wan2GP model {MODEL_TYPE} is not confirmed available (status: {state or 'unknown'})."
         ),
         "server": info["server"],
         "version": info["version"],

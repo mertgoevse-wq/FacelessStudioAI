@@ -115,10 +115,10 @@ class ProductionRuns:
 
     def _automatic_engine(self) -> str:
         """Prefer the installed local engine, in order of visual quality."""
-        if os.environ.get("FACELESS_STUB_CODE_FILM") == "1" or code_film.status()["available"]:
-            return "code"
         if open_generative.status()["available"]:
             return "open-generative"
+        if os.environ.get("FACELESS_STUB_CODE_FILM") == "1" or code_film.status()["available"]:
+            return "code"
         if self.video:
             for item in self.video.status():
                 if item.get("id") in {"ltx", "wan"} and item.get("available"):
@@ -184,9 +184,9 @@ class ProductionRuns:
                 "expires_at, created_at) VALUES (?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?)",
                 (
                     run_id, project_id, body.narration, body.image_style,
-                    body.film_look if body.image_style in {"code", "ltx", "wan"} else None,
+                    body.film_look if body.image_style in {"code", "ltx", "wan", "open-generative"} else None,
                     body.film_quality if body.image_style == "code" else None,
-                    2026 if body.image_style in {"code", "ltx", "wan"} else None,
+                    2026 if body.image_style in {"code", "ltx", "wan", "open-generative"} else None,
                     time.time() + LEASE_SECONDS, _now(),
                 ),
             )
