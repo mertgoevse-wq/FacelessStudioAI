@@ -13,9 +13,11 @@ models that accept them and are phrased positively inside the prompt.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
-from typing import Any, Literal
+from pathlib import Path
+from typing import Any
 
 MAX_PROMPT_CHARS = 1400
 MAX_SUBJECT_CHARS = 260
@@ -23,63 +25,14 @@ MAX_ACTION_CHARS = 220
 
 #: The same order the code-film renderer knows. Keep keys stable: they are
 #: stored in production runs and accepted by the API.
-LOOKS: dict[str, dict[str, Any]] = {
-    "paper-diorama": {
-        "label": "Paper diorama",
-        "summary": "Miniature cardboard sets, torn paper edges, warm directional light.",
-        "palette": ("#e7d7bf", "#c9a97e", "#8d5f3f", "#5d7f74"),
-        "lighting": "warm low sun raking across the set, soft paper shadows, cool ambient fill",
-        "texture": "layered cardboard and aged paper, subtle fibre grain, torn edges",
-        "camera": ("Dolly In", "Dolly Left", "Arc", "Crane Up", "Dolly Out"),
-        "grade": "warm amber highlights, muted teal shadows, gentle filmic contrast",
-        "negative": "flat lighting, plastic sheen, floating objects, text, watermark",
-    },
-    "editorial-collage": {
-        "label": "Editorial collage",
-        "summary": "Cream paper, halftone cutouts, one accent colour, hand-made diagrams.",
-        "palette": ("#f6efe1", "#1d1a17", "#a8432f", "#6d7f92"),
-        "lighting": "even north-window light, crisp paper shadows, one warm accent",
-        "texture": "warm cream paper with fibre grain, monochrome halftone cutouts, rough edges",
-        "camera": ("Dolly Right", "Dolly In", "Crane Down", "Dolly Left", "Arc"),
-        "grade": "ink black, paper white, a single brick-red accent, soft contrast",
-        "negative": "glossy render, neon glow, gradient background, text, watermark",
-    },
-    "felt-storybook": {
-        "label": "Felt storybook",
-        "summary": "Hand-made felt characters, muted jewel tones, warm storybook light.",
-        "palette": ("#e8b9a0", "#d98e6a", "#8fa98c", "#e6d3a3"),
-        "lighting": "warm practical key, deep atmospheric shadow, soft bounce fill",
-        "texture": "felted wool, stitched seams, painted paper backdrops, shallow depth of field",
-        "camera": ("Dolly In", "Arc", "Crane Up", "Dolly Out", "Dolly Left"),
-        "grade": "muted jewel tones, warm highlights, gentle halation",
-        "negative": "photoreal skin, hard CG edges, glossy plastic, text, watermark",
-    },
-    "noir-stage": {
-        "label": "Noir stage",
-        "summary": "Monochrome miniature city, hard side key, fog and one warm practical.",
-        "palette": ("#b9bec4", "#6f767d", "#34383d", "#e2e4e6"),
-        "lighting": "hard side key through fog, narrow rim light, one warm practical",
-        "texture": "matte miniature buildings, wet asphalt, brushed metal, deep haze",
-        "camera": ("Dolly Left", "Crane Up", "Dolly In", "Arc", "Dolly Out"),
-        "grade": "silver monochrome, crushed blacks, one warm amber practical",
-        "negative": "colourful neon, cartoon shapes, flat lighting, text, watermark",
-    },
-    "product-studio": {
-        "label": "Product studio",
-        "summary": "Matte pedestal, glass and metal, narrow rim lights, dark seamless set.",
-        "palette": ("#d9d4c8", "#8c9298", "#3d464e", "#b4835a"),
-        "lighting": "large soft key, two narrow rim lights, controlled specular highlights",
-        "texture": "matte pedestal, brushed metal, thick glass, seamless charcoal background",
-        "camera": ("Lazy Susan", "Dolly In", "Arc", "Dolly Right", "Dolly Out"),
-        "grade": "neutral highlights, deep charcoal shadows, clean commercial contrast",
-        "negative": "busy background, hard specular clipping, plastic look, text, watermark",
-    },
-}
+LOOKS: dict[str, dict[str, Any]] = json.loads(
+    Path(__file__).with_name("film_looks.json").read_text(encoding="utf-8")
+)
 
 DEFAULT_LOOK = "paper-diorama"
-LookKey = Literal[
-    "paper-diorama", "editorial-collage", "felt-storybook", "noir-stage", "product-studio",
-]
+#: Kept as ``str`` so adding a look only changes film_looks.json. Callers use
+#: ``require`` or ``look``; the API validates against the loaded keys.
+LookKey = str
 
 #: Names that must never appear in on-screen copy. The QC module uses the same
 #: list; keeping it here makes the prompt and the audit agree.
@@ -106,6 +59,14 @@ _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 def look(key: str | None) -> dict[str, Any]:
     return LOOKS.get((key or "").strip(), LOOKS[DEFAULT_LOOK])
+
+
+def require(key: str) -> dict[str, Any]:
+    """Return a look or reject an unknown key instead of silently falling back."""
+    value = (key or "").strip()
+    if value not in LOOKS:
+        raise ValueError(f"Unknown film look: {value or '(empty)'}.")
+    return LOOKS[value]
 
 
 def catalog() -> list[dict[str, Any]]:

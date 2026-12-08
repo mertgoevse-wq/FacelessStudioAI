@@ -1,5 +1,57 @@
 # Next Checkpoint
 
+## Automatischer Werbe-Testlauf · 08.12.2026
+
+**Status:** Die Prompt-Produktion nutzt jetzt standardmäßig `auto`: Code film
+auf dieser Maschine, sonst der erste verfügbare lokale LTX-/Wan-Graph, sonst
+illustrierte Motion. Die fünf Looks liegen nur noch in
+`scripts/studio/film_looks.json`; Python und Node lesen dieselbe Datei, und
+die API lehnt unbekannte Look-Schlüssel ab. Ein optionaler lokaler
+Chatterbox-Adapter, ein OpenWhispr-kompatibler Dictation-Endpunkt und ein
+Open-Generative-AI-/Wan2GP-Status sind eingebaut; keiner davon lädt
+automatisch Gewichte oder ruft eine bezahlte Cloud-Route auf.
+
+**Deterministischer Beleg.** `tests/studio/test_production_fixture.py` fährt
+den echten HTTP-Pfad mit `FACELESS_FIXTURE_CREW=1` und
+`FACELESS_STUB_CODE_FILM=1`: fünf Crew-Rollen, Storyboard, MP4, Provenance,
+Reload und ein erzwungener Fehlerpfad (`FACELESS_FIXTURE_FAIL=1`) ohne echte
+Provider. Der manuelle Storyboard-Dispatcher hat nur noch einen Rückgabepfad
+und liefert `provenance` für Code, LTX und Wan; die alte Look-Liste im
+`Literal` ist entfernt.
+
+**Rangfolge der nächsten Verbesserungen.**
+
+1. **Echten lokalen Videocheckpoint ermöglichen** (Wan2.1 T2V 1.3B,
+   Apache-2.0): braucht ≥20 GB frei und eine CUDA-GPU mit ≥8 GB VRAM; ohne das
+   bleibt Code film der einzige lauffähige Pfad.
+2. **Chatterbox-Nano-Stimme lokal installieren** (MIT, ca. 2,8 GB plus Torch,
+   Python 3.11/3.12): würde die ElevenLabs-nächste Stimme liefern; Piper
+   bleibt Fallback.
+3. **OpenWhispr-Dictation mit lokalem Whisper-Modell** aktivieren
+   (`FACELESS_WHISPER_MODEL`), damit ein gesprochener Prompt direkt in das
+   Briefing-Feld gelangt.
+4. **Code-Film-Standard/Final auf dieser GPU messen** und einen
+   Qualitäts-/Zeit-Schwellenwert in die UI schreiben; Preview ist der einzige
+   praxistaugliche Modus ohne dedizierte GPU.
+5. **Narration-Puffer** ist umgesetzt: jeder Code-Film-Shot rendert 1,0 s
+   Quell-Tail, sodass eine längere Stimme das Bild proportional strecken kann,
+   statt den Lauf zu verwerfen. Ein Standard-/Final-Lauf mit Tail steht noch
+   aus.
+6. **Menschlichen Seh- und Hörtest** des Werbe-Testvideos dokumentieren;
+   Messwerte und QC ersetzen kein Urteil.
+
+**Werbe-Testvideo.** Der Lauf ist erfolgreich: 10,25 s, 1280×720, H.264/AAC,
+2.042.424 Bytes, SHA256 `92ca955cf6fe0673560e0947d4e7a800af1885bd5067f1fdf8cc5bacc754ee4c`,
+QC 5/5, Stimme `piper:de_DE-thorsten-medium`, Bild 252 → 246 Frames. Datei:
+`artifacts/productions/faceless-studio-advert.mp4`; Beleg:
+`faceless-studio-advert.evidence.json`. Es ist ein Preview-Lauf, kein
+Higgsfield-Fotorealismus und kein menschlicher Seh-/Hörtest.
+
+**Blocker.** Kein LTX-/Wan-Checkpoint, kein Chatterbox-Modell, kein lokales
+Whisper-Modell; C: hat nur 1,9 GB frei und die Intel-Iris-Xe ist kein
+CUDA-Gerät. Details und Installationsschritte stehen in
+`HIGGSFIELD_STACK.md`.
+
 ## Lokaler Higgsfield-Filmstack · 08.12.2026
 
 **Status:** Der Code-Film-Pfad ist live verifiziert; LTX-Video und Wan2.1 sind

@@ -1,7 +1,7 @@
 const terminal = new Set(["done", "failed", "cancelled"]);
-const FILM = new Set(["code", "ltx", "wan"]);
+const FILM = new Set(["auto", "code", "ltx", "wan"]);
 const ENGINE_LABELS = {
-  code: "Code film", ltx: "LTX-Video", wan: "Wan2.1",
+  auto: "Auto local film", code: "Code film", ltx: "LTX-Video", wan: "Wan2.1",
   comfy: "ComfyUI images", motion: "Illustrated motion", cards: "Shot cards",
 };
 const QUALITY_NOTE = {
@@ -10,7 +10,8 @@ const QUALITY_NOTE = {
   wan: "The selected Wan2.1 model runs on the local ComfyUI server.",
 };
 function stages(visualStyle) {
-  const motion = FILM.has(visualStyle)
+  const motion = visualStyle === "auto" ? "Auto local film"
+    : FILM.has(visualStyle)
     ? visualStyle === "code" ? "Code film" : `${visualStyle.toUpperCase()} shots`
     : visualStyle === "comfy" ? "ComfyUI images"
       : visualStyle === "cards" ? "Shot cards" : "Illustrated motion";
@@ -58,6 +59,9 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   }
 
   function filmNote(style, engine) {
+    if (style === "auto") {
+      return "Picks the best installed local engine (code film on this machine), then uses the selected look and quality.";
+    }
     if (!engine) return engineError
       ? "Could not read the local film engines. Check the Studio server, then reload."
       : "Checking the local film engines…";
@@ -92,7 +96,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     const checkpoint = $("comfyCheckpoint")?.value || "";
     const steps = Number($("comfySteps")?.value) || 20;
     const blocked = (needsCheckpoint && (!checkpoint || !comfyReachable))
-      || (film && (!engine || !engine.available));
+      || (film && style !== "auto" && (!engine || !engine.available));
     start.disabled = active || !timeline || timeline.project_id !== projectId
       || Boolean(timeline.clips.length) || brief.value.trim().length < 5
       || (usePlan.checked && !planModel.value) || blocked;
@@ -104,7 +108,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     usePlan.disabled = planModel.disabled = active;
     planOptions.hidden = !usePlan.checked;
     filmLookRow.hidden = !film;
-    filmQualityRow.hidden = style !== "code";
+    filmQualityRow.hidden = style !== "code" && style !== "auto";
     visualNote.textContent = film
       ? filmNote(style, engine)
       : needsCheckpoint

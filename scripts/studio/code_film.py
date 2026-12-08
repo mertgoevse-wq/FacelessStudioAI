@@ -21,6 +21,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from studio.film_style import look as film_look
 from studio.film_style import shot_prompts
 from studio.service import StudioConflict, StudioNotFound, StudioService
 from studio.storyboard import storyboard_shots
@@ -143,6 +144,7 @@ def build_spec(
     seed: int,
     palette: list[str] | None = None,
     sources: list[str] | None = None,
+    tail_seconds: float = 0.0,
 ) -> dict[str, Any]:
     preset = quality(quality_key)
     render_width, render_height = canvas(width, height, preset["edge"])
@@ -150,12 +152,14 @@ def build_spec(
     entries = []
     for index, (text, duration) in enumerate(shots[:MAX_SHOTS], 1):
         seconds = min(MAX_SECONDS_PER_SHOT, max(1.0, float(duration)))
+        render_seconds = min(MAX_SECONDS_PER_SHOT + 2.0, seconds + max(0.0, tail_seconds))
         entries.append({
             "index": index,
             "text": text,
             "source": (sources[index - 1] if sources and index <= len(sources) else text),
             "seconds": round(seconds, 3),
-            "frames": max(2, round(seconds * render_fps)),
+            "renderSeconds": round(render_seconds, 3),
+            "frames": max(2, round(render_seconds * render_fps)),
         })
     if not entries:
         raise StudioConflict("The draft has no saved shot plan.")
@@ -241,7 +245,9 @@ def _encode_shot(
     output_fps: int, interpolate: bool,
 ) -> None:
     source = str(frames_dir / f"s{shot['index']:02d}_f%04d.png")
-    out_frames = max(2, round(shot["seconds"] * output_fps))
+    # Encode the source tail too; the timeline places only ``seconds`` and
+    # can stretch a clip into the tail when the voiceover is longer.
+    out_frames = max(2, round(shot.get("renderSeconds", shot["seconds"]) * output_fps))
     filters = []
     if interpolate and output_fps != render_fps:
         filters.append(
@@ -322,9 +328,11 @@ def _render_storyboard(
     on_event: Callable[[str, str], None] | None = None,
 ) -> dict[str, Any]:
     """Render one code-film clip per shot and place them on an empty timeline."""
-    report = status()
-    if not report["available"]:
-        raise StudioConflict(report["reason"] or "The local code-film renderer is unavailable.")
+    stub = os.environ.get("FACELESS_STUB_CODE_FILM") == "1"
+    if not stub:
+        report = status()
+        if not report["available"]:
+            raise StudioConflict(report["reason"] or "The local code-film renderer is unavailable.")
     shots = storyboard_shots(shot_plan)[:MAX_SHOTS]
     if not shots:
         raise StudioConflict("The draft has no saved shot plan.")
@@ -341,6 +349,9 @@ def _render_storyboard(
         width=width, height=height, fps=fps, look=look,
         quality_key=quality_key, seed=seed, palette=palette,
         sources=[text for text, _duration in shots],
+        # A short source tail lets a longer local voice stretch the picture
+        # proportionally instead of trimming the narration and failing the run.
+        tail_seconds=1.0,
     )
     event = on_event or (lambda _kind, _message: None)
     imported: list[str] = []
@@ -348,6 +359,36 @@ def _render_storyboard(
     assets: list[dict[str, Any]] = []
     event("film_stage", f"Code film renders {len(spec['shots'])} shot(s) at {spec['width']}×{spec['height']}.")
     try:
+        if stub:
+            with tempfile.TemporaryDirectory(prefix="faceless-code-film-stub-") as temporary:
+                directory = Path(temporary)
+                colors = palette or list(film_look(look)["palette"])
+                for shot in spec["shots"]:
+                    output = directory / f"shot-{shot['index']:02d}.mp4"
+                    color = colors[(shot["index"] - 1) % len(colors)].lstrip("#")
+                    result = subprocess.run(
+                        [
+                            "ffmpeg", "-v", "error", "-nostdin", "-y", "-f", "lavfi",
+                            "-i", f"color=c=0x{color}:s={spec['width']}x{spec['height']}:d={shot.get('renderSeconds', shot['seconds'])}:r={spec['renderFps']}",
+                            "-frames:v", str(shot["frames"]), "-an", "-c:v", "libx264",
+                            "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(output),
+                        ],
+                        check=False, capture_output=True, timeout=120,
+                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                    )
+                    if result.returncode != 0 or not output.is_file():
+                        raise StudioConflict("Stub code film could not create its fixture clip.")
+                    asset = studio.import_asset(output, f"{label} stub {shot['index']:02d}.mp4")
+                    imported.append(asset["asset_id"])
+                    out_frames = max(2, round(shot["seconds"] * spec["outputFps"]))
+                    placed.append((asset["asset_id"], out_frames))
+                    assets.append({"asset_id": asset["asset_id"], "frames": out_frames, "prompt": shot["text"]})
+                result = studio.place_storyboard(project_id, revision, placed)
+                return {
+                    **result, "engine": "code", "look": look, "quality": quality_key,
+                    "width": spec["width"], "height": spec["height"],
+                    "render_fps": spec["renderFps"], "assets": assets, "stub": True,
+                }
         with tempfile.TemporaryDirectory(prefix="faceless-code-film-") as temporary:
             directory = Path(temporary)
             _run_renderer(

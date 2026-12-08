@@ -14,6 +14,7 @@ from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
+from studio import chatterbox_voice
 from studio import voice as speech
 
 LOGGER = logging.getLogger(__name__)
@@ -180,10 +181,13 @@ def _sapi_voices() -> list[dict[str, str]]:
 
 def available_voices() -> list[dict[str, str]]:
     """Neural voices first, then the installed Windows SAPI voices."""
-    voices = [
+    voices = []
+    if chatterbox_voice.engine_available():
+        voices.append(chatterbox_voice.voice())
+    voices.extend(
         {"id": info.id, "name": info.label, "engine": "piper", "language": info.language}
         for info in speech.installed()
-    ]
+    )
     try:
         voices.extend(_sapi_voices())
     except NarrationError:
@@ -218,6 +222,8 @@ def _sapi_voice_for(text: str) -> str | None:
 
 def default_voice(text: str = "") -> str | None:
     """Pick the best installed voice for the script's language."""
+    if chatterbox_voice.engine_available():
+        return chatterbox_voice.VOICE_ID
     language = detect_language(text)
     installed = speech.installed()
     if installed:
@@ -283,7 +289,17 @@ def synthesize(
     chosen = (voice or default_voice(script) or "").strip()
     target = Path(output)
     engine = "sapi"
-    if chosen.startswith(speech.VOICE_PREFIX):
+    if chosen.startswith(chatterbox_voice.PREFIX):
+        try:
+            chatterbox_voice.synthesize(script, target, rate=rate)
+            engine = "chatterbox"
+        except chatterbox_voice.ChatterboxError as error:
+            if voice:
+                raise NarrationError(str(error)) from error
+            LOGGER.warning("Chatterbox narration failed; using Piper or SAPI: %s", error)
+            installed = speech.installed()
+            chosen = installed[0].id if installed else ""
+    if engine == "sapi" and chosen.startswith(speech.VOICE_PREFIX):
         try:
             speech.synthesize(script, target, voice_id=chosen, rate=rate)
             engine = "piper"

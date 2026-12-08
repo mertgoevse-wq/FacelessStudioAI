@@ -412,6 +412,7 @@
           <p class="crew-note">Script mode uses your text for narration; the crew plans its visuals and sound. Stage labels and timecodes may be removed.</p>
           <label class="crew-mode production-voice">Visuals
             <select id="produceVisualStyle">
+              <option value="auto" selected>Auto — best local engine</option>
               <option value="code">Code film (local GPU)</option>
               <option value="ltx">LTX-Video via ComfyUI</option>
               <option value="wan">Wan2.1 via ComfyUI</option>
@@ -420,7 +421,7 @@
               <option value="cards">Shot notes</option>
             </select>
           </label>
-          <p class="crew-note" id="produceVisualNote">Code film renders every frame locally on the GPU, without a model. LTX-Video and Wan2.1 use the local ComfyUI server.</p>
+          <p class="crew-note" id="produceVisualNote">Auto uses the best installed local engine. Code film renders every frame locally on the GPU, without a model. LTX-Video and Wan2.1 use the local ComfyUI server.</p>
           <label class="crew-mode production-voice" id="produceFilmLookRow">Look
             <select id="produceFilmLook"></select>
           </label>
@@ -622,6 +623,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=80"></script>
+  <script type="module" src="app.js?v=81"></script>
 </body>
 </html>

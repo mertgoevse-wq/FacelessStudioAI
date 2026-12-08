@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import tempfile
 import threading
 import time
@@ -19,7 +20,7 @@ from integrations.local_request import local_origin
 from providers.base import ProviderError, reported_cost
 from providers.runtime import ProviderRuntime
 from pydantic import BaseModel, Field
-from studio import code_film, film_style
+from studio import chatterbox_voice, code_film, film_style
 from studio import narration as narration_service
 from studio.comfy import ComfyService
 from studio.comfy_video import ComfyVideoService
@@ -214,7 +215,8 @@ class ProductionDrafts:
         project = self.studio.get_project(project_id)
         if len(brief.strip()) < 5:
             raise StudioConflict("Enter a production brief before starting a draft.")
-        if not self.runtime.has_free_route():
+        fixture = os.environ.get("FACELESS_FIXTURE_CREW") == "1"
+        if not fixture and not self.runtime.has_free_route():
             raise StudioConflict("Select a free or local text model in the Provider Hub first.")
         draft_id = uuid.uuid4().hex
         now = _now()
@@ -265,10 +267,65 @@ class ProductionDrafts:
             self.studio._event(conn, project_id, role, kind, message)
             return status == "running"
 
+    def _run_fixture(self, draft_id: str, project_id: str, brief: str) -> None:
+        """Deterministic five-role crew for the HTTP/UI fixture production."""
+        if os.environ.get("FACELESS_FIXTURE_FAIL") == "1":
+            self._update(
+                draft_id, project_id, status="failed", role="writer", kind="draft_failed",
+                message="Fixture crew stopped on purpose.", results=[],
+                error="Fixture failure requested by FACELESS_FIXTURE_FAIL.",
+            )
+            return
+        results = [
+            {
+                "role": "writer",
+                "text": (
+                    "Voiceover: Eine kleine Idee. Ein ruhiger Ort. Papier, Licht und eine Geschichte, "
+                    "die man behalten möchte. Faceless Studio macht daraus einen Film, noch heute."
+                ),
+            },
+            {
+                "role": "researcher",
+                "text": "Paper craft, warm window light and tactile miniature sets; avoid glossy 3D and generic neon.",
+            },
+            {
+                "role": "cinematographer",
+                "text": (
+                    "Shot 01: A paper lighthouse on a quiet coast at dusk. 3.5 seconds.\n"
+                    "Shot 02: A miniature paper city street with one warm window. 3.5 seconds.\n"
+                    "Shot 03: A felt forest clearing with a small glowing box. 3.5 seconds."
+                ),
+            },
+            {
+                "role": "sound",
+                "text": "Warm room tone, a single soft bell and restrained acoustic pulse under the voice.",
+            },
+            {
+                "role": "qa",
+                "text": "PASS: no product claims, legible at mobile size, one visual language across all shots.",
+            },
+        ]
+        saved: list[dict[str, Any]] = []
+        for result in results:
+            saved.append(result)
+            if not self._update(
+                draft_id, project_id, status="running", role=result["role"],
+                kind="draft_task_done", message=f"{result['role'].capitalize()} fixture result saved.",
+                results=saved,
+            ):
+                return
+        self._update(
+            draft_id, project_id, status="done", role="producer", kind="draft_done",
+            message="Fixture crew completed the ad.", results=results,
+        )
+
     def _run(
         self, draft_id: str, project: dict[str, Any], brief: str, parallel: bool = False,
         writer: CrewWriter | None = None,
     ) -> None:
+        if os.environ.get("FACELESS_FIXTURE_CREW") == "1":
+            self._run_fixture(draft_id, project["id"], brief)
+            return
         if parallel:
             self._run_parallel(draft_id, project, brief, writer)
             return
@@ -516,7 +573,7 @@ class ProductionDrafts:
                 "narration_clip_id = ?, narration_created_at = ? WHERE id = ?",
                 (script, asset["asset_id"], placement["clip_id"], _now(), draft_id),
             )
-            kind = {"piper": "neural", "sapi": "SAPI"}.get(engine)
+            kind = {"piper": "neural", "chatterbox": "Chatterbox", "sapi": "SAPI"}.get(engine)
             self.studio._event(
                 conn, project_id, "narrator", "narration_ready",
                 f"Local{(' ' + kind) if kind else ''} narration placed on the "
@@ -538,31 +595,45 @@ class ProductionDrafts:
             raise StudioConflict("The storyboard requires the latest completed production draft.")
         shot_plan = next((item["text"] for item in draft["results"] if item["role"] == "cinematographer"), "")
         project = self.studio.get_project(project_id)
+        if style in {"code", "ltx", "wan"}:
+            try:
+                film_style.require(film_look)
+            except ValueError as error:
+                raise StudioConflict(str(error)) from error
         if style == "comfy":
             if self.comfy is None:
                 raise StudioConflict("Local ComfyUI image generation is not configured in this Studio.")
-            return self.comfy.storyboard(
+            result = self.comfy.storyboard(
                 project_id, shot_plan, revision, brief=draft["brief"],
                 checkpoint=comfy_checkpoint or "", steps=comfy_steps, animate=comfy_animate,
             )
-        if style == "code":
-            return code_film.render_storyboard(
+        elif style == "code":
+            result = code_film.render_storyboard(
                 self.studio, project_id, shot_plan, revision,
                 width=project["width"], height=project["height"], fps=project["fps"],
                 look=film_look, quality_key=film_quality, seed=2026,
                 palette=list(film_style.look(film_look)["palette"]), on_event=on_event,
             )
-        if style in {"ltx", "wan"}:
+        elif style in {"ltx", "wan"}:
             if self.video is None:
                 raise StudioConflict("Local ComfyUI video generation is not configured in this Studio.")
-            return self.video.storyboard(
+            result = self.video.storyboard(
                 project_id, shot_plan, revision, engine=style,
                 width=project["width"], height=project["height"], fps=project["fps"],
                 look_key=film_look, seed=2026,
             )
-        return build_storyboard(
-            self.studio, project, shot_plan, revision, style=style, brief=draft["brief"],
-        )
+        else:
+            result = build_storyboard(
+                self.studio, project, shot_plan, revision, style=style, brief=draft["brief"],
+            )
+        if style in {"code", "ltx", "wan"}:
+            result["provenance"] = {
+                "engine": style,
+                "look": film_look,
+                "quality": film_quality if style == "code" else None,
+                "seed": 2026,
+            }
+        return result
 
     def flow_shots(self, project_id: str, draft_id: str) -> dict:
         draft = self.latest(project_id)
@@ -602,8 +673,18 @@ def register_draft_routes(app: FastAPI, drafts: ProductionDrafts) -> None:
             voices = narration_service.available_voices()
         except NarrationError as error:
             raise StudioConflict(str(error)) from error
-        neural = any(item.get("engine") == "piper" for item in voices)
-        return {"voices": voices, "neural": neural}
+        neural = any(item.get("engine") in {"piper", "chatterbox"} for item in voices)
+        return {
+            "voices": voices,
+            "neural": neural,
+            "engines": {
+                "piper": {
+                    "available": any(item.get("engine") == "piper" for item in voices),
+                    "voice_count": sum(item.get("engine") == "piper" for item in voices),
+                },
+                "chatterbox": chatterbox_voice.status(),
+            },
+        }
 
     @app.get("/api/studio/projects/{project_id}/production-draft")
     def latest(project_id: str, request: Request) -> dict[str, Any]:

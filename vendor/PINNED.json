@@ -69,6 +69,33 @@
       "note": "Reference only. It is a paid hosted-generation client and has no licence file in the pinned tree, so no code was copied and no paid route was added."
     },
     {
+      "id": "chatterbox",
+      "repository": "https://github.com/resemble-ai/chatterbox",
+      "commit": null,
+      "license": "MIT",
+      "path": null,
+      "vendored": [],
+      "note": "Optional local TTS adapter. Weights are a separate ~2.8 GB download; no code or weights are vendored and Piper remains the fallback."
+    },
+    {
+      "id": "openwhispr",
+      "repository": "https://github.com/openwhispr/openwhispr",
+      "commit": null,
+      "license": "MIT",
+      "path": null,
+      "vendored": [],
+      "note": "Dictation references only. Its documented API is paid cloud; the local adapter uses faster-whisper with a user-supplied local model and never downloads automatically."
+    },
+    {
+      "id": "open-generative-ai",
+      "repository": "https://github.com/Anil-matcha/Open-Generative-AI",
+      "commit": null,
+      "license": "MIT",
+      "path": null,
+      "vendored": [],
+      "note": "Optional bridge to a local Wan2GP MCP server. MuAPI and other paid cloud routes are deliberately not wired."
+    },
+    {
       "id": "wan2.1",
       "repository": "https://github.com/Wan-Video/Wan2.1",
       "commit": null,

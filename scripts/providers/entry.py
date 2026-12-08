@@ -25,6 +25,8 @@ from studio.api import register_studio_routes
 from studio.comfy import ComfyService, register_comfy_routes
 from studio.comfy_video import ComfyVideoService, register_film_routes
 from studio.control import register_control_routes
+from studio.open_generative import register_open_generative_routes
+from studio.openwhispr import register_dictation_routes
 from studio.production_drafts import ProductionDrafts, register_draft_routes
 from studio.production_run import ProductionRuns, register_production_routes
 from studio.service import StudioService
@@ -55,6 +57,7 @@ def build_app(
     *,
     db_path: str | Path | None = None,
     protector: SecretProtector | None = None,
+    studio_service: StudioService | None = None,
 ) -> FastAPI:
     store = SQLiteStore(Path(db_path) if db_path else DEFAULT_DB_PATH)
     secret_protector = protector or DpapiProtector()
@@ -85,7 +88,7 @@ def build_app(
     app.state.provider_runtime = runtime
     app.state.champion_error = champion_error
     storage = StorageManager()
-    studio = StudioService(storage=storage)
+    studio = studio_service or StudioService(storage=storage)
     app.state.storage_manager = storage
     app.state.studio_service = studio
     register_studio_routes(app, studio, service, runtime)
@@ -98,6 +101,8 @@ def build_app(
     register_draft_routes(app, drafts)
     register_comfy_routes(app, comfy)
     register_film_routes(app, video)
+    register_dictation_routes(app)
+    register_open_generative_routes(app)
     register_production_routes(app, runs)
     register_upstream_routes(app, REA_DIR)
     register_reference_routes(app, ReferenceStudio(studio))

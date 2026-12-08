@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 import uuid
@@ -13,9 +14,9 @@ from fastapi import FastAPI, HTTPException, Request
 from integrations.chatgpt_account import ChatGPTAccounts, OAuthError, PlanPrompt
 from integrations.local_request import local_origin
 from providers.base import ProviderError
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from storage.manager import StorageInsufficient
-from studio import code_film, film_qc
+from studio import code_film, film_qc, film_style
 from studio.comfy_video import ComfyVideoService
 from studio.film_style import LookKey
 from studio.production_drafts import ACTIVE as ACTIVE_DRAFTS
@@ -34,13 +35,22 @@ class ProductionRequest(BaseModel):
     chatgpt_writer: str | None = Field(default=None, max_length=120, pattern=r"^[a-zA-Z0-9._-]+$")
     input_mode: Literal["brief", "script"] = "brief"
     image_style: Literal[
-        "motion", "illustrated", "cards", "comfy", "code", "ltx", "wan",
+        "auto", "motion", "illustrated", "cards", "comfy", "code", "ltx", "wan",
     ] = "motion"
     comfy_checkpoint: str | None = Field(default=None, max_length=255)
     comfy_steps: int = Field(default=20, ge=1, le=60)
     comfy_animate: bool = True
-    film_look: LookKey = "paper-diorama"
+    film_look: LookKey = film_style.DEFAULT_LOOK
     film_quality: Literal["preview", "standard", "final"] = "preview"
+
+    @field_validator("film_look")
+    @classmethod
+    def known_film_look(cls, value: str) -> str:
+        try:
+            film_style.require(value)
+        except ValueError as error:
+            raise ValueError(str(error)) from error
+        return value
 
 
 class ProductionRuns:
@@ -91,12 +101,22 @@ class ProductionRuns:
                         result["qc"] = None
         return result
 
+    def _automatic_engine(self) -> str:
+        """Prefer the installed local engine, in order of visual quality."""
+        if os.environ.get("FACELESS_STUB_CODE_FILM") == "1" or code_film.status()["available"]:
+            return "code"
+        if self.video:
+            for item in self.video.status():
+                if item.get("id") in {"ltx", "wan"} and item.get("available"):
+                    return item["id"]
+        return "motion"
+
     def start(self, project_id: str, body: ProductionRequest) -> dict:
         self.studio.get_project(project_id)
         brief = body.brief.strip()
         if len(brief) < 5:
             raise StudioConflict("Enter a production brief before starting.")
-        if not self.drafts.runtime.has_free_route():
+        if os.environ.get("FACELESS_FIXTURE_CREW") != "1" and not self.drafts.runtime.has_free_route():
             raise StudioConflict("Connect a free or local text model in AI Accounts first.")
         if body.chatgpt_writer:
             active = self.accounts.status()["active"] if self.accounts else None
@@ -106,7 +126,9 @@ class ProductionRuns:
             if self.drafts.comfy is None:
                 raise StudioConflict("Local ComfyUI image generation is not configured in this Studio.")
             self.drafts.comfy.require_ready(body.comfy_checkpoint)
-        if body.image_style == "code":
+        if body.image_style == "auto":
+            body = body.model_copy(update={"image_style": self._automatic_engine()})
+        if body.image_style == "code" and os.environ.get("FACELESS_STUB_CODE_FILM") != "1":
             report = code_film.status()
             if not report["available"]:
                 raise StudioConflict(report["reason"] or "The local code-film renderer is unavailable.")

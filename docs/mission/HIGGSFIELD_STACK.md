@@ -119,6 +119,27 @@ meldet nach den Änderungen **1** statt **13** Befunden. Der verbleibende
 `decorative-pulse` ist die echte Upload-Fortschrittsanimation; sie ist keine
 dekorative Deko und hat jetzt einen Reduced-Motion-Fallback.
 
+## Werbe-Testvideo (08.12.2026)
+
+Deterministischer Produktionslauf über den echten HTTP-Pfad mit Fixture-Crew,
+Code-Film und lokaler Stimme:
+
+| Messwert | Wert |
+|---|---|
+| Datei | `artifacts/productions/faceless-studio-advert.mp4` |
+| Dauer / Auflösung | 10,25 s, 1280×720, 24 fps, H.264/AAC |
+| Bytes / SHA256 | 2.042.424 / `92ca955cf6fe0673560e0947d4e7a800af1885bd5067f1fdf8cc5bacc754ee4c` |
+| Engine / Look / Seed | Code film / Felt storybook / 2026 (Preview) |
+| Stimme | `piper:de_DE-thorsten-medium`, 246 Frames, −16,11 LUFS, −4,46 dBTP |
+| Bild | 252 → 246 Frames proportional an die Stimme angepasst |
+| QC | 5/5 pass: lesbar, Audio, keine schwarzen oder eingefrorenen Strecken, keine Copy-Findings |
+| Beleg | `artifacts/productions/faceless-studio-advert.evidence.json` |
+
+Der Lauf brauchte rund 3:20 min für 135 Preview-Frames plus Encoding und
+Render. Die Stimme ist lokal und verständlich, aber bewusst **kein**
+ElevenLabs-Klon; Chatterbox fehlt lokal. Die Auflösung entsteht aus
+480×270-Preview-Platten, die auf die 1280×720-Timeline skaliert werden.
+
 ## Live-Beleg (Code film)
 
 Lauf über `scripts/qa/code_film_check.py`, preview, 640×360, 12 fps,
@@ -157,6 +178,57 @@ ein LTX-Checkpoint bzw. Wan-UNET, umt5-Encoder und Wan-VAE in die
 ComfyUI-Modellordner gelegt werden. Auf dieser Maschine fehlen dafür der
 Speicherplatz und eine dedizierte GPU; die Modelle werden nicht automatisch
 geladen.
+
+## Automatische Engine- und Stimmenwahl (08.12.2026)
+
+- **Eine Look-Datei.** `scripts/studio/film_looks.json` ist die einzige
+  Quelle für Label, Palette, Kamera, Licht und `scene`-Werte. Python
+  (`film_style.py`) und der Node-Renderer (`code_film_scene.mjs`) lesen sie;
+  `LookKey` ist bewusst `str`, damit ein neuer Look nur in der JSON ergänzt
+  wird. Die API validiert unbekannte Looks mit einem 422 statt still auf
+  Paper diorama zurückzufallen.
+- **Auto-Engine.** Die Crew-Ansicht sendet standardmäßig `auto`.
+  `ProductionRuns` wählt der Reihe nach Code film, einen verfügbaren lokalen
+  LTX-/Wan-Graphen und sonst illustrierte Motion; die gewählte Engine steht
+  danach als Provenance im Lauf. Der API-Default bleibt `motion`, damit
+  bestehende Aufrufer nicht ungefragt einen teuren Render starten.
+- **Chatterbox.** `chatterbox_voice.py` spricht nur ein lokales, per
+  `FACELESS_CHATTERBOX_DIR` benanntes Modell an. Es lädt nie automatisch
+  Gewichte. Ist Chatterbox installiert und das Modell vorhanden, wird
+  `chatterbox:local` zur bevorzugten Stimme; sonst bleiben Piper und SAPI
+  unverändert. `requirements-chatterbox.txt` nennt Torch und die
+  Python-3.11/3.12-Einschränkung.
+- **OpenWhispr.** `/api/studio/dictation/status` und
+  `/api/studio/dictation/transcribe` sind lokal-origin-geschützt. Der
+  Transkriptionspfad nutzt `faster-whisper` mit einem vom Nutzer
+  bereitgestellten Modell (`FACELESS_WHISPER_MODEL`); die Cloud-API wird nur
+  als Status gemeldet, nie automatisch aufgerufen.
+- **Open Generative AI.** Der lokale Wan2GP-MCP-Endpunkt
+  (`FACELESS_OPEN_GENERATIVE_MCP`, Default `127.0.0.1:7866/mcp`) wird über
+  `tools/list` geprüft. MuAPI und andere bezahlte Cloud-Routen sind bewusst
+  nicht verdrahtet. Ohne lokalen Wan2GP-Server meldet der Status den
+  konkreten Blocker.
+- **Deterministischer Lauf.** `FACELESS_FIXTURE_CREW=1` ersetzt die
+  Provider-Crew durch fünf feste Rollen; `FACELESS_STUB_CODE_FILM=1` ersetzt
+  den Renderer durch farbige FFmpeg-Clips; `FACELESS_FIXTURE_FAIL=1` erzwingt
+  den Fehlerpfad. Der HTTP-Test prüft Provenance, Reload und Fehlerstatus
+  ohne echte Provider.
+
+## Checkpoint-Prüfung (08.12.2026)
+
+| Kandidat | Lizenz | Download/Größe | Hardware | Entscheidung |
+|---|---|---|---|---|
+| Wan2.1 T2V 1.3B | Apache-2.0 | Diffusion 2,84 GB + umt5-Encoder + VAE | 8,19 GB VRAM laut Upstream; CUDA/ROCm | **nicht installiert** |
+| LTX-Video 2B 0.9.x | OpenRAIL-M bzw. LTXV Open Weights (Umsatzschwelle) | Checkpoint plus T5, deutlich über 10 GB | hohe VRAM-/RAM-Last, kein CUDA hier | **nicht installiert** |
+
+Gemessen: C: 476 GB, **1,9 GB frei**; Intel Iris Xe (kein CUDA), rund 2 GB
+Adapter-RAM, Python 3.14. Der Wan-Diffusions-Checkpoint allein ist größer als
+der freie Speicher; LTX braucht zusätzlich einen großen Textencoder. Eine
+Installation wäre weder vollständig noch lauffähig. Nötige Schritte für einen
+späteren Rechner: ≥20 GB freien Speicher, NVIDIA-GPU mit ≥8 GB VRAM,
+CUDA-PyTorch, ComfyUI-Modelle für Wan (UNET/umt5/VAE) oder LTX (Checkpoint/T5),
+dann `FACELESS_COMFY_URL` setzen und `/api/studio/film/engines` prüfen. Keine
+Gewichte werden automatisch geladen.
 
 ## Grenzen
 

@@ -486,7 +486,10 @@ export function createProductionDraft({ $, api, el, getTimeline, refreshTimeline
       if (id !== projectId) return;
       await refreshTimeline(id);
       const warning = placed.warnings?.length ? ` ${placed.warnings[0]}` : "";
-      if (id === projectId) status.textContent = `${placed.shots} ${label} placed.${warning} Ready to render.`;
+      const provenance = placed.provenance
+        ? ` ${placed.provenance.engine}${placed.provenance.look ? ` / ${placed.provenance.look}` : ""}${placed.provenance.quality ? ` / ${placed.provenance.quality}` : ""} / seed ${placed.provenance.seed}.`
+        : "";
+      if (id === projectId) status.textContent = `${placed.shots} ${label} placed.${warning}${provenance} Ready to render.`;
     } catch (error) {
       if (id === projectId) status.textContent = error.message;
     } finally {

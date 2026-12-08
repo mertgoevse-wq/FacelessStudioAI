@@ -1,0 +1,8 @@
+# Optional local Chatterbox narration. Not installed by default.
+# It needs about 2.8 GB of model weights plus a Torch CPU build. Upstream
+# tests Python 3.11; this machine runs 3.14, so use a separate 3.11/3.12
+# environment. The Studio reports the exact missing pieces in the voice engine
+# status and falls back to Piper without downloading anything.
+chatterbox-tts>=0.1.2
+torch>=2.4
+torchaudio>=2.4

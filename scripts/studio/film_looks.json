@@ -1,0 +1,182 @@
+{
+  "paper-diorama": {
+    "label": "Paper diorama",
+    "summary": "Miniature cardboard sets, torn paper edges, warm directional light.",
+    "palette": [
+      "#e7d7bf",
+      "#c9a97e",
+      "#8d5f3f",
+      "#5d7f74"
+    ],
+    "lighting": "warm low sun raking across the set, soft paper shadows, cool ambient fill",
+    "texture": "layered cardboard and aged paper, subtle fibre grain, torn edges",
+    "camera": [
+      "Dolly In",
+      "Dolly Left",
+      "Arc",
+      "Crane Up",
+      "Dolly Out"
+    ],
+    "grade": "warm amber highlights, muted teal shadows, gentle filmic contrast",
+    "negative": "flat lighting, plastic sheen, floating objects, text, watermark",
+    "scene": {
+      "floor": "#241d18",
+      "backdrop": "#3a2d24",
+      "accent": "#e0a04a",
+      "fog": 0.026,
+      "sun": [
+        1.0,
+        0.78,
+        0.48
+      ],
+      "key": 460,
+      "rim": 260,
+      "exposure": 0.1,
+      "roughness": 0.94
+    }
+  },
+  "editorial-collage": {
+    "label": "Editorial collage",
+    "summary": "Cream paper, halftone cutouts, one accent colour, hand-made diagrams.",
+    "palette": [
+      "#f6efe1",
+      "#1d1a17",
+      "#a8432f",
+      "#6d7f92"
+    ],
+    "lighting": "even north-window light, crisp paper shadows, one warm accent",
+    "texture": "warm cream paper with fibre grain, monochrome halftone cutouts, rough edges",
+    "camera": [
+      "Dolly Right",
+      "Dolly In",
+      "Crane Down",
+      "Dolly Left",
+      "Arc"
+    ],
+    "grade": "ink black, paper white, a single brick-red accent, soft contrast",
+    "negative": "glossy render, neon glow, gradient background, text, watermark",
+    "scene": {
+      "floor": "#d8cdb8",
+      "backdrop": "#efe5d2",
+      "accent": "#a8432f",
+      "fog": 0.014,
+      "sun": [
+        1.0,
+        0.92,
+        0.78
+      ],
+      "key": 520,
+      "rim": 120,
+      "exposure": 0.2,
+      "roughness": 0.98
+    }
+  },
+  "felt-storybook": {
+    "label": "Felt storybook",
+    "summary": "Hand-made felt characters, muted jewel tones, warm storybook light.",
+    "palette": [
+      "#e8b9a0",
+      "#d98e6a",
+      "#8fa98c",
+      "#e6d3a3"
+    ],
+    "lighting": "warm practical key, deep atmospheric shadow, soft bounce fill",
+    "texture": "felted wool, stitched seams, painted paper backdrops, shallow depth of field",
+    "camera": [
+      "Dolly In",
+      "Arc",
+      "Crane Up",
+      "Dolly Out",
+      "Dolly Left"
+    ],
+    "grade": "muted jewel tones, warm highlights, gentle halation",
+    "negative": "photoreal skin, hard CG edges, glossy plastic, text, watermark",
+    "scene": {
+      "floor": "#2a2320",
+      "backdrop": "#41322c",
+      "accent": "#e0b76a",
+      "fog": 0.03,
+      "sun": [
+        1.0,
+        0.72,
+        0.55
+      ],
+      "key": 420,
+      "rim": 240,
+      "exposure": 0.15,
+      "roughness": 1.0
+    }
+  },
+  "noir-stage": {
+    "label": "Noir stage",
+    "summary": "Monochrome miniature city, hard side key, fog and one warm practical.",
+    "palette": [
+      "#b9bec4",
+      "#6f767d",
+      "#34383d",
+      "#e2e4e6"
+    ],
+    "lighting": "hard side key through fog, narrow rim light, one warm practical",
+    "texture": "matte miniature buildings, wet asphalt, brushed metal, deep haze",
+    "camera": [
+      "Dolly Left",
+      "Crane Up",
+      "Dolly In",
+      "Arc",
+      "Dolly Out"
+    ],
+    "grade": "silver monochrome, crushed blacks, one warm amber practical",
+    "negative": "colourful neon, cartoon shapes, flat lighting, text, watermark",
+    "scene": {
+      "floor": "#171717",
+      "backdrop": "#202124",
+      "accent": "#c9a227",
+      "fog": 0.05,
+      "sun": [
+        0.72,
+        0.8,
+        1.0
+      ],
+      "key": 300,
+      "rim": 520,
+      "exposure": -0.15,
+      "roughness": 0.88
+    }
+  },
+  "product-studio": {
+    "label": "Product studio",
+    "summary": "Matte pedestal, glass and metal, narrow rim lights, dark seamless set.",
+    "palette": [
+      "#d9d4c8",
+      "#8c9298",
+      "#3d464e",
+      "#b4835a"
+    ],
+    "lighting": "large soft key, two narrow rim lights, controlled specular highlights",
+    "texture": "matte pedestal, brushed metal, thick glass, seamless charcoal background",
+    "camera": [
+      "Lazy Susan",
+      "Dolly In",
+      "Arc",
+      "Dolly Right",
+      "Dolly Out"
+    ],
+    "grade": "neutral highlights, deep charcoal shadows, clean commercial contrast",
+    "negative": "busy background, hard specular clipping, plastic look, text, watermark",
+    "scene": {
+      "floor": "#15181b",
+      "backdrop": "#1d2227",
+      "accent": "#d8b06a",
+      "fog": 0.012,
+      "sun": [
+        0.65,
+        0.78,
+        1.0
+      ],
+      "key": 620,
+      "rim": 640,
+      "exposure": 0.0,
+      "roughness": 0.72
+    }
+  }
+}

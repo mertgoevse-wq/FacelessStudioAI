@@ -10,6 +10,7 @@ service, and no model weights are included.
 | `higgsfield-skills/` | [higgsfield-ai/skills](https://github.com/higgsfield-ai/skills) | The faceless-video and prompt-engineering references used to shape the shared look language and the faceless-video constraints. MCSLA itself comes from OSideMedia; no Higgsfield CLI or account is vendored. |
 | `mcsla/` | [OSideMedia/higgsfield-ai-prompt-skill](https://github.com/OSideMedia/higgsfield-ai-prompt-skill) | A short, attributed summary of the Model, Camera, Subject, Look, Action formula. The formula is implemented in `scripts/studio/film_style.py`. |
 | `unslop-anything/` | [erkamyaman/unslop-anything](https://github.com/erkamyaman/unslop-anything) | `detect.js`, `tells.md`, `styles.md` and `treatment.md`. Used as a deterministic review rule set for the Studio UI and for output copy QC. |
+| optional engines | [Chatterbox](https://github.com/resemble-ai/chatterbox), [OpenWhispr](https://github.com/OpenWhispr/openwhispr), [Open Generative AI](https://github.com/Anil-matcha/Open-Generative-AI) | Integration adapters only; no source or weights are vendored. Chatterbox is preferred when its local model exists, OpenWhispr uses a user-supplied local faster-whisper model, and Open Generative AI only probes a local Wan2GP MCP endpoint. Paid cloud routes are not wired. |
 
 ## Setup
 

@@ -1,0 +1,45 @@
+{
+  "product": "Faceless Studio AI",
+  "artifact": "faceless-studio-advert.mp4",
+  "created": "2026-12-08T16:47:39Z",
+  "mode": "deterministic fixture crew + real local code film",
+  "project_id": "proj_aad2374a4b92",
+  "run_id": "82c0dc15edcf4980bd3783deaddf57b1",
+  "render_id": "render_ee8d244cb7",
+  "engine": "code",
+  "look": "felt-storybook",
+  "quality": "preview",
+  "seed": 2026,
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "duration_s": 10.25,
+  "bytes": 2042424,
+  "sha256": "92ca955cf6fe0673560e0947d4e7a800af1885bd5067f1fdf8cc5bacc754ee4c",
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "audio_lufs": -16.11,
+  "audio_true_peak_dbtp": -4.46,
+  "narration": {
+    "engine": "piper:de_DE-thorsten-medium",
+    "text": "Eine kleine Idee. Ein ruhiger Ort. Papier, Licht und eine Geschichte, die man behalten möchte. Faceless Studio macht daraus einen Film, noch heute.",
+    "asset_id": "asset_c6cf387c9cc8",
+    "frames": 246
+  },
+  "brief": "A calm, tactile paper-craft advert for Faceless Studio: one idea, one quiet place, and a story worth keeping. No product claims, no prices, no statistics.",
+  "qc": {
+    "ok": true,
+    "checks": [
+      "readable",
+      "audio",
+      "black-frames",
+      "frozen-frames",
+      "copy"
+    ]
+  },
+  "limits": [
+    "Preview renders 480x270 source plates and upscales them to the 1280x720 timeline; final quality was not run because the Intel Iris Xe has no CUDA and the standard run exceeded the practical test window.",
+    "The voice is local Piper (MIT-adjacent model licensing; see voice docs), not ElevenLabs. Chatterbox is not installed because the 2.8 GB model does not fit in 1.9 GB free and upstream tests Python 3.11/3.12 while this machine runs 3.14.",
+    "No human viewing/listening review was performed in this run; the evidence is FFprobe, QC and the extracted poster."
+  ]
+}

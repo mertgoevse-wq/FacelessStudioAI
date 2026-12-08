@@ -1,36 +1,16 @@
 // Deterministic code-film stages for the vendored Higgsfield path tracer.
 // Python sends a small spec; every frame is rebuilt from the same seed, so a
 // render can resume and a retry reproduces the same film.
+import { readFileSync } from "node:fs";
 import { Scene } from "../../vendor/higgsfield-video-engineer/skills/code-based-films/engine/src/scene.mjs";
 import * as G from "../../vendor/higgsfield-video-engineer/skills/code-based-films/engine/src/geom.mjs";
 
-export const LOOKS = {
-  "paper-diorama": {
-    floor: "#241d18", backdrop: "#3a2d24",
-    paper: ["#e7d7bf", "#c9a97e", "#8d5f3f", "#5d7f74"], accent: "#e0a04a",
-    fog: 0.026, sun: [1.0, 0.78, 0.48], key: 460, rim: 260, exposure: 0.1, roughness: 0.94,
-  },
-  "editorial-collage": {
-    floor: "#d8cdb8", backdrop: "#efe5d2",
-    paper: ["#f6efe1", "#1d1a17", "#a8432f", "#6d7f92"], accent: "#a8432f",
-    fog: 0.014, sun: [1.0, 0.92, 0.78], key: 520, rim: 120, exposure: 0.2, roughness: 0.98,
-  },
-  "felt-storybook": {
-    floor: "#2a2320", backdrop: "#41322c",
-    paper: ["#e8b9a0", "#d98e6a", "#8fa98c", "#e6d3a3"], accent: "#e0b76a",
-    fog: 0.03, sun: [1.0, 0.72, 0.55], key: 420, rim: 240, exposure: 0.15, roughness: 1.0,
-  },
-  "noir-stage": {
-    floor: "#171717", backdrop: "#202124",
-    paper: ["#b9bec4", "#6f767d", "#34383d", "#e2e4e6"], accent: "#c9a227",
-    fog: 0.05, sun: [0.72, 0.8, 1.0], key: 300, rim: 520, exposure: -0.15, roughness: 0.88,
-  },
-  "product-studio": {
-    floor: "#15181b", backdrop: "#1d2227",
-    paper: ["#d9d4c8", "#8c9298", "#3d464e", "#b4835a"], accent: "#d8b06a",
-    fog: 0.012, sun: [0.65, 0.78, 1.0], key: 620, rim: 640, exposure: 0.0, roughness: 0.72,
-  },
-};
+const FILM_LOOKS = JSON.parse(readFileSync(new URL("./film_looks.json", import.meta.url), "utf8"));
+
+// One source of truth: Python and the Node renderer both read film_looks.json.
+export const LOOKS = Object.fromEntries(
+  Object.entries(FILM_LOOKS).map(([key, value]) => [key, { ...value.scene, paper: value.palette }]),
+);
 
 function hash(text) {
   let h = 2166136261 >>> 0;

@@ -26,6 +26,16 @@ from studio.production_run import ProductionRequest, ProductionRuns
 from studio.service import StudioConflict
 
 
+def test_looks_are_loaded_from_the_shared_json_not_a_python_list():
+    assert film_style.LookKey is str
+    assert set(film_style.LOOKS) == {
+        "paper-diorama", "editorial-collage", "felt-storybook", "noir-stage", "product-studio",
+    }
+    assert film_style.require("noir-stage")["scene"]["accent"]
+    with pytest.raises(ValueError, match="Unknown film look"):
+        film_style.require("not-a-look")
+
+
 def test_every_look_compiles_into_a_locked_mcsla_prompt():
     shot = "Shot 01: A paper lighthouse on a cliff. The beam turns once across the sea."
     for key in film_style.LOOKS:
@@ -155,11 +165,14 @@ def test_draft_storyboard_dispatches_code_film(monkeypatch):
     film = Mock(return_value={"revision": 2})
     monkeypatch.setattr(code_film, "render_storyboard", film)
 
-    drafts.storyboard(
+    placed = drafts.storyboard(
         "project", "draft", 1, style="code",
         film_look="noir-stage", film_quality="final",
     )
 
+    assert placed["provenance"] == {
+        "engine": "code", "look": "noir-stage", "quality": "final", "seed": 2026,
+    }
     kwargs = film.call_args.kwargs
     assert kwargs["look"] == "noir-stage"
     assert kwargs["quality_key"] == "final"
@@ -177,10 +190,12 @@ def test_draft_storyboard_dispatches_ltx_to_video_service():
         "results": [{"role": "cinematographer", "text": "Shot 01: A felt forest."}],
     })
 
-    drafts.storyboard(
+    placed = drafts.storyboard(
         "project", "draft", 1, style="ltx", film_look="felt-storybook",
     )
 
+    assert placed["provenance"]["engine"] == "ltx"
+    assert placed["provenance"]["quality"] is None
     kwargs = video.storyboard.call_args.kwargs
     assert kwargs["engine"] == "ltx"
     assert kwargs["look_key"] == "felt-storybook"
@@ -275,6 +290,20 @@ def test_code_film_spec_keeps_the_sequence_lock():
     assert [shot["frames"] for shot in spec["shots"]] == [36, 144]
     assert spec["shots"][1]["seconds"] == 12.0
     assert spec["shots"][0]["source"] == "A paper lighthouse."
+
+
+def test_code_film_tail_is_source_only_and_can_follow_a_long_voice():
+    spec = code_film.build_spec(
+        [("A paper lighthouse.", 3.0)],
+        width=1920, height=1080, fps=24, look="paper-diorama",
+        quality_key="preview", seed=2026, tail_seconds=1.0,
+    )
+    shot = spec["shots"][0]
+    assert shot["seconds"] == 3.0
+    assert shot["renderSeconds"] == 4.0
+    assert shot["frames"] == 40
+    # Placement uses seconds, not the extra source tail.
+    assert round(shot["seconds"] * spec["outputFps"]) == 72
 
 
 def test_production_routes_code_film_with_look_and_quality(monkeypatch):
