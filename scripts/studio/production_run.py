@@ -44,10 +44,18 @@ def _caption_time(seconds: float) -> str:
     return f"{hours:02}:{minutes:02}:{seconds:02}.{millis:03}"
 
 
-def _write_captions(video: Path, *, social: bool = False) -> bool:
+def _write_captions(video: Path, *, social: bool = False, script: str = "") -> bool:
     report = openwhispr.transcribe_timed(video, word_timestamps=True) if social else openwhispr.transcribe_timed(video)
+    segments = report["segments"]
+    if social:
+        words = tech_explainer.align_script_words(report["words"], script)
+        if words:
+            segments = [
+                (group[0][0], group[-1][1], " ".join(word for _, _, word in group))
+                for group in (words[i:i + 5] for i in range(0, len(words), 5))
+            ]
     cues = []
-    for start, end, text in report["segments"]:
+    for start, end, text in segments:
         line = " ".join(text.split())
         if line and start >= 0 and round(end * 1000) > round(start * 1000):
             cues.append(f"{_caption_time(start)} --> {_caption_time(end)}\n{escape(line)}\n\n")
@@ -58,7 +66,7 @@ def _write_captions(video: Path, *, social: bool = False) -> bool:
     temporary.write_text("WEBVTT\n\n" + "".join(cues).rstrip() + "\n", encoding="utf-8")
     temporary.replace(target)
     if social:
-        tech_explainer.burn_captions(video, report["words"])
+        tech_explainer.burn_captions(video, words)
     return True
 
 
@@ -386,6 +394,7 @@ class ProductionRuns:
                     **({"text": brief} if input_mode == "script" else {}),
                     **({"rate": 182, "tech": True} if image_style == "tech" else {}),
                 )
+                spoken = placed["text"]
                 revision = placed["revision"]
                 if placed.get("fit"):
                     self._phase(
@@ -416,7 +425,9 @@ class ProductionRuns:
                 if narration:
                     self._phase(run_id, project_id, "captions", "Transcribing the final mix locally.")
                     try:
-                        captions = _write_captions(Path(render["path"]), social=image_style == "tech")
+                        captions = _write_captions(
+                            Path(render["path"]), social=image_style == "tech", script=spoken,
+                        )
                     except Exception:  # noqa: BLE001 - optional local model must not invalidate the MP4
                         captions = Path(render["path"]).with_suffix(".vtt").is_file()
                     if not captions:

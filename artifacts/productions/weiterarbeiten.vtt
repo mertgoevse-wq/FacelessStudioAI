@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.360
+Wenn ein KI-Modell an seine
+
+00:00:01.360 --> 00:00:02.680
+Grenze kommt, muss die Arbeit
+
+00:00:02.680 --> 00:00:04.440
+nicht von vorne beginnen. Ein
+
+00:00:04.440 --> 00:00:06.720
+KI-Router übernimmt den aktuellen Arbeitsstand,
+
+00:00:07.100 --> 00:00:08.580
+verdichtet ihn und übergibt ihn
+
+00:00:08.580 --> 00:00:09.540
+bei einem Limit an das
+
+00:00:09.540 --> 00:00:12.180
+nächste Modell. Beispiel: Du erstellst
+
+00:00:12.180 --> 00:00:14.473
+ein langes Projektbriefing. Modell A
+
+00:00:14.473 --> 00:00:16.460
+sammelt Struktur, Argumente und offene
+
+00:00:16.460 --> 00:00:18.160
+Fragen. Sobald es nicht mehr
+
+00:00:18.160 --> 00:00:19.620
+weiter kann, erstellt der Router
+
+00:00:19.620 --> 00:00:20.980
+eine kurze Übergabe mit Ziel,
+
+00:00:21.340 --> 00:00:23.600
+Fortschritt und nächstem Schritt. Modell
+
+00:00:23.600 --> 00:00:24.920
+B übernimmt genau dort und
+
+00:00:24.920 --> 00:00:27.280
+arbeitet weiter. Wichtig ist: Der
+
+00:00:27.280 --> 00:00:28.840
+Zustand muss klein und explizit
+
+00:00:28.840 --> 00:00:29.940
+sein nicht nur der letzte
+
+00:00:29.940 --> 00:00:31.980
+Text, sondern Aufgabe, Entscheidungen und
+
+00:00:31.980 --> 00:00:34.220
+offene Punkte. So bleibt Kontinuität
+
+00:00:34.220 --> 00:00:35.800
+erhalten, ohne alles neu zu
+
+00:00:35.800 --> 00:00:37.880
+erklären. Das ist der praktische
+
+00:00:37.880 --> 00:00:38.120
+Kern.

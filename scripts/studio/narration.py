@@ -46,8 +46,12 @@ _LEADING_LABEL = re.compile(
     r"^[ \t]*(?:NARRATOR|VOICEOVER|VO|NARRATION|SPRECHER|ERZÄHLER|TITEL|SZENE)\b[ \t]*:?[ \t]*",
     re.MULTILINE,
 )
+_SECTION_START = (
+    r"^[ \t]*(?:\d{1,2}:\d{2}(?:[.,]\d+)?[ \t]*[-–—][ \t]*"
+    r"\d{1,2}:\d{2}(?:[.,]\d+)?[ \t]*(?:[-–—][ \t]*)?)?"
+)
 _VOICEOVER = re.compile(
-    r"^[ \t]*(?:voice[- ]?over|narration|narrator|vo|sprecher(?:in)?|erzähler(?:in)?)\b[^\n:]{0,60}:[ \t]*",
+    _SECTION_START + r"(?:voice[- ]?over|narration|narrator|vo|sprecher(?:in)?|erzähler(?:in)?)\b[^\n:]{0,60}:[ \t]*",
     re.IGNORECASE | re.MULTILINE,
 )
 _INLINE_SPEECH = re.compile(
@@ -56,7 +60,7 @@ _INLINE_SPEECH = re.compile(
     re.IGNORECASE,
 )
 _NEXT_SECTION = re.compile(
-    r"^[ \t]*(?:natural sound|sound design|music|title card|on[- ]screen text|"
+    _SECTION_START + r"(?:natural sound|sound design|music|title card|on[- ]screen text|"
     r"visuals?|shots?|camera|scene)\b[^\n:]{0,60}:",
     re.IGNORECASE | re.MULTILINE,
 )

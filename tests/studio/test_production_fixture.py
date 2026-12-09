@@ -7,7 +7,7 @@ import wave
 
 from fastapi.testclient import TestClient
 from providers.entry import build_app
-from studio import openwhispr, production_drafts
+from studio import openwhispr, production_drafts, tech_explainer
 from studio.service import StudioService
 
 
@@ -170,6 +170,19 @@ def test_vertical_tech_short_exports_animation_and_burned_captions(tmp_path, mon
         assert run["video_url"].endswith("-social.mp4")
         assert client.get(run["video_url"]).status_code == 200
         assert any(asset["name"].startswith("Tech scene") for asset in studio.list_assets())
+
+
+def test_tech_caption_alignment_preserves_script_terms_and_audio_timing():
+    words = [(0.0, 0.4, "Ein"), (0.4, 1.0, "Kiroter"), (1.0, 1.5, "übernimmt"),
+             (1.5, 2.0, "den"), (2.0, 2.7, "Stand.")]
+    corrected = tech_explainer.align_script_words(words, "Ein KI-Router übernimmt den Stand.")
+    assert corrected[1] == (0.4, 1.0, "KI-Router")
+    assert tech_explainer.align_script_words(words, "Unrelated speech") == words
+
+
+def test_tech_graphics_font_contains_german_glyphs():
+    font = tech_explainer.scene_font(31)
+    assert bytes(font.getmask("Ü")) != bytes(font.getmask("\ufffd"))
 
 
 def test_studio_links_pinned_open_higgsfield_comfyui_workflows(tmp_path):

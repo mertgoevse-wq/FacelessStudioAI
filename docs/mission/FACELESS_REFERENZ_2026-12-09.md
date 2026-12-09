@@ -2,6 +2,8 @@
 
 Die Vorlage dauert 54,40 Sekunden. Das Bild ist 720 × 1280 bei 30 fps. Alle 1.628 Frames wurden dekodiert, mit 30 Bildern pro Sekunde auf Kontaktbögen betrachtet und über die RGB-Änderung zum Vorgängerframe gemessen. 15 besonders starke Bildänderungen wurden automatisch markiert. Dazu gehören Schnitte, Vollbildwechsel und einzelne starke Animationen. Die Audiodatei wurde vollständig mit FFmpeg vermessen und lokal mit Wortzeiten transkribiert. Eine direkte Hörwiedergabe stand im Analysetool nicht zur Verfügung.
 
+[Messdaten pro Frame](faceless-reference-frames-2026-12-09.csv)
+
 | Zeit | Bild und Funktion |
 |---|---|
 | 0,00–1,87 s | Themenversprechen und Sprecher sofort im Bild. Untertitel setzen ab Frame 2 ein. Die obere Produktleiste gibt dem Zuschauer sofort Kontext. |
@@ -34,3 +36,10 @@ Die klaren Untertitel wechseln fast durchgängig in kurzen Gruppen, häufig zwei
 | Lokaler Export | Animiert die Grafiken, rendert das vertikale MP4 und brennt die wortweise hervorgehobenen Untertitel ein, wenn das lokale Whisper-Modell läuft. Die WebVTT-Datei ist zusätzlich verfügbar. |
 
 Der Modus erzeugt eigene Grafiken und verwendet eine lokale Stimme. Die erste Fassung verwendet Kamerafahrten über Grafikszenen. Echte Bildschirmdemos, zustandsgesteuerte Einzelanimationen innerhalb jeder Einstellung und die Variabilität einer menschlichen Stimme sind weitere Qualitätsstufen.
+
+## Live-Beispiel und geprüfte Abgabefassung
+
+Der Ein-Satz-Lauf im sichtbaren Chrome-Studio erreichte den fertigen Export mit eingebrannten Untertiteln. Kilo und Pollinations lieferten vier Modellrollen. Sound nutzte den lokalen Audiopfad. Die Abgabefassung verwendet dieselben sieben Szenen mit korrigierter Schrift, neu erzeugtem Sprechertext und skriptgestützten Wort-Highlights. Sie dauert 38,93 Sekunden, misst 1080 × 1920 bei 30 fps und erreicht −16,42 LUFS bei −4,25 dBTP. Alle fünf technischen Qualitätsprüfungen waren grün.
+
+- [Weiterarbeiten statt neu anfangen · MP4](../../artifacts/productions/weiterarbeiten.mp4) · [WebVTT](../../artifacts/productions/weiterarbeiten.vtt)
+- [Live- und Exportnachweise](../../artifacts/productions/weiterarbeiten.evidence.json) · [Automatischer Lauf im Studio](faceless-tech-live-2026-12-09.png)

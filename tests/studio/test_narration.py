@@ -107,6 +107,15 @@ def test_narrator_text_uses_inline_spoken_dialogue_from_timed_shots():
     assert narrator_text(draft) == "The last light stays on.\nUntil morning."
 
 
+def test_timed_voiceover_section_excludes_title_and_takeaway():
+    draft = {"results": [{"role": "writer", "text": (
+        "00:00–00:03 Title card: KI-Router bei Limit\n"
+        "00:03–00:45 Voiceover: Ein Router übernimmt den Arbeitsstand.\n"
+        "00:45–00:50 Title card: Kurze Übergabe"
+    )}]}
+    assert narrator_text(draft) == "Ein Router übernimmt den Arbeitsstand."
+
+
 def test_clean_script_removes_a_labeled_timecode_before_the_label():
     text = clean_script("NARRATOR (00:00\u20130:02): Stille Hafenabende.")
     bold = clean_script("**Opening Hook (0:00\u20130:02):** Stille Hafenabende.")

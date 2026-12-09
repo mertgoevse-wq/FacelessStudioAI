@@ -45,7 +45,10 @@
     "visuals": "Original local motion graphics planned by the cinematographer",
     "sound": "Local narration and quiet synthesized bed",
     "captions": "Locally transcribed WebVTT and word-highlighted MP4 with FFmpeg/libass",
-    "suite": "458 passed, 7 deselected before the animation handle adjustment; 20 focused production tests passed after it"
+    "film": "artifacts/productions/weiterarbeiten.mp4",
+    "evidence": "artifacts/productions/weiterarbeiten.evidence.json",
+    "live": "Headed Studio automatic MP4 export verified, then final narration and script-aligned captions refreshed on the same scenes",
+    "suite": "458 passed, 7 deselected; 29 focused tests passed after timing and narration fixes; seven production fixture tests passed after typography correction"
   },
   "one_prompt_production": {
     "source_runtime": "http://127.0.0.1:8081/studio/",

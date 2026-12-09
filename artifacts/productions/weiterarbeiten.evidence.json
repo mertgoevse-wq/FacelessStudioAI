@@ -1,0 +1,144 @@
+{
+  "surface": "Headed desktop Chrome, normal Studio Crew panel",
+  "source": "live free providers, local animated tech graphics, German narration and burned Whisper captions",
+  "project_id": "proj_490072b7ea7b",
+  "brief": "Erkläre in einem kurzen deutschen Faceless-Video, wie ein KI-Router bei einem Limit den Arbeitsstand ans nächste Modell übergibt.",
+  "phases": [
+    "crew",
+    "motion",
+    "narration",
+    "render",
+    "captions",
+    "done"
+  ],
+  "engine": "tech",
+  "captions": true,
+  "page_errors": [],
+  "roles": [
+    {
+      "role": "writer",
+      "status": "done",
+      "provider": "kilo",
+      "model": "kilo-auto/free",
+      "cost_status": "free"
+    },
+    {
+      "role": "researcher",
+      "status": "done",
+      "provider": "pollinations",
+      "model": "openai-fast",
+      "cost_status": "free"
+    },
+    {
+      "role": "cinematographer",
+      "status": "done",
+      "provider": "kilo",
+      "model": "kilo-auto/free",
+      "cost_status": "free"
+    },
+    {
+      "role": "sound",
+      "status": "done",
+      "provider": "local",
+      "model": "FFmpeg / product-pulse",
+      "cost_status": "local"
+    },
+    {
+      "role": "qa",
+      "status": "done",
+      "provider": "kilo",
+      "model": "kilo-auto/free",
+      "cost_status": "free"
+    }
+  ],
+  "automatic_draft_duration_s": 44.733,
+  "automatic_draft_qc": {
+    "ok": true,
+    "path": "render_5f673c189d.mp4",
+    "checks": [
+      {
+        "id": "readable",
+        "status": "pass",
+        "detail": "44.733 s, 1080×1920 at 30.0 fps."
+      },
+      {
+        "id": "audio",
+        "status": "pass",
+        "detail": "-16.38 LUFS, -4.28 dBTP."
+      },
+      {
+        "id": "black-frames",
+        "status": "pass",
+        "detail": "No black stretch of 0.25 s or more."
+      },
+      {
+        "id": "frozen-frames",
+        "status": "pass",
+        "detail": "No frozen stretch of 1 s or more."
+      },
+      {
+        "id": "copy",
+        "status": "pass",
+        "detail": "No generated-marketing copy found."
+      }
+    ],
+    "findings": [],
+    "info": {
+      "duration_s": 44.733,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "has_audio": true,
+      "bytes": 4004704
+    }
+  },
+  "finalization": "Automatic live storyboard retained; technical polish corrected the narration parser, caption spelling and the graphics font.",
+  "narration_text": "Wenn ein KI-Modell an seine Grenze kommt, muss die Arbeit nicht von vorne beginnen. Ein KI-Router übernimmt den aktuellen Arbeitsstand, verdichtet ihn und übergibt ihn bei einem Limit an das nächste Modell. Beispiel: Du erstellst ein langes Projektbriefing. Modell A sammelt Struktur, Argumente und offene Fragen. Sobald es nicht mehr weiter kann, erstellt der Router eine kurze Übergabe mit Ziel, Fortschritt und nächstem Schritt. Modell B übernimmt genau dort und arbeitet weiter. Wichtig ist: Der Zustand muss klein und explizit sein – nicht nur der letzte Text, sondern Aufgabe, Entscheidungen und offene Punkte. So bleibt Kontinuität erhalten, ohne alles neu zu erklären. Das ist der praktische Kern.",
+  "duration_s": 38.933,
+  "captions_burned": true,
+  "video_sha256": "36bddf86531a080f303c79f3649f8f453f62b4c6a46c3937aeef0e90063e46d9",
+  "qc": {
+    "ok": true,
+    "path": "artifacts\\productions\\weiterarbeiten.mp4",
+    "checks": [
+      {
+        "id": "readable",
+        "status": "pass",
+        "detail": "38.933 s, 1080×1920 at 30.0 fps."
+      },
+      {
+        "id": "audio",
+        "status": "pass",
+        "detail": "-16.42 LUFS, -4.25 dBTP."
+      },
+      {
+        "id": "black-frames",
+        "status": "pass",
+        "detail": "No black stretch of 0.25 s or more."
+      },
+      {
+        "id": "frozen-frames",
+        "status": "pass",
+        "detail": "No frozen stretch of 1 s or more."
+      },
+      {
+        "id": "copy",
+        "status": "pass",
+        "detail": "No generated-marketing copy found."
+      }
+    ],
+    "findings": [],
+    "info": {
+      "duration_s": 38.933,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "has_audio": true,
+      "bytes": 4289551
+    }
+  }
+}

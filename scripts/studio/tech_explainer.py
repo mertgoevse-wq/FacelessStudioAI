@@ -5,6 +5,7 @@ from __future__ import annotations
 import subprocess
 import textwrap
 import wave
+from difflib import SequenceMatcher
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -18,6 +19,53 @@ ACCENTS = ("#6FE1CB", "#FFB77D", "#A9BBFA")
 SOUND_DIRECTION = (
     "Local voice in front, with a quiet pulse and a short fade under the explanation."
 )
+
+
+def align_script_words(
+    words: list[tuple[float, float, str]],
+    script: str,
+) -> list[tuple[float, float, str]]:
+    """Keep automatic timings and restore spelling when the script matches the speech."""
+
+    def key(word: str) -> str:
+        return "".join(
+            character for character in word.casefold() if character.isalnum()
+        )
+
+    expected = [word for word in script.split() if key(word)]
+    matcher = SequenceMatcher(
+        None,
+        [key(word) for _, _, word in words],
+        [key(word) for word in expected],
+        autojunk=False,
+    )
+    if not words or not expected or matcher.ratio() < 0.62:
+        return words
+    aligned = []
+    for tag, start, end, first, last in matcher.get_opcodes():
+        replacement = expected[first:last]
+        if not replacement:
+            continue
+        if end - start == len(replacement):
+            aligned.extend(
+                (begin, finish, word)
+                for (begin, finish, _), word in zip(
+                    words[start:end], replacement, strict=True
+                )
+            )
+            continue
+        lower = words[start][0] if start < len(words) else words[-1][1]
+        upper = words[end - 1][1] if end else lower
+        if tag == "insert":
+            lower = words[start - 1][1] if start else 0.0
+            upper = words[start][0] if start < len(words) else lower
+        span = (upper - lower) / len(replacement)
+        if span >= 0.04:
+            aligned.extend(
+                (lower + span * index, lower + span * (index + 1), word)
+                for index, word in enumerate(replacement)
+            )
+    return aligned or words
 
 
 def mix_narration(path: Path) -> None:
@@ -54,12 +102,28 @@ def mix_narration(path: Path) -> None:
         mix.replace(path)
 
 
+def scene_font(
+    size: int, *, bold: bool = False
+) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = (
+        ("seguisb.ttf", "DejaVuSans-Bold.ttf")
+        if bold
+        else ("segoeui.ttf", "DejaVuSans.ttf")
+    )
+    for candidate in candidates:
+        try:
+            return ImageFont.truetype(candidate, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size=size)
+
+
 def draw_scene(path: Path, text: str, index: int, size: tuple[int, int]) -> None:
     width, height = size
     scale = min(width, height * 9 / 16) / 720
     title_size = round(60 * scale)
-    headline = ImageFont.load_default(size=max(12, title_size))
-    body = ImageFont.load_default(size=max(9, round(31 * scale)))
+    headline = scene_font(max(12, title_size), bold=True)
+    body = scene_font(max(9, round(31 * scale)))
     content = [
         part.strip(" .") for part in clean_shot(text).split("|") if part.strip(" .")
     ]
@@ -78,6 +142,11 @@ def draw_scene(path: Path, text: str, index: int, size: tuple[int, int]) -> None
     heading = textwrap.wrap(
         textwrap.shorten(title, width=62, placeholder="…"), width=21
     )[:3]
+    title_width = max(headline.getlength(line) for line in heading)
+    if title_width > width - 2 * inset:
+        headline = scene_font(
+            max(9, round(title_size * (width - 2 * inset) / title_width)), bold=True
+        )
     draw.multiline_text(
         (inset, margin), "\n".join(heading), font=headline, fill=INK, spacing=4
     )
