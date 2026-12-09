@@ -36,14 +36,35 @@ def _desktop_executable() -> str:
 REQUIRED_MODEL_FILES = ("model.bin", "config.json", "tokenizer.json")
 
 
-def model_path() -> Path | None:
-    raw = os.environ.get("FACELESS_WHISPER_MODEL", "").strip()
-    if not raw:
-        return None
-    path = Path(raw).expanduser()
+def _valid_model(path: Path) -> Path | None:
+    path = path.expanduser()
     if not path.is_dir():
         return None
     return path if all((path / name).is_file() for name in REQUIRED_MODEL_FILES) else None
+
+
+def model_path() -> Path | None:
+    """Find a local faster-whisper model without downloading anything.
+
+    ``FACELESS_WHISPER_MODEL`` wins. Otherwise the bundled ``models/whisper-*``
+    folders are checked, so a model dropped next to the app enables dictation
+    without an extra environment variable.
+    """
+    raw = os.environ.get("FACELESS_WHISPER_MODEL", "").strip()
+    if raw:
+        configured = _valid_model(Path(raw))
+        if configured is not None:
+            return configured
+    from app_paths import resource_root
+
+    models = resource_root() / "models"
+    if not models.is_dir():
+        return None
+    for path in sorted(models.glob("whisper-*")):
+        found = _valid_model(path)
+        if found is not None:
+            return found
+    return None
 
 
 def status() -> dict[str, Any]:

@@ -6,6 +6,7 @@ import { createWorkspaces } from "./workspaces.js?v=8";
 import { createProductionDraft } from "./production-draft.js?v=18";
 import { createProductionRun } from "./production-run.js?v=11";
 import { setupComfy } from "./comfy.js?v=4";
+import { setupFlowBrowser } from "./flow-browser.js?v=3";
 
 const state = {
   project: null,
@@ -41,6 +42,7 @@ const productionRun = createProductionRun({
   onActive: productionDraft.setProductionActive,
 });
 setupComfy({ $, api, onImported: loadAssets, getProject: () => state.project });
+setupFlowBrowser({ $, api, onImported: loadAssets });
 
 async function reloadStoryboard(projectId) {
   await loadAssets();

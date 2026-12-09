@@ -293,7 +293,9 @@ def synthesize(
     engine = "sapi"
     if chosen.startswith(chatterbox_voice.PREFIX):
         try:
-            chatterbox_voice.synthesize(script, target, rate=rate)
+            chatterbox_voice.synthesize(
+                script, target, rate=rate, language=detect_language(script) or "en",
+            )
             speech.master_in_place(target)
             engine = "chatterbox"
         except chatterbox_voice.ChatterboxError as error:

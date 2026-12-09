@@ -1,4 +1,4 @@
-# Higgsfield-Stack im Studio · 08.12.2026
+# Higgsfield-Stack im Studio · 09.12.2026
 
 Der Kern des Studios hat drei lokale Video-Pfade. Alle drei lesen dieselben
 fünf Looks und denselben MCSLA-Prompt-Compiler. Kein Pfad braucht einen
@@ -119,26 +119,75 @@ meldet nach den Änderungen **1** statt **13** Befunden. Der verbleibende
 `decorative-pulse` ist die echte Upload-Fortschrittsanimation; sie ist keine
 dekorative Deko und hat jetzt einen Reduced-Motion-Fallback.
 
-## Werbe-Testvideo (08.12.2026)
+## Werbevideo mit Live-Crew (09.12.2026)
 
-Deterministischer Produktionslauf über den echten HTTP-Pfad mit Fixture-Crew,
-Code-Film und lokaler Stimme:
+Dieser Lauf ersetzt die Preview vom 08.12.2026. Die Crew lief echt, ohne
+Fixture-Flags: Writer, Researcher, Cinematographer, Sound und QA über
+NVIDIA NIM, Pollinations und Kilo, alle `cost_status=free`.
 
 | Messwert | Wert |
 |---|---|
 | Datei | `artifacts/productions/faceless-studio-advert.mp4` |
-| Dauer / Auflösung | 10,25 s, 1280×720, 24 fps, H.264/AAC |
-| Bytes / SHA256 | 2.042.424 / `92ca955cf6fe0673560e0947d4e7a800af1885bd5067f1fdf8cc5bacc754ee4c` |
-| Engine / Look / Seed | Code film / Felt storybook / 2026 (Preview) |
-| Stimme | `piper:de_DE-thorsten-medium`, 246 Frames, −16,11 LUFS, −4,46 dBTP |
-| Bild | 252 → 246 Frames proportional an die Stimme angepasst |
+| Dauer / Auflösung | 9,833 s, 1280×720, 24 fps, H.264/AAC |
+| Bytes / SHA256 | 2.035.484 / `fa053eca2866e3645062dbf97c4fc574b4c4ffebcef86f73ac0ef4088153c23e` |
+| Engine / Look / Qualität / Seed | Code film / Felt storybook / `standard` / 2026 |
+| Interne Platte | 640×360, 20 spp, 12 Render-fps |
+| Stimme | `piper:de_DE-thorsten-medium`, 236 Frames, final −16,0 LUFS, −3,03 dBTP |
+| Klangbett | `felt-paper`, −14 dB, `scripts/studio/sound_bed.py` |
+| Bild | 240 → 236 Frames proportional an die Stimme angepasst |
 | QC | 5/5 pass: lesbar, Audio, keine schwarzen oder eingefrorenen Strecken, keine Copy-Findings |
-| Beleg | `artifacts/productions/faceless-studio-advert.evidence.json` |
+| Renderzeit | 3,32 s für den FFmpeg-Schnitt; der Code-Film-Render brauchte 16:30 min für 240 Frames |
+| Belege | `faceless-studio-advert.evidence.json`, `faceless-studio-advert.mp4.qc.json`, `faceless-studio-advert-contact-2026-12-09.png` |
 
-Der Lauf brauchte rund 3:20 min für 135 Preview-Frames plus Encoding und
-Render. Die Stimme ist lokal und verständlich, aber bewusst **kein**
-ElevenLabs-Klon; Chatterbox fehlt lokal. Die Auflösung entsteht aus
-480×270-Preview-Platten, die auf die 1280×720-Timeline skaliert werden.
+Die alte Preview (10,25 s, 480×270/8 spp, SHA256 `92ca955c…`) wurde ersetzt.
+Die neue Quelle hat 1,78× so viele Pixel und 2,5× so viele Samples pro Pixel.
+Die Laplacian-Varianz stieg von 46,6 auf 70,13 (+50,5 %). Das ist kein
+SSIM-Vergleich, weil die Live-Crew einen anderen Shotplan liefert.
+
+**Tests.** Der volle Lauf meldet **448 passed, 7 deselected** in 136,27 s
+(eine Cache-Permission-Warnung, keine Fehler). Neu enthalten sind fünf
+Flow-Browser-, drei Sound-Bed- und die Multilingual-Chatterbox-Tests.
+
+**Ehrliche Grenzen.** Die Code-Film-Szene bleibt eine Filz-Landschaft; der
+Shotplan (Papier, Schreibtisch, Hand) wird als gemeinsames Filz-Set
+interpretiert, nicht wörtlich. Es gab keinen menschlichen Seh- oder Hörtest:
+nur vier Frames und ein Whisper-Transkript. Whisper base hört im Mix
+„Faiselstudio“ und „Fällen“; die Einzelzeile wurde als „Faceless Studio“
+erkannt. Die Schreibweise „Fäisläss“ ist nur eine TTS-Hilfe, die Marke bleibt
+„Faceless Studio“. `final` (960×540, 48 spp) brauchte auf der Live-Szene ca.
+75 s pro Frame und wurde nach zwei Frames gestoppt; für 10 s Film wären es
+fast 4 h. `standard` ist der höchste vertretbare Modus auf dieser Maschine.
+
+### Laufzeit und Qualitätsstufen
+
+| Stufe | Intern | spp | fps | Gemessen | Entscheidung |
+|---|---|---|---|---|---|
+| `preview` | 480×270 | 8 | 10 | ca. 0,7 s/Frame (108 s/40) | zu weich |
+| `standard` | 640×360 | 20 | 12 | ca. 10–12 s/Frame; 240 Frames in 16:30 min | gewählt |
+| `final` | 960×540 | 48 | 15 | ca. 75 s/Frame; 10 s Film ≈ 3,8 h | verworfen |
+
+## Google-Flow-Mini-Browser (09.12.2026)
+
+`scripts/studio/flow_browser.py` startet einen persistenten
+Playwright-Chromium (headless per Default) und stellt ihn über loopback-only
+REST bereit: `/api/studio/google-flow/browser/{start,screenshot,click,type,scroll,stop,status,download}`.
+Die Crew-Ansicht zeigt den Screenshot als kleinen Browser, leitet Mausklicks
+und Tasten an die Seite weiter und importiert einen Flow-Download über den
+normalen Medienimport.
+
+Live getestet: `https://flow.google.com/` geladen, Screenshot 1280×800,
+Mausklick (640, 600) führte zu `https://flow.google.com/about`, Stop → OFFLINE,
+0 Page-Errors. Der Import-Test nahm
+`docs/mission/flow-lantern-studio-2026-12-07.mp4` auf: Asset
+`asset_c79497f66394`, 3,0 s, 720×1280, SHA256 `1429e51f…`. Belege:
+`docs/mission/flow-browser-2026-12-09.json`,
+`flow-browser-headless-2026-12-09.png`, `flow-browser-panel-2026-12-09.png`.
+
+**Grenze.** Das Profil ist nicht bei Google angemeldet. Es wurde keine neue
+Flow-Generierung gestartet und kein Credit ausgegeben. Flow hat keine
+dokumentierte Agenten-API; der Browser ist Bedienung, kein API-Ersatz. Ein
+Prompt-Handoff (`/api/studio/google-flow/handoff`) bereitet den Prompt vor,
+die eigentliche Generierung bleibt beim Nutzer.
 
 ## Live-Beleg (Code film)
 
@@ -195,16 +244,21 @@ geladen.
   ungefragt einen teuren Render starten.
 - **Chatterbox.** `chatterbox_voice.py` spricht nur ein lokales, per
   `FACELESS_CHATTERBOX_DIR` benanntes Modell an. Es lädt nie automatisch
-  Gewichte. Ist Chatterbox installiert und das Modell vorhanden, wird
-  `chatterbox:local` nur für englische Skripte zur bevorzugten Stimme; die
-  deutsche Werbestimme bleibt bei Piper, weil die installierbare
-  Basisvariante englisch ist. Die Ausgabe wird wie Piper auf Broadcast-Pegel
-  gemastert. `requirements-chatterbox.txt` nennt Torch und die
+  Gewichte. Unterstützt werden English und Multilingual (`t3_mtl23ls_v2`,
+  `s3gen.pt`, `ve.pt`, Grapheme-Datei); `detect_language()` wählt `de` oder
+  `en`. Die Ausgabe wird wie Piper auf Broadcast-Pegel gemastert. Die
+  Installation ist hardwareblockiert: 3,2 GB Gewichte plus isolierte
+  Python-3.12-Runtime gegen 4,0 GB frei. `scripts/setup/install-chatterbox.ps1`
+  und `chatterbox_worker.py` sind vorbereitet und geparst, aber nicht
+  installiert. `requirements-chatterbox.txt` nennt Torch und die
   Python-3.11/3.12-Einschränkung.
 - **OpenWhispr.** `/api/studio/dictation/status` und
   `/api/studio/dictation/transcribe` und `-upload` sind lokal-origin-geschützt. Der
   Transkriptionspfad nutzt `faster-whisper` mit einem vom Nutzer
-  bereitgestellten Modell (`FACELESS_WHISPER_MODEL`). Die Crew-Ansicht hat
+  bereitgestellten Modell (`FACELESS_WHISPER_MODEL`) und findet lokale
+  `models/whisper-*` automatisch. Installiert ist `models/whisper-base`
+  (Systran faster-whisper-base, 142 MB, mehrsprachig, gitignored). Die
+  deutsche Transkription des Werbespots lief lokal. Die Crew-Ansicht hat
   einen lokalen Diktat-Knopf, der Audio aufnimmt, über
   `/api/studio/dictation/transcribe-upload` transkribiert und den Brief füllt;
   die Cloud-API wird nur als Status gemeldet, nie automatisch aufgerufen.
@@ -251,7 +305,12 @@ Gewichte werden automatisch geladen.
   live generiert. Die Graphen sind gegen die installierten Node-Schemata
   gebaut; ein echter Modelllauf steht aus.
 - Es gab keinen menschlichen Seh- oder Hörtest. Belegt sind FFprobe-Werte,
-  QC-Regeln und ein Standbild.
+  QC-Regeln, vier Frames und ein Whisper-Transkript. Der Live-Werbespot hat
+  noch keinen Menschen gesehen oder gehört.
+- Google Flow ist eingebunden und headless getestet, aber das Profil ist
+  abgemeldet; es gibt keine neue Flow-Generierung und keinen Credit-Verbrauch.
+- Chatterbox Multilingual ist nicht installiert; die Werbestimme ist Piper.
+  Wan2.1/LTX haben keine lokalen Gewichte und diese Maschine hat kein CUDA.
 - Die UI wurde bei 1280×720 geladen und die Engine-/Look-Auswahl
   programmatisch geprüft; kein vollständiger Klickpfad durch eine
   Produktion mit echtem Crew-Modell.

@@ -518,6 +518,33 @@
             </div>
             <p class="crew-note" id="flowShotsNote" role="status">Generate in your Flow account, then download and import the result here.</p>
           </section>
+          <section class="crew-storyboard flow-browser" id="flowBrowserPanel" aria-label="Google Flow browser">
+            <div class="crew-subhead">
+              <label class="field">Google Flow browser</label>
+              <span class="badge warn" id="flowBrowserBadge">OFFLINE</span>
+            </div>
+            <div class="flow-bar">
+              <input id="flowBrowserUrl" type="url" spellcheck="false" value="https://labs.google/fx/tools/flow" aria-label="Google Flow address">
+              <button type="button" class="btn small" id="flowBrowserGo">Go</button>
+            </div>
+            <div class="flow-frame">
+              <img id="flowBrowserScreen" alt="Live view of the Google Flow page" hidden>
+              <p id="flowBrowserEmpty">Start the browser to show Google Flow here. Sign-in stays in the page.</p>
+            </div>
+            <div class="draft-actions">
+              <button type="button" class="btn small accent" id="flowBrowserStart">Start headless</button>
+              <button type="button" class="btn small" id="flowBrowserStop" disabled>Stop</button>
+              <button type="button" class="btn small" id="flowBrowserImport">Import latest download</button>
+            </div>
+            <label class="crew-mode"><input id="flowBrowserVisible" type="checkbox"> Show the browser window for Google sign-in</label>
+            <div class="flow-bar">
+              <input id="flowBrowserText" type="text" maxlength="6000" placeholder="Type into the Flow page" aria-label="Text to type into Flow">
+              <button type="button" class="btn small" id="flowBrowserSend" disabled>Send</button>
+              <button type="button" class="btn small" id="flowBrowserEnter" disabled>Enter</button>
+            </div>
+            <p class="crew-note" id="flowBrowserStatus" role="status">Flow has no agent API. This browser uses your own signed-in Flow session and may use Flow credits.</p>
+            <ul class="flow-downloads" id="flowBrowserDownloads" aria-label="Flow downloads"></ul>
+          </section>
         </div>
       </aside>
 
@@ -629,6 +656,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=84"></script>
+  <script type="module" src="app.js?v=88"></script>
 </body>
 </html>

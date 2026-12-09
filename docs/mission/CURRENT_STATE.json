@@ -1,7 +1,7 @@
 {
   "product": "Faceless Studio AI",
   "version": "2.8.0",
-  "checkpoint": "2026-12-08",
+  "checkpoint": "2026-12-09",
   "session": {
     "engineer": "Codex",
     "git_policy": "local commits only, no push",
@@ -23,7 +23,7 @@
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "ee6e334 was the stable baseline before one-prompt production, ChatGPT plan inference and the real Flow round trip. Use git log for the latest checkpoint."
+    "head_note": "09.12.2026: live-crew advert replaced the fixture preview; Google Flow mini browser runs headless; local whisper-base installed. See docs/mission/NEXT_CHECKPOINT.md and live-crew-advert-2026-12-09.md."
   },
   "one_prompt_production": {
     "source_runtime": "http://127.0.0.1:8081/studio/",
@@ -204,14 +204,28 @@
       "behavior": "validates the brief locally, prepares a prompt, copies it and opens https://labs.google/fx/tools/flow in a new tab; sign-in and generation remain manual",
       "live_roundtrip": "Google Flow Omni 1.2 Flash at 720p, vertical, three seconds, nine credits displayed, native Chrome generation and download, matching Studio import, render and program-monitor playback.",
       "live_roundtrip_evidence": "docs/mission/flow-roundtrip-2026-12-07.json",
-      "pending": "Persistent character across distinct shots and unattended hosted generation",
+      "pending": "Persistent character across shots, unattended hosted generation; headless browser is present but the profile is signed out and generation stays manual.",
       "test": "tests/studio/test_production_drafts.py::test_google_flow_handoff_is_explicitly_assisted",
       "browser_check": "Final PID 32188 Playwright run via scripts/qa/casting_flow_check.py: 11 provider cards, 91 role chips, 100 assignment rows; Flow returned HTTP 200, copied a prompt containing the brief to the clipboard, and opened a popup at https://flow.google.com/. No console or page errors.",
       "browser_evidence": "docs/mission/casting-flow-8080-2026-12-05.json",
       "screenshot": "docs/mission/casting-flow-8080-2026-12-05.png",
       "verifier": "scripts/qa/casting_flow_check.py",
       "server_pid": 32188,
-      "source_commit": "f9c0abe"
+      "source_commit": "f9c0abe",
+      "headless_browser": {
+        "status": "LIVE_HEADLESS_BROWSER_VERIFIED_SIGNED_OUT",
+        "module": "scripts/studio/flow_browser.py",
+        "routes": "/api/studio/google-flow/browser/{start,screenshot,click,type,scroll,stop,status,download}",
+        "ui": "web/studio/flow-browser.js in the Production draft tab",
+        "live": "flow.google.com loaded, 1280x800 screenshot, click at (640,600) navigated to /about, stop -> OFFLINE, 0 page errors",
+        "import": "docs/mission/flow-lantern-studio-2026-12-07.mp4 -> asset_c79497f66394, 3.0 s, 720x1280, sha256 1429e51f68fd9bed1611bed92a3875f06f37cc54f80e9e67b7ebc10fde4463cf",
+        "screenshots": [
+          "docs/mission/flow-browser-headless-2026-12-09.png",
+          "docs/mission/flow-browser-panel-2026-12-09.png"
+        ],
+        "evidence": "docs/mission/flow-browser-2026-12-09.json",
+        "limit": "profile is signed out; no new generation and no credits spent; Flow has no documented agent API"
+      }
     },
     "active_server": {
       "url": "http://127.0.0.1:8080",
@@ -405,6 +419,19 @@
     },
     "productions": [
       {
+        "file": "faceless-studio-advert.mp4",
+        "duration_s": 9.833,
+        "resolution": "1280x720",
+        "fps": 24,
+        "lufs": -16.0,
+        "true_peak_dbtp": -3.03,
+        "sha256": "fa053eca2866e3645062dbf97c4fc574b4c4ffebcef86f73ac0ef4088153c23e",
+        "bytes": 2035484,
+        "engine": "code film standard (640x360/20 spp)",
+        "crew": "live 5/5, free providers",
+        "evidence": "artifacts/productions/faceless-studio-advert.evidence.json"
+      },
+      {
         "file": "aura_one_commercial.mp4",
         "duration_s": 16.708,
         "resolution": "1080x1920",
@@ -489,7 +516,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "439 passed, 7 deselected (final run 08.12.2026; 104.86 s). Includes 25 ComfyUI tests, 20 narration tests, 14 production-draft tests, film-stack, fixture HTTP, Playwright browser and optional-engine tests.",
+    "full_suite": "448 passed, 7 deselected, 1 cache-permission warning in 136.27 s (09.12.2026). Includes 5 Flow-browser, 3 sound-bed and the multilingual Chatterbox tests; no failures.",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -536,7 +563,15 @@
     "Shot-plan ranges such as 0.0-2.0s are parsed as spans since 2026-12-08 (the same plan now parses to 540 frames, regression-tested); the existing 18.4 s render was produced before the fix and its shot pacing still reflects the old 1260-frame plan.",
     "The monitor loaded the live 18.4 s render and played 3.32 s; Chromium then suspended background video-only media for power saving. The audible retry played while the panel was hidden, but a full 18.4 s background run was not observed.",
     "The MCP model turn used the NVIDIA NIM DPAPI credential. A ChatGPT/Codex-authorized account turn is still unexercised because no real user consent was given.",
-    "An external editor undo does not auto-reload the open Professional page; the Studio's own undo/redo does. External agent revisions do refresh."
+    "An external editor undo does not auto-reload the open Professional page; the Studio's own undo/redo does. External agent revisions do refresh.",
+    "The 09.12.2026 advert has no human visual or listening review; the agent viewed four frames and ran local Whisper, which misheard the brand in the mix.",
+    "Google Flow is a headless screenshot browser, not an agent API; the profile is signed out, no generation ran and no credits were spent.",
+    "Chatterbox Multilingual, Wan2.1 and LTX have no local weights; Wan needs CUDA and at least 20 GB free, neither is present.",
+    "The code-film live scene maps the desk/hand shot plan to a felt landscape; the film is stylized, not photoreal Higgsfield output.",
+    "The 09.12.2026 advert has no human visual or listening review; the agent viewed four frames and ran local Whisper, which misheard the brand in the mix.",
+    "Google Flow is a headless screenshot browser, not an agent API; the profile is signed out, no generation ran and no credits were spent.",
+    "Chatterbox Multilingual, Wan2.1 and LTX have no local weights; Wan needs CUDA and at least 20 GB free, neither is present.",
+    "The code-film live scene maps the desk/hand shot plan to a felt landscape; the film is stylized, not photoreal Higgsfield output."
   ],
   "codename": "Signal",
   "voice_and_templates": {
@@ -619,7 +654,7 @@
     "licenses": "piper-tts is GPL-3.0; Thorsten dataset CC0 but weights are fine-tuned from the research-only Lessac Blizzard 2013 voice; English uses public-domain LJSpeech. Models are local-only and not redistributed."
   },
   "film_stack": {
-    "status": "PASS_LOCAL_CODE_FILM_AND_FIXTURE; LTX_WAN_CHECKED_NO_MODELS; WAN2GP_MCP_WIRED_NO_SERVER",
+    "status": "PASS_LOCAL_CODE_FILM_LIVE_CREW_ADVERT; GOOGLE_FLOW_HEADLESS_VERIFIED; LTX_WAN_CHECKED_NO_MODELS; CHATTERBOX_BLOCKED_DISK",
     "engines": [
       "code",
       "open-generative",
@@ -675,7 +710,7 @@
       "note": "Graphs match the observed ComfyUI node schemas; no /prompt request was sent because no LTX/Wan model is installed. No space/GPU budget for one."
     },
     "ui": {
-      "server": "http://127.0.0.1:8142/studio/",
+      "server": "http://127.0.0.1:8143/studio/",
       "engine_endpoint": "HTTP 200",
       "verified": "Code film available; LTX/Wan/Open Generative AI name their local blocker; five looks; quality hidden outside code film; provenance persisted; a real browser run and reload passed",
       "selector": "Auto, code film, Open Generative AI/Wan2GP, LTX-Video, Wan2.1, illustrated motion, ComfyUI images, shot notes"
@@ -693,40 +728,52 @@
         "reduced-motion fallback"
       ]
     },
-    "tests": "439 passed, 7 deselected; includes fixture HTTP, real browser production, Wan2GP MCP, optional engines, shared looks and code-film tail",
+    "tests": "448 passed, 7 deselected, 1 cache-permission warning in 136.27 s (09.12.2026). Includes 5 Flow-browser, 3 sound-bed and the multilingual Chatterbox tests; no failures.",
     "limitations": [
-      "no human visual/listening review of the advert",
+      "no human visual/listening review of the advert; four frames and a Whisper transcript only",
       "LTX/Wan and Wan2GP not generated; no checkpoints/model server and no CUDA",
-      "preview advert source is 480x270 upscaled to 1280x720",
-      "Chatterbox/OpenWhispr/Open Generative AI adapters are present but their local models/servers are absent"
+      "Chatterbox Multilingual not installed: 3.2 GB weights plus Python 3.12 against 4.0 GB free",
+      "code film standard is 640x360 internal, upscaled to 1280x720; final is not practical here",
+      "Google Flow headless is signed out and generated no new clip; browser control and download import only"
     ],
     "evidence": [
       "docs/mission/HIGGSFIELD_STACK.md",
       "docs/mission/code-film-live-2026-12-08.json",
       "vendor/PINNED.json",
       "vendor/README.md",
-      "docs/release/THIRD_PARTY_LICENSES.txt"
+      "docs/release/THIRD_PARTY_LICENSES.txt",
+      "docs/mission/live-crew-advert-2026-12-09.md",
+      "docs/mission/live-crew-advert-2026-12-09.json",
+      "docs/mission/flow-browser-2026-12-09.json",
+      "docs/mission/FILM_STACK_ROADMAP.md",
+      "docs/mission/live-crew-advert-2026-12-09.md",
+      "docs/mission/live-crew-advert-2026-12-09.json",
+      "docs/mission/flow-browser-2026-12-09.json",
+      "docs/mission/FILM_STACK_ROADMAP.md"
     ],
     "shared_look_source": "scripts/studio/film_looks.json (read by film_style.py and code_film_scene.mjs)",
     "auto_routing": "available local Wan2GP MCP -> code -> available LTX/Wan -> illustrated motion; API default stays motion, UI default is auto",
     "advert_video": {
       "file": "artifacts/productions/faceless-studio-advert.mp4",
       "evidence": "artifacts/productions/faceless-studio-advert.evidence.json",
-      "duration_s": 10.25,
+      "duration_s": 9.833,
       "resolution": "1280x720",
       "fps": 24,
-      "bytes": 2042424,
-      "sha256": "92ca955cf6fe0673560e0947d4e7a800af1885bd5067f1fdf8cc5bacc754ee4c",
+      "bytes": 2035484,
+      "sha256": "fa053eca2866e3645062dbf97c4fc574b4c4ffebcef86f73ac0ef4088153c23e",
       "look": "felt-storybook",
-      "quality": "preview",
+      "quality": "standard",
+      "internal_resolution": "640x360",
+      "spp": 20,
       "seed": 2026,
       "voice": "piper:de_DE-thorsten-medium",
-      "qc": "5/5 pass; -16.11 LUFS, -4.46 dBTP",
-      "limits": "preview source 480x270 upscaled; no ElevenLabs/Chatterbox; no human review"
+      "qc": "5/5 pass; -16.0 LUFS, -3.03 dBTP",
+      "crew": "live 5/5, free providers",
+      "limits": "code film standard; no human review; Flow/Chatterbox/Wan not used"
     },
     "optional_engines": {
-      "chatterbox": "adapter installed; model/package missing; automatic only for English scripts, German stays Piper",
-      "openwhispr": "/api/studio/dictation/status and transcribe; local faster-whisper model required",
+      "chatterbox": "adapter supports English and Multilingual (t3_mtl23ls_v2, s3gen, ve, graphemes); isolated worker and setup script ready; 3.2 GB weights plus Python 3.12 against 4.0 GB free, not installed; the advert used Piper",
+      "openwhispr": "/api/studio/dictation/status and transcribe; local models/whisper-base (Systran faster-whisper-base, 142 MB, multilingual) installed and used for the advert transcript",
       "open_generative_ai": "MCP v1 handshake, t2v_1.3B availability, generate/poll/download, storyboard branch and auto routing implemented; no local server/model; paid MuAPI disabled"
     },
     "fixture_run": {
@@ -741,9 +788,38 @@
     "checkpoint_review": {
       "wan": "Wan2.1 T2V 1.3B, Apache-2.0, diffusion 2.84 GB plus encoder/VAE",
       "ltx": "LTX-Video 2B 0.9.x, OpenRAIL-M / LTXV Open Weights, checkpoint plus T5",
-      "free_disk_gb": 1.9,
+      "free_disk_gb": 4.0,
       "gpu": "Intel Iris Xe, no CUDA, about 2 GB adapter RAM",
       "decision": "not installed"
+    },
+    "live_crew_advert": {
+      "file": "artifacts/productions/faceless-studio-advert.mp4",
+      "project": "proj_dba6a5802f45",
+      "draft": "a36f2caa8d9c4914bf9955122c9cd361",
+      "render": "render_323e72f4cb",
+      "crew": "live, parallel, 5/5 roles, no fixture flags",
+      "providers": {
+        "nvidia_nim": 3,
+        "pollinations": 1,
+        "kilo": 1
+      },
+      "engine": "code",
+      "look": "felt-storybook",
+      "quality": "standard",
+      "internal_resolution": "640x360",
+      "spp": 20,
+      "duration_s": 9.833,
+      "resolution": "1280x720",
+      "fps": 24,
+      "bytes": 2035484,
+      "sha256": "fa053eca2866e3645062dbf97c4fc574b4c4ffebcef86f73ac0ef4088153c23e",
+      "lufs": -16.0,
+      "true_peak_dbtp": -3.03,
+      "qc": "5/5 pass",
+      "render_time": "16:30 min for 240 code-film frames; 3.32 s FFmpeg cut",
+      "final_tier": "rejected: about 75 s/frame on the live felt scene, stopped after 2 frames",
+      "evidence": "artifacts/productions/faceless-studio-advert.evidence.json",
+      "report": "docs/mission/live-crew-advert-2026-12-09.md"
     }
   }
 }

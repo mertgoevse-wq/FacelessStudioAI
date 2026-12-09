@@ -1,45 +1,150 @@
 {
   "product": "Faceless Studio AI",
   "artifact": "faceless-studio-advert.mp4",
-  "created": "2026-12-08T16:47:39Z",
-  "mode": "deterministic fixture crew + real local code film",
-  "project_id": "proj_aad2374a4b92",
-  "run_id": "82c0dc15edcf4980bd3783deaddf57b1",
-  "render_id": "render_ee8d244cb7",
+  "created": "2026-12-09T09:28:16.577723+00:00",
+  "mode": "live crew + real local code film (standard) + Piper + felt-paper sound bed",
+  "project_id": "proj_dba6a5802f45",
+  "draft_id": "a36f2caa8d9c4914bf9955122c9cd361",
+  "render_id": "render_323e72f4cb",
   "engine": "code",
   "look": "felt-storybook",
-  "quality": "preview",
+  "quality": "standard",
   "seed": 2026,
-  "width": 1280,
-  "height": 720,
-  "fps": 24,
-  "duration_s": 10.25,
-  "bytes": 2042424,
-  "sha256": "92ca955cf6fe0673560e0947d4e7a800af1885bd5067f1fdf8cc5bacc754ee4c",
+  "render": {
+    "internal_width": 640,
+    "internal_height": 360,
+    "spp": 20,
+    "render_fps": 12,
+    "output_width": 1280,
+    "output_height": 720,
+    "output_fps": 24.0,
+    "render_seconds": 3.32
+  },
+  "duration_s": 9.833,
+  "bytes": 2035484,
+  "sha256": "fa053eca2866e3645062dbf97c4fc574b4c4ffebcef86f73ac0ef4088153c23e",
+  "bitrate_kbps": 1656.0,
   "video_codec": "h264",
   "audio_codec": "aac",
-  "audio_lufs": -16.11,
-  "audio_true_peak_dbtp": -4.46,
+  "audio_lufs": -16.0,
+  "audio_true_peak_dbtp": -3.03,
   "narration": {
     "engine": "piper:de_DE-thorsten-medium",
-    "text": "Eine kleine Idee. Ein ruhiger Ort. Papier, Licht und eine Geschichte, die man behalten möchte. Faceless Studio macht daraus einen Film, noch heute.",
-    "asset_id": "asset_c6cf387c9cc8",
-    "frames": 246
+    "text": "Eine kleine Idee. Ein stiller Ort. Papier und Licht. Eine Geschichte, die man behält. Fäisläss Studio macht daraus einen Film.",
+    "written_brand": "Faceless Studio",
+    "phonetic_note": "Fäisläss is a TTS aid; the written brand stays Faceless Studio.",
+    "asset_id": "asset_bb13e7658531",
+    "clip_id": "a69f8cfd-ecc7-4229-b579-4e6997031b39",
+    "frames": 236,
+    "duration_s": 9.833
   },
-  "brief": "A calm, tactile paper-craft advert for Faceless Studio: one idea, one quiet place, and a story worth keeping. No product claims, no prices, no statistics.",
+  "ambience": {
+    "profile": "felt-paper",
+    "asset_id": "asset_0fea68b2d6fb",
+    "gain_db": -14.0,
+    "module": "scripts/studio/sound_bed.py",
+    "source": "Original sine and shaped-noise synthesis from the live sound direction"
+  },
+  "crew": {
+    "mode": "live, no fixture flags",
+    "parallel": true,
+    "roles": [
+      {
+        "role": "writer",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "cost_status": "free",
+        "latency_ms": 12318.38
+      },
+      {
+        "role": "researcher",
+        "provider_id": "pollinations",
+        "model_id": "openai-fast",
+        "cost_status": "free",
+        "latency_ms": 6332.48
+      },
+      {
+        "role": "cinematographer",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "cost_status": "free",
+        "latency_ms": 10630.47
+      },
+      {
+        "role": "sound",
+        "provider_id": "kilo",
+        "model_id": "kilo-auto/free",
+        "cost_status": "free",
+        "latency_ms": 26342.31
+      },
+      {
+        "role": "qa",
+        "provider_id": "nvidia_nim",
+        "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "cost_status": "free",
+        "latency_ms": 19599.82
+      }
+    ],
+    "provider_totals": {
+      "nvidia_nim": 3,
+      "pollinations": 1,
+      "kilo": 1
+    },
+    "evidence": "docs/mission/live-crew-advert-2026-12-09.json"
+  },
   "qc": {
     "ok": true,
-    "checks": [
-      "readable",
-      "audio",
-      "black-frames",
-      "frozen-frames",
-      "copy"
-    ]
+    "checks": {
+      "readable": "9.833 s, 1280×720 at 24.0 fps.",
+      "audio": "-16.0 LUFS, -3.03 dBTP.",
+      "black-frames": "No black stretch of 0.25 s or more.",
+      "frozen-frames": "No frozen stretch of 1 s or more.",
+      "copy": "No generated-marketing copy found."
+    },
+    "report": "faceless-studio-advert.mp4.qc.json"
+  },
+  "audio_check": {
+    "transcript": "Eine kleine Idee, ein stiller Ort, Papier und Licht, eine Geschichte, die man behält, Faiselstudio macht daraus einen Fällen.",
+    "language": "de",
+    "method": "faster-whisper base, local, German"
+  },
+  "visual_check": {
+    "method": "agent review of a four-frame contact sheet at 0.5, 2.5, 5.0 and 8.5 s",
+    "contact_sheet": "docs/mission/faceless-studio-advert-contact-2026-12-09.png",
+    "finding": "Felt landscape with paper planes; the shot plan's desk and hand are interpreted as the shared felt set.",
+    "human_review": "not performed; the user still needs to watch and listen"
+  },
+  "comparison": {
+    "old_preview": {
+      "sha256": "92ca955cf6fe0673560e0947d4e7a800af1885bd5067f1fdf8cc5bacc754ee4c",
+      "duration_s": 10.25,
+      "bytes": 2042424,
+      "bitrate_kbps": 1594.1,
+      "internal_width": 480,
+      "internal_height": 270,
+      "spp": 8,
+      "laplacian_variance": 46.6
+    },
+    "new_standard": {
+      "sha256": "fa053eca2866e3645062dbf97c4fc574b4c4ffebcef86f73ac0ef4088153c23e",
+      "duration_s": 9.833,
+      "bytes": 2035484,
+      "bitrate_kbps": 1656.0,
+      "internal_width": 640,
+      "internal_height": 360,
+      "spp": 20,
+      "laplacian_variance": 70.13
+    },
+    "sharpness_gain_pct": 50.5,
+    "note": "The live crew produced a different shot plan, so this is not an SSIM comparison. The new source has 1.78x the pixels and 2.5x the samples per pixel."
   },
   "limits": [
-    "Preview renders 480x270 source plates and upscales them to the 1280x720 timeline; final quality was not run because the Intel Iris Xe has no CUDA and the standard run exceeded the practical test window.",
-    "The voice is local Piper (MIT-adjacent model licensing; see voice docs), not ElevenLabs. Chatterbox is not installed because the 2.8 GB model does not fit in 1.9 GB free and upstream tests Python 3.11/3.12 while this machine runs 3.14.",
-    "No human viewing/listening review was performed in this run; the evidence is FFprobe, QC and the extracted poster."
+    "No human viewing or listening review was performed. The agent viewed four frames and used Whisper for the audio transcript.",
+    "The final quality tier (960x540, 48 spp) measured about 75 s per frame on the live felt scene and was stopped; standard is the highest practical tier here.",
+    "Code film is a stylized felt world, not a photoreal Higgsfield result. Wan2.1 and LTX have no local weights and this machine has no CUDA GPU.",
+    "Chatterbox Multilingual is not installed: 3.2 GB weights plus a Python 3.12 runtime against 4.0 GB free.",
+    "Google Flow was integrated and tested headless, but no new Flow clip was generated; the import test used the 2026-12-07 download.",
+    "The ambience bed is original synthesized audio, not a licensed music track. It is mixed at -14 dB under the voice.",
+    "Whisper base transcribed the brand as Faiselstudio; the standalone line was transcribed as Faceless Studio. A human ear test is still needed."
   ]
 }

@@ -1,6 +1,65 @@
 # Next Checkpoint
 
-## Automatischer Werbe-Testlauf · 08.12.2026
+## Live-Crew-Werbespot und Flow-Browser · 09.12.2026
+
+**Status:** Der Werbespot ist mit der echten Live-Crew neu gerendert und hat
+die Preview ersetzt. Fünf Rollen liefen ohne Fixture-Flags: Writer,
+Cinematographer und QA über NVIDIA NIM, Researcher über Pollinations, Sound
+über Kilo; alle `cost_status=free`. Der Code-Film lief lokal in `standard`
+(640×360, 20 spp), die Narration über `piper:de_DE-thorsten-medium`, das
+Klangbett `felt-paper` bei −14 dB.
+
+**Datei:** `artifacts/productions/faceless-studio-advert.mp4`, 9,833 s,
+1280×720, 24 fps, H.264/AAC, 2.035.484 Bytes, SHA256
+`fa053eca2866e3645062dbf97c4fc574b4c4ffebcef86f73ac0ef4088153c23e`,
+QC 5/5, −16,0 LUFS, −3,03 dBTP. Die alte Preview (10,25 s, 480×270/8 spp,
+`92ca955c…`) wurde ersetzt. Die neue Quelle hat 1,78× Pixel und 2,5× spp;
+die Laplacian-Varianz stieg von 46,6 auf 70,13 (+50,5 %).
+
+**Laufzeit:** Der Code-Film-Render brauchte 16:30 min für 240 Frames
+(ca. 10–12 s/Frame); der FFmpeg-Schnitt 3,32 s. `final` (960×540, 48 spp)
+wurde auf der Live-Szene mit ca. 75 s/Frame gemessen und nach zwei Frames
+gestoppt; für 10 s Film wären es fast 4 h. `standard` ist der höchste
+vertretbare Modus.
+
+**Tests:** 448 passed, 7 deselected in 136,27 s; eine
+Cache-Permission-Warnung, keine Fehler. Neu: 5 Flow-Browser-, 3 Sound-Bed-
+und die Multilingual-Chatterbox-Tests.
+
+**Google Flow:** Der headless Mini-Browser ist live: echte Seite geladen,
+Screenshot, Mausklick, Stop und Download-Import getestet; 0 Page-Errors. Das
+Profil ist nicht angemeldet, es wurde keine neue Generierung gestartet und
+kein Credit ausgegeben. Belege: `flow-browser-2026-12-09.json` und zwei
+Screenshots.
+
+**Lokal hinterlegt:** `models/whisper-base` (142 MB, mehrsprachig) ist
+installiert und hat den Werbespot transkribiert. Chatterbox Multilingual ist
+vorbereitet, aber gegen 4,0 GB frei nicht installierbar (3,2 GB Gewichte plus
+Python-3.12-Runtime). Wan2.1/CUDA ist ohne NVIDIA-GPU hardwareblockiert.
+
+**Ehrliche Grenzen:** Kein menschlicher Seh-/Hörtest; nur vier Frames und ein
+Whisper-Transkript. Die Filz-Szene interpretiert den Shotplan als Landschaft,
+nicht als Schreibtisch und Hand. Whisper base hört im Mix „Faiselstudio“ und
+„Fällen“; die Einzelzeile wurde als „Faceless Studio“ erkannt. Die Schreibweise
+„Fäisläss“ ist eine TTS-Hilfe.
+
+**Nächste Schritte (vollständig in `FILM_STACK_ROADMAP.md`):**
+1. Wan2.1 1.3B auf einer CUDA-Maschine mit ≥8 GB VRAM und ≥20 GB frei.
+2. Flow-Prompt direkt in das Eingabefeld setzen und den Download automatisch
+   übernehmen, sobald ein angemeldetes Profil und Credits vorhanden sind.
+3. Chatterbox Multilingual installieren, sobald ≥7 GB frei sind.
+4. `quality=auto` mit Frame-Budget und Per-Shot-Override.
+5. Sidechain-Ducking und Loudness-Ziel im Render.
+6. Menschlichen Seh-/Hörtest protokollieren.
+7. Set-Kontinuität über mehrere Shots.
+
+**Belege:** `artifacts/productions/faceless-studio-advert.evidence.json`,
+`faceless-studio-advert.mp4.qc.json`, `faceless-studio-advert-contact-2026-12-09.png`,
+`docs/mission/live-crew-advert-2026-12-09.json`,
+`docs/mission/flow-browser-2026-12-09.json`,
+`docs/mission/FILM_STACK_ROADMAP.md`.
+
+## Automatischer Werbe-Testlauf · 08.12.2026 (ersetzt am 09.12.)
 
 **Status:** Die Prompt-Produktion nutzt jetzt standardmäßig `auto`: zuerst ein
 wirklich verfügbarer lokaler Wan2GP-MCP-Endpunkt, sonst Code film, sonst der

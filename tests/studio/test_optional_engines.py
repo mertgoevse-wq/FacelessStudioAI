@@ -8,6 +8,24 @@ from studio import chatterbox_voice, open_generative, openwhispr
 from studio.service import StudioService
 
 
+def test_chatterbox_recognises_multilingual_and_english_models(tmp_path, monkeypatch):
+    multilingual = tmp_path / "multilingual"
+    multilingual.mkdir()
+    for name in chatterbox_voice.MULTILINGUAL_FILES:
+        (multilingual / name).write_bytes(b"x")
+    monkeypatch.setenv("FACELESS_CHATTERBOX_DIR", str(multilingual))
+    assert chatterbox_voice.model_kind() == "multilingual"
+    assert "de" in chatterbox_voice.status()["languages"]
+
+    english = tmp_path / "english"
+    english.mkdir()
+    for name in (*chatterbox_voice.ENGLISH_FILES, "t3_cfg.safetensors"):
+        (english / name).write_bytes(b"x")
+    monkeypatch.setenv("FACELESS_CHATTERBOX_DIR", str(english))
+    assert chatterbox_voice.model_kind() == "english"
+    assert chatterbox_voice.status()["languages"] == ["en"]
+
+
 def test_chatterbox_reports_missing_weights_without_downloading(tmp_path, monkeypatch):
     monkeypatch.setenv("FACELESS_CHATTERBOX_DIR", str(tmp_path / "missing"))
     report = chatterbox_voice.status()
@@ -53,6 +71,7 @@ def test_dictation_upload_accepts_multipart_and_cleans_its_temp_file(tmp_path, m
 def test_openwhispr_reports_local_model_blocker(tmp_path, monkeypatch):
     monkeypatch.delenv("FACELESS_WHISPER_MODEL", raising=False)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("FACELESS_RESOURCE_DIR", str(tmp_path))
     report = openwhispr.status()
     assert report["available"] is False
     assert report["cloud_configured"] is False

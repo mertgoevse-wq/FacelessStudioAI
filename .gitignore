@@ -40,6 +40,8 @@ build/
 .tmp/
 # Lokale Sprechermodelle (Piper) werden mit studio.voice_setup installiert.
 models/voice/
+models/whisper-*/
+models/chatterbox*/
 artifacts/productions/*.mp4
 !artifacts/productions/faceless-studio-advert.mp4
 artifacts/effects/previews/

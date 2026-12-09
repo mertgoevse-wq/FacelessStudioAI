@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-09",
+  "mode": "live crew, no fixture flags",
+  "server": "http://127.0.0.1:8143",
+  "project_id": "proj_dba6a5802f45",
+  "draft_id": "a36f2caa8d9c4914bf9955122c9cd361",
+  "brief": "Ein ruhiger, taktiler Papier-Werbespot für Faceless Studio. Eine kleine Idee, ein stiller Ort, Papier und Licht, eine Geschichte, die man behält. Zehn Sekunden, deutscher Voiceover, keine Preise, keine Statistiken, keine Produktversprechen. Ruhige Kamera, warmes Licht, Filz und Papier.",
+  "parallel": true,
+  "fixture_flags_set": false,
+  "duration_s": 62.0,
+  "roles": [
+    {
+      "role": "writer",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "role_applied": true,
+      "role_fallback": false,
+      "cost_status": "free",
+      "latency_ms": 12318.38,
+      "text": "Titelkarte / Hook (ca. 2 Sekunden):\n„Eine kleine Idee“\n\nSprachüberleitung / Voiceover (ca. 8 Sekunden):\n„Ein stiller Ort. Papier und Licht. Eine Geschichte, die man behält.“"
+    },
+    {
+      "role": "researcher",
+      "provider_id": "pollinations",
+      "model_id": "openai-fast",
+      "resolved_model": "gpt-6-luna-classic",
+      "role_applied": true,
+      "role_fallback": false,
+      "cost_status": "free",
+      "latency_ms": 6332.48,
+      "text": "German audience notes: adults who like stationery, design and slow rituals. 10 s at 24 fps = 240 frames, 1280x720. Idea, touch, echo. Warm side light, paper fibers, felt, negative space. 15-20 German words. No prices, statistics or performance claims."
+    },
+    {
+      "role": "cinematographer",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "role_applied": true,
+      "role_fallback": false,
+      "cost_status": "free",
+      "latency_ms": 10630.47,
+      "shot_count": 4,
+      "shot_seconds": [2, 3, 3, 2],
+      "text": "1. Hook: 2s, tight framing on blank off-white A5 paper, static camera, warm diffuse side-light from upper-left revealing fiber texture.\n2. Space: 3s, wide 16:9 minimal desk view, paper centered, light-colored felt pad right, negative space dominant, warm window-side rim-light.\n3. Touch: 3s, close-up hand enters, fingertips graze paper, slow push-in, warm side-light catches fibers.\n4. Echo: 2s, paper settles, light fades to soft black, residual warm glow, static."
+    },
+    {
+      "role": "sound",
+      "provider_id": "kilo",
+      "model_id": "kilo-auto/free",
+      "resolved_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "role_applied": true,
+      "role_fallback": false,
+      "cost_status": "free",
+      "reported_cost_usd": 0.0,
+      "latency_ms": 26342.31,
+      "text": "Near-field paper room tone, two Foley passes, German male close cardioid voice at -18 LUFS integrated, felt piano C3 and bowed crotales G4/D5, side-chain ambience -1.5 dB under the voice, -1 dBTP."
+    },
+    {
+      "role": "qa",
+      "provider_id": "nvidia_nim",
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "role_applied": true,
+      "role_fallback": false,
+      "cost_status": "free",
+      "latency_ms": 19599.82,
+      "text": "Timing, continuity and claim review. No unsupported claims. Asked for a longer voiceover and a locked paper/felt look."
+    }
+  ],
+  "provider_totals": {
+    "nvidia_nim": 3,
+    "pollinations": 1,
+    "kilo": 1
+  },
+  "notes": [
+    "The writer produced a German title card and an 8 s voiceover. The spoken line was extended by one product sentence for the 9.65 s narration; the edit is recorded in the render evidence.",
+    "This is a real provider run. The values above come from the persisted draft result, not from a fixture."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-09",
+  "feature": "Google Flow mini browser in Studio",
+  "browser": "Playwright Chromium, headless",
+  "viewport": [1280, 800],
+  "start_url": "https://labs.google/fx/tools/flow",
+  "final_url": "https://flow.google.com/",
+  "title": "Google Flow - AI Creative Studio for Video, Images & Custom Tools",
+  "screenshot": "docs/mission/flow-browser-headless-2026-12-09.png",
+  "panel_screenshot": "docs/mission/flow-browser-panel-2026-12-09.png",
+  "ui": "Crew tab, Google Flow browser panel",
+  "ui_check": {
+    "badge": "LIVE",
+    "image_complete": true,
+    "image_natural_size": [1280, 800],
+    "page_errors": 0,
+    "stop_result": "OFFLINE"
+  },
+  "mouse_test": {
+    "click": [640, 600],
+    "from": "https://flow.google.com/",
+    "to": "https://flow.google.com/about",
+    "method": "REST click through the Studio browser"
+  },
+  "import_test": {
+    "source": "docs/mission/flow-lantern-studio-2026-12-07.mp4",
+    "asset_id": "asset_c79497f66394",
+    "duration_s": 3.0,
+    "width": 720,
+    "height": 1280,
+    "fps": 24,
+    "has_audio": true,
+    "bytes": 556413,
+    "sha256": "1429e51f68fd9bed1611bed92a3875f06f37cc54f80e9e67b7ebc10fde4463cf"
+  },
+  "signed_in": false,
+  "flow_generation_run": false,
+  "credits_spent": 0,
+  "limits": [
+    "The headless profile is not signed in to Google. A visible browser window is offered for the one-time sign-in.",
+    "Google Flow has no documented agent API. The browser drives the normal page; it does not bypass Flow limits, credits or account checks.",
+    "No new Flow clip was generated in this run. The import test used the 2026-12-07 Flow download."
+  ]
+}

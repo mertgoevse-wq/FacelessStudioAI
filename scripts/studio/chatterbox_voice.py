@@ -1,24 +1,37 @@
 """Optional local Chatterbox narration engine.
 
 Chatterbox is MIT-licensed, but its model weights are a separate download.
-This adapter never downloads weights: it only uses a local model directory
-specified by ``FACELESS_CHATTERBOX_DIR`` (default ``models/chatterbox``) and
-reports a concrete reason when the package or weights are absent. Piper stays
-the deterministic fallback on machines where Chatterbox does not fit.
+This adapter never downloads weights. It runs the model in an isolated Python
+3.12 environment named by ``FACELESS_CHATTERBOX_PYTHON`` and uses the local
+model directory named by ``FACELESS_CHATTERBOX_DIR``. Piper stays the
+deterministic fallback when Chatterbox is absent.
+
+English and Multilingual files are both recognised. The multilingual model
+adds German; the English model is never used for a German script.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
 PREFIX = "chatterbox:"
 VOICE_ID = f"{PREFIX}local"
-REQUIRED = ("t3_cfg.safetensors", "s3gen.safetensors", "ve.safetensors", "tokenizer.json")
+ENGLISH_FILES = ("s3gen.safetensors", "tokenizer.json")
+MULTILINGUAL_T3 = "t3_mtl23ls_v2.safetensors"
+MULTILINGUAL_FILES = (
+    MULTILINGUAL_T3,
+    "s3gen.pt",
+    "ve.pt",
+    "grapheme_mtl_merged_expanded_v1.json",
+)
+WORKER = Path(__file__).with_name("chatterbox_worker.py")
 
 
 class ChatterboxError(RuntimeError):
@@ -34,33 +47,50 @@ def model_dir() -> Path:
     return resource_root() / "models" / "chatterbox"
 
 
-def _files_present() -> bool:
+def python_path() -> Path:
+    override = os.environ.get("FACELESS_CHATTERBOX_PYTHON", "").strip()
+    if override:
+        return Path(override).expanduser()
+    from app_paths import resource_root
+
+    local = resource_root() / "models" / "chatterbox-env" / "Scripts" / "python.exe"
+    return local if local.is_file() else Path(sys.executable)
+
+
+def model_kind() -> str:
     root = model_dir()
-    return root.is_dir() and all((root / name).is_file() for name in REQUIRED)
+    if root.is_dir() and all((root / name).is_file() for name in MULTILINGUAL_FILES):
+        return "multilingual"
+    if root.is_dir() and all((root / name).is_file() for name in ENGLISH_FILES) and (
+        (root / "t3_cfg.safetensors").is_file() or (root / "t3_cfg.pt").is_file()
+    ):
+        return "english"
+    return ""
+
+
+def _package_available() -> bool:
+    python = python_path()
+    if python.resolve() == Path(sys.executable).resolve():
+        return importlib.util.find_spec("chatterbox") is not None
+    site = python.parent.parent / "Lib" / "site-packages" / "chatterbox"
+    return site.is_dir()
 
 
 def engine_available() -> bool:
-    if not _files_present():
-        return False
-    try:
-        import chatterbox  # noqa: F401 - presence is the capability check
-    except Exception:  # noqa: BLE001 - a broken optional install must not break Piper
-        return False
-    return True
+    return bool(model_kind()) and _package_available()
 
 
 def status() -> dict[str, Any]:
-    present = _files_present()
-    try:
-        import chatterbox  # noqa: F401
-        package = True
-    except Exception:  # noqa: BLE001
-        package = False
+    kind = model_kind()
+    package = _package_available()
     if engine_available():
         reason = ""
     elif not package:
-        reason = "Chatterbox package is not installed; install requirements-chatterbox.txt."
-    elif not present:
+        reason = (
+            "Chatterbox runtime is not installed; run "
+            "scripts/setup/install-chatterbox.ps1 or set FACELESS_CHATTERBOX_PYTHON."
+        )
+    elif not kind:
         reason = f"Chatterbox weights are not in {model_dir()}."
     else:
         reason = "Chatterbox could not be loaded."
@@ -70,6 +100,9 @@ def status() -> dict[str, Any]:
         "available": engine_available(),
         "reason": reason,
         "model_dir": str(model_dir()),
+        "model": kind or None,
+        "python": str(python_path()),
+        "languages": ["de", "en"] if kind == "multilingual" else (["en"] if kind else []),
         "license": "MIT (code and weights)",
         "offline": True,
         "voice_id": VOICE_ID,
@@ -77,54 +110,53 @@ def status() -> dict[str, Any]:
 
 
 def voice() -> dict[str, str]:
+    languages = status()["languages"]
     return {
         "id": VOICE_ID,
         "name": "Chatterbox · local neural (expressive)",
         "engine": "chatterbox",
-        "language": "en",
+        "language": "de" if "de" in languages else "en",
     }
 
 
-def synthesize(text: str, output: str | Path, *, rate: int = 155) -> None:
+def synthesize(text: str, output: str | Path, *, rate: int = 155, language: str = "en") -> None:
     del rate  # kept for the shared narrator signature
+    kind = model_kind()
     if not engine_available():
         raise ChatterboxError(status()["reason"] or "Chatterbox is unavailable.")
-    try:
-        import torchaudio
-        from chatterbox.tts import ChatterboxTTS
-    except Exception as error:
-        raise ChatterboxError(
-            "Chatterbox needs its optional Python packages; install requirements-chatterbox.txt."
-        ) from error
-    try:
-        model = ChatterboxTTS.from_local(str(model_dir()), device="cpu")
-        audio = model.generate(
-            text,
-            exaggeration=0.55,
-            cfg_weight=0.5,
-        )
-        target = Path(output)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
-            prefix="fs_chatterbox_", suffix=".wav", dir=target.parent, delete=False,
-        ) as handle:
-            raw = Path(handle.name)
+    target = Path(output)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="fs_chatterbox_") as temporary:
+        script = Path(temporary) / "script.txt"
+        script.write_text(text, encoding="utf-8")
+        raw = Path(temporary) / "voice.wav"
+        command = [
+            str(python_path()), str(WORKER),
+            "--model-dir", str(model_dir()),
+            "--text-file", str(script),
+            "--output", str(raw),
+            "--language", language if kind == "multilingual" else "en",
+        ]
         try:
-            torchaudio.save(str(raw), audio.cpu(), model.sr)
-            ffmpeg = shutil.which("ffmpeg")
-            if not ffmpeg:
-                shutil.copyfile(raw, target)
-            else:
-                result = subprocess.run(
-                    [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
-                     "-i", str(raw), "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(target)],
-                    capture_output=True, text=True, timeout=120, check=False,
-                )
-                if result.returncode != 0 or not target.is_file():
-                    raise ChatterboxError("Chatterbox audio could not be converted to WAV.")
-        finally:
-            raw.unlink(missing_ok=True)
-    except ChatterboxError:
-        raise
-    except Exception as error:
-        raise ChatterboxError(f"Chatterbox synthesis failed ({type(error).__name__}).") from error
+            result = subprocess.run(
+                command, check=False, capture_output=True, text=True, timeout=900,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            raise ChatterboxError(f"Chatterbox could not start ({type(error).__name__}).") from error
+        if result.returncode != 0 or not raw.is_file():
+            detail = (result.stderr or result.stdout or "").strip().splitlines()
+            raise ChatterboxError(
+                "Chatterbox synthesis failed."
+                + (f" {detail[-1][:180]}" if detail else "")
+            )
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            raise ChatterboxError("FFmpeg is needed to convert the Chatterbox WAV.")
+        converted = subprocess.run(
+            [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+             "-i", str(raw), "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(target)],
+            capture_output=True, text=True, timeout=120, check=False,
+        )
+        if converted.returncode != 0 or not target.is_file():
+            raise ChatterboxError("Chatterbox audio could not be converted to WAV.")

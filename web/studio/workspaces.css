@@ -208,6 +208,47 @@
   font: inherit;
 }
 .crew-storyboard textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.flow-browser { width: 100%; }
+.flow-bar { display: flex; gap: 6px; width: 100%; }
+.flow-bar input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+}
+.flow-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1280 / 800;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #0a0d10;
+}
+.flow-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: crosshair;
+}
+.flow-frame p {
+  margin: 0;
+  padding: 18px;
+  color: var(--dim);
+  font-size: 11px;
+  text-align: center;
+}
+.flow-downloads { margin: 0; padding-left: 16px; color: var(--dim); font-size: 11px; }
+.flow-downloads:empty { display: none; }
+
 .draft-result { padding: 10px 0; border-top: 1px solid var(--line); }
 .draft-result summary { cursor: pointer; font-weight: 600; }
 .draft-result p { white-space: pre-wrap; overflow-wrap: anywhere; }
