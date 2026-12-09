@@ -12,6 +12,7 @@ from typing import Literal
 
 from PIL import Image, ImageDraw, ImageFont
 from studio.service import StudioConflict, StudioNotFound, StudioService
+from studio.tech_explainer import draw_scene
 
 SHOT = re.compile(
     r"^\s*(?:[-*]\s+)?(?:\*\*)?(?:shot\s+|szene\s+|einstellung\s+)?\d{1,2}[.):\-—–\s]+",
@@ -26,7 +27,7 @@ SECONDS = re.compile(r"(?<![\d:])(\d{1,2}(?:[.,]\d+)?)\s*(?:seconds?|sekunden?|s
 TIMECODE_RANGE = re.compile(r"\b(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})\b")
 COLORS = ("#70D5CC", "#F5BE86", "#A9BBFA", "#EBADC8")
 StoryboardStyle = Literal[
-    "cards", "illustrated", "motion", "comfy", "code", "ltx", "wan", "open-generative",
+    "cards", "illustrated", "motion", "comfy", "code", "ltx", "wan", "open-generative", "tech",
 ]
 
 
@@ -145,7 +146,10 @@ def build_storyboard(
         with TemporaryDirectory(prefix="studio-storyboard-") as directory:
             for index, (text, duration) in enumerate(shots, 1):
                 frames = round(duration * fps)
-                if style in {"illustrated", "motion"}:
+                if style == "tech":
+                    image = Path(directory) / f"Tech artwork {index:02}.png"
+                    draw_scene(image, text, index, size)
+                elif style in {"illustrated", "motion"}:
                     from studio.shot_visuals import generate_shot_visual
 
                     image = Path(directory) / f"Illustrated shot {index:02}.png"
@@ -154,9 +158,11 @@ def build_storyboard(
                     image = Path(directory) / f"Storyboard shot {index:02}.png"
                     _draw_card(image, text, index, len(shots), size)
                 media = image
-                if style == "motion":
-                    media = Path(directory) / f"Animated shot {index:02}.mp4"
-                    _animate_still(image, media, size, frames, fps, index)
+                if style in {"motion", "tech"}:
+                    name = "Tech scene" if style == "tech" else "Animated shot"
+                    media = Path(directory) / f"{name} {index:02}.mp4"
+                    source_frames = frames + 2 * fps if style == "tech" else frames
+                    _animate_still(image, media, size, source_frames, fps, index)
                 asset = studio.import_asset(media, media.name)
                 assets.append((asset["asset_id"], frames))
         return studio.place_storyboard(project_id, revision, assets)

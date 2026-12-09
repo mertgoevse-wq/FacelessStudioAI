@@ -97,6 +97,17 @@ def status() -> dict[str, Any]:
 
 
 def transcribe(path: Path, *, language: str | None = None) -> dict[str, Any]:
+    result = transcribe_timed(path, language=language)
+    return {
+        "text": " ".join(text for _, _, text in result["segments"]),
+        "language": result["language"], "duration_s": result["duration_s"],
+    }
+
+
+def transcribe_timed(
+    path: Path, *, language: str | None = None, word_timestamps: bool = False,
+) -> dict[str, Any]:
+    """Return timed speech segments from the existing local Whisper model."""
     model = model_path()
     if model is None:
         raise ValueError(status()["reason"])
@@ -105,9 +116,16 @@ def transcribe(path: Path, *, language: str | None = None) -> dict[str, Any]:
     except Exception as error:
         raise ValueError("faster-whisper is not installed.") from error
     engine = WhisperModel(str(model), device="cpu", compute_type="int8")
-    segments, info = engine.transcribe(str(path), language=language or None, vad_filter=True)
-    text = " ".join(segment.text.strip() for segment in segments).strip()
-    return {"text": text, "language": info.language, "duration_s": round(info.duration, 2)}
+    segments, info = engine.transcribe(
+        str(path), language=language or None, vad_filter=True, word_timestamps=word_timestamps,
+    )
+    timed = list(segments)
+    return {
+        "segments": [(segment.start, segment.end, segment.text.strip()) for segment in timed],
+        "words": [(word.start, word.end, word.word.strip()) for segment in timed for word in segment.words]
+        if word_timestamps else [],
+        "language": info.language, "duration_s": round(info.duration, 2),
+    }
 
 
 def _safe_media_path(raw: str) -> Path:

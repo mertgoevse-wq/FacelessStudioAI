@@ -1,0 +1,97 @@
+{
+  "surface": "Headed desktop Chrome, normal Studio Crew panel",
+  "source": "live free providers, local illustrated motion, local narration and Whisper",
+  "project_id": "proj_60e8396407dc",
+  "brief": "Create a 7-second cinematic miniature film in English about a tiny lighthouse that keeps watch as dusk turns blue: three coast shots, natural copper window light and restrained delivery, reading exactly: Even in the blue hour, someone keeps the coast lit.",
+  "phases": [
+    "crew",
+    "motion",
+    "narration",
+    "render",
+    "captions",
+    "done"
+  ],
+  "engine": "motion",
+  "duration_s": 4.125,
+  "captions": true,
+  "page_errors": [],
+  "roles": [
+    {
+      "role": "writer",
+      "status": "done",
+      "provider": "kilo",
+      "model": "kilo-auto/free",
+      "cost_status": "free"
+    },
+    {
+      "role": "researcher",
+      "status": "done",
+      "provider": "pollinations",
+      "model": "openai-fast",
+      "cost_status": "free"
+    },
+    {
+      "role": "cinematographer",
+      "status": "done",
+      "provider": "kilo",
+      "model": "kilo-auto/free",
+      "cost_status": "free"
+    },
+    {
+      "role": "sound",
+      "status": "done",
+      "provider": "pollinations",
+      "model": "openai-fast",
+      "cost_status": "free"
+    },
+    {
+      "role": "qa",
+      "status": "done",
+      "provider": "kilo",
+      "model": "kilo-auto/free",
+      "cost_status": "free"
+    }
+  ],
+  "qc": {
+    "ok": true,
+    "path": "C:\\Users\\Win11 Pro\\Projects\\FacelessStudioAI\\.tmp\\live-production-1209\\renders\\render_ade55f751c.mp4",
+    "checks": [
+      {
+        "id": "readable",
+        "status": "pass",
+        "detail": "4.125 s, 1280\u00d7720 at 24.0 fps."
+      },
+      {
+        "id": "audio",
+        "status": "pass",
+        "detail": "-16.41 LUFS, -4.52 dBTP."
+      },
+      {
+        "id": "black-frames",
+        "status": "pass",
+        "detail": "No black stretch of 0.25 s or more."
+      },
+      {
+        "id": "frozen-frames",
+        "status": "pass",
+        "detail": "No frozen stretch of 1 s or more."
+      },
+      {
+        "id": "copy",
+        "status": "pass",
+        "detail": "No generated-marketing copy found."
+      }
+    ],
+    "findings": [],
+    "info": {
+      "duration_s": 4.125,
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "has_audio": true,
+      "bytes": 530672
+    }
+  }
+}

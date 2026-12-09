@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faceless Studio AI — Signal</title>
   <link rel="stylesheet" href="style.css?v=49">
-  <link rel="stylesheet" href="workspaces.css?v=11">
+  <link rel="stylesheet" href="workspaces.css?v=12">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true">
@@ -417,6 +417,7 @@
           <label class="crew-mode production-voice">Visuals
             <select id="produceVisualStyle">
               <option value="auto" selected>Auto — best local engine</option>
+              <option value="tech">Faceless tech short · 9:16</option>
               <option value="code">Code film (local GPU)</option>
               <option value="ltx">LTX-Video via ComfyUI</option>
               <option value="wan">Wan2.1 via ComfyUI</option>
@@ -447,8 +448,14 @@
             <ol id="productionStages"></ol>
             <p id="productionStatus" role="status"></p>
             <p class="crew-note" id="productionProvenance" hidden></p>
+            <ul id="productionCrew" class="production-crew" aria-label="Live production crew" hidden></ul>
+            <video id="productionPreview" class="production-preview" controls preload="metadata" hidden>
+              <track id="productionCaptionTrack" kind="captions" label="Automatic captions" default>
+            </video>
+            <p class="crew-note" id="productionCaptionNote" hidden></p>
             <ul class="production-qc" id="productionQc" aria-label="Output quality check" hidden></ul>
             <a class="btn small" id="productionDownload" download hidden>Download MP4</a>
+            <a class="btn small" id="productionCaptions" download="subtitles.vtt" hidden>Download subtitles</a>
           </section>
           <p id="draftStatus" class="crew-status" role="status">Ready for your brief</p>
           <section class="crew-storyboard comfy-panel" aria-label="Local ComfyUI image generation">
@@ -467,6 +474,15 @@
               <button type="button" class="btn small" id="comfyGenerate" disabled>Generate image from brief</button>
             </div>
             <p class="crew-note" id="comfyStatus" role="status">Local ComfyUI on 127.0.0.1:8188. Images and animated shot clips stay in this Studio.</p>
+            <details>
+              <summary>Open Higgsfield workflows for ComfyUI</summary>
+              <p class="crew-note">Download a workflow and open it in your local ComfyUI. Each workflow requires its own compatible checkpoints.</p>
+              <div class="draft-actions">
+                <a class="btn small" href="/studio/workflows/open-higgsfield/angle.json" download>New image angle</a>
+                <a class="btn small" href="/studio/workflows/open-higgsfield/move.json" download>Image to camera move</a>
+                <a class="btn small" href="/studio/workflows/open-higgsfield/reshoot.json" download>Reshoot a clip</a>
+              </div>
+            </details>
           </section>
           <ul id="draftCrew" class="crew-list" aria-label="Crew activity"></ul>
           <div class="crew-storyboard" id="draftStoryboardPanel" hidden>
@@ -656,6 +672,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=88"></script>
+  <script type="module" src="app.js?v=89"></script>
 </body>
 </html>

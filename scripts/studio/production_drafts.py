@@ -20,7 +20,13 @@ from integrations.local_request import local_origin
 from providers.base import ProviderError, reported_cost
 from providers.runtime import ProviderRuntime
 from pydantic import BaseModel, Field
-from studio import chatterbox_voice, code_film, film_style, open_generative
+from studio import (
+    chatterbox_voice,
+    code_film,
+    film_style,
+    open_generative,
+    tech_explainer,
+)
 from studio import narration as narration_service
 from studio.comfy import ComfyService
 from studio.comfy_video import ComfyVideoService
@@ -41,6 +47,7 @@ CrewWriter = Callable[[str], dict[str, Any]]
 TASKS = (
     ("writer", (
         "Write a concise opening hook and a timed voiceover or title-card script. "
+        "Put only spoken words on a separate line beginning Voiceover:. "
         "Use the requested language or the language of the brief. Do not invent product claims."
     )),
     ("cinematographer", (
@@ -211,6 +218,7 @@ class ProductionDrafts:
 
     def start(
         self, project_id: str, brief: str, *, parallel: bool = False, writer: CrewWriter | None = None,
+        tech: bool = False,
     ) -> dict[str, Any]:
         project = self.studio.get_project(project_id)
         if len(brief.strip()) < 5:
@@ -240,7 +248,7 @@ class ProductionDrafts:
                 "SELECT * FROM production_drafts WHERE id = ?", (draft_id,),
             ).fetchone())
         threading.Thread(
-            target=self._run, args=(draft_id, project, brief.strip(), parallel, writer),
+            target=self._run, args=(draft_id, project, brief.strip(), parallel, writer, tech),
             name=f"draft-{draft_id[:8]}", daemon=True,
         ).start()
         return draft
@@ -321,13 +329,13 @@ class ProductionDrafts:
 
     def _run(
         self, draft_id: str, project: dict[str, Any], brief: str, parallel: bool = False,
-        writer: CrewWriter | None = None,
+        writer: CrewWriter | None = None, tech: bool = False,
     ) -> None:
         if os.environ.get("FACELESS_FIXTURE_CREW") == "1":
             self._run_fixture(draft_id, project["id"], brief)
             return
         if parallel:
-            self._run_parallel(draft_id, project, brief, writer)
+            self._run_parallel(draft_id, project, brief, writer, tech)
             return
         project_id = project["id"]
         results: list[dict[str, Any]] = []
@@ -385,8 +393,21 @@ class ProductionDrafts:
 
     def _execute_task(
         self, role: str, instruction: str, project: dict[str, Any], brief: str,
-        context: list[dict[str, Any]], writer: CrewWriter | None = None,
+        context: list[dict[str, Any]], writer: CrewWriter | None = None, tech: bool = False,
     ) -> dict[str, Any]:
+        if tech and role == "sound":
+            return {
+                "role": role, "text": tech_explainer.SOUND_DIRECTION, "provider_id": "local",
+                "model_id": "FFmpeg / product-pulse", "cost_status": "local",
+                "started_at": _now(), "finished_at": _now(),
+            }
+        if tech and role == "cinematographer":
+            instruction = (
+                "Plan 6–8 vertical motion-graphic screens to match the voiceover. "
+                "Start each line with the format 'Shot 1: 6s | Short headline | Task → Fallback → Resume'. "
+                "Use only short viewer-facing labels in the brief's language. "
+                "Exclude camera directions, asset notes, interface branding and invented metrics."
+            )
         prompt = (
             f"{instruction}\nSequence canvas: {project['width']}×{project['height']}, {project['fps']} fps."
             f"\nKeep the deliverable under 230 words. Output only the deliverable."
@@ -425,6 +446,7 @@ class ProductionDrafts:
 
     def _run_parallel(
         self, draft_id: str, project: dict[str, Any], brief: str, writer: CrewWriter | None = None,
+        tech: bool = False,
     ) -> None:
         project_id = project["id"]
         results: list[dict[str, Any]] = []
@@ -452,7 +474,7 @@ class ProductionDrafts:
                 with ThreadPoolExecutor(max_workers=len(group)) as pool:
                     futures = {
                         pool.submit(
-                            self._execute_task, item_role, instruction, project, brief, context, writer,
+                            self._execute_task, item_role, instruction, project, brief, context, writer, tech,
                         ): item_role
                         for item_role, instruction in group
                     }
@@ -520,6 +542,7 @@ class ProductionDrafts:
     def narration(
         self, project_id: str, draft_id: str, *, text: str = "", revision: int,
         voice: str | None = None, rate: int = DEFAULT_RATE,
+        tech: bool = False,
     ) -> dict[str, Any]:
         """Synthesize edited narrator text locally and place it on the timeline.
 
@@ -548,6 +571,8 @@ class ProductionDrafts:
                 raise StudioConflict(str(error)) from error
             if not output.is_file() or output.stat().st_size <= 1024:
                 raise StudioConflict("Local narration produced no usable audio on this machine.")
+            if tech:
+                tech_explainer.mix_narration(output)
             stamp = _now()[11:23].replace(":", "").replace(".", "")
             asset = self.studio.import_asset(output, f"Narration {draft_id[:8]} {stamp}.wav")
         finally:

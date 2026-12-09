@@ -71,6 +71,27 @@ def test_every_draft_task_role_is_declared_by_the_role_catalog():
     assert parallel_roles <= set(ROLE_DEFINITIONS)
 
 
+def test_tech_sound_role_uses_local_mix_and_labels_are_viewer_facing(tmp_path):
+    runtime = FixtureRuntime()
+    runtime.unblock.set()
+    studio = StudioService(tmp_path / "studio.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders")
+    drafts = ProductionDrafts(studio, runtime)
+    project = studio.create_project("Explainer")
+    drafts.start(project["id"], "Erkläre einen technischen Ablauf.", parallel=True, tech=True)
+    for _ in range(250):
+        draft = drafts.latest(project["id"])
+        if draft["status"] in {"done", "failed"}:
+            break
+        time.sleep(0.02)
+    assert draft["status"] == "done"
+    sound = next(item for item in draft["results"] if item["role"] == "sound")
+    assert sound["cost_status"] == "local"
+    assert "sound" not in runtime.roles
+    camera = runtime.prompts[runtime.roles.index("cinematographer")]
+    assert "viewer-facing labels" in camera
+    assert "lighting" not in camera.split("Production brief:")[0]
+
+
 def build(tmp_path, runtime):
     studio = StudioService(tmp_path / "studio.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders")
     app = FastAPI()

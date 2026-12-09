@@ -9,7 +9,7 @@
     "branch": "master",
     "baseline_commit": "bc64e7a",
     "last_stable_commit": "e3316b6",
-    "active_checkpoint": "higgsfield-local-film-stack",
+    "active_checkpoint": "observable-local-prompt-production",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
@@ -23,7 +23,29 @@
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "09.12.2026: Google Flow is signed in through the persistent profile; two real Omni 1.2 Flash films (ceramic cup 9:16, noir street 16:9) are assembled with polished local voices and QC. The code-film noir was stopped at ~17 s/frame and replaced by Flow. See docs/mission/FLOW_SHOWCASE_2026-12-09.md."
+    "head_note": "09.12.2026: The Studio crew panel shows real role results, preview and local captions. The Blue Hour used five free-provider roles and local 3D rendering. The first automatic export exposed a narration parser bug. The corrected mix was exported in Studio with checked WebVTT. Earlier Flow results remain historical. See docs/mission/PROJEKTANALYSE_2026-12-09.md."
+  },
+  "observable_local_production": {
+    "browser_live": "Headed Chrome through Studio Crew and Program Monitor",
+    "native_windows": "The canonical launcher started the Edge app window with an isolated data directory",
+    "providers": ["kilo", "pollinations"],
+    "omniroute_catalog_live_count": 16888,
+    "omniroute_inference": "Blocked pending verifiable strict zero-cost upstream routing",
+    "film": "artifacts/productions/the-blue-hour.mp4",
+    "captions": "artifacts/productions/the-blue-hour.vtt",
+    "evidence": "artifacts/productions/the-blue-hour.evidence.json",
+    "audit": "docs/mission/PROJEKTANALYSE_2026-12-09.md",
+    "automatic_retest": "docs/mission/blue-hour-automatic-2026-12-09.json"
+  },
+  "faceless_tech_short": {
+    "reference_analysis": "docs/mission/FACELESS_REFERENZ_2026-12-09.md",
+    "frames_inspected": 1628,
+    "reference_duration_s": 54.401,
+    "canvas": "9:16",
+    "visuals": "Original local motion graphics planned by the cinematographer",
+    "sound": "Local narration and quiet synthesized bed",
+    "captions": "Locally transcribed WebVTT and word-highlighted MP4 with FFmpeg/libass",
+    "suite": "458 passed, 7 deselected before the animation handle adjustment; 20 focused production tests passed after it"
   },
   "one_prompt_production": {
     "source_runtime": "http://127.0.0.1:8081/studio/",

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import time
+import wave
 
 from fastapi.testclient import TestClient
 from providers.entry import build_app
+from studio import openwhispr, production_drafts
 from studio.service import StudioService
 
 
@@ -93,3 +95,97 @@ def test_fixture_production_exposes_a_failed_crew_without_providers(tmp_path, mo
         run = _wait(client, project["id"])
         assert run["phase"] == "failed"
         assert "Fixture failure" in (run["error"] or "")
+
+
+def test_narrated_export_serves_timed_subtitles_for_its_project(tmp_path, monkeypatch):
+    monkeypatch.setenv("FACELESS_FIXTURE_CREW", "1")
+
+    def narrate(_script, output, **_options):
+        with wave.open(str(output), "wb") as recording:
+            recording.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+            recording.writeframes(b"\x00\x00" * 24_000)
+        return "fixture"
+
+    def transcribe_timed(path):
+        assert path.suffix == ".mp4"
+        assert path.is_file()
+        return {"language": "de", "segments": [(0.25, 2.5, "Licht & Papier <Test>")]}
+
+    monkeypatch.setattr(production_drafts.narration_service, "synthesize", narrate)
+    monkeypatch.setattr(openwhispr, "transcribe_timed", transcribe_timed, raising=False)
+    studio = StudioService(
+        tmp_path / "state.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders",
+    )
+    app = build_app(db_path=tmp_path / "providers.db", studio_service=studio)
+    with TestClient(app, base_url="http://127.0.0.1:8142") as client:
+        project = _project(client, "Narrated fixture")
+        route = f"/api/studio/projects/{project['id']}/production-run"
+        assert client.post(route, json={
+            "brief": "A calm paper advert for a small studio.",
+            "revision": 1,
+            "image_style": "cards",
+        }).status_code == 202
+        run = _wait(client, project["id"])
+        assert run["phase"] == "done", run
+        assert len(run["crew"]) == 5
+        response = client.get(run["captions_url"])
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/vtt")
+        assert "00:00:00.250 --> 00:00:02.500" in response.text
+        assert "Licht &amp; Papier &lt;Test&gt;" in response.text
+        other = _project(client, "Other project")
+        assert client.get(run["captions_url"].replace(project["id"], other["id"])).status_code == 404
+
+
+def test_vertical_tech_short_exports_animation_and_burned_captions(tmp_path, monkeypatch):
+    monkeypatch.setenv("FACELESS_FIXTURE_CREW", "1")
+
+    def narrate(_script, output, **_options):
+        with wave.open(str(output), "wb") as recording:
+            recording.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+            recording.writeframes(b"\x00\x00" * 88_000)
+        return "fixture"
+
+    monkeypatch.setattr(production_drafts.narration_service, "synthesize", narrate)
+    monkeypatch.setattr(openwhispr, "transcribe_timed", lambda path, **options: {
+        "language": "de", "segments": [(0.25, 2.5, "Licht und Papier")],
+        "words": [(0.25, 0.75, "Licht"), (0.75, 1.1, "und"), (1.1, 2.5, "Papier")],
+    }, raising=False)
+    studio = StudioService(
+        tmp_path / "state.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders",
+    )
+    app = build_app(db_path=tmp_path / "providers.db", studio_service=studio)
+    with TestClient(app, base_url="http://127.0.0.1:8142") as client:
+        project = client.post("/api/studio/projects", json={
+            "title": "Tech short", "width": 360, "height": 640, "fps": 12,
+        }).raise_for_status().json()["project"]
+        response = client.post(f"/api/studio/projects/{project['id']}/production-run", json={
+            "brief": "Erkläre in einem kurzen Clip wie Papier hergestellt wird.",
+            "revision": 1, "image_style": "tech",
+        })
+        assert response.status_code == 202, response.text
+        run = _wait(client, project["id"], timeout=45)
+        assert run["phase"] == "done", run
+        assert run["captions_burned"] is True
+        assert run["video_url"].endswith("-social.mp4")
+        assert client.get(run["video_url"]).status_code == 200
+        assert any(asset["name"].startswith("Tech scene") for asset in studio.list_assets())
+
+
+def test_studio_links_pinned_open_higgsfield_comfyui_workflows(tmp_path):
+    studio = StudioService(
+        tmp_path / "state.db", media_dir=tmp_path / "media", render_dir=tmp_path / "renders",
+    )
+    app = build_app(db_path=tmp_path / "providers.db", studio_service=studio)
+    with TestClient(app, base_url="http://127.0.0.1:8142") as client:
+        page = client.get("/studio/")
+        for recipe, output_node in (
+            ("angle", "SaveImage"), ("move", "SaveVideo"), ("reshoot", "SaveVideo"),
+        ):
+            url = f"/studio/workflows/open-higgsfield/{recipe}.json"
+            assert f'href="{url}"' in page.text
+            assert f'href="{url}" download' in page.text
+            response = client.get(url)
+            assert response.status_code == 200
+            assert output_node in {node["type"] for node in response.json()["nodes"]}
+        assert client.get("/studio/workflows/open-higgsfield/unknown.json").status_code == 404

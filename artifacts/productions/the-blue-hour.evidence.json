@@ -1,0 +1,102 @@
+{
+  "surface": "Headed desktop Chrome, normal Studio Crew panel and Program Monitor",
+  "source": "live free providers, local 3D renderer, Piper and local Whisper",
+  "project_id": "proj_4c73cee29f4c",
+  "automatic_phase": "failed",
+  "automatic_error": "Narration exceeds the picture by 1123 frames and was trimmed. The timeline is saved: extend the picture or shorten the narration, then render manually.",
+  "revised_narration": "Even in the blue hour, someone keeps the coast lit.",
+  "voice": "piper:en_GB-alan-medium",
+  "voice_rate": 130,
+  "room_tone": "room-tone",
+  "engine": "code",
+  "duration_s": 4.458,
+  "captions": true,
+  "page_errors": [],
+  "roles": [
+    {
+      "role": "writer",
+      "status": "done",
+      "provider": "kilo",
+      "model": "kilo-auto/free",
+      "cost_status": "free"
+    },
+    {
+      "role": "researcher",
+      "status": "done",
+      "provider": "pollinations",
+      "model": "openai-fast",
+      "cost_status": "free"
+    },
+    {
+      "role": "cinematographer",
+      "status": "done",
+      "provider": "kilo",
+      "model": "kilo-auto/free",
+      "cost_status": "free"
+    },
+    {
+      "role": "sound",
+      "status": "done",
+      "provider": "kilo",
+      "model": "liquid/lfm-3-1.7b:free",
+      "cost_status": "free"
+    },
+    {
+      "role": "qa",
+      "status": "done",
+      "provider": "kilo",
+      "model": "kilo-auto/free",
+      "cost_status": "free"
+    }
+  ],
+  "video_sha256": "466cd5f9f81b6b0e59f3440c66ff5a281d88e758c393d6b5ae0cc5132da02ae4",
+  "qc": {
+    "ok": true,
+    "path": "artifacts\\productions\\the-blue-hour.mp4",
+    "checks": [
+      {
+        "id": "readable",
+        "status": "pass",
+        "detail": "4.458 s, 1280\u00d7720 at 24.0 fps."
+      },
+      {
+        "id": "audio",
+        "status": "pass",
+        "detail": "-16.21 LUFS, -3.99 dBTP."
+      },
+      {
+        "id": "black-frames",
+        "status": "pass",
+        "detail": "No black stretch of 0.25 s or more."
+      },
+      {
+        "id": "frozen-frames",
+        "status": "pass",
+        "detail": "No frozen stretch of 1 s or more."
+      },
+      {
+        "id": "copy",
+        "status": "warn",
+        "detail": "1 copy finding(s) in the shot plan or narration."
+      }
+    ],
+    "findings": [
+      {
+        "rule": "em-dash-pileup",
+        "severity": "minor",
+        "message": "Three or more em dashes in one block. Use a period or a comma.",
+        "where": "copy"
+      }
+    ],
+    "info": {
+      "duration_s": 4.458,
+      "width": 1280,
+      "height": 720,
+      "fps": 24.0,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "has_audio": true,
+      "bytes": 906568
+    }
+  }
+}

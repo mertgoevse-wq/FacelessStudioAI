@@ -48,7 +48,13 @@ _LEADING_LABEL = re.compile(
     r"^\s*(?:shot|szene|einstellung|scene)\s*\d{1,2}\s*[:\-–—.]?\s*",
     re.IGNORECASE,
 )
-_TIMECODE = re.compile(r"\b\d{1,2}:\d{2}(?::\d{2})?\b")
+_CLOCK = r"\b\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?\b"
+_TIMECODE = re.compile(_CLOCK)
+_TIMECODE_PREFIX = re.compile(
+    rf"^\s*{_CLOCK}\s*[-–—]\s*{_CLOCK}"
+    r"(?:\s*\(\d+(?:[.,]\d+)?\s*s(?:\s*,\s*\d+\s+frames?)?\))?\s*[:–—-]?\s*",
+    re.IGNORECASE,
+)
 _SECONDS = re.compile(
     r"\b\d{1,2}(?:[.,]\d+)?\s*(?:seconds?|sekunden?|secs?|s)\b",
     re.IGNORECASE,
@@ -91,8 +97,9 @@ def aspect_label(width: int, height: int) -> str:
 
 def clean_shot(text: str) -> str:
     """Remove production labels, timecodes and markup from a shot line."""
-    value = _LEADING_LABEL.sub("", text or "")
-    value = _MARKUP.sub("", value)
+    value = _MARKUP.sub("", text or "")
+    value = _LEADING_LABEL.sub("", value)
+    value = _TIMECODE_PREFIX.sub("", value)
     value = _TIMECODE.sub("", value)
     value = _SECONDS.sub("", value)
     value = " ".join(value.split()).strip(" -–—:;,")

@@ -2,6 +2,27 @@
 
 **Aktueller Stand: der erste Abschnitt. Ältere Abschnitte sind historische Checkpoints; ihre Flow-, Stimmen- und Engine-Aussagen gelten nicht mehr.**
 
+## Sichtbare lokale Prompt-Produktion · 09.12.2026
+
+Das Crew-Panel zeigt Rollen, Provider, Modell, Ergebnisse, MP4-Vorschau und
+Untertitel aus dem lokalen Whisper. Die Browser-QA nutzte eine isolierte
+Studio-Datenbank. Der separate Windows-Launcher öffnete das Edge-App-Fenster.
+Der Live-Katalog von OmniRoute enthält 16.888 Einträge. Inferenz wartet auf einen
+nachweisbaren Nullkostenschutz pro Upstream. Codex-Quotenstatus `UNKNOWN`.
+
+**Nächster konkreter Schritt für Tech-Shorts:** Eigene UI-Demos als editierbare
+Einstellungen in den Modus **Faceless tech short** aufnehmen. Die aktuelle
+Fassung kann eigene animierte Grafik, Sprecherstimme, Klangbett und Wort-Highlights
+aus einem Ein-Satz-Prompt produzieren. [Referenzanalyse](FACELESS_REFERENZ_2026-12-09.md)
+
+**Weiter für fotorealistische Filme:** Einen erreichbaren ComfyUI-/Wan2GP-Rechner
+mit kompatiblem Modell prüfen und zwei Einstellungen mit derselben
+Motivreferenz durch den Studio-Workflow rendern. Die auf diesem Rechner
+verfügbaren Pfade liefern eine prozedurale Miniatur oder illustrierte Bewegung.
+Die drei gepinnten Open-Higgsfield-Workflows sind über Crew verfügbar.
+
+[Projektanalyse, Filme und Nachweise](PROJEKTANALYSE_2026-12-09.md)
+
 ## Google Flow angemeldet · zwei echte Flow-Filme · 09.12.2026
 
 **Status:** Der persistente Flow-Browser ist mit dem Google-Konto des Nutzers

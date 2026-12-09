@@ -36,6 +36,17 @@ def test_looks_are_loaded_from_the_shared_json_not_a_python_list():
         film_style.require("not-a-look")
 
 
+def test_auto_prefers_local_generative_video_to_procedural_rendering(monkeypatch):
+    monkeypatch.setattr(open_generative, "status", lambda: {"available": False})
+    monkeypatch.setattr(code_film, "status", lambda: {"available": True})
+    video = Mock()
+    video.status.return_value = [{"id": "ltx", "available": True}, {"id": "wan", "available": False}]
+    runs = ProductionRuns(Mock(), video=video)
+    assert runs._automatic_engine() == "ltx"
+    video.status.return_value = []
+    assert runs._automatic_engine() == "code"
+
+
 def test_every_look_compiles_into_a_locked_mcsla_prompt():
     shot = "Shot 01: A paper lighthouse on a cliff. The beam turns once across the sea."
     for key in film_style.LOOKS:
@@ -55,6 +66,13 @@ def test_every_look_compiles_into_a_locked_mcsla_prompt():
         assert spec.action.endswith(".")
         assert len(spec.text) <= film_style.MAX_PROMPT_CHARS
         assert spec.negative
+
+
+def test_timed_shot_subject_omits_editorial_timing_metadata():
+    subject = film_style.clean_shot(
+        "**Shot 2:** 0:02.333–0:04.667 (2.333s, 56 frames): A copper-lit window."
+    )
+    assert subject == "A copper-lit window."
 
 
 def test_vertical_composition_and_clean_shot_labels():

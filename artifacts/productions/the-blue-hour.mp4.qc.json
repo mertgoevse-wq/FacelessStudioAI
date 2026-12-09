@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "path": "artifacts\\productions\\the-blue-hour.mp4",
+  "checks": [
+    {
+      "id": "readable",
+      "status": "pass",
+      "detail": "4.458 s, 1280×720 at 24.0 fps."
+    },
+    {
+      "id": "audio",
+      "status": "pass",
+      "detail": "-16.21 LUFS, -3.99 dBTP."
+    },
+    {
+      "id": "black-frames",
+      "status": "pass",
+      "detail": "No black stretch of 0.25 s or more."
+    },
+    {
+      "id": "frozen-frames",
+      "status": "pass",
+      "detail": "No frozen stretch of 1 s or more."
+    },
+    {
+      "id": "copy",
+      "status": "warn",
+      "detail": "1 copy finding(s) in the shot plan or narration."
+    }
+  ],
+  "findings": [
+    {
+      "rule": "em-dash-pileup",
+      "severity": "minor",
+      "message": "Three or more em dashes in one block. Use a period or a comma.",
+      "where": "copy"
+    }
+  ],
+  "info": {
+    "duration_s": 4.458,
+    "width": 1280,
+    "height": 720,
+    "fps": 24.0,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "has_audio": true,
+    "bytes": 906568
+  }
+}

@@ -76,6 +76,11 @@ def test_browser_production_shows_provenance_and_reloads_it(tmp_path, monkeypatc
             )
             first = page.text_content("#productionProvenance")
             assert "Code film" in first and "seed 2026" in first
+            assert page.locator("#productionCrew li").count() == 5
+            assert "Writer" in page.locator("#productionCrew").inner_text()
+            page.wait_for_function(
+                "document.querySelector('#productionPreview').readyState >= 1"
+            )
             page.reload(wait_until="networkidle")
             page.click("#tab-btn-draft")
             page.wait_for_selector("#productionProvenance:not([hidden])", timeout=20_000)
@@ -84,6 +89,7 @@ def test_browser_production_shows_provenance_and_reloads_it(tmp_path, monkeypatc
                 timeout=20_000,
             )
             assert "Code film" in page.text_content("#productionProvenance")
+            assert page.locator("#productionCrew li").count() == 5
             browser.close()
     finally:
         server.should_exit = True

@@ -69,6 +69,15 @@
       "note": "Reference only. It is a paid hosted-generation client and has no licence file in the pinned tree, so no code was copied and no paid route was added."
     },
     {
+      "id": "open-higgsfield-reshoot",
+      "repository": "https://github.com/pyoonpyoon/open-higgsfield",
+      "commit": "ccaf07ba4efc6f57ebf5bd54fd0788f869b6ecd7",
+      "license": "MIT",
+      "path": "web/studio/workflows/open-higgsfield",
+      "vendored": ["LICENSE", "angle.json", "move.json", "reshoot.json"],
+      "note": "The original ComfyUI editor workflows from workflows/ui are downloadable in Studio. Inference uses a separately installed ComfyUI and the checkpoints documented upstream."
+    },
+    {
       "id": "chatterbox",
       "repository": "https://github.com/resemble-ai/chatterbox",
       "commit": null,

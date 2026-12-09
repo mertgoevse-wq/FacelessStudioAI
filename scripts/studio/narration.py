@@ -50,6 +50,11 @@ _VOICEOVER = re.compile(
     r"^[ \t]*(?:voice[- ]?over|narration|narrator|vo|sprecher(?:in)?|erzähler(?:in)?)\b[^\n:]{0,60}:[ \t]*",
     re.IGNORECASE | re.MULTILINE,
 )
+_INLINE_SPEECH = re.compile(
+    r"""\b(?:voice[- ]?over|narration|narrator|vo|sprecher(?:in)?|erzähler(?:in)?)[ \t]*:\s*"""
+    r"""(?:"([^"\n]+)"|“([^”\n]+)”|„([^“\n]+)“)""",
+    re.IGNORECASE,
+)
 _NEXT_SECTION = re.compile(
     r"^[ \t]*(?:natural sound|sound design|music|title card|on[- ]screen text|"
     r"visuals?|shots?|camera|scene)\b[^\n:]{0,60}:",
@@ -123,6 +128,10 @@ def narrator_text(draft: dict[str, Any]) -> str:
     section = clean_script(_voiceover_section(writer["text"]))
     if len(section) >= 8:
         return section
+    inline = "\n".join(next(value for value in match.groups() if value is not None)
+                       for match in _INLINE_SPEECH.finditer(writer["text"]))
+    if inline:
+        return clean_script(inline)
     return clean_script(writer["text"])
 
 

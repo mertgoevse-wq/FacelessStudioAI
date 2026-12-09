@@ -1,9 +1,14 @@
 const terminal = new Set(["done", "failed", "cancelled"]);
 const FILM = new Set(["auto", "code", "ltx", "wan", "open-generative"]);
+const CREW_LABELS = {
+  writer: "Writer", researcher: "Researcher", cinematographer: "Cinematographer",
+  sound: "Sound", qa: "Review",
+};
 const ENGINE_LABELS = {
   auto: "Auto local film", code: "Code film", ltx: "LTX-Video", wan: "Wan2.1",
   "open-generative": "Open Generative AI (Wan2GP)",
   comfy: "ComfyUI images", motion: "Illustrated motion", cards: "Shot cards",
+  tech: "Faceless tech short",
 };
 const QUALITY_NOTE = {
   code: "Preview renders 480 px frames on the local GPU; Standard and Final take longer.",
@@ -16,9 +21,10 @@ function stages(visualStyle) {
     : visualStyle === "open-generative" ? "Wan2GP shots"
     : FILM.has(visualStyle)
     ? visualStyle === "code" ? "Code film" : `${visualStyle.toUpperCase()} shots`
-    : visualStyle === "comfy" ? "ComfyUI images"
+    : visualStyle === "tech" ? "Animated explainer" : visualStyle === "comfy" ? "ComfyUI images"
       : visualStyle === "cards" ? "Shot cards" : "Illustrated motion";
-  return [["crew", "Parallel crew"], ["motion", motion], ["narration", "Local voice"], ["render", "MP4 export"]];
+  return [["crew", "Parallel crew"], ["motion", motion], ["narration", "Local voice"],
+    ["render", "MP4 export"], ["captions", "Local subtitles"]];
 }
 
 export function createProductionRun({ $, api, el, getTimeline, onReady, onActive }) {
@@ -46,6 +52,12 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   const provenance = $("productionProvenance");
   const qcList = $("productionQc");
   const download = $("productionDownload");
+  const crew = $("productionCrew");
+  const preview = $("productionPreview");
+  const captionTrack = $("productionCaptionTrack");
+  const captionDownload = $("productionCaptions");
+  const captionNote = $("productionCaptionNote");
+  let crewSignature = "";
   let projectId = null;
   let run = null;
   let starting = false;
@@ -67,7 +79,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
 
   function filmNote(style, engine) {
     if (style === "auto") {
-      const candidate = ["open-generative", "code", "ltx", "wan"]
+      const candidate = ["open-generative", "ltx", "wan", "code"]
         .map((key) => engineFor(key)).find((item) => item?.available);
       return `Picks the best installed local engine${candidate ? ` (currently ${candidate.label})` : ""}, then uses the selected look and quality.`;
     }
@@ -96,6 +108,57 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     }));
   }
 
+  function renderCrew(roles) {
+    const signature = JSON.stringify(roles);
+    if (signature === crewSignature) return;
+    crewSignature = signature;
+    crew.hidden = !roles.length;
+    const expanded = new Set([...crew.querySelectorAll("details[open]")].map((item) => item.dataset.role));
+    crew.replaceChildren(...roles.map((role) => {
+      const item = el("li");
+      item.dataset.state = role.status;
+      const label = `${CREW_LABELS[role.role]} · ${role.status}`;
+      if (!role.text) {
+        item.textContent = label;
+        return item;
+      }
+      const detail = el("details");
+      detail.dataset.role = role.role;
+      detail.open = expanded.has(role.role);
+      detail.append(el("summary", null, label));
+      const source = [role.provider, role.model, role.cost_status].filter(Boolean).join(" · ");
+      if (source) detail.append(el("p", "crew-note", source));
+      detail.append(el("p", "crew-note", role.text));
+      item.append(detail);
+      return item;
+    }));
+  }
+
+  function renderPreview(ready) {
+    const videoUrl = ready ? run.video_url : null;
+    const captionsUrl = ready ? run.captions_url : null;
+    const trackUrl = ready && !run.captions_burned ? captionsUrl : null;
+    preview.hidden = !videoUrl;
+    captionTrack.toggleAttribute("default", Boolean(trackUrl));
+    if (captionTrack.getAttribute("src") !== trackUrl) {
+      if (trackUrl) captionTrack.src = trackUrl;
+      else captionTrack.removeAttribute("src");
+    }
+    if (preview.getAttribute("src") !== videoUrl) {
+      if (videoUrl) preview.src = videoUrl;
+      else {
+        preview.removeAttribute("src");
+        preview.load();
+      }
+    }
+    captionDownload.hidden = !captionsUrl;
+    if (captionsUrl) captionDownload.href = captionsUrl;
+    captionNote.hidden = !ready || !run.narration;
+    captionNote.textContent = ready && run.captions_burned ? "Word-highlighted subtitles are in the MP4."
+      : captionsUrl ? "Subtitles transcribed locally from the final audio."
+        : "Subtitles unavailable for this render.";
+  }
+
   function display() {
     const active = Boolean(starting || run && !terminal.has(run.phase));
     const timeline = getTimeline();
@@ -105,8 +168,9 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     const engine = film ? engineFor(style) : null;
     const checkpoint = $("comfyCheckpoint")?.value || "";
     const steps = Number($("comfySteps")?.value) || 20;
+    const needsVertical = style === "tech" && (!timeline || timeline.height <= timeline.width);
     const blocked = (needsCheckpoint && (!checkpoint || !comfyReachable))
-      || (film && style !== "auto" && (!engine || !engine.available));
+      || (film && style !== "auto" && (!engine || !engine.available)) || needsVertical;
     start.disabled = active || !timeline || timeline.project_id !== projectId
       || Boolean(timeline.clips.length) || brief.value.trim().length < 5
       || (usePlan.checked && !planModel.value) || blocked;
@@ -127,12 +191,16 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
           : checkpoint
             ? `One ComfyUI image per shot with ${checkpoint} at ${steps} steps. Runs locally and can take several minutes.`
             : "Select a ComfyUI checkpoint in the Crew panel before producing with ComfyUI."
+        : style === "tech"
+          ? needsVertical ? "Create a vertical sequence for this format."
+            : "Creates animated diagrams and embeds word-highlighted subtitles with local narration."
         : style === "cards"
           ? "Editable shot cards are placed without image generation."
           : "Illustrated motion is generated locally without a model.";
     onActive(active);
     progress.hidden = !run;
-    const activeStages = stages(style).filter(([id]) => id !== "narration" || run?.narration !== false);
+    const activeStages = stages(run?.film_engine || style).filter(([id]) =>
+      !["narration", "captions"].includes(id) || run?.narration !== false);
     const current = activeStages.findIndex(([id]) => id === run?.phase);
     list.replaceChildren(...activeStages.map(([id, name], index) => {
       const step = el("li", "production-step", name);
@@ -153,8 +221,10 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
       provenance.textContent = `Produced with ${parts.join(", ")}.`;
     }
     renderQc(run?.qc);
+    renderCrew(run?.crew || []);
     download.hidden = !run?.video_url || run.phase !== "done";
     if (!download.hidden) download.href = run.video_url;
+    renderPreview(!download.hidden);
   }
 
   function path(id) {

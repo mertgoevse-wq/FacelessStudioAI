@@ -97,6 +97,16 @@ def test_narrator_text_falls_back_to_the_whole_script_and_cleans_timecodes():
     assert narrator_text(draft) == "Warm light.\nA loaf."
 
 
+def test_narrator_text_uses_inline_spoken_dialogue_from_timed_shots():
+    draft = {"results": [{"role": "writer", "text": (
+        "Hook: The coast turns blue.\n"
+        "00:00.000–00:02.333 — Shot 1: wide coast; silent.\n"
+        "00:02.333–00:07.000 — Shot 2: copper light; VO: “The last light stays on.”\n"
+        '00:07.000–00:08.000 — Shot 3: fade out; Narration: "Until morning."'
+    )}]}
+    assert narrator_text(draft) == "The last light stays on.\nUntil morning."
+
+
 def test_clean_script_removes_a_labeled_timecode_before_the_label():
     text = clean_script("NARRATOR (00:00\u20130:02): Stille Hafenabende.")
     bold = clean_script("**Opening Hook (0:00\u20130:02):** Stille Hafenabende.")

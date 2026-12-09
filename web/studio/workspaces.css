@@ -179,6 +179,12 @@
 .production-step[aria-current] { color: var(--accent); border-color: var(--accent); }
 .production-step[data-state="done"] { color: #7ac6a0; }
 .production-progress p { margin: 6px 0; font-size: 12px; }
+.production-crew { display: grid; gap: 5px; list-style: none; margin: 8px 0; padding: 0; }
+.production-crew[hidden] { display: none; }
+.production-crew li { border: 1px solid var(--line); border-radius: var(--radius); padding: 5px 8px; }
+.production-crew [data-state="running"] { border-color: var(--accent); }
+.production-crew .crew-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.production-preview { width: 100%; max-height: 340px; margin: 8px 0; background: #101013; }
 .production-qc {
   display: grid;
   gap: 3px;

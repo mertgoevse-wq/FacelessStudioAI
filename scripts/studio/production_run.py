@@ -8,15 +8,25 @@ import threading
 import time
 import uuid
 from contextlib import closing
+from html import escape
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
 from integrations.chatgpt_account import ChatGPTAccounts, OAuthError, PlanPrompt
 from integrations.local_request import local_origin
 from providers.base import ProviderError
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from storage.manager import StorageInsufficient
-from studio import code_film, film_qc, film_style, open_generative
+from studio import (
+    code_film,
+    film_qc,
+    film_style,
+    open_generative,
+    openwhispr,
+    tech_explainer,
+)
 from studio.comfy_video import ComfyVideoService
 from studio.film_style import LookKey
 from studio.production_drafts import ACTIVE as ACTIVE_DRAFTS
@@ -25,6 +35,31 @@ from studio.service import StudioConflict, _now
 
 TERMINAL = {"done", "failed", "cancelled"}
 LEASE_SECONDS = 1800
+
+
+def _caption_time(seconds: float) -> str:
+    minutes, millis = divmod(round(seconds * 1000), 60_000)
+    hours, minutes = divmod(minutes, 60)
+    seconds, millis = divmod(millis, 1000)
+    return f"{hours:02}:{minutes:02}:{seconds:02}.{millis:03}"
+
+
+def _write_captions(video: Path, *, social: bool = False) -> bool:
+    report = openwhispr.transcribe_timed(video, word_timestamps=True) if social else openwhispr.transcribe_timed(video)
+    cues = []
+    for start, end, text in report["segments"]:
+        line = " ".join(text.split())
+        if line and start >= 0 and round(end * 1000) > round(start * 1000):
+            cues.append(f"{_caption_time(start)} --> {_caption_time(end)}\n{escape(line)}\n\n")
+    if not cues:
+        return False
+    target = video.with_suffix(".vtt")
+    temporary = target.with_suffix(".vtt.tmp")
+    temporary.write_text("WEBVTT\n\n" + "".join(cues).rstrip() + "\n", encoding="utf-8")
+    temporary.replace(target)
+    if social:
+        tech_explainer.burn_captions(video, report["words"])
+    return True
 
 
 class ProductionRequest(BaseModel):
@@ -36,7 +71,7 @@ class ProductionRequest(BaseModel):
     input_mode: Literal["brief", "script"] = "brief"
     image_style: Literal[
         "auto", "motion", "illustrated", "cards", "comfy", "code", "ltx", "wan",
-        "open-generative",
+        "open-generative", "tech",
     ] = "motion"
     comfy_checkpoint: str | None = Field(default=None, max_length=255)
     comfy_steps: int = Field(default=20, ge=1, le=60)
@@ -99,12 +134,40 @@ class ProductionRuns:
                 error = "The production window expired. Check the timeline before starting again."
                 conn.execute("UPDATE production_runs SET phase = 'failed', error = ? WHERE id = ?", (error, row["id"]))
                 result.update(phase="failed", error=error)
+            draft_row = conn.execute(
+                "SELECT * FROM production_drafts WHERE id = ? AND project_id = ?",
+                (result["draft_id"], project_id),
+            ).fetchone()
+        result["crew"] = []
+        if draft_row is not None:
+            draft = self.drafts._public(draft_row)
+            by_role = {item["role"]: item for item in draft["results"]}
+            for role in draft["crew"]:
+                output = by_role.get(role["role"], {})
+                result["crew"].append({
+                    **role,
+                    "provider": output.get("provider_id"),
+                    "model": output.get("model_id"),
+                    "cost_status": output.get("cost_status"),
+                    "text": output.get("text"),
+                })
         result["qc"] = None
+        result["captions_url"] = None
+        result["captions_burned"] = False
         if result["render_id"]:
             render = self.studio.get_render(result["render_id"])
             result["video_url"] = render.get("url")
             result["duration_s"] = (render["meta"] or {}).get("duration_s")
             if render.get("path"):
+                video_path = Path(render["path"])
+                social = tech_explainer.social_path(video_path)
+                if result["phase"] == "done" and video_path.with_suffix(".vtt").is_file():
+                    result["captions_url"] = (
+                        f"/api/studio/projects/{project_id}/production-run/{result['render_id']}/captions"
+                    )
+                    if result["film_engine"] == "tech" and social.is_file():
+                        result["video_url"] = f"/studio-media/{social.name}"
+                        result["captions_burned"] = True
                 report = film_qc.report_path(render["path"])
                 if report.is_file():
                     try:
@@ -117,19 +180,21 @@ class ProductionRuns:
         """Prefer the installed local engine, in order of visual quality."""
         if open_generative.status()["available"]:
             return "open-generative"
-        if os.environ.get("FACELESS_STUB_CODE_FILM") == "1" or code_film.status()["available"]:
-            return "code"
         if self.video:
             for item in self.video.status():
                 if item.get("id") in {"ltx", "wan"} and item.get("available"):
                     return item["id"]
+        if os.environ.get("FACELESS_STUB_CODE_FILM") == "1" or code_film.status()["available"]:
+            return "code"
         return "motion"
 
     def start(self, project_id: str, body: ProductionRequest) -> dict:
-        self.studio.get_project(project_id)
+        project = self.studio.get_project(project_id)
         brief = body.brief.strip()
         if len(brief) < 5:
             raise StudioConflict("Enter a production brief before starting.")
+        if body.image_style == "tech" and project["height"] <= project["width"]:
+            raise StudioConflict("Create a vertical sequence for a faceless tech short.")
         if os.environ.get("FACELESS_FIXTURE_CREW") != "1" and not self.drafts.runtime.has_free_route():
             raise StudioConflict("Connect a free or local text model in AI Accounts first.")
         if body.chatgpt_writer:
@@ -250,7 +315,16 @@ class ProductionRuns:
                 "The following is the user's supplied narration script. Plan visuals and sound around it; "
                 "do not replace its intended spoken words.\n\n" + brief
             )
-            draft = self.drafts.start(project_id, crew_brief, parallel=True, writer=writer)
+            if image_style == "tech":
+                crew_brief += (
+                    "\nFormat: original vertical faceless tech explainer. Hook in the first sentence, "
+                    "show the problem, demonstrate the workflow, conclude with one practical takeaway. "
+                    "Match the user's language. For 45–55 seconds aim for 105–130 spoken words. "
+                    "Use one concrete example and avoid made-up metrics."
+                )
+            draft = self.drafts.start(
+                project_id, crew_brief, parallel=True, writer=writer, tech=image_style == "tech",
+            )
             draft_id = draft["id"]
             self._phase(run_id, project_id, "crew", "The production crew is preparing the film.", draft_id=draft_id)
             def crew_ready():
@@ -285,6 +359,8 @@ class ProductionRuns:
                 message = "Generating the shots through the local Wan2GP MCP endpoint."
             elif image_style == "comfy":
                 message = "Generating one ComfyUI image per shot locally; the first image can take minutes."
+            elif image_style == "tech":
+                message = "Designing and animating the vertical explainer graphics."
             elif image_style == "cards":
                 message = "Placing editable shot cards locally."
             else:
@@ -306,7 +382,9 @@ class ProductionRuns:
             if narration:
                 self._phase(run_id, project_id, "narration", "Creating and placing local narration.")
                 placed = self.drafts.narration(
-                    project_id, draft_id, revision=revision, **({"text": brief} if input_mode == "script" else {}),
+                    project_id, draft_id, revision=revision,
+                    **({"text": brief} if input_mode == "script" else {}),
+                    **({"rate": 182, "tech": True} if image_style == "tech" else {}),
                 )
                 revision = placed["revision"]
                 if placed.get("fit"):
@@ -335,18 +413,28 @@ class ProductionRuns:
                 raise StudioConflict("The assembled timeline is saved. The final render did not complete.")
             qc_note = ""
             if render.get("path"):
+                if narration:
+                    self._phase(run_id, project_id, "captions", "Transcribing the final mix locally.")
+                    try:
+                        captions = _write_captions(Path(render["path"]), social=image_style == "tech")
+                    except Exception:  # noqa: BLE001 - optional local model must not invalidate the MP4
+                        captions = Path(render["path"]).with_suffix(".vtt").is_file()
+                    if not captions:
+                        qc_note = " No subtitles were generated from the final mix."
+                    elif image_style == "tech" and not tech_explainer.social_path(Path(render["path"])).is_file():
+                        qc_note = " Subtitle track is available separately."
                 try:
                     report = film_qc.audit(
                         render["path"], plan=brief + "\n\n" + shot_plan, require_audio=narration,
                     )
                     film_qc.write_report(render["path"], report)
                 except Exception:  # noqa: BLE001 - a finished render must not fail on its QC report
-                    qc_note = " Quality check could not run; the film itself is saved."
+                    qc_note += " Quality check could not run; the film itself is saved."
                 else:
                     warnings = [
                         check["detail"] for check in report["checks"] if check["status"] != "pass"
                     ]
-                    qc_note = " Quality check passed." if not warnings else (
+                    qc_note += " Quality check passed." if not warnings else (
                         " Quality check: " + "; ".join(warnings)[:280]
                     )
             self._phase(run_id, project_id, "done", "One-prompt production completed." + qc_note)
@@ -361,6 +449,17 @@ def register_production_routes(app: FastAPI, runs: ProductionRuns) -> None:
     def latest(project_id: str, request: Request) -> dict:
         local_origin(request)
         return {"run": runs.latest(project_id)}
+
+    @app.get("/api/studio/projects/{project_id}/production-run/{render_id}/captions")
+    def captions(project_id: str, render_id: str, request: Request) -> FileResponse:
+        local_origin(request)
+        render = runs.studio.get_render(render_id)
+        if render["project_id"] != project_id or not render.get("path"):
+            raise HTTPException(404, "Subtitles not found.")
+        path = Path(render["path"]).with_suffix(".vtt")
+        if not path.is_file():
+            raise HTTPException(404, "Subtitles not found.")
+        return FileResponse(path, media_type="text/vtt")
 
     @app.post("/api/studio/projects/{project_id}/production-run", status_code=202)
     def start(project_id: str, body: ProductionRequest, request: Request) -> dict:
