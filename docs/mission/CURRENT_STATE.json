@@ -9,7 +9,7 @@
     "branch": "master",
     "baseline_commit": "bc64e7a",
     "last_stable_commit": "e3316b6",
-    "active_checkpoint": "observable-local-prompt-production",
+    "active_checkpoint": "github-shorts-with-sascha",
     "resume": "docs/mission/NEXT_CHECKPOINT.md",
     "quota": {
       "source": "official Codex host usage",
@@ -23,7 +23,19 @@
       "use_lowest_relevant_remaining_percent": true,
       "stop_at_remaining_percent": 8
     },
-    "head_note": "09.12.2026: The Studio crew panel shows real role results, preview and local captions. The Blue Hour used five free-provider roles and local 3D rendering. The first automatic export exposed a narration parser bug. The corrected mix was exported in Studio with checked WebVTT. Earlier Flow results remain historical. See docs/mission/PROJEKTANALYSE_2026-12-09.md."
+    "head_note": "09.12.2026: The Studio can produce vertical GitHub episodes with the recurring Sascha portrait, a fixed German Piper voice, public GitHub sources and local captions. See docs/mission/SASCHA_GITHUB_SHORTS.md."
+  },
+  "github_shorts": {
+    "profile": "GitHub with Sascha",
+    "source": "Daily GitHub Trending or explicit public repository URL",
+    "presenter": "Sascha master image and mouth texture from own character reference clip",
+    "voice": "piper:de_DE-thorsten-medium",
+    "lip_motion": "Local audio-envelope-driven animation",
+    "docs": "docs/mission/SASCHA_GITHUB_SHORTS.md",
+    "live": "Headed Chrome through the normal Crew panel. Public GitHub data and local crew, captions and presenter export.",
+    "film": "artifacts/productions/github-heute-sascha.mp4",
+    "evidence": "artifacts/productions/github-heute-sascha.evidence.json",
+    "tests": "467 passed, 7 deselected in the full suite; 52 focused tests passed after the final script validation"
   },
   "observable_local_production": {
     "browser_live": "Headed Chrome through Studio Crew and Program Monitor",

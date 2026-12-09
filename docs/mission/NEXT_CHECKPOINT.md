@@ -2,6 +2,10 @@
 
 **Aktueller Stand: der erste Abschnitt. Ältere Abschnitte sind historische Checkpoints; ihre Flow-, Stimmen- und Engine-Aussagen gelten nicht mehr.**
 
+## GitHub-Shorts mit wiederkehrendem Host · 09.12.2026
+
+Der Modus **GitHub with Sascha** nutzt das vorhandene Host-Motiv, eine feste deutsche Piper-Stimme und echte öffentliche GitHub-Metadaten. Der Tagesprompt überspringt Repositories mit abgeschlossenen Folgen in diesem Studio. Beim nächsten Checkpoint natürliche Gestik und eine phonembasierte Mundanimation in demselben Ausschnitt gegen das aktuelle Ergebnis prüfen. [Wiederkehrender Host und GitHub-Workflow](SASCHA_GITHUB_SHORTS.md)
+
 ## Sichtbare lokale Prompt-Produktion · 09.12.2026
 
 Das Crew-Panel zeigt Rollen, Provider, Modell, Ergebnisse, MP4-Vorschau und

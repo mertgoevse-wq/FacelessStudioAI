@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.220
+Heute schauen wir auf chrome-devtools-mcp.
+
+00:00:02.920 --> 00:00:04.220
+Auf GitHub wird es so
+
+00:00:04.220 --> 00:00:06.360
+beschrieben: Chrome DevTools for coding
+
+00:00:06.360 --> 00:00:08.440
+agents. Wenn du wissen willst,
+
+00:00:08.640 --> 00:00:09.540
+ob das Projekt in deinen
+
+00:00:09.540 --> 00:00:11.020
+Alltag passt, beginne mit dem
+
+00:00:11.020 --> 00:00:12.660
+Beispiel in der README. Dort
+
+00:00:12.660 --> 00:00:14.300
+siehst du, welches Problem die
+
+00:00:14.300 --> 00:00:15.800
+Entwickler lösen wollen und welche
+
+00:00:15.800 --> 00:00:17.840
+Voraussetzungen sie nennen. Schau danach,
+
+00:00:18.140 --> 00:00:19.400
+ob dieses Beispiel zu deinem
+
+00:00:19.400 --> 00:00:21.480
+eigenen Projekt passt. So bekommst
+
+00:00:21.480 --> 00:00:22.900
+du schneller einen Eindruck, als
+
+00:00:22.900 --> 00:00:23.600
+wenn du nur auf die
+
+00:00:23.600 --> 00:00:24.240
+Sterne schaust.

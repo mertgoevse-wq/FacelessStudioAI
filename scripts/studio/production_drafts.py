@@ -24,6 +24,7 @@ from studio import (
     chatterbox_voice,
     code_film,
     film_style,
+    github_presenter,
     open_generative,
     tech_explainer,
 )
@@ -218,13 +219,13 @@ class ProductionDrafts:
 
     def start(
         self, project_id: str, brief: str, *, parallel: bool = False, writer: CrewWriter | None = None,
-        tech: bool = False,
+        tech: bool = False, github: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         project = self.studio.get_project(project_id)
         if len(brief.strip()) < 5:
             raise StudioConflict("Enter a production brief before starting a draft.")
         fixture = os.environ.get("FACELESS_FIXTURE_CREW") == "1"
-        if not fixture and not self.runtime.has_free_route():
+        if not fixture and github is None and not self.runtime.has_free_route():
             raise StudioConflict("Select a free or local text model in the Provider Hub first.")
         draft_id = uuid.uuid4().hex
         now = _now()
@@ -248,7 +249,7 @@ class ProductionDrafts:
                 "SELECT * FROM production_drafts WHERE id = ?", (draft_id,),
             ).fetchone())
         threading.Thread(
-            target=self._run, args=(draft_id, project, brief.strip(), parallel, writer, tech),
+            target=self._run, args=(draft_id, project, brief.strip(), parallel, writer, tech, github),
             name=f"draft-{draft_id[:8]}", daemon=True,
         ).start()
         return draft
@@ -329,13 +330,13 @@ class ProductionDrafts:
 
     def _run(
         self, draft_id: str, project: dict[str, Any], brief: str, parallel: bool = False,
-        writer: CrewWriter | None = None, tech: bool = False,
+        writer: CrewWriter | None = None, tech: bool = False, github: dict[str, str] | None = None,
     ) -> None:
         if os.environ.get("FACELESS_FIXTURE_CREW") == "1":
             self._run_fixture(draft_id, project["id"], brief)
             return
         if parallel:
-            self._run_parallel(draft_id, project, brief, writer, tech)
+            self._run_parallel(draft_id, project, brief, writer, tech, github)
             return
         project_id = project["id"]
         results: list[dict[str, Any]] = []
@@ -394,6 +395,7 @@ class ProductionDrafts:
     def _execute_task(
         self, role: str, instruction: str, project: dict[str, Any], brief: str,
         context: list[dict[str, Any]], writer: CrewWriter | None = None, tech: bool = False,
+        github: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         if tech and role == "sound":
             return {
@@ -401,6 +403,8 @@ class ProductionDrafts:
                 "model_id": "FFmpeg / product-pulse", "cost_status": "local",
                 "started_at": _now(), "finished_at": _now(),
             }
+        if github and role != "writer":
+            return self._local_github_result(role, github, context)
         if tech and role == "cinematographer":
             instruction = (
                 "Plan 6–8 vertical motion-graphic screens to match the voiceover. "
@@ -416,10 +420,31 @@ class ProductionDrafts:
         for completed in context:
             prompt += f"\n\n{completed['role']} draft:\n{completed['text']}"
         started = _now()
-        response = writer(prompt) if role == "writer" and writer else self.runtime.chat(
-            prompt, role=role, max_tokens=4096,
-        )
-        return self._task_result(role, response, started)
+        if github and not writer and not self.runtime.has_free_route():
+            return self._local_github_result(role, github, context)
+        try:
+            response = writer(prompt) if role == "writer" and writer else self.runtime.chat(
+                prompt, role=role, max_tokens=4096,
+            )
+            result = self._task_result(role, response, started)
+            if github:
+                spoken = narrator_text({"results": [result]})
+                if not github_presenter.usable_voiceover(spoken):
+                    return self._local_github_result(role, github, context)
+                result["text"] = f"Voiceover: {spoken}"
+            return result
+        except ProviderError:
+            if github is None:
+                raise
+            return self._local_github_result(role, github, context)
+
+    @staticmethod
+    def _local_github_result(role: str, repo: dict[str, str], context: list[dict[str, Any]]) -> dict[str, Any]:
+        return {
+            "role": role, "text": github_presenter.local_role_text(role, repo, context),
+            "provider_id": "local", "model_id": "GitHub metadata", "cost_status": "local",
+            "started_at": _now(), "finished_at": _now(),
+        }
 
     @staticmethod
     def _task_result(role: str, response: dict[str, Any], started: str) -> dict[str, Any]:
@@ -446,7 +471,7 @@ class ProductionDrafts:
 
     def _run_parallel(
         self, draft_id: str, project: dict[str, Any], brief: str, writer: CrewWriter | None = None,
-        tech: bool = False,
+        tech: bool = False, github: dict[str, str] | None = None,
     ) -> None:
         project_id = project["id"]
         results: list[dict[str, Any]] = []
@@ -474,7 +499,7 @@ class ProductionDrafts:
                 with ThreadPoolExecutor(max_workers=len(group)) as pool:
                     futures = {
                         pool.submit(
-                            self._execute_task, item_role, instruction, project, brief, context, writer, tech,
+                            self._execute_task, item_role, instruction, project, brief, context, writer, tech, github,
                         ): item_role
                         for item_role, instruction in group
                     }

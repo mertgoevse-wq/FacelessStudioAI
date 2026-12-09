@@ -1,0 +1,104 @@
+{
+  "surface": "Headed desktop Chrome, normal Studio Crew panel",
+  "source": "daily GitHub metadata and local crew, reusable Sascha presenter and German narration",
+  "project_id": "proj_e5c93bf9a138",
+  "brief": "Stell heute ein trendiges GitHub-Repository vor und erklär kurz, wofür man es im Alltag nutzen kann.",
+  "phases": [
+    "research",
+    "motion",
+    "narration",
+    "render",
+    "presenter",
+    "captions",
+    "done"
+  ],
+  "repository": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+  "engine": "github",
+  "duration_s": 25.033,
+  "captions": true,
+  "page_errors": [],
+  "roles": [
+    {
+      "role": "writer",
+      "status": "done",
+      "provider": "local",
+      "model": "GitHub metadata",
+      "cost_status": "local"
+    },
+    {
+      "role": "researcher",
+      "status": "done",
+      "provider": "local",
+      "model": "GitHub metadata",
+      "cost_status": "local"
+    },
+    {
+      "role": "cinematographer",
+      "status": "done",
+      "provider": "local",
+      "model": "GitHub metadata",
+      "cost_status": "local"
+    },
+    {
+      "role": "sound",
+      "status": "done",
+      "provider": "local",
+      "model": "FFmpeg / product-pulse",
+      "cost_status": "local"
+    },
+    {
+      "role": "qa",
+      "status": "done",
+      "provider": "local",
+      "model": "GitHub metadata",
+      "cost_status": "local"
+    }
+  ],
+  "qc": {
+    "ok": true,
+    "path": "artifacts/productions/github-heute-sascha.mp4",
+    "checks": [
+      {
+        "id": "readable",
+        "status": "pass",
+        "detail": "25.033 s, 1080×1920 at 30.0 fps."
+      },
+      {
+        "id": "audio",
+        "status": "pass",
+        "detail": "-16.09 LUFS, -4.35 dBTP."
+      },
+      {
+        "id": "black-frames",
+        "status": "pass",
+        "detail": "No black stretch of 0.25 s or more."
+      },
+      {
+        "id": "frozen-frames",
+        "status": "pass",
+        "detail": "No frozen stretch of 1 s or more."
+      },
+      {
+        "id": "copy",
+        "status": "pass",
+        "detail": "No generated-marketing copy found."
+      }
+    ],
+    "findings": [],
+    "info": {
+      "duration_s": 25.033,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "has_audio": true,
+      "bytes": 2211967
+    }
+  },
+  "captions_burned": true,
+  "voice": "piper:de_DE-thorsten-medium",
+  "presenter": "Sascha, local audio-envelope-driven mouth motion",
+  "sha256": "0c33d77b8ee9a1a609936c0e24e5c968b31cfaafa4bd2c85cc46ca1dba10e38b",
+  "next_unfeatured_repository_verified": "https://github.com/magnitudedev/magnitude"
+}

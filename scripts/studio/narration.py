@@ -46,10 +46,9 @@ _LEADING_LABEL = re.compile(
     r"^[ \t]*(?:NARRATOR|VOICEOVER|VO|NARRATION|SPRECHER|ERZÄHLER|TITEL|SZENE)\b[ \t]*:?[ \t]*",
     re.MULTILINE,
 )
-_SECTION_START = (
-    r"^[ \t]*(?:\d{1,2}:\d{2}(?:[.,]\d+)?[ \t]*[-–—][ \t]*"
-    r"\d{1,2}:\d{2}(?:[.,]\d+)?[ \t]*(?:[-–—][ \t]*)?)?"
-)
+_TIME_RANGE = r"\d{1,2}:\d{2}(?:[.,]\d+)?[ \t]*[-–—][ \t]*\d{1,2}:\d{2}(?:[.,]\d+)?"
+_SECTION_START = rf"^[ \t]*(?:{_TIME_RANGE}[ \t]*(?:[-–—][ \t]*)?)?"
+_TIME_HEADING = re.compile(rf"^[ \t]*{_TIME_RANGE}[ \t]*$", re.MULTILINE)
 _VOICEOVER = re.compile(
     _SECTION_START + r"(?:voice[- ]?over|narration|narrator|vo|sprecher(?:in)?|erzähler(?:in)?)\b[^\n:]{0,60}:[ \t]*",
     re.IGNORECASE | re.MULTILINE,
@@ -61,7 +60,7 @@ _INLINE_SPEECH = re.compile(
 )
 _NEXT_SECTION = re.compile(
     _SECTION_START + r"(?:natural sound|sound design|music|title card|on[- ]screen text|"
-    r"visuals?|shots?|camera|scene)\b[^\n:]{0,60}:",
+    r"visuals?|bild|shots?|camera|kamera|scene|szene)\b[^\n:]{0,60}:",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -111,14 +110,15 @@ def clean_script(text: str, limit: int = MAX_NARRATION_CHARS) -> str:
 
 def _voiceover_section(text: str) -> str:
     """Prefer the labeled voiceover over shot directions and section labels."""
-    match = _VOICEOVER.search(text)
-    if match is None:
-        return ""
-    tail = text[match.end():]
-    stop = _NEXT_SECTION.search(tail)
-    if stop is not None:
-        tail = tail[:stop.start()]
-    return tail.strip()
+    text = _MARKDOWN.sub("", text)
+    entries = list(_VOICEOVER.finditer(text))
+    sections = []
+    for index, match in enumerate(entries):
+        end = entries[index + 1].start() if index + 1 < len(entries) else len(text)
+        tail = text[match.end():end]
+        stops = [item.start() for pattern in (_NEXT_SECTION, _TIME_HEADING) if (item := pattern.search(tail))]
+        sections.append(tail[:min(stops, default=len(tail))].strip())
+    return "\n".join(section for section in sections if section)
 
 
 def narrator_text(draft: dict[str, Any]) -> str:

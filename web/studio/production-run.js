@@ -8,7 +8,7 @@ const ENGINE_LABELS = {
   auto: "Auto local film", code: "Code film", ltx: "LTX-Video", wan: "Wan2.1",
   "open-generative": "Open Generative AI (Wan2GP)",
   comfy: "ComfyUI images", motion: "Illustrated motion", cards: "Shot cards",
-  tech: "Faceless tech short",
+  tech: "Faceless tech short", github: "GitHub with Sascha",
 };
 const QUALITY_NOTE = {
   code: "Preview renders 480 px frames on the local GPU; Standard and Final take longer.",
@@ -17,6 +17,11 @@ const QUALITY_NOTE = {
   "open-generative": "One shot per local Wan2GP MCP job; the model stays on the GPU machine.",
 };
 function stages(visualStyle) {
+  if (visualStyle === "github") return [
+    ["research", "GitHub source"], ["crew", "Parallel crew"], ["motion", "Graphics"],
+    ["narration", "Sascha voice"], ["render", "Timeline"], ["presenter", "Sascha shot"],
+    ["captions", "Local subtitles"],
+  ];
   const motion = visualStyle === "auto" ? "Auto local film"
     : visualStyle === "open-generative" ? "Wan2GP shots"
     : FILM.has(visualStyle)
@@ -50,6 +55,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
   const list = $("productionStages");
   const status = $("productionStatus");
   const provenance = $("productionProvenance");
+  const repository = $("productionRepository");
   const qcList = $("productionQc");
   const download = $("productionDownload");
   const crew = $("productionCrew");
@@ -168,14 +174,15 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     const engine = film ? engineFor(style) : null;
     const checkpoint = $("comfyCheckpoint")?.value || "";
     const steps = Number($("comfySteps")?.value) || 20;
-    const needsVertical = style === "tech" && (!timeline || timeline.height <= timeline.width);
+    const needsVertical = ["tech", "github"].includes(style) && (!timeline || timeline.height <= timeline.width);
+    const needsVoice = style === "github" && !voice.checked;
     const blocked = (needsCheckpoint && (!checkpoint || !comfyReachable))
-      || (film && style !== "auto" && (!engine || !engine.available)) || needsVertical;
+      || (film && style !== "auto" && (!engine || !engine.available)) || needsVertical || needsVoice;
     start.disabled = active || !timeline || timeline.project_id !== projectId
       || Boolean(timeline.clips.length) || brief.value.trim().length < 5
       || (usePlan.checked && !planModel.value) || blocked;
     voice.disabled = active;
-    scriptMode.disabled = active;
+    scriptMode.disabled = active || style === "github";
     visualStyle.disabled = active;
     filmLook.disabled = active;
     filmQuality.disabled = active;
@@ -191,6 +198,10 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
           : checkpoint
             ? `One ComfyUI image per shot with ${checkpoint} at ${steps} steps. Runs locally and can take several minutes.`
             : "Select a ComfyUI checkpoint in the Crew panel before producing with ComfyUI."
+        : style === "github"
+          ? needsVertical ? "Create a vertical sequence for this format."
+            : needsVoice ? "Enable narration to use Sascha."
+              : "Use today’s GitHub Trending list or include a public GitHub repository link."
         : style === "tech"
           ? needsVertical ? "Create a vertical sequence for this format."
             : "Creates animated diagrams and embeds word-highlighted subtitles with local narration."
@@ -221,6 +232,8 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
       provenance.textContent = `Produced with ${parts.join(", ")}.`;
     }
     renderQc(run?.qc);
+    repository.hidden = !run?.repository;
+    if (run?.repository) repository.href = run.repository;
     renderCrew(run?.crew || []);
     download.hidden = !run?.video_url || run.phase !== "done";
     if (!download.hidden) download.href = run.video_url;
@@ -349,7 +362,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
         method: "POST",
         body: JSON.stringify({
           brief: brief.value.trim(), revision, narration: voice.checked,
-          input_mode: scriptMode.checked ? "script" : "brief",
+          input_mode: scriptMode.checked && style !== "github" ? "script" : "brief",
           chatgpt_writer: usePlan.checked ? planModel.value : null,
           image_style: style,
           ...(film ? {
@@ -391,6 +404,7 @@ export function createProductionRun({ $, api, el, getTimeline, onReady, onActive
     }
   });
   brief.addEventListener("input", display);
+  voice.addEventListener("change", display);
   dictate.addEventListener("click", toggleDictation);
   visualStyle.addEventListener("change", () => {
     display();

@@ -418,6 +418,7 @@
             <select id="produceVisualStyle">
               <option value="auto" selected>Auto — best local engine</option>
               <option value="tech">Faceless tech short · 9:16</option>
+              <option value="github">GitHub with Sascha · 9:16</option>
               <option value="code">Code film (local GPU)</option>
               <option value="ltx">LTX-Video via ComfyUI</option>
               <option value="wan">Wan2.1 via ComfyUI</option>
@@ -448,6 +449,7 @@
             <ol id="productionStages"></ol>
             <p id="productionStatus" role="status"></p>
             <p class="crew-note" id="productionProvenance" hidden></p>
+            <a class="crew-note" id="productionRepository" target="_blank" rel="noopener" hidden>GitHub source</a>
             <ul id="productionCrew" class="production-crew" aria-label="Live production crew" hidden></ul>
             <video id="productionPreview" class="production-preview" controls preload="metadata" hidden>
               <track id="productionCaptionTrack" kind="captions" label="Automatic captions" default>
@@ -672,6 +674,6 @@
   </dialog>
 
   <div class="toast" id="toast" hidden></div>
-  <script type="module" src="app.js?v=89"></script>
+  <script type="module" src="app.js?v=90"></script>
 </body>
 </html>

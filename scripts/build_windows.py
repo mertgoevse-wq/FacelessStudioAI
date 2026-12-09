@@ -280,6 +280,7 @@ def stage() -> None:
         _copy_gallery(name)
     for name in ("rea", "productions"):
         _copy_tracked_tree(f"artifacts/{name}")
+    _copy_tracked_tree("characters/Sascha")
     if os.environ.get("FACELESS_INCLUDE_PRODUCTION_MEDIA") == "1":
         source = ROOT / "artifacts" / "productions"
         if source.exists():
@@ -323,7 +324,7 @@ def build_portable() -> Path:
         "--paths",
         str(ROOT / "scripts"),
     ]
-    for folder in ("web", "artifacts", "training", "licenses"):
+    for folder in ("web", "artifacts", "characters", "training", "licenses"):
         source = PACK / folder
         if source.exists():
             args += ["--add-data", f"{source};{folder}"]

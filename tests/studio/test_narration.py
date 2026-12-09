@@ -116,6 +116,16 @@ def test_timed_voiceover_section_excludes_title_and_takeaway():
     assert narrator_text(draft) == "Ein Router übernimmt den Arbeitsstand."
 
 
+def test_multiple_timed_voiceover_blocks_skip_intervening_visual_instructions():
+    draft = {"results": [{"role": "writer", "text": (
+        "**00:00–00:06**\n**Bild:** Ein Diagramm erscheint.\n"
+        "**Voiceover:** Heute geht es ums Projekt.\n"
+        "**00:06–00:12**\n**Bild:** Langsam zoomen.\n"
+        "**Voiceover:** Hier ist ein Beispiel."
+    )}]}
+    assert narrator_text(draft) == "Heute geht es ums Projekt.\nHier ist ein Beispiel."
+
+
 def test_clean_script_removes_a_labeled_timecode_before_the_label():
     text = clean_script("NARRATOR (00:00\u20130:02): Stille Hafenabende.")
     bold = clean_script("**Opening Hook (0:00\u20130:02):** Stille Hafenabende.")
