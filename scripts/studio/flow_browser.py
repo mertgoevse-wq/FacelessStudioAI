@@ -76,7 +76,6 @@ class FlowBrowser:
             "started_at": None,
             "downloads": [],
         }
-        self._imported: set[str] = set()
 
     # -- public surface ---------------------------------------------------
 
@@ -155,8 +154,6 @@ class FlowBrowser:
         if newest.stat().st_size > MAX_IMPORT_BYTES:
             raise StudioConflict("The newest Flow download is larger than 2 GB.")
         asset = self.studio.import_asset(newest, newest.name)
-        with self._lock:
-            self._imported.add(asset["asset_id"])
         return {"asset": asset, "source": newest.name}
 
     # -- worker ------------------------------------------------------------
@@ -199,7 +196,6 @@ class FlowBrowser:
             self._set(error=f"Download failed ({type(error).__name__}).")
 
     def _run(self) -> None:
-        from playwright.sync_api import Error as PlaywrightError
         from playwright.sync_api import sync_playwright
 
         context = None
@@ -220,21 +216,12 @@ class FlowBrowser:
                                 context.close()
                             self.profile_dir.mkdir(parents=True, exist_ok=True)
                             headless = bool(kwargs.get("headless", True))
-                            try:
-                                context = playwright.chromium.launch_persistent_context(
-                                    str(self.profile_dir),
-                                    headless=headless,
-                                    viewport=VIEWPORT,
-                                    accept_downloads=True,
-                                    args=["--disable-blink-features=AutomationControlled"],
-                                )
-                            except PlaywrightError:
-                                context = playwright.chromium.launch_persistent_context(
-                                    str(self.profile_dir),
-                                    headless=headless,
-                                    viewport=VIEWPORT,
-                                    accept_downloads=True,
-                                )
+                            context = playwright.chromium.launch_persistent_context(
+                                str(self.profile_dir),
+                                headless=headless,
+                                viewport=VIEWPORT,
+                                accept_downloads=True,
+                            )
                             context.on("page", lambda new_page: new_page.on("download", self._download))
                             page = context.pages[-1] if context.pages else context.new_page()
                             page.on("download", self._download)

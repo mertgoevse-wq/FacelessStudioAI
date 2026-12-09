@@ -1,5 +1,7 @@
 # Next Checkpoint
 
+**Aktueller Stand: der erste Abschnitt. Ältere Abschnitte sind historische Checkpoints; ihre Flow-, Stimmen- und Engine-Aussagen gelten nicht mehr.**
+
 ## Google Flow angemeldet · zwei echte Flow-Filme · 09.12.2026
 
 **Status:** Der persistente Flow-Browser ist mit dem Google-Konto des Nutzers
@@ -16,10 +18,10 @@ Upscales und wurden nicht geladen.
 
 **Stimmen:** `piper:en_GB-alan-medium` (neu installiert), `voice_polish.py`
 (Raumreflexion, EQ, Kompressor, Limiter, −16 LUFS). Tasse 7,651 s, Noir
-5,376 s. Whisper hört im Mix „Faceless Studio though“; die Einzelzeile ist
-korrekt, ein menschlicher Hörtest fehlt.
+5,376 s. Whisper hört im Mix und in der Einzelzeile „Faceless Studio though“;
+ein menschlicher Hörtest fehlt.
 
-**Tests:** `tests/studio/test_voice_polish.py` 2/2 passed; Ruff sauber. Die
+**Tests:** `tests/studio/test_voice_polish.py` 3/3 passed (inkl. Narration-Anbindung); Ruff sauber. Die
 volle Suite (448 passed, 7 deselected) lief vor den zwei neuen Tests.
 
 **Verworfen:** Der lokale Code-Film-Noir lief mit ca. 17 s/Frame; nach sechs

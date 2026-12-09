@@ -242,7 +242,9 @@
       "headless_browser": {
         "status": "LIVE_HEADLESS_SIGNED_IN",
         "module": "scripts/studio/flow_browser.py",
-        "routes": "/api/studio/google-flow/browser/{start,screenshot,click,type,key,goto,scroll,download,import,close,stop,status}",
+        "launch": "normal Chromium, no anti-detection flag; persistent local profile",
+        "routes": "/api/studio/google-flow/browser/{start,screenshot,click,type,key,goto,scroll,import,close,stop,status}",
+        "download_note": "The page download is a click on Flow's download icon; import reads data/flow-downloads. There is no separate /download route.",
         "ui": "web/studio/flow-browser.js in the Production draft tab",
         "live": "Visible login, then headless restart; the project and both Flow clips stayed visible, 0 page errors. Two generations started and downloaded.",
         "import": "docs/mission/flow-lantern-studio-2026-12-07.mp4 -> asset_c79497f66394, 3.0 s, 720x1280, sha256 1429e51f68fd9bed1611bed92a3875f06f37cc54f80e9e67b7ebc10fde4463cf",
@@ -261,7 +263,7 @@
     },
     "active_server": {
       "url": "http://127.0.0.1:8143",
-      "source_commit": "working tree; last local commit 3b04a77",
+      "source_commit": "working tree",
       "pid": 14472,
       "health": "HTTP 200; Studio serves the Flow panel and the media import",
       "role_matrix": "HTTP 200; 12 roles, 11 providers, 121303 assignments (unchanged by this feature)",
@@ -581,7 +583,7 @@
       "tests/test_gym.py",
       "tests/test_rea_shot_analysis.py"
     ],
-    "full_suite": "448 passed, 7 deselected, 1 cache-permission warning in 136.27 s before the voice-polish tests (09.12.2026). Includes 5 Flow-browser, 3 sound-bed and the multilingual Chatterbox tests; no failures. Voice polish focused: 2 passed; Ruff clean.",
+    "full_suite": "448 passed, 7 deselected, 1 cache-permission warning in 136.27 s before the voice-polish tests (09.12.2026). Includes 5 Flow-browser, 3 sound-bed and the multilingual Chatterbox tests; no failures. Voice polish focused: 3 passed; Ruff clean.",
     "clean_archive_suite": "188 passed, 5 skipped without upstream contents (skips not counted as passed)",
     "ruff": "All checks passed (scripts/providers, tests/providers, scripts/studio, tests/studio)",
     "capture_suite": "opt-in; runs without completion (network); not counted as passed",
@@ -607,7 +609,8 @@
     "film_stack": "22 tests: engine graph schemas, prompt model layer, code-film spec, QC scan-failure warning, media filter, draft dispatch (code and LTX), run provenance, two-start lease rejection, fresh render window, per-project code-film guard, audio and API truthfulness."
   },
   "open_limitations": [
-    "Real generative video, 4K, character continuity, music not implemented",
+    "Google Flow now provides real generative 720p video (two 8 s clips); 4K native, character continuity and music are still missing.",
+    "The two Flow films have no human viewing or listening review; QC, four frames and Whisper only.",
     "Only dissolve transition; no keyframes/color grading/audio ducking",
     "Capsule provider generation not run; local package generation validated",
     "5 upstream capsules warn; x_lai_animal_fable has a real capability error",
@@ -708,6 +711,7 @@
     ],
     "pacing": "sentence-level synthesis, 170-520 ms punctuation pauses, +220 ms paragraph pauses, deterministic +/-1.4% tempo variation",
     "mastering": "highpass 75 Hz, deesser, compressor, two-pass EBU R128 linear pass measured through the cleanup to a -16 LUFS target with a -1.5 dBTP ceiling; measured -16.1/-16.2 LUFS neural and -16.5 LUFS SAPI",
+    "polish": "Warm-room FFmpeg step after mastering; on by default for new local takes; FACELESS_VOICE_POLISH=0 disables it; scripts/studio/voice_polish.py",
     "models": "models/voice, installed by studio.voice_setup, git-ignored; installed: thorsten-medium 78 MB, thorsten-high 127 MB, thorsten_emotional 91 MB, eva 38 MB, ljspeech-high 127 MB, en_GB-alan-medium 64 MiB (525 MiB total)",
     "evidence": "docs/mission/neural-narration-2026-12-08.json",
     "live": "proj_b2e1932ef1cb: German script, Automatic resolved to piper:de_DE-thorsten-medium; take 14.733521 s/48 kHz/-16.10 LUFS (SAPI: 18.408 s/-20.95 LUFS); picture 433 -> 442 frames; render_aca9d45a8a -16.10 LUFS, played unmuted to ended=true. One-prompt proj_3347ca591275: automatic neural narration 13.1316 s/-16.20 LUFS, picture 420 -> 393 frames, render_c1a7d671cb 13.100 s/-16.21 LUFS.",
@@ -790,7 +794,7 @@
         "reduced-motion fallback"
       ]
     },
-    "tests": "448 passed, 7 deselected, 1 cache-permission warning in 136.27 s before the voice-polish tests (09.12.2026). Includes 5 Flow-browser, 3 sound-bed and the multilingual Chatterbox tests; no failures. Voice polish focused: 2 passed.",
+    "tests": "448 passed, 7 deselected, 1 cache-permission warning in 136.27 s before the voice-polish tests (09.12.2026). Includes 5 Flow-browser, 3 sound-bed and the multilingual Chatterbox tests; no failures. Voice polish focused: 3 passed.",
     "limitations": [
       "no human visual/listening review of the advert; four frames and a Whisper transcript only",
       "LTX/Wan and Wan2GP not generated; no checkpoints/model server and no CUDA",

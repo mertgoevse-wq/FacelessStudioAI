@@ -9,12 +9,13 @@ import as a WAV file.
 from __future__ import annotations
 
 import logging
+import os
 import re
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
-from studio import chatterbox_voice
+from studio import chatterbox_voice, voice_polish
 from studio import voice as speech
 
 LOGGER = logging.getLogger(__name__)
@@ -272,6 +273,25 @@ def _sapi_synthesize(text: str, output: str | Path, *, voice: str | None, rate: 
                 com.CoUninitialize()
 
 
+VOICE_POLISH_ENV = "FACELESS_VOICE_POLISH"
+
+
+def voice_polish_enabled() -> bool:
+    value = os.environ.get(VOICE_POLISH_ENV, "1").strip().lower()
+    return value not in {"0", "false", "no", "off"}
+
+
+def _polish(target: Path) -> None:
+    """Apply the warm-room step; never lose a usable dry take."""
+    if not voice_polish_enabled():
+        return
+    try:
+        if not voice_polish.polish_in_place(target):
+            LOGGER.warning("Voice polish skipped; using the dry narration take.")
+    except Exception as error:  # noqa: BLE001 - the dry take is the fallback
+        LOGGER.warning("Voice polish failed; using the dry narration take: %s", error)
+
+
 def synthesize(
     text: str,
     output: str | Path,
@@ -322,6 +342,7 @@ def synthesize(
             sapi_voice = chosen or _sapi_id(_sapi_voice_for(script))
         _sapi_synthesize(script, target, voice=sapi_voice, rate=rate)
         speech.master_in_place(target)
+    _polish(target)
     if not target.is_file() or target.stat().st_size <= 1024:
         raise NarrationError("Local narration produced no usable audio on this machine.")
     return engine

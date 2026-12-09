@@ -178,7 +178,8 @@ der Anmeldung; die Grenze ist aktualisiert.
 
 `scripts/studio/flow_browser.py` startet einen persistenten
 Playwright-Chromium (headless per Default) und stellt ihn über loopback-only
-REST bereit: `/api/studio/google-flow/browser/{start,screenshot,click,type,scroll,stop,status,download}`.
+REST bereit: `/api/studio/google-flow/browser/{start,screenshot,click,type,key,goto,scroll,import,close,stop,status}`.
+Der Download ist ein Klick im Flow-UI; es gibt keine eigene `/download`-Route.
 Die Crew-Ansicht zeigt den Screenshot als kleinen Browser, leitet Mausklicks
 und Tasten an die Seite weiter und importiert einen Flow-Download über den
 normalen Medienimport.

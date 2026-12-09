@@ -7,8 +7,9 @@ nicht eingegeben. Die Sitzung liegt nur lokal in `data/flow-profile`
 (gitignored) und überlebt den Wechsel von sichtbarem zu headless Chromium.
 
 **Automation.** Das Studio-Panel bedient Flow über den loopback-only Browser:
-`start`, `screenshot`, `click`, `type`, `key`, `goto`, `scroll`, `download`,
-`import`, `close` und `status`. Agenten können damit einen Prompt in das
+`start`, `screenshot`, `click`, `type`, `key`, `goto`, `scroll`, `import`,
+`close` und `status`. Der Download selbst ist ein Klick auf das Download-Icon
+in Flow; `import` liest danach `data/flow-downloads`. Agenten können damit einen Prompt in das
 Flow-Eingabefeld tippen, Enter drücken, auf 100 % warten, den Clip als 720p
 laden und über den normalen Medienimport ins Studio holen. Die
 Generierungseinstellungen werden im Flow-Menü gesetzt: 9:16 oder 16:9, 720p,
@@ -64,15 +65,17 @@ Noir:
 - `scripts/studio/voice_polish.py` poliert die Piper-Aufnahme: Highpass 90 Hz,
   Präsenz bei 3 kHz, Absenkung bei 280 Hz und 7,2 kHz, 2:1-Kompressor, eine
   23-ms-Raumreflexion bei 3 %, Limiter, `loudnorm` auf −16 LUFS, 48 kHz.
+- Der Helfer ist in `narration.synthesize` eingebunden und läuft für neue
+  lokale Takes standardmäßig; `FACELESS_VOICE_POLISH=0` schaltet ihn ab.
+  Eine laufende Studio-Instanz lädt die Änderung erst nach einem Neustart.
 - Tasse: „Some moments need no words. Warmth, clay, and light. Faceless
   Studio.“ (7,651 s), Start bei 200 ms; Flow-Stereo bei 0,22, Bett
   `product-pulse` bei 0,18.
 - Noir: „One light stays on. Follow it. Faceless Studio.“ (5,376 s), Start bei
   700 ms; Flow-Stereo bei 0,28, Bett `room-tone` bei 0,18.
-- `whisper-base` hört im Mix beide Male am Ende „Faceless Studio though“. Die
-  Einzelzeile wird korrekt erkannt; das „though“ ist der Whisper-Fehler am
-  weichen Auslauf der Marke, kein zusätzliches Wort im Skript. Es gab keinen
-  menschlichen Hörtest.
+- `whisper-base` hört im Mix und in der Einzelzeile am Ende „Faceless Studio
+  though“. Das ist ein Whisper-Fehler am weichen Auslauf der Marke, kein
+  zusätzliches Wort im Skript. Es gab keinen menschlichen Hörtest.
 - Die erste Noir-Zeile war „The city keeps one light on“. Whisper hörte
   „sissy“ statt „city“; die Zeile wurde deshalb zu „One light stays on“
   geändert.
@@ -118,6 +121,8 @@ höherer Qualität. Der Code-Film bleibt für den Filz-Werbespot im Einsatz.
   gebraucht, aber es sollte nach dieser Sitzung geändert werden.
 - `data/flow-profile` enthält die Sitzungscookies. Es ist lokal und
   gitignored; nicht teilen, nicht committen.
+- Der Browser startet ohne Anti-Detection-Flag; die Google-Anmeldung war
+  normal, die Telefonbestätigung kam vom Nutzer.
 - Kein Kauf, kein bezahltes Upscale, keine Umgehung von Flow-Einstellungen.
 - Die Evidenz enthält keine Zugangsdaten, keine E-Mail-Adresse und kein
   Passwort.
