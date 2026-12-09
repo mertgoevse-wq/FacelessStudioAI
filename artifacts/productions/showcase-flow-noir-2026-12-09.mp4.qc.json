@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "path": "C:\\Users\\Win11 Pro\\Projects\\FacelessStudioAI\\.tmp\\showcase-flow-noir.mp4",
+  "checks": [
+    {
+      "id": "readable",
+      "status": "pass",
+      "detail": "8.04 s, 1280×720 at 24.0 fps."
+    },
+    {
+      "id": "audio",
+      "status": "pass",
+      "detail": "-16.11 LUFS, -3.7 dBTP."
+    },
+    {
+      "id": "black-frames",
+      "status": "pass",
+      "detail": "No black stretch of 0.25 s or more."
+    },
+    {
+      "id": "frozen-frames",
+      "status": "pass",
+      "detail": "No frozen stretch of 1 s or more."
+    },
+    {
+      "id": "copy",
+      "status": "pass",
+      "detail": "No generated-marketing copy found."
+    }
+  ],
+  "findings": [],
+  "info": {
+    "duration_s": 8.04,
+    "width": 1280,
+    "height": 720,
+    "fps": 24.0,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "has_audio": true,
+    "bytes": 4260974
+  }
+}

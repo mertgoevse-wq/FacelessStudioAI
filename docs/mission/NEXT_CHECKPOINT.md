@@ -1,6 +1,41 @@
 # Next Checkpoint
 
-## Live-Crew-Werbespot und Flow-Browser · 09.12.2026
+## Google Flow angemeldet · zwei echte Flow-Filme · 09.12.2026
+
+**Status:** Der persistente Flow-Browser ist mit dem Google-Konto des Nutzers
+angemeldet. Google verlangte einen Passkey und eine Telefonbestätigung; der
+Nutzer bestätigte einmalig. Das Passwort wurde nicht eingegeben. Die Sitzung
+liegt lokal in `data/flow-profile` und überlebt den Wechsel zu headless.
+
+**Filme:** `showcase-flow-cup-2026-12-09.mp4` (720×1280, 8,04 s, 2.663.941 B,
+SHA256 `992b7dd7…`, QC 5/5, −15,99 LUFS) und
+`showcase-flow-noir-2026-12-09.mp4` (1280×720, 8,04 s, 4.260.974 B,
+SHA256 `e3853574…`, QC 5/5, −16,11 LUFS). Beide: Flow Omni 1.2 Flash, 720p
+nativ, 24 angezeigte Credits pro Clip, 48 insgesamt, kein Kauf. 1080p/4K sind
+Upscales und wurden nicht geladen.
+
+**Stimmen:** `piper:en_GB-alan-medium` (neu installiert), `voice_polish.py`
+(Raumreflexion, EQ, Kompressor, Limiter, −16 LUFS). Tasse 7,651 s, Noir
+5,376 s. Whisper hört im Mix „Faceless Studio though“; die Einzelzeile ist
+korrekt, ein menschlicher Hörtest fehlt.
+
+**Tests:** `tests/studio/test_voice_polish.py` 2/2 passed; Ruff sauber. Die
+volle Suite (448 passed, 7 deselected) lief vor den zwei neuen Tests.
+
+**Verworfen:** Der lokale Code-Film-Noir lief mit ca. 17 s/Frame; nach sechs
+Frames gestoppt. Flow lieferte den Noir-Clip in ca. einer Minute und in
+höherer Qualität.
+
+**Grenzen:** Kein menschlicher Seh-/Hörtest; 720p nativ; keine
+Figuren-Kontinuität; Flow ist UI-Automation ohne API; Google kann eine neue
+Telefonprüfung verlangen. Das im Chat genannte Google-Passwort sollte
+geändert werden; es wurde nicht gespeichert.
+
+**Belege:** `FLOW_SHOWCASE_2026-12-09.md`, beide
+`showcase-flow-*.evidence.json`, `*.mp4.qc.json`, drei Flow-Screenshots und
+zwei Kontaktblätter.
+
+## Live-Crew-Werbespot und Flow-Browser · 09.12.2026 (vorheriger Checkpoint)
 
 **Status:** Der Werbespot ist mit der echten Live-Crew neu gerendert und hat
 die Preview ersetzt. Fünf Rollen liefen ohne Fixture-Flags: Writer,
@@ -26,10 +61,10 @@ vertretbare Modus.
 Cache-Permission-Warnung, keine Fehler. Neu: 5 Flow-Browser-, 3 Sound-Bed-
 und die Multilingual-Chatterbox-Tests.
 
-**Google Flow:** Der headless Mini-Browser ist live: echte Seite geladen,
+**Google Flow (Stand vor dem Login):** Der headless Mini-Browser ist live: echte Seite geladen,
 Screenshot, Mausklick, Stop und Download-Import getestet; 0 Page-Errors. Das
-Profil ist nicht angemeldet, es wurde keine neue Generierung gestartet und
-kein Credit ausgegeben. Belege: `flow-browser-2026-12-09.json` und zwei
+Profil war zu diesem Zeitpunkt nicht angemeldet. Seit dem Login am Abend gibt
+es zwei echte Flow-Clips (Abschnitt oben). Belege: `flow-browser-2026-12-09.json` und zwei
 Screenshots.
 
 **Lokal hinterlegt:** `models/whisper-base` (142 MB, mehrsprachig) ist
@@ -45,8 +80,7 @@ nicht als Schreibtisch und Hand. Whisper base hört im Mix „Faiselstudio“ un
 
 **Nächste Schritte (vollständig in `FILM_STACK_ROADMAP.md`):**
 1. Wan2.1 1.3B auf einer CUDA-Maschine mit ≥8 GB VRAM und ≥20 GB frei.
-2. Flow-Prompt direkt in das Eingabefeld setzen und den Download automatisch
-   übernehmen, sobald ein angemeldetes Profil und Credits vorhanden sind.
+2. Flow-Session bei Bedarf neu bestätigen; die zwei Clips sind geladen.
 3. Chatterbox Multilingual installieren, sobald ≥7 GB frei sind.
 4. `quality=auto` mit Frame-Budget und Per-Shot-Override.
 5. Sidechain-Ducking und Loudness-Ziel im Render.

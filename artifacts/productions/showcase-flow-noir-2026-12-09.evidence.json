@@ -1,0 +1,88 @@
+{
+  "kind": "flow-noir-film",
+  "file": "artifacts\\productions\\showcase-flow-noir-2026-12-09.mp4",
+  "flow_source": "artifacts\\productions\\flow-noir-source-2026-12-09.mp4",
+  "flow_source_sha256": "ffc26a50b5e44579ebe4c638a869de2c17d67cf5fd0252e293bd068864104dd3",
+  "flow_source_bytes": 5744654,
+  "duration_s": 8.04,
+  "width": 1280,
+  "height": 720,
+  "fps": 24.0,
+  "bytes": 4260974,
+  "sha256": "e385357430a8dd6ee35a572a774ec4d988ce24a3945c183aa91735c5b475b600",
+  "flow": {
+    "model": "Omni 1.2 Flash",
+    "project": "5e53595f-bac3-4842-b9e7-341239ca54f7",
+    "edit": "0f6bd354-5cd9-43a0-9b8d-64909a440119",
+    "aspect": "16:9",
+    "resolution": "720p (native; 1080p and 4K are upscales)",
+    "seconds": 8,
+    "variations": 1,
+    "credits_displayed": 24,
+    "purchase": false,
+    "prompt": "Cinematic film noir: a rain-slick city street at night, one warm streetlamp cutting through low fog, wet asphalt reflections, a lone figure in a trench coat walks away from camera, slow dolly in, high contrast black and white, deep shadows, fine 35mm grain, no text, no logos.",
+    "asset_id": "asset_c9baea8630c8",
+    "asset_name": "1796810863-Figure_walking_down_street_6209dc7c.mp4"
+  },
+  "login": {
+    "status": "signed in after phone approval",
+    "profile": "data/flow-profile",
+    "headless_session_verified": true,
+    "credentials_recorded": false
+  },
+  "voice": {
+    "engine": "piper",
+    "voice": "piper:en_GB-alan-medium",
+    "rate": 145,
+    "text": "One light stays on. Follow it. Faceless Studio.",
+    "polished": true,
+    "duration_s": 5.375563
+  },
+  "ambience": {
+    "profile": "room-tone",
+    "gain_db": -20.0
+  },
+  "mix": "Flow stereo at 0.28, voice at 1.0 delayed 700 ms, bed at 0.18, loudnorm -16 LUFS",
+  "qc": {
+    "ok": true,
+    "checks": [
+      {
+        "id": "readable",
+        "status": "pass",
+        "detail": "8.04 s, 1280×720 at 24.0 fps."
+      },
+      {
+        "id": "audio",
+        "status": "pass",
+        "detail": "-16.11 LUFS, -3.7 dBTP."
+      },
+      {
+        "id": "black-frames",
+        "status": "pass",
+        "detail": "No black stretch of 0.25 s or more."
+      },
+      {
+        "id": "frozen-frames",
+        "status": "pass",
+        "detail": "No frozen stretch of 1 s or more."
+      },
+      {
+        "id": "copy",
+        "status": "pass",
+        "detail": "No generated-marketing copy found."
+      }
+    ]
+  },
+  "transcript": {
+    "text": "One light stays on, follow it, faceless studio though.",
+    "language": "en",
+    "duration_s": 8.04
+  },
+  "contact_sheet": "docs\\mission\\showcase-flow-noir-2026-12-09-contact.png",
+  "limits": [
+    "No human viewing or listening test; four frames and Whisper only.",
+    "The Flow source is 720p native; 1080p and 4K are upscales.",
+    "The voice is polished Piper, not a cloned human voice.",
+    "No text or logo overlay; the brand is spoken."
+  ]
+}

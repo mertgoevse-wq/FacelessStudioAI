@@ -1,0 +1,88 @@
+{
+  "kind": "flow-product-film",
+  "file": "artifacts\\productions\\showcase-flow-cup-2026-12-09.mp4",
+  "flow_source": "artifacts\\productions\\flow-cup-source-2026-12-09.mp4",
+  "flow_source_sha256": "84f7aef80c4e8a6e271f425d52b0b7a55e70a9eba4014d64432a233aac301fd4",
+  "flow_source_bytes": 3660159,
+  "duration_s": 8.04,
+  "width": 720,
+  "height": 1280,
+  "fps": 24.0,
+  "bytes": 2663941,
+  "sha256": "992b7dd7fc6d15c679a5a6ff5d11b90cf3bd0578d108836df8645e1df2640461",
+  "flow": {
+    "model": "Omni 1.2 Flash",
+    "project": "5e53595f-bac3-4842-b9e7-341239ca54f7",
+    "edit": "c6c91ef2-94fb-4f2e-8df6-069ed5612da3",
+    "aspect": "9:16",
+    "resolution": "720p (native; 1080p and 4K are upscales)",
+    "seconds": 8,
+    "variations": 1,
+    "credits_displayed": 24,
+    "purchase": false,
+    "prompt": "Cinematic product film: a matte cream ceramic cup on a dark stone table, steam rising slowly, warm side light from the left, deep soft shadows, slow orbit around the cup, macro details of the clay glaze, shallow depth of field, subtle film grain, no text, no logos, no hands.",
+    "asset_id": "asset_1881b9ca747d",
+    "asset_name": "1796810288-Ceramic_cup_on_stone_table_def19f9c.mp4"
+  },
+  "login": {
+    "status": "signed in after phone approval",
+    "profile": "data/flow-profile",
+    "headless_session_verified": true,
+    "credentials_recorded": false
+  },
+  "voice": {
+    "engine": "piper",
+    "voice": "piper:en_GB-alan-medium",
+    "rate": 145,
+    "text": "Some moments need no words. Warmth, clay, and light. Faceless Studio.",
+    "polished": true,
+    "duration_s": 7.651125
+  },
+  "ambience": {
+    "profile": "product-pulse",
+    "gain_db": -20.0
+  },
+  "mix": "Flow stereo at 0.22, voice at 1.0 delayed 200 ms, bed at 0.18, loudnorm -16 LUFS",
+  "qc": {
+    "ok": true,
+    "checks": [
+      {
+        "id": "readable",
+        "status": "pass",
+        "detail": "8.04 s, 720×1280 at 24.0 fps."
+      },
+      {
+        "id": "audio",
+        "status": "pass",
+        "detail": "-15.99 LUFS, -4.21 dBTP."
+      },
+      {
+        "id": "black-frames",
+        "status": "pass",
+        "detail": "No black stretch of 0.25 s or more."
+      },
+      {
+        "id": "frozen-frames",
+        "status": "pass",
+        "detail": "No frozen stretch of 1 s or more."
+      },
+      {
+        "id": "copy",
+        "status": "pass",
+        "detail": "No generated-marketing copy found."
+      }
+    ]
+  },
+  "transcript": {
+    "text": "Some moments need no words, warmth, clay, and light. Faceless studio though.",
+    "language": "en",
+    "duration_s": 8.04
+  },
+  "contact_sheet": "docs\\mission\\showcase-flow-cup-2026-12-09-contact.png",
+  "limits": [
+    "No human viewing or listening test; four frames and Whisper only.",
+    "The Flow source is 720p native; 1080p and 4K are upscales.",
+    "The voice is polished Piper, not a cloned human voice.",
+    "No text or logo overlay; the brand is spoken."
+  ]
+}

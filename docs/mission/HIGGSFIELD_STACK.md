@@ -1,8 +1,9 @@
 # Higgsfield-Stack im Studio · 09.12.2026
 
 Der Kern des Studios hat drei lokale Video-Pfade. Alle drei lesen dieselben
-fünf Looks und denselben MCSLA-Prompt-Compiler. Kein Pfad braucht einen
-bezahlten Schlüssel, ein Cloud-Konto oder einen Modell-Download.
+fünf Looks und denselben MCSLA-Prompt-Compiler. Dazu kommt Google Flow als
+gehosteter, angemeldeter Pfad für fotorealistische Clips. Kein lokaler Pfad
+braucht einen bezahlten Schlüssel, ein Cloud-Konto oder einen Modell-Download.
 
 | Pfad | Was rendert | Voraussetzung | Status |
 |---|---|---|---|
@@ -168,6 +169,13 @@ fast 4 h. `standard` ist der höchste vertretbare Modus auf dieser Maschine.
 
 ## Google-Flow-Mini-Browser (09.12.2026)
 
+**Update 09.12.2026:** Das Profil ist angemeldet. Zwei echte Flow-Clips wurden
+generiert, geladen und montiert: `showcase-flow-cup-2026-12-09.mp4` (9:16) und
+`showcase-flow-noir-2026-12-09.mp4` (16:9), beide 8 s, 720p nativ, Omni 1.2
+Flash, 24 angezeigte Credits pro Clip, kein Kauf. Details:
+`FLOW_SHOWCASE_2026-12-09.md`. Der Live-Test darunter beschreibt den Stand vor
+der Anmeldung; die Grenze ist aktualisiert.
+
 `scripts/studio/flow_browser.py` startet einen persistenten
 Playwright-Chromium (headless per Default) und stellt ihn über loopback-only
 REST bereit: `/api/studio/google-flow/browser/{start,screenshot,click,type,scroll,stop,status,download}`.
@@ -183,11 +191,11 @@ Mausklick (640, 600) führte zu `https://flow.google.com/about`, Stop → OFFLIN
 `docs/mission/flow-browser-2026-12-09.json`,
 `flow-browser-headless-2026-12-09.png`, `flow-browser-panel-2026-12-09.png`.
 
-**Grenze.** Das Profil ist nicht bei Google angemeldet. Es wurde keine neue
-Flow-Generierung gestartet und kein Credit ausgegeben. Flow hat keine
-dokumentierte Agenten-API; der Browser ist Bedienung, kein API-Ersatz. Ein
-Prompt-Handoff (`/api/studio/google-flow/handoff`) bereitet den Prompt vor,
-die eigentliche Generierung bleibt beim Nutzer.
+**Grenze.** Das Profil ist angemeldet. Zwei echte Flow-Clips wurden geladen
+(24 Credits pro Clip, 48 angezeigt, kein Kauf). Die Sitzung ist lokal und
+kann jederzeit eine neue Passkey-/Telefonprüfung verlangen. Flow hat keine
+dokumentierte Agenten-API; der Browser ist Bedienung, kein API-Ersatz.
+1080p/4K sind Upscales und wurden nicht gekauft.
 
 ## Live-Beleg (Code film)
 
@@ -307,8 +315,9 @@ Gewichte werden automatisch geladen.
 - Es gab keinen menschlichen Seh- oder Hörtest. Belegt sind FFprobe-Werte,
   QC-Regeln, vier Frames und ein Whisper-Transkript. Der Live-Werbespot hat
   noch keinen Menschen gesehen oder gehört.
-- Google Flow ist eingebunden und headless getestet, aber das Profil ist
-  abgemeldet; es gibt keine neue Flow-Generierung und keinen Credit-Verbrauch.
+- Google Flow ist angemeldet; zwei 8-s-Clips wurden generiert, geladen und
+  montiert (48 angezeigte Credits, kein Kauf). Die Sitzung ist lokal; 1080p/4K
+  sind Upscales und wurden nicht gekauft.
 - Chatterbox Multilingual ist nicht installiert; die Werbestimme ist Piper.
   Wan2.1/LTX haben keine lokalen Gewichte und diese Maschine hat kein CUDA.
 - Die UI wurde bei 1280×720 geladen und die Engine-/Look-Auswahl
