@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from studio.film_qc import copy_findings
 
 HOST_VOICE = "piper:de_DE-thorsten-medium"
+HOST_EN_VOICE = "piper:en_GB-alan-medium"
 HOST_SIZE = (480, 360)
 SLUG = r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}"
 GITHUB_URL = re.compile(
@@ -67,6 +68,81 @@ def trending_slug(html: str, seen: Collection[str] = ()) -> str | None:
     parser = _Trending(seen)
     parser.feed(html)
     return parser.slug
+
+
+class _TrendingList(HTMLParser):
+    """Collect every repository heading from one GitHub Trending page."""
+
+    article = 0
+    heading = 0
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.slugs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "article":
+            self.article += 1
+        elif tag == "h2" and self.article:
+            self.heading += 1
+        elif tag == "a" and self.heading:
+            href = (dict(attrs).get("href") or "").removeprefix("/")
+            if re.fullmatch(SLUG, href) and href not in self.slugs:
+                self.slugs.append(href)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "h2":
+            self.heading = max(0, self.heading - 1)
+        if tag == "article":
+            self.article = max(0, self.article - 1)
+
+
+def trending_slugs(
+    html: str, limit: int = 5, seen: Collection[str] = (),
+) -> list[str]:
+    """Return up to ``limit`` new repositories in page order."""
+    parser = _TrendingList()
+    parser.feed(html)
+    blocked = {slug.casefold() for slug in seen}
+    chosen: list[str] = []
+    for slug in parser.slugs:
+        if slug.casefold() in blocked:
+            continue
+        chosen.append(slug)
+        blocked.add(slug.casefold())
+        if len(chosen) >= limit:
+            break
+    return chosen
+
+
+def repositories(count: int = 5, seen: Collection[str] = ()) -> list[dict[str, object]]:
+    """Read public metadata for several Trending repositories in one pass."""
+    count = max(1, min(int(count), 8))
+    with httpx.Client(timeout=15, follow_redirects=False, trust_env=False) as client:
+        page = client.get("https://github.com/trending", params={"since": "daily"})
+        page.raise_for_status()
+        slugs = trending_slugs(page.text, count, seen)
+        if not slugs:
+            raise ValueError("GitHub Trending did not return public repositories.")
+        found: list[dict[str, object]] = []
+        for slug in slugs:
+            response = client.get(
+                f"https://api.github.com/repos/{slug}",
+                headers={"Accept": "application/vnd.github+json"},
+            )
+            response.raise_for_status()
+            info = response.json()
+            found.append(
+                {
+                    "slug": slug,
+                    "url": f"https://github.com/{slug}",
+                    "description": " ".join((info.get("description") or "").split())[:320],
+                    "language": str(info.get("language") or "Unspecified")[:60],
+                    "stars": int(info.get("stargazers_count") or 0),
+                    "selection": "daily-trending",
+                }
+            )
+    return found
 
 
 def saved_repository(brief: str) -> str | None:

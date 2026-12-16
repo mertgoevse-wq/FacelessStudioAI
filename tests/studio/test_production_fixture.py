@@ -242,3 +242,11 @@ def test_studio_links_pinned_open_higgsfield_comfyui_workflows(tmp_path):
             assert response.status_code == 200
             assert output_node in {node["type"] for node in response.json()["nodes"]}
         assert client.get("/studio/workflows/open-higgsfield/unknown.json").status_code == 404
+        assert 'id="higgsfieldModel"' in page.text
+        assert 'id="higgsfieldFlow"' in page.text
+        assert client.get("/studio/higgsfield.js").status_code == 200
+        catalog = client.get("/api/studio/higgsfield/catalog")
+        assert catalog.status_code == 200
+        assert {"flow-omni", "pollinations-flux"} <= {
+            item["id"] for item in catalog.json()["models"]
+        }

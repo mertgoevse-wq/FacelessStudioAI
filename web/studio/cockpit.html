@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Cockpit · Faceless Studio AI</title>
+  <link rel="stylesheet" href="cockpit.css">
+</head>
+<body data-theme="dark">
+  <div class="ck-app">
+    <header class="ck-header">
+      <a class="brand" href="/studio/" aria-label="Faceless Studio AI">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 3l14.7 8.5v17L20 37 5.3 28.5v-17L20 3z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M20 11l7 4v8l-7 4-7-4v-8l7-4z" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+          <path d="M20 11v18M13 15l14 8M27 15L13 23" stroke="currentColor" stroke-width="1.1" opacity=".8"/>
+        </svg>
+        <span class="brand-type"><span class="brand-name">FACELESS</span><span class="brand-sub">STUDIO <b>AI</b></span></span>
+      </a>
+      <div class="ck-heading">
+        <span class="eyebrow">Visible agent</span>
+        <h1>Agent Cockpit</h1>
+      </div>
+      <div class="ck-project">
+        <label class="compact-field"><span>Project</span><select id="projectSelect"></select></label>
+        <button class="btn ghost small" id="newProjectBtn" type="button">New project</button>
+        <button class="btn ghost small" id="demoBtn" type="button">Demo project</button>
+      </div>
+      <div class="ck-head-right">
+        <span class="badge local" title="All browser, media and event data stay on this computer."><i></i> Local only</span>
+        <span class="badge" id="connBadge"><i></i> Connecting</span>
+        <button class="icon-btn" id="themeBtn" type="button" title="Switch theme">◐</button>
+        <button class="btn ghost small" id="helpBtn" type="button">How it works</button>
+        <a class="btn ghost small" href="/studio/">Back to Studio</a>
+      </div>
+    </header>
+
+    <div class="error-banner" id="errorBanner" hidden role="alert">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4l9 16H3L12 4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10v4M12 17v.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span id="errorText">Something went wrong.</span>
+      <button class="btn ghost small" id="errorRetry" type="button">Retry</button>
+      <button class="icon-btn" id="errorClose" type="button" aria-label="Dismiss">×</button>
+    </div>
+
+    <main class="ck-main">
+      <section class="live-column" aria-label="Live desktop and production">
+        <article class="card live-card" id="liveCard">
+          <header class="card-head live-head">
+            <div class="live-title-wrap">
+              <span class="eyebrow">Live desktop · real Chromium</span>
+              <div class="live-title">
+                <span id="liveTitle">Google Flow</span>
+                <span class="live-dot" id="liveDot" title="Browser status"></span>
+                <span class="muted small" id="liveUrl">not started</span>
+              </div>
+            </div>
+            <div class="live-tools">
+              <label class="switch" title="Open a real Chromium window on the desktop"><input type="checkbox" id="visibleToggle" checked><span>Visible</span></label>
+              <label class="switch" title="Record the desktop and overlay to MP4 on stop"><input type="checkbox" id="recordToggle" checked><span>Record</span></label>
+              <button class="btn accent" id="startBrowser" type="button">Start live desktop</button>
+              <button class="btn ghost" id="stopBrowser" type="button" hidden>Stop</button>
+              <button class="icon-btn" id="panBtn" type="button" title="Pan mode (or hold Shift and drag)">✋</button>
+              <button class="icon-btn" id="fullscreenBtn" type="button" title="Fullscreen (F)">⛶</button>
+              <button class="icon-btn" id="pipBtn" type="button" title="Picture-in-picture mirror">▣</button>
+              <button class="icon-btn" id="privacyBtn" type="button" title="Blur this mirror (the Flow window is unchanged)">◉</button>
+            </div>
+          </header>
+
+          <div class="screen-wrap" id="screenWrap">
+            <div class="screen-canvas" id="screenCanvas">
+              <img id="liveScreen" alt="Live mirror of the Google Flow Chromium window" draggable="false">
+              <div class="target-marker" id="targetMarker" hidden><span>Prompt target</span></div>
+            </div>
+            <div class="screen-empty" id="screenEmpty">
+              <div class="empty-orbit" aria-hidden="true"><span></span><i></i></div>
+              <h2>Watch a real agent work.</h2>
+              <p>The Flow window opens on this computer. Every click, keystroke and approval is mirrored here, with before/after evidence.</p>
+              <button class="btn accent" id="startEmpty" type="button">Start visible desktop</button>
+              <small>Uses your signed-in Flow profile. No credential leaves this machine.</small>
+            </div>
+            <div class="screen-loading" id="screenLoading" hidden><span class="spinner"></span> Connecting to the live page…</div>
+            <div class="screen-caption" id="screenCaption">No action yet</div>
+            <div class="screen-controls">
+              <button class="icon-btn" id="zoomOut" type="button" title="Zoom out">−</button>
+              <span id="zoomLabel">100%</span>
+              <button class="icon-btn" id="zoomIn" type="button" title="Zoom in">+</button>
+              <button class="icon-btn" id="zoomReset" type="button" title="Reset view">⟲</button>
+            </div>
+          </div>
+
+          <div class="live-foot">
+            <div class="caption-line">
+              <span class="actor-dot" id="captionDot"></span>
+              <b id="captionActor">System</b>
+              <span id="captionText">Waiting for the first action</span>
+              <time id="captionTime"></time>
+            </div>
+            <div class="live-stats">
+              <div><span>Mode</span><b id="modeBadge">Idle</b></div>
+              <div><span>Run</span><b id="runTime">—</b></div>
+              <div><span>Events</span><b id="eventCount">0</b></div>
+              <div><span>Recording</span><b id="recordBadge">off</b></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card monitor-card">
+          <header class="card-head">
+            <div><span class="eyebrow">Generation monitor</span><h2>Flow queue, progress and spend gate</h2></div>
+            <span class="badge" id="observeBadge">No page data</span>
+          </header>
+          <div class="monitor-grid">
+            <div class="progress-block">
+              <div class="progress" role="progressbar" aria-label="Flow generation progress"><div id="progressFill"></div></div>
+              <div class="progress-meta"><span id="progressText">0%</span><span id="etaText">—</span></div>
+              <p class="muted clamp" id="observeExcerpt">Start a generation. The agent reads the Flow page progress and shows it here.</p>
+            </div>
+            <div class="metric"><span>Spend gate</span><b id="costValue">Flow credits</b><small>Confirm before Enter</small></div>
+            <div class="metric"><span>Queue</span><b id="queueValue">—</b><small id="queueNote">Observed page</small></div>
+            <div class="metric"><span>Prompt</span><b id="promptValue" class="clamp">—</b><small id="promptChars">0 chars</small></div>
+          </div>
+        </article>
+
+        <article class="card tabs-card">
+          <div class="tabs" role="tablist" aria-label="Cockpit views">
+            <button class="tab active" data-tab="timeline" type="button" role="tab" aria-selected="true">Timeline <span class="count" id="tabCount">0</span></button>
+            <button class="tab" data-tab="film" type="button" role="tab" aria-selected="false">Prompt to film</button>
+            <button class="tab" data-tab="crew" type="button" role="tab" aria-selected="false">Crew</button>
+            <button class="tab" data-tab="results" type="button" role="tab" aria-selected="false">Results</button>
+            <button class="tab" data-tab="safety" type="button" role="tab" aria-selected="false">Safety</button>
+          </div>
+
+          <div class="tab-panel" id="panelTimeline" role="tabpanel">
+            <div class="replay-bar">
+              <div class="replay-frame">
+                <img id="replayImage" alt="Selected action screenshot">
+                <div class="replay-empty" id="replayEmpty">No action selected</div>
+                <div class="replay-caption" id="replayCaption">Every action has before and after evidence.</div>
+              </div>
+              <div class="replay-controls">
+                <div class="replay-buttons">
+                  <button class="icon-btn" id="replayPrev" type="button" title="Previous action">‹</button>
+                  <button class="btn ghost small" id="replayPlay" type="button">Play</button>
+                  <button class="icon-btn" id="replayNext" type="button" title="Next action">›</button>
+                  <span class="muted small" id="replayIndex">0 / 0</span>
+                </div>
+                <input type="range" id="replayRange" min="0" max="0" value="0" aria-label="Replay scrubber">
+                <div class="replay-legend"><span><i class="dot agent"></i> Agent</span><span><i class="dot human"></i> You</span><span><i class="dot system"></i> System</span></div>
+              </div>
+            </div>
+            <div class="timeline-tools">
+              <input type="search" id="tlSearch" placeholder="Search captions, targets, URLs…" aria-label="Search actions">
+              <select id="tlActor" aria-label="Filter actor"><option value="all">All actors</option><option value="agent">Agent</option><option value="you">You</option><option value="system">System</option></select>
+              <select id="tlKind" aria-label="Filter action"><option value="all">All actions</option><option value="click">Clicks</option><option value="type">Typing</option><option value="key">Keys</option><option value="scroll">Scroll</option><option value="goto">Navigation</option><option value="approval">Approvals</option><option value="run">Runs</option><option value="download">Downloads</option><option value="error">Errors</option></select>
+            </div>
+            <div class="timeline" id="timelineList"></div>
+            <div class="empty-state" id="timelineEmpty" hidden><b>No actions yet</b><span>Start the live desktop or run the agent. Each step lands here with screenshots and the page state.</span></div>
+          </div>
+
+          <div class="tab-panel" id="panelFilm" role="tabpanel" hidden>
+            <div class="film-bar">
+              <label class="compact-field"><span>Production brief</span><textarea id="crewBrief" rows="2" placeholder="The same prompt becomes the crew brief."></textarea></label>
+              <label class="switch"><input type="checkbox" id="parallelToggle"><span>Parallel crew</span></label>
+              <button class="btn accent" id="startCrew" type="button">Start crew</button>
+              <a class="btn ghost" href="/studio/" target="_blank" rel="noopener">Full Studio</a>
+            </div>
+            <div class="film-status"><span id="draftStatus" class="badge">No draft</span><span id="draftCurrent" class="muted small"></span><span id="draftError" class="danger small"></span></div>
+            <div class="stage-board">
+              <article class="stage" id="stage-prompt">
+                <header><span class="stage-num">01</span><b>Prompt</b><span class="stage-state">waiting</span></header>
+                <div class="stage-body" data-body>No brief yet.</div>
+              </article>
+              <article class="stage" id="stage-script">
+                <header><span class="stage-num">02</span><b>Script</b><span class="stage-state">waiting</span></header>
+                <div class="stage-body" data-body>Waiting for the writer.</div>
+                <div class="stage-actions"><button class="link" id="copyScript" type="button">Copy script</button></div>
+              </article>
+              <article class="stage" id="stage-shots">
+                <header><span class="stage-num">03</span><b>Shots</b><span class="stage-state">waiting</span></header>
+                <div class="stage-body" data-body>Waiting for the shot plan.</div>
+                <div class="stage-actions"><button class="link" id="copyShots" type="button">Copy shot prompts</button></div>
+              </article>
+              <article class="stage" id="stage-voice">
+                <header><span class="stage-num">04</span><b>Voice</b><span class="stage-state">waiting</span></header>
+                <div class="stage-body" data-body>No narration yet.</div>
+                <div class="stage-actions"><button class="link" id="narrateBtn" type="button">Narrate locally</button></div>
+              </article>
+              <article class="stage" id="stage-render">
+                <header><span class="stage-num">05</span><b>Render</b><span class="stage-state">waiting</span></header>
+                <div class="stage-body" data-body>No render yet.</div>
+                <div class="stage-actions"><button class="link" id="produceBtn" type="button">Produce film</button><a class="link" href="/studio/" target="_blank" rel="noopener">Open timeline</a></div>
+              </article>
+              <article class="stage" id="stage-qc">
+                <header><span class="stage-num">06</span><b>QC</b><span class="stage-state">waiting</span></header>
+                <div class="stage-body" data-body>No quality report yet.</div>
+              </article>
+            </div>
+            <div class="script-extras">
+              <div><span class="eyebrow">Script lint</span><div id="scriptLint" class="lint-list muted">No script yet.</div></div>
+              <div><span class="eyebrow">Continuity</span><div id="continuityList" class="lint-list muted">No shots yet.</div></div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panelCrew" role="tabpanel" hidden>
+            <div class="crew-head"><div><span class="eyebrow">Agent roster</span><h3>One crew, visible handoffs</h3></div><span class="badge" id="crewStatus">No draft</span></div>
+            <div class="crew-list" id="crewList"></div>
+            <div class="crew-results" id="crewResults"></div>
+            <div class="empty-state" id="crewEmpty"><b>No crew running</b><span>Start a crew from Prompt to film. Roles, current task and output appear here as they land.</span></div>
+          </div>
+
+          <div class="tab-panel" id="panelResults" role="tabpanel" hidden>
+            <div class="results-grid">
+              <div class="result-player-card">
+                <div class="result-player-wrap">
+                  <video id="resultPlayer" controls preload="metadata"></video>
+                  <div class="player-empty" id="playerEmpty"><b>No film selected</b><span>Import a Flow clip or finish a render.</span></div>
+                </div>
+                <div class="result-meta" id="resultMeta">No media selected.</div>
+                <details class="transcript"><summary>Transcript</summary><p id="transcriptText">No narration text yet.</p></details>
+              </div>
+              <div class="result-side">
+                <div class="panel-subhead"><span class="eyebrow">Latest render QC</span><span class="badge" id="qcBadge">No report</span></div>
+                <div id="qcList" class="qc-list muted">Finish a production to get a quality report.</div>
+                <div class="panel-subhead"><span class="eyebrow">Media bin</span><span class="muted small" id="assetCount">0</span></div>
+                <div id="assetsList" class="assets-list"></div>
+              </div>
+            </div>
+            <div class="panel-subhead"><span class="eyebrow">Action contact sheet</span><span class="muted small">One frame per recorded step</span></div>
+            <div class="contact-strip" id="contactStrip"></div>
+          </div>
+
+          <div class="tab-panel" id="panelSafety" role="tabpanel" hidden>
+            <div class="safety-grid">
+              <div class="safety-card"><span class="eyebrow">Boundary</span><b>Local only</b><p>The browser, screenshots, session log and recording stay in <code>data/</code>. No credential is read or sent to a model.</p></div>
+              <div class="safety-card"><span class="eyebrow">Approval gates</span><b>Spend · Download · Destructive</b><p>The agent cannot press Enter after typing, or download a clip, until you approve. No purchase, publish or delete action is exposed.</p></div>
+              <div class="safety-card"><span class="eyebrow">Allowlist</span><b>Google Flow only</b><ul id="allowlistList"><li>labs.google</li><li>accounts.google.com</li></ul></div>
+              <div class="safety-card"><span class="eyebrow">Kill switch</span><b>Stop all agents</b><p>The red stop closes the browser and ends every run. The recording is finalized first.</p><button class="btn danger small" id="safetyStop" type="button">Stop all agents</button></div>
+              <div class="safety-card"><span class="eyebrow">Evidence</span><b>Before / after</b><p>Every click, keystroke and navigation gets a screenshot. The session JSON is downloadable below.</p><button class="btn ghost small" id="auditBtn" type="button">Download audit log</button></div>
+              <div class="safety-card"><span class="eyebrow">Privacy</span><b>Demo blur</b><p>Blurs the Studio mirror for screen sharing. It does not change the Flow window or the recording.</p><button class="btn ghost small" id="privacySafety" type="button">Toggle mirror blur</button></div>
+              <div class="safety-card"><span class="eyebrow">Fingerprint</span><b id="fingerprint">—</b><p>A SHA-256 over the visible event list. It detects a changed export; it is not a cryptographic chain.</p></div>
+              <div class="safety-card"><span class="eyebrow">Toast history</span><b>Recent notices</b><div id="toastHistory" class="toast-history muted">No notices yet.</div></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <aside class="side-column" aria-label="Agent controls and prompt">
+        <article class="card control-card">
+          <header class="card-head">
+            <div><span class="eyebrow">Agent control</span><h2>Flow pilot</h2></div>
+            <span class="badge" id="ctlMode">Idle</span>
+          </header>
+          <div class="control-grid">
+            <button class="btn ghost" id="ctlPause" type="button">Pause</button>
+            <button class="btn ghost" id="ctlResume" type="button">Resume</button>
+            <button class="btn ghost" id="ctlTakeover" type="button">Take control</button>
+            <button class="btn ghost" id="ctlHandback" type="button">Hand back</button>
+          </div>
+          <button class="btn danger wide" id="ctlStop" type="button">Stop all agents</button>
+          <p class="micro muted" id="modeHint">The agent has control. Pause or take over at any time.</p>
+
+          <div class="target-row">
+            <div>
+              <span class="eyebrow">Prompt field target</span>
+              <div class="coord">
+                <label><span>X</span><input type="number" id="targetX" value="640" min="0" max="1280"></label>
+                <label><span>Y</span><input type="number" id="targetY" value="729" min="0" max="800"></label>
+              </div>
+            </div>
+            <button class="btn ghost small" id="pickTarget" type="button">Pick on screen</button>
+          </div>
+          <p class="micro muted" id="targetHint">Click the Flow prompt field once, or type coordinates.</p>
+
+          <label class="prompt-field"><span>Prompt <small id="tokenCount">0 tokens</small></span><textarea id="promptInput" rows="6" placeholder="Describe one clear film. The agent will focus the Flow prompt, type this, ask before spending credits, then press Enter."></textarea></label>
+          <div class="prompt-tools">
+            <button class="link" id="savePrompt" type="button">☆ Save prompt</button>
+            <button class="link" id="openDiff" type="button">Prompt diff</button>
+            <span class="muted small" id="favoriteNote"></span>
+          </div>
+          <details class="vars" id="promptVars">
+            <summary>Variables and templates</summary>
+            <div class="var-grid">
+              <label><span>Subject</span><input id="varSubject" value="paper lighthouse"></label>
+              <label><span>Style</span><input id="varStyle" value="warm paper diorama"></label>
+              <label><span>Audience</span><input id="varAudience" value="short-form viewers"></label>
+            </div>
+            <div class="prompt-tools"><button class="link" id="applyVars" type="button">Apply {{variables}}</button><select id="templateSelect"><option value="">Template…</option><option value="product">Product launch</option><option value="noir">Quiet noir</option><option value="explainer">Explain one idea</option></select></div>
+            <pre id="promptDiff" class="prompt-diff" hidden></pre>
+          </details>
+          <div class="recent-prompts" id="recentPrompts"></div>
+
+          <button class="btn accent wide" id="runAgent" type="button">Run agent →</button>
+          <div class="row-2">
+            <button class="btn ghost" id="downloadClip" type="button">Download 720p</button>
+            <button class="btn ghost" id="importClip" type="button">Import last clip</button>
+          </div>
+          <a class="btn ghost wide" id="recordingLink" href="#" hidden>Download desktop recording</a>
+          <div class="run-status" id="runStatus"><span class="status-dot"></span><span id="runStatusText">Ready. Start the live desktop to begin.</span></div>
+        </article>
+
+        <article class="card evidence-card">
+          <header class="card-head"><div><span class="eyebrow">Evidence stream</span><h2>Last actions</h2></div><span class="badge" id="evidenceCount">0</span></header>
+          <div id="evidenceList" class="evidence-list"><div class="empty-state compact"><b>Nothing yet</b><span>Actions appear the moment the browser moves.</span></div></div>
+        </article>
+
+        <article class="card approval-card">
+          <header class="card-head"><div><span class="eyebrow">Human in the loop</span><h2>Approval queue</h2></div><span class="badge" id="approvalCount">0</span></header>
+          <div id="approvalQueue" class="approval-queue muted">No pending approvals. Spend and download gates appear here.</div>
+        </article>
+      </aside>
+    </main>
+
+    <footer class="ck-status">
+      <span><i class="status-dot" id="stConnDot"></i><b id="stConnection">Connecting</b></span>
+      <span>Browser <b id="stBrowser">offline</b></span>
+      <span>Mode <b id="stMode">idle</b></span>
+      <span>Progress <b id="stProgress">—</b></span>
+      <span>Recording <b id="stRecording">off</b></span>
+      <span>Server <b id="stServer">local</b></span>
+      <span class="grow"></span>
+      <span id="stClock">—</span>
+      <button class="link" id="paletteBtn" type="button">Ctrl K</button>
+    </footer>
+  </div>
+
+  <div class="pip" id="pip" hidden>
+    <div class="pip-head"><span><i class="live-dot"></i> Live mirror</span><button class="icon-btn" id="pipClose" type="button" aria-label="Close picture in picture">×</button></div>
+    <img id="pipScreen" alt="Floating live mirror">
+  </div>
+
+  <div class="modal-backdrop" id="approvalModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="approvalCaption">
+      <span class="eyebrow">Human approval required</span>
+      <h2 id="approvalCaption">Approve this action?</h2>
+      <div class="approval-kind" id="approvalKind"></div>
+      <div class="approval-details" id="approvalDetails"></div>
+      <p class="muted small">Nothing is spent, downloaded or deleted until you approve. Deny ends this run.</p>
+      <div class="modal-actions"><button class="btn ghost danger" id="denyBtn" type="button">Deny</button><button class="btn accent" id="approveBtn" type="button">Approve</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="tourModal" hidden>
+    <div class="modal tour-modal" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+      <button class="icon-btn modal-close" id="tourClose" type="button" aria-label="Close">×</button>
+      <span class="eyebrow">Onboarding tour</span>
+      <h2 id="tourTitle">A cockpit, not a black box</h2>
+      <div class="tour-steps" id="tourSteps"></div>
+      <div class="modal-actions"><button class="btn ghost" id="tourPrev" type="button">Back</button><button class="btn accent" id="tourNext" type="button">Next</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="paletteModal" hidden>
+    <div class="modal palette-modal" role="dialog" aria-modal="true" aria-labelledby="paletteTitle">
+      <span class="eyebrow">Command palette</span>
+      <h2 id="paletteTitle">What should the cockpit do?</h2>
+      <input id="paletteSearch" type="search" placeholder="Filter commands…" autocomplete="off">
+      <div class="palette-list" id="paletteList"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="cockpit.js"></script>
+</body>
+</html>

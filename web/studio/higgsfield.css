@@ -1,0 +1,46 @@
+.higgsfield-panel {
+  border-top: 1px solid #37536a;
+}
+
+.higgsfield-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+}
+
+.higgsfield-grid .field {
+  margin: 0;
+}
+
+.higgsfield-grid select {
+  min-width: 0;
+}
+
+.higgsfield-approvals {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid #6f5a32;
+  border-radius: 6px;
+  background: #1c1a12;
+}
+
+.higgsfield-approval {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.higgsfield-approval p {
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .higgsfield-grid,
+  .higgsfield-approval {
+    grid-template-columns: 1fr;
+  }
+}

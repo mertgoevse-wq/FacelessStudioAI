@@ -7,6 +7,7 @@ import { createProductionDraft } from "./production-draft.js?v=18";
 import { createProductionRun } from "./production-run.js?v=13";
 import { setupComfy } from "./comfy.js?v=4";
 import { setupFlowBrowser } from "./flow-browser.js?v=3";
+import { setupHiggsfield } from "./higgsfield.js?v=1";
 
 const state = {
   project: null,
@@ -43,6 +44,9 @@ const productionRun = createProductionRun({
 });
 setupComfy({ $, api, onImported: loadAssets, getProject: () => state.project });
 setupFlowBrowser({ $, api, onImported: loadAssets });
+setupHiggsfield({
+  $, api, getBrief: () => $("productionBrief")?.value || "", onImported: loadAssets,
+});
 
 async function reloadStoryboard(projectId) {
   await loadAssets();

@@ -21,11 +21,13 @@ from integrations.chatgpt_account import ChatGPTAccounts, register_chatgpt_route
 from integrations.codex_app_server import register_codex_routes
 from integrations.reference_studio import ReferenceStudio, register_reference_routes
 from storage.manager import StorageManager
+from studio.agent_session import register_agent_routes
 from studio.api import register_studio_routes
 from studio.comfy import ComfyService, register_comfy_routes
 from studio.comfy_video import ComfyVideoService, register_film_routes
 from studio.control import register_control_routes
 from studio.flow_browser import FlowBrowser, register_flow_routes
+from studio.higgsfield import register_higgsfield_routes
 from studio.open_generative import register_open_generative_routes
 from studio.openwhispr import register_dictation_routes
 from studio.production_drafts import ProductionDrafts, register_draft_routes
@@ -103,7 +105,12 @@ def build_app(
     register_comfy_routes(app, comfy)
     register_film_routes(app, video)
     register_dictation_routes(app)
-    register_flow_routes(app, FlowBrowser(studio))
+    flow = FlowBrowser(studio)
+    register_flow_routes(app, flow)
+    register_agent_routes(app, flow)
+    register_higgsfield_routes(
+        app, studio=studio, flow=flow, provider_service=service,
+    )
     register_open_generative_routes(app)
     register_production_routes(app, runs)
     register_upstream_routes(app, REA_DIR)

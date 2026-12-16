@@ -6,6 +6,7 @@
   <title>Faceless Studio AI — Signal</title>
   <link rel="stylesheet" href="style.css?v=49">
   <link rel="stylesheet" href="workspaces.css?v=12">
+  <link rel="stylesheet" href="higgsfield.css?v=1">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true">
@@ -79,6 +80,7 @@
           <button class="icon-btn" id="btnUndo" type="button" aria-label="Undo timeline edit" title="Undo timeline edit (Ctrl+Z)" disabled><svg class="i" aria-hidden="true"><use href="#i-undo"></use></svg></button>
           <button class="icon-btn" id="btnRedo" type="button" aria-label="Redo timeline edit" title="Redo timeline edit (Ctrl+Shift+Z)" disabled><svg class="i" aria-hidden="true"><use href="#i-redo"></use></svg></button>
         </div>
+        <a class="btn ghost" href="/studio/cockpit.html" title="Visible agent cockpit">Agent Cockpit</a>
         <button class="btn ghost" id="btnNew">New sequence</button>
         <button class="btn ghost" id="btnManifest">Manifest</button>
         <button class="btn accent" id="btnRender">
@@ -411,6 +413,39 @@
               <textarea rows="4" readonly></textarea>
             </label>
           </form>
+          <section class="crew-storyboard higgsfield-panel" aria-label="Open Higgsfield bridge">
+            <div class="crew-subhead">
+              <label class="field">Open Higgsfield</label>
+              <span class="badge warn" id="higgsfieldBadge">CHECK</span>
+            </div>
+            <p class="crew-note">One prompt bar between this brief and Google Flow. Camera recipes come from the pinned Open-Higgsfield workflows; stills can also use Pollinations or an OmniRoute media model.</p>
+            <div class="higgsfield-grid">
+              <label class="field" for="higgsfieldModel">Model</label>
+              <label class="field" for="higgsfieldRecipe">Camera recipe</label>
+              <select id="higgsfieldModel"><option value="">Loading models…</option></select>
+              <select id="higgsfieldRecipe">
+                <option value="auto">Auto</option>
+                <option value="angle">New angle</option>
+                <option value="move">Camera move</option>
+                <option value="reshoot">Reshoot</option>
+              </select>
+              <label class="field" for="higgsfieldSeconds">Shot length</label>
+              <span></span>
+              <select id="higgsfieldSeconds">
+                <option value="4">4 s</option>
+                <option value="6">6 s</option>
+                <option value="8" selected>8 s</option>
+              </select>
+            </div>
+            <textarea id="higgsfieldPrompt" rows="4" readonly placeholder="Plan a shot to compile the model prompt."></textarea>
+            <div class="draft-actions">
+              <button type="button" class="btn small" id="higgsfieldPlan">Plan shot</button>
+              <button type="button" class="btn small accent" id="higgsfieldFlow" disabled>Send to Flow</button>
+              <button type="button" class="btn small" id="higgsfieldStill" disabled>Generate still</button>
+            </div>
+            <div id="higgsfieldApprovals" class="higgsfield-approvals" hidden></div>
+            <p class="crew-note" id="higgsfieldStatus" role="status">The bridge compiles your brief into one shot. Flow stays behind its credit approval.</p>
+          </section>
           <label class="crew-mode production-voice"><input type="checkbox" id="produceNarration" checked> Include local narration</label>
           <label class="crew-mode production-voice"><input type="checkbox" id="produceScriptMode"> Treat input as narration script (automatic production)</label>
           <p class="crew-note">Script mode uses your text for narration; the crew plans its visuals and sound. Stage labels and timecodes may be removed.</p>
